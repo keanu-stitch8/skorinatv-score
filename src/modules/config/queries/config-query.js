@@ -1,0 +1,62 @@
+import 'server-only';
+
+import { getDb } from '../../../db/client';
+import * as service from '../services/config-service';
+import { createFileConfigStore } from '../stores/file-store';
+import { createPostgresConfigStore } from '../stores/postgres-store';
+
+const storeKey = Symbol.for('skorina-tv.config-store');
+const activeKey = Symbol.for('skorina-tv.active-match');
+/** Every score poll reads the active match. Other instances see a switch within this time. */
+const activeCacheMs = 2000;
+
+export function getConfigStore() {
+  if (!globalThis[storeKey]) {
+    if (process.env.DATABASE_URL) {
+      globalThis[storeKey] = createPostgresConfigStore(getDb());
+    } else if (process.env.VERCEL) {
+      throw new Error('DATABASE_URL wajib di Vercel. Filesystem Vercel tidak menyimpan konfigurasi.');
+    } else {
+      globalThis[storeKey] = createFileConfigStore();
+    }
+  }
+  return globalThis[storeKey];
+}
+
+function forgetActive() {
+  delete globalThis[activeKey];
+}
+
+/** The active match record, or null. Cached for 2 seconds per instance. */
+export async function getActiveMatch() {
+  const cached = globalThis[activeKey];
+  if (cached && Date.now() - cached.at < activeCacheMs) return cached.match;
+  const store = getConfigStore();
+  const id = await store.activeId();
+  const match = id ? await store.get(id) : null;
+  globalThis[activeKey] = { at: Date.now(), match };
+  return match;
+}
+
+export async function listMatches() {
+  const store = getConfigStore();
+  const [matches, activeId] = await Promise.all([store.list(), store.activeId()]);
+  return { matches, activeId };
+}
+
+async function changing(work) {
+  try {
+    return await work;
+  } finally {
+    forgetActive();
+  }
+}
+
+export const createMatch = (input) => changing(service.createMatch(getConfigStore(), input));
+export const updateMatch = (id, input) => changing(service.updateMatch(getConfigStore(), id, input));
+export const duplicateMatch = (id) => changing(service.duplicateMatch(getConfigStore(), id));
+export const deleteMatch = (id) => changing(getConfigStore().remove(id));
+export const setActiveMatch = (id) => changing(getConfigStore().setActive(id));
+export const saveArtwork = (id, bytes) => changing(service.saveArtwork(getConfigStore(), id, bytes));
+export const removeArtwork = (id) => changing(getConfigStore().removeArtwork(id));
+export const getArtwork = (id) => getConfigStore().artwork(id);
