@@ -1,6 +1,6 @@
 // Builds the vMix GT title PSD for the statistics graphic.
 //
-//   npm run gt:psd [-- <output.psd>] [--point-text] [--folders] [--no-artwork]
+//   npm run gt:psd [-- <output.psd>] [--artwork=<file>] [--point-text] [--folders] [--no-artwork]
 //
 // One raster artwork layer, bar tracks and card icons, plus real text layers named after the
 // columns of /api/stats?format=vmix. Geometry comes from src/modules/stats/lib/stats-layout.js,
@@ -19,7 +19,9 @@ import { gtFields } from '../../src/modules/stats/mappers/vmix-stats.js';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const args = process.argv.slice(2);
 const flags = new Set(args.filter((a) => a.startsWith('--')));
-const output = resolve(args.find((a) => !a.startsWith('--')) ?? join(root, 'dist/Skorina-Statistik-Persib-vs-Seoul.psd'));
+const output = resolve(args.find((a) => !a.startsWith('--')) ?? join(root, 'dist/Skorina-Statistik.psd'));
+/** Artwork of the match to preview in the PSD. GT replaces only text, so any match's artwork works. */
+const artworkFile = resolve(args.find((a) => a.startsWith('--artwork='))?.slice('--artwork='.length) ?? join(root, 'public/stats/background.png'));
 /** Point text instead of box text, for GT versions that do not read paragraph text. */
 const pointText = flags.has('--point-text');
 /** Keep the folders. Off by default: GT imports can drop layers that sit in folders. */
@@ -38,7 +40,7 @@ const work = mkdtempSync(join(tmpdir(), 'gt-psd-'));
 
 try {
   const { scale, offsetX, offsetY } = JSON.parse(execFileSync(python, [
-    renderer, 'artwork', join(root, 'public/stats/background.png'), join(work, 'artwork.rgba'), String(W), String(H),
+    renderer, 'artwork', artworkFile, join(work, 'artwork.rgba'), String(W), String(H),
   ]).toString());
   const X = (v) => Math.round(v * scale - offsetX);
   const Y = (v) => Math.round(v * scale - offsetY);
@@ -141,8 +143,8 @@ try {
   const scoreSize = size(scoreBoxes.fontSize);
   const scoreBox = (x) => boxAt(X(x), Y(scoreBoxes.y), 130, Math.round(scoreSize * 1.1), 'center');
   const scoreLayers = [
-    text('Skor_Persib', '0', { box: scoreBox(scoreBoxes.left), fontSize: scoreSize, justify: 'center', font: fonts.score }),
-    text('Skor_Seoul', '0', { box: scoreBox(scoreBoxes.right), fontSize: scoreSize, justify: 'center', font: fonts.score }),
+    text('Skor_Home', '0', { box: scoreBox(scoreBoxes.left), fontSize: scoreSize, justify: 'center', font: fonts.score }),
+    text('Skor_Away', '0', { box: scoreBox(scoreBoxes.right), fontSize: scoreSize, justify: 'center', font: fonts.score }),
   ];
 
   const artworkPixels = new Uint8ClampedArray(readFileSync(join(work, 'artwork.rgba')));
@@ -155,8 +157,8 @@ try {
       { name: 'Latar', children: [{ name: 'Artwork', left: 0, top: 0, imageData: { width: W, height: H, data: artworkPixels } }] },
       { name: 'Bar dan Ikon', children: [...barLayers, ...iconLayers] },
       { name: 'Label', children: labelLayers },
-      { name: 'Statistik Persib', children: sideLayers('Persib', 'left', X(innerL)) },
-      { name: 'Statistik Seoul', children: sideLayers('Seoul', 'right', X(innerR)) },
+      { name: 'Statistik Home', children: sideLayers('Home', 'left', X(innerL)) },
+      { name: 'Statistik Away', children: sideLayers('Away', 'right', X(innerR)) },
       { name: 'Skor', children: scoreLayers },
     ],
   };
