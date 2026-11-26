@@ -1,0 +1,77 @@
+'use client';
+
+import { SearchIcon } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/shadcn/dialog';
+import { Input } from '@/components/shadcn/input';
+import { Kbd } from '@/components/shadcn/kbd';
+import { kickoffLabel, matchTitle } from '@/modules/config/lib/match';
+
+export function CommandSearch({ matches }) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const router = useRouter();
+
+  useEffect(() => {
+    function onKey(event) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setOpen((value) => !value);
+      }
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const needle = query.trim().toLowerCase();
+  const results = matches.filter((match) =>
+    `${match.homeName} ${match.awayName} ${match.competition}`.toLowerCase().includes(needle));
+
+  function go(id) {
+    setOpen(false);
+    setQuery('');
+    router.push(`/config?match=${id}`);
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <button
+          type="button"
+          className="flex h-10 items-center gap-2 rounded-full border border-border bg-secondary px-4 text-sm text-muted-foreground md:w-72"
+          aria-label="Cari pertandingan"
+        >
+          <SearchIcon className="size-4" aria-hidden="true" />
+          <span className="hidden flex-1 text-left md:inline">Cari pertandingan</span>
+          <Kbd className="hidden md:inline-flex">⌘K</Kbd>
+        </button>
+      </DialogTrigger>
+      <DialogContent className="max-w-md gap-3">
+        <DialogTitle>Cari pertandingan</DialogTitle>
+        <DialogDescription className="sr-only">Ketik nama tim atau kompetisi, lalu pilih laga.</DialogDescription>
+        <Input
+          autoFocus
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' && results[0]) go(results[0].id);
+          }}
+          placeholder="Nama tim atau kompetisi"
+          aria-label="Kata kunci"
+        />
+        <ul className="m-0 grid list-none gap-1 p-0">
+          {results.map((match) => (
+            <li key={match.id}>
+              <button type="button" onClick={() => go(match.id)} className="w-full rounded-xl px-3 py-2 text-left hover:bg-secondary">
+                <span className="block text-sm font-medium">{matchTitle(match)}</span>
+                <span className="block text-xs text-muted-foreground">{kickoffLabel(match.kickoffAt)}</span>
+              </button>
+            </li>
+          ))}
+          {results.length === 0 && <li className="px-3 py-2 text-sm text-muted-foreground">Tidak ada laga yang cocok.</li>}
+        </ul>
+      </DialogContent>
+    </Dialog>
+  );
+}

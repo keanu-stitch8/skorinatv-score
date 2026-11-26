@@ -2,7 +2,7 @@
 
 Dokumen ini untuk melanjutkan pekerjaan di chat baru. **Perbarui setiap kali satu task selesai**: status di tabel, commit, catatan, dan "Langkah berikutnya".
 
-Terakhir diperbarui: setelah Task 10 (`a8e8e6d`).
+Terakhir diperbarui: setelah Task 11 (`061e961`).
 
 ## Cara melanjutkan di chat baru
 
@@ -45,7 +45,7 @@ Kasus pertama: Timnas Putri Indonesia vs Bhutan di Kudus, **29 November dan 2 De
 | 8 | Score query laga aktif, `/api/score`, route guard | ✅ | `cde365f` | 52 test, build OK. Smoke test lokal: /api/score membawa match Persib; file skor lama dipindah ke <seed id>.json. |
 | 9 | Statistik laga aktif, kolom vMix generik | ✅ | `d7f0a64` | 52 test lulus. ESPN lewat soccer/all, kolom vMix Home/Away. |
 | 10 | Pencarian SportAPI/ESPN | ✅ | `a8e8e6d` | 4 test lulus. |
-| 11 | API config | ⬜ | | |
+| 11 | API config | ✅ | `061e961` | Build OK. Smoke test: buat laga, validasi 422, aktifkan, artwork PNG 200 / file palsu 400, hapus laga aktif 409, origin asing 401, vMix stats Home/Away, cari ESPN, duplikat. |
 | 12 | Tema Havena, primitives, shell operator | ⬜ | | |
 | 13 | Controller skor di `/` | ⬜ | | |
 | 14 | Halaman `/config` | ⬜ | | |
@@ -57,7 +57,7 @@ Legenda: ⬜ belum · 🔄 sedang dikerjakan · ✅ selesai · ⚠️ selesai de
 
 ## Langkah berikutnya
 
-Mulai **Task 11** (API config). Eksekusi langsung di chat, tanpa subagent (permintaan user). Update handoff ini setelah tiap task; perubahan handoff ikut di commit task berikutnya.
+Mulai **Task 12** (tema Havena, primitives, shell operator). Eksekusi langsung di chat, tanpa subagent (permintaan user). Update handoff ini setelah tiap task; perubahan handoff ikut di commit task berikutnya.
 
 ## Kondisi repo
 
@@ -89,3 +89,4 @@ Mulai **Task 11** (API config). Eksekusi langsung di chat, tanpa subagent (permi
 - **Task 8** ✅ `cde365f`: 52 test, build OK. Smoke test lokal: /api/score membawa match Persib; file skor lama dipindah ke <seed id>.json.
 - **Task 9** ✅ `d7f0a64`: 52 test lulus. ESPN lewat soccer/all, kolom vMix Home/Away.
 - **Task 10** ✅ `a8e8e6d`: 4 test lulus.
+- **Task 11** ✅ `061e961`: Build OK. Smoke test: buat laga, validasi 422, aktifkan, artwork PNG 200 / file palsu 400, hapus laga aktif 409, origin asing 401, vMix stats Home/Away, cari ESPN, duplikat.

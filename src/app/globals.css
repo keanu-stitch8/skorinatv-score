@@ -6,29 +6,59 @@
 @source "..";
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
-@theme {
-  --font-sans: Inter, "Segoe UI", system-ui, sans-serif;
+@theme inline {
+  --font-sans: var(--font-urbanist), Inter, "Segoe UI", system-ui, sans-serif;
   --font-display: var(--font-montserrat), "Montserrat", "Segoe UI", sans-serif;
-  --radius-sm: 0.375rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.625rem;
-  --radius-xl: 0.875rem;
-  --color-background: oklch(0.129 0.042 264.695);
-  --color-foreground: oklch(0.984 0.003 247.858);
-  --color-card: oklch(0.208 0.042 265.755);
-  --color-card-foreground: oklch(0.984 0.003 247.858);
-  --color-popover: oklch(0.208 0.042 265.755);
-  --color-popover-foreground: oklch(0.984 0.003 247.858);
-  --color-primary: oklch(0.929 0.013 255.508);
-  --color-primary-foreground: oklch(0.208 0.042 265.755);
-  --color-secondary: oklch(0.279 0.041 260.031);
-  --color-secondary-foreground: oklch(0.984 0.003 247.858);
-  --color-muted: oklch(0.279 0.041 260.031);
-  --color-muted-foreground: oklch(0.704 0.04 256.788);
-  --color-accent: oklch(0.279 0.041 260.031);
-  --color-accent-foreground: oklch(0.984 0.003 247.858);
-  --color-destructive: oklch(0.704 0.191 22.216);
-  --color-border: oklch(1 0 0 / 10%);
-  --color-input: oklch(1 0 0 / 15%);
-  --color-ring: oklch(0.551 0.027 264.364);
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--secondary);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--secondary);
+  --color-accent-foreground: var(--foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--primary);
+}
+
+/* Warm dark (default) and cream light, after the Havena dashboard. */
+:root,
+[data-theme=dark] {
+  --background: #1c1713;
+  --foreground: #f6efe7;
+  --card: rgb(52 43 35 / 0.62);
+  --popover: #2a221c;
+  --primary: #f39c1f;
+  --primary-foreground: #1c1713;
+  --secondary: rgb(255 255 255 / 0.08);
+  --muted-foreground: #b9aa99;
+  --destructive: #ff7262;
+  --border: rgb(255 255 255 / 0.1);
+  --input: rgb(255 255 255 / 0.16);
+}
+
+[data-theme=light] {
+  --background: #efe6dc;
+  --foreground: #2b2118;
+  --card: rgb(255 250 244 / 0.72);
+  --popover: #fffaf4;
+  --primary: #f39c1f;
+  --primary-foreground: #ffffff;
+  --secondary: rgb(43 33 24 / 0.06);
+  --muted-foreground: #7d6d5d;
+  --destructive: #d4402f;
+  --border: rgb(43 33 24 / 0.1);
+  --input: rgb(43 33 24 / 0.16);
 }
