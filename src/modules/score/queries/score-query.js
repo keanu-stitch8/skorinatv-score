@@ -1,0 +1,56 @@
+import 'server-only';
+
+import { after } from 'next/server';
+import { getDb } from '../../../db/client';
+import { getActiveMatch } from '../../config/queries/config-query';
+import { noMatchSnapshot, pollFixture, sportApiKey, toSnapshot } from '../services/score-service';
+import { createFileStore } from '../stores/file-store';
+import { createPostgresStore } from '../stores/postgres-store';
+
+const storesKey = Symbol.for('skorina-tv.score-stores');
+
+function storeFor(matchId) {
+  const stores = (globalThis[storesKey] ??= new Map());
+  if (!stores.has(matchId)) {
+    if (process.env.DATABASE_URL) {
+      stores.set(matchId, createPostgresStore(getDb(), matchId));
+    } else if (process.env.VERCEL) {
+      throw new Error('DATABASE_URL wajib di Vercel. Filesystem Vercel tidak menyimpan skor.');
+    } else {
+      stores.set(matchId, createFileStore(matchId));
+    }
+  }
+  return stores.get(matchId);
+}
+
+/**
+ * Score of the active match. When a SportAPI check is due, this request takes the poll lease and runs
+ * the check after the response, so vMix and browsers never wait on SportAPI.
+ */
+export async function getScore() {
+  const match = await getActiveMatch();
+  if (!match) return noMatchSnapshot();
+
+  const store = storeFor(match.id);
+  const claimed = sportApiKey() ? await store.claimPoll(match.sportapiFixtureId) : null;
+
+  if (claimed) {
+    after(async () => {
+      try {
+        await store.savePoll(await pollFixture(claimed, match));
+      } catch (error) {
+        console.error('Gagal menyimpan hasil SportAPI.', error);
+      }
+    });
+  }
+
+  return toSnapshot(claimed ?? await store.load(), match, store.storageError?.() ?? null);
+}
+
+export async function updateScore(action) {
+  const match = await getActiveMatch();
+  if (!match) return { error: 'Belum ada pertandingan aktif. Buat laga di menu Pertandingan.' };
+  const store = storeFor(match.id);
+  const result = await store.control(action, match);
+  return result.error ? result : toSnapshot(result.state, match, store.storageError?.() ?? null);
+}

@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useRef, useSyncExternalStore } from 'react';
 
-const endpoint = '/api/sportapi';
+const endpoint = '/api/score';
 const scoreboardKey = ['scoreboard'];
 const refreshInterval = 2000;
 
@@ -26,7 +26,7 @@ async function fetchScoreboard({ signal }) {
   return response.json();
 }
 
-async function updateScoreboard(action) {
+async function updateScore(action) {
   const response = await fetch(endpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -45,7 +45,7 @@ function keepLatestSnapshot(current, incoming) {
   return incoming;
 }
 
-export function useScoreboard(initial, { pauseWhenHidden = false } = {}) {
+export function useScore(initial, { pauseWhenHidden = false } = {}) {
   const isVisible = useSyncExternalStore(subscribeToVisibility, isTabVisible, isTabVisibleOnServer);
   const { data: snapshot, isError } = useQuery({
     queryKey: scoreboardKey,
@@ -64,11 +64,11 @@ export function useScoreboard(initial, { pauseWhenHidden = false } = {}) {
   return { snapshot, connectionError };
 }
 
-export function useScoreboardControl() {
+export function useScoreControl() {
   const queryClient = useQueryClient();
   const running = useRef(false);
   const { mutate, error, isPending } = useMutation({
-    mutationFn: updateScoreboard,
+    mutationFn: updateScore,
     networkMode: 'always',
     retry: false,
     onSuccess(snapshot) {

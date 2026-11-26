@@ -3,7 +3,7 @@
 import { cn } from 'cn';
 import { useEffect, useRef, useState } from 'react';
 import { match, periods } from '../lib/match';
-import { useScoreboard } from './use-scoreboard';
+import { useScore } from './use-score';
 
 function screenPeriod(score) {
   if (score.status === 'LIVE') return score.minute ? `LIVE · ${score.minute}` : 'LIVE';
@@ -14,7 +14,7 @@ function screenPeriod(score) {
 
 /** @param {{initial: import('../types/scoreboard.js').ScoreboardSnapshot}} props */
 export default function ScoreboardOutput({ initial }) {
-  const { snapshot } = useScoreboard(initial);
+  const { snapshot } = useScore(initial);
   const { score } = snapshot;
   const [goal, setGoal] = useState(null);
   const previous = useRef(null);

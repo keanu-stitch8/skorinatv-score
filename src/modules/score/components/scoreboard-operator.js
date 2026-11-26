@@ -8,7 +8,7 @@ import { SelectItem } from '@/components/shadcn/select';
 import { OperatorSelect, ScoreButton } from '@/components/shadcn-extend/operator-controls';
 import { SportApiPanel } from '@/components/shadcn-extend/sport-api-panel';
 import { manualPeriods, match, periods } from '../lib/match';
-import { useScoreboard, useScoreboardControl } from './use-scoreboard';
+import { useScore, useScoreControl } from './use-score';
 
 const controls = [
   { side: 'home', team: match.home, plus: '1', minus: '3' },
@@ -17,8 +17,8 @@ const controls = [
 
 /** @param {{initial: import('../types/scoreboard.js').ScoreboardSnapshot, logout?: boolean}} props */
 export default function ScoreboardOperator({ initial, logout = false }) {
-  const { snapshot, connectionError } = useScoreboard(initial, { pauseWhenHidden: true });
-  const { send, busy, actionError } = useScoreboardControl();
+  const { snapshot, connectionError } = useScore(initial, { pauseWhenHidden: true });
+  const { send, busy, actionError } = useScoreControl();
   const { score, live, mode, canAuto, storageError } = snapshot;
   const canSelectPeriod = manualPeriods.includes(score.status);
   const controlError = actionError || storageError;

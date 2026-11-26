@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { statRows } from '../lib/stats';
 import { artwork as canvas, group, inset, panel, panelPaddingY, scoreBoxes } from '../lib/stats-layout';
-import { useScoreboard } from '../../score/components/use-scoreboard';
+import { useScore } from '../../score/components/use-score';
 
 /**
  * Overlay on the artwork (public/stats/background.png, 1670×941). The artwork has empty score boxes
@@ -143,7 +143,7 @@ function ScoreDigit({ value, centre }) {
 
 /** @param {{initial: import('../types/scoreboard.js').ScoreboardSnapshot, initialStats: {stats: {home: object, away: object}}}} props */
 export default function StatsGraphic({ initial, initialStats }) {
-  const { snapshot } = useScoreboard(initial);
+  const { snapshot } = useScore(initial);
   const stats = useStats(initialStats);
   const scale = useCanvasScale();
   const left = stats[sides.left.key];

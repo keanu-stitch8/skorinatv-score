@@ -1,5 +1,5 @@
 import { toVmixStatsRow } from '../../../modules/stats/mappers/vmix-stats';
-import { getScoreboard } from '../../../modules/score/queries/scoreboard-query';
+import { getScore } from '../../../modules/score/queries/score-query';
 import { getStats } from '../../../modules/stats/queries/stats-query';
 
 export const runtime = 'nodejs';
@@ -12,7 +12,7 @@ function respond(data) {
 /** `?format=vmix` returns one row whose columns match the GT title's PSD layer names. */
 export async function GET(request) {
   if (new URL(request.url).searchParams.get('format') === 'vmix') {
-    const [scoreboard, { stats }] = await Promise.all([getScoreboard(), getStats()]);
+    const [scoreboard, { stats }] = await Promise.all([getScore(), getStats()]);
     return respond([toVmixStatsRow(scoreboard.score, stats)]);
   }
   return respond(await getStats());
