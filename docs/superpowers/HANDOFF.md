@@ -2,7 +2,7 @@
 
 Dokumen ini untuk melanjutkan pekerjaan di chat baru. **Perbarui setiap kali satu task selesai**: status di tabel, commit, catatan, dan "Langkah berikutnya".
 
-Terakhir diperbarui: 26 November 2026, setelah plan selesai ditulis (belum ada task implementasi).
+Terakhir diperbarui: setelah Task 1 (`7c621f3`).
 
 ## Cara melanjutkan di chat baru
 
@@ -35,7 +35,7 @@ Kasus pertama: Timnas Putri Indonesia vs Bhutan di Kudus, **29 November dan 2 De
 
 | # | Task | Status | Commit | Catatan |
 | --- | --- | --- | --- | --- |
-| 1 | Pecah `scoreboard` → `score` + `stats` | ⬜ | | |
+| 1 | Pecah `scoreboard` → `score` + `stats` | ✅ | `7c621f3` | Modul dipindah, 20 test lulus, build OK. |
 | 2 | `config/lib/match.js` | ⬜ | | |
 | 3 | `config/lib/artwork.js` | ⬜ | | |
 | 4 | Schema + migrasi 0002/0003, store skor per match ID | ⬜ | | |
@@ -57,13 +57,12 @@ Legenda: ⬜ belum · 🔄 sedang dikerjakan · ✅ selesai · ⚠️ selesai de
 
 ## Langkah berikutnya
 
-Mulai **Task 1**. Sebelumnya user belum memilih cara eksekusi: subagent per task, atau langsung di chat. Tanyakan kalau belum jelas.
+Mulai **Task 2** (`config/lib/match.js`). Eksekusi langsung di chat, tanpa subagent (permintaan user). Update handoff ini setelah tiap task; perubahan handoff ikut di commit task berikutnya.
 
 ## Kondisi repo
 
 - Branch: `feat/configurable-matches` (dari `main` @ `357a593`).
 - Commit di branch: `4c9cce8` (spec), commit "Add implementation plan and handoff…" (plan, revisi spec, handoff).
-- Belum ada perubahan kode.
 
 ## Hal yang perlu diingat
 
@@ -80,3 +79,4 @@ Mulai **Task 1**. Sebelumnya user belum memilih cara eksekusi: subagent per task
 ## Log
 
 - **26 Nov 2026**: brainstorming selesai, spec dan plan ditulis. Kedua laga Indonesia vs Bhutan tidak ada di ESPN (`fifa.friendly.w`, `soccer/all`) maupun SportAPI (28 Nov–3 Des).
+- **Task 1** ✅ `7c621f3`: Modul dipindah, 20 test lulus, build OK.
