@@ -1,20 +1,23 @@
 'use client';
 
-import { cn } from 'cn';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
+import { useScore } from '../../score/components/use-score';
 import { statRows } from '../lib/stats';
 import { artwork as canvas, group, inset, panel, panelPaddingY, scoreBoxes } from '../lib/stats-layout';
-import { useScore } from '../../score/components/use-score';
+import { GenericBackground } from './generic-background';
 
 /**
- * Overlay on the artwork (public/stats/background.png, 1670×941). The artwork has empty score boxes
- * and an empty statistics panel; only those are drawn here. Persib (home, blue) is on the left.
+ * Overlay on the active match's artwork (1670×941 geometry). The artwork has empty score boxes and an
+ * empty statistics panel; only those are drawn here. Home is on the left, in the home team's colour.
  */
-const sides = {
-  left: { key: 'home', color: '#1a5ff0', bar: 'linear-gradient(90deg,#1a5ff0,#3a86ff)', glow: '#2a7bff' },
-  right: { key: 'away', color: '#d8182c', bar: 'linear-gradient(90deg,#ff3a4b,#d0142a)', glow: '#ff2b3d' },
-};
+function sidesFor(match) {
+  const side = (key, color, align) => ({ key, color, align, bar: `linear-gradient(90deg, ${color}, ${color})` });
+  return {
+    left: side('home', match?.homeColor ?? '#2F6BFF', 'left'),
+    right: side('away', match?.awayColor ?? '#E5364D', 'right'),
+  };
+}
 
 /** Longest bar from the centre line, half of the track minus the centre gap. */
 const barSpan = (panel.width - inset * 2) / 2 - 3;
@@ -41,7 +44,7 @@ async function fetchStats({ signal }) {
   return response.json();
 }
 
-/** ESPN statistics, refreshed every 15 seconds. The server caches ESPN for 30 seconds. */
+/** ESPN statistics, refreshed every 15 seconds. The server caches ESPN for 20 seconds. */
 function useStats(initial) {
   const { data } = useQuery({
     queryKey: ['stats'],
@@ -65,8 +68,8 @@ function display(row, stats) {
 function Value({ text, lead, side }) {
   return (
     <span
-      className={cn('inline-flex h-[24px] items-center rounded-[5px] px-[7px] tabular-nums', side === sides.right && 'ml-auto')}
-      style={lead ? { background: side.color, boxShadow: `0 0 10px ${side.glow}88` } : undefined}
+      className={`inline-flex h-[24px] items-center rounded-[5px] px-[7px] tabular-nums ${side.align === 'right' ? 'ml-auto' : ''}`}
+      style={lead ? { background: side.color, boxShadow: `0 0 10px ${side.color}88` } : undefined}
     >
       {text}
     </span>
@@ -77,7 +80,7 @@ function CardIcon({ color }) {
   return <span className="inline-block rounded-[3px] shadow-[0_0_8px_rgba(0,0,0,.6)]" style={{ width: group.cardIcon.width, height: group.cardIcon.height, background: color }} aria-hidden="true" />;
 }
 
-function Possession({ row, left, right }) {
+function Possession({ row, left, right, sides }) {
   const [l] = share(left, right);
   return (
     <div style={{ paddingInline: inset }}>
@@ -96,7 +99,7 @@ function Possession({ row, left, right }) {
   );
 }
 
-function StatRow({ row, left, right }) {
+function StatRow({ row, left, right, sides }) {
   const l = left[row.key];
   const r = right[row.key];
   const [ls, rs] = share(l, r);
@@ -113,8 +116,8 @@ function StatRow({ row, left, right }) {
       </div>
       {!row.icon && (
         <div className="relative rounded-full bg-white/10" style={{ marginTop: group.barGap, height: group.barHeight }}>
-          {ls > 0 && <span className={bar} style={{ right: 'calc(50% + 3px)', width: ls * barSpan, background: sides.left.bar, boxShadow: `0 0 6px ${sides.left.glow}99` }} />}
-          {rs > 0 && <span className={bar} style={{ left: 'calc(50% + 3px)', width: rs * barSpan, background: sides.right.bar, boxShadow: `0 0 6px ${sides.right.glow}99` }} />}
+          {ls > 0 && <span className={bar} style={{ right: 'calc(50% + 3px)', width: ls * barSpan, background: sides.left.bar, boxShadow: `0 0 6px ${sides.left.color}99` }} />}
+          {rs > 0 && <span className={bar} style={{ left: 'calc(50% + 3px)', width: rs * barSpan, background: sides.right.bar, boxShadow: `0 0 6px ${sides.right.color}99` }} />}
         </div>
       )}
     </div>
@@ -141,33 +144,38 @@ function ScoreDigit({ value, centre }) {
   );
 }
 
-/** @param {{initial: import('../types/scoreboard.js').ScoreboardSnapshot, initialStats: {stats: {home: object, away: object}}}} props */
+/** @param {{initial: import('../../score/types/scoreboard.js').ScoreboardSnapshot, initialStats: {stats: {home: object, away: object}}}} props */
 export default function StatsGraphic({ initial, initialStats }) {
   const { snapshot } = useScore(initial);
   const stats = useStats(initialStats);
   const scale = useCanvasScale();
+  const { match } = snapshot;
+  const sides = sidesFor(match);
   const left = stats[sides.left.key];
   const right = stats[sides.right.key];
 
   return (
     <div className="fixed inset-0 flex items-center justify-center overflow-hidden bg-black">
-      <main
-        className="relative shrink-0 overflow-hidden text-white"
-        style={{ width: canvas.width, height: canvas.height, transform: `scale(${scale})` }}
-        aria-label="Statistik Persib vs FC Seoul"
-      >
-        <img src="/stats/background.png" alt="" className="absolute inset-0 h-full w-full" />
+      {match && (
+        <main
+          className="relative shrink-0 overflow-hidden text-white"
+          style={{ width: canvas.width, height: canvas.height, transform: `scale(${scale})` }}
+          aria-label={`Statistik ${match.homeName} vs ${match.awayName}`}
+        >
+          {match.artworkUrl
+            ? <img src={match.artworkUrl} alt="" className="absolute inset-0 h-full w-full" />
+            : <GenericBackground match={match} />}
 
-        <ScoreDigit value={snapshot.score[sides.left.key]} centre={scoreBoxes.left} />
-        <ScoreDigit value={snapshot.score[sides.right.key]} centre={scoreBoxes.right} />
+          <ScoreDigit value={snapshot.score[sides.left.key]} centre={scoreBoxes.left} />
+          <ScoreDigit value={snapshot.score[sides.right.key]} centre={scoreBoxes.right} />
 
-        <section className="absolute flex flex-col justify-evenly font-medium" style={{ ...panel, paddingBlock: panelPaddingY }}>
-          {statRows.map((row) => (row.kind === 'split'
-            ? <Possession key={row.key} row={row} left={left[row.key]} right={right[row.key]} />
-            : <StatRow key={row.key} row={row} left={left} right={right} />))}
-        </section>
-
-      </main>
+          <section className="absolute flex flex-col justify-evenly font-medium" style={{ ...panel, paddingBlock: panelPaddingY }}>
+            {statRows.map((row) => (row.kind === 'split'
+              ? <Possession key={row.key} row={row} left={left[row.key]} right={right[row.key]} sides={sides} />
+              : <StatRow key={row.key} row={row} left={left} right={right} sides={sides} />))}
+          </section>
+        </main>
+      )}
     </div>
   );
 }

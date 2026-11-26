@@ -1,6 +1,6 @@
 import { publicMatch } from '../../config/lib/match.js';
 import { fetchFixture } from '../api/sportapi.js';
-import { manualPeriods } from '../lib/match.js';
+import { manualPeriods } from '../lib/periods.js';
 import { mapFixture } from '../mappers/fixture.js';
 
 const terminalPeriods = ['FT', 'AET', 'PENS', 'Cancelled'];

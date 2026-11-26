@@ -1,4 +1,4 @@
-import { periods } from '../lib/match.js';
+import { periods } from '../lib/periods.js';
 
 function validScore(value) {
   return Number.isSafeInteger(value) && value >= 0 ? value : null;

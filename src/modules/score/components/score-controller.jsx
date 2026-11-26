@@ -9,7 +9,7 @@ import { Button } from '@/components/shadcn/button';
 import { Switch } from '@/components/shadcn/switch';
 import { ScoreButton } from '@/components/shadcn-extend/operator-controls';
 import { CardHeading, GlassCard } from '@/components/shell/glass-card';
-import { manualPeriods, periods } from '../lib/match';
+import { manualPeriods, periods } from '../lib/periods';
 import { useScore, useScoreControl } from './use-score';
 
 const sides = [

@@ -2,7 +2,7 @@
 
 Dokumen ini untuk melanjutkan pekerjaan di chat baru. **Perbarui setiap kali satu task selesai**: status di tabel, commit, catatan, dan "Langkah berikutnya".
 
-Terakhir diperbarui: setelah Task 13 (`a5356fd`).
+Terakhir diperbarui: setelah Task 14 (`b198541`).
 
 ## Cara melanjutkan di chat baru
 
@@ -48,7 +48,7 @@ Kasus pertama: Timnas Putri Indonesia vs Bhutan di Kudus, **29 November dan 2 De
 | 11 | API config | ✅ | `061e961` | Build OK. Smoke test: buat laga, validasi 422, aktifkan, artwork PNG 200 / file palsu 400, hapus laga aktif 409, origin asing 401, vMix stats Home/Away, cari ESPN, duplikat. |
 | 12 | Tema Havena, primitives, shell operator | ✅ | `74da67f` | Build OK. Shell belum dipakai halaman mana pun sampai Task 13. |
 | 13 | Controller skor di `/` | ✅ | `a5356fd` | Build OK, dicek di browser: tema gelap/terang, shortcut 1–4. Tambahan di luar plan: kontras angka shortcut di tombol +1. |
-| 14 | Halaman `/config` | ⬜ | | |
+| 14 | Halaman `/config` | ⚠️ | `b198541` | Dicek di browser: buat laga, validasi, upload artwork + garis bantu, cari ESPN + filter + chip, pindah laga via pil. Menyimpang dari plan: Urbanist dan skrip tema dipindah ke root layout (next/script beforeInteractive, melewati /scoreboard dan /stats); (operator)/layout.js dihapus. Error hydration 'cz-shortcut-listen' berasal dari ekstensi ColorZilla, bukan dari kode. |
 | 15 | Output mengikuti laga aktif | ⬜ | | |
 | 16 | PSD GT generik | ⬜ | | |
 | 17 | Docs, env, verifikasi akhir | ⬜ | | |
@@ -57,7 +57,7 @@ Legenda: ⬜ belum · 🔄 sedang dikerjakan · ✅ selesai · ⚠️ selesai de
 
 ## Langkah berikutnya
 
-Mulai **Task 14** (halaman `/config`). Eksekusi langsung di chat, tanpa subagent (permintaan user). Update handoff ini setelah tiap task; perubahan handoff ikut di commit task berikutnya.
+Mulai **Task 15** (output mengikuti laga aktif). Data lokal `.scoreboard/` saat ini: laga aktif = Indonesia Putri vs Bhutan Putri (tes); kembalikan Persib aktif setelah verifikasi. Eksekusi langsung di chat, tanpa subagent. Update handoff ini setelah tiap task; perubahan handoff ikut di commit task berikutnya.
 
 ## Kondisi repo
 
@@ -92,3 +92,4 @@ Mulai **Task 14** (halaman `/config`). Eksekusi langsung di chat, tanpa subagent
 - **Task 11** ✅ `061e961`: Build OK. Smoke test: buat laga, validasi 422, aktifkan, artwork PNG 200 / file palsu 400, hapus laga aktif 409, origin asing 401, vMix stats Home/Away, cari ESPN, duplikat.
 - **Task 12** ✅ `74da67f`: Build OK. Shell belum dipakai halaman mana pun sampai Task 13.
 - **Task 13** ✅ `a5356fd`: Build OK, dicek di browser: tema gelap/terang, shortcut 1–4. Tambahan di luar plan: kontras angka shortcut di tombol +1.
+- **Task 14** ⚠️ `b198541`: Dicek di browser: buat laga, validasi, upload artwork + garis bantu, cari ESPN + filter + chip, pindah laga via pil. Menyimpang dari plan: Urbanist dan skrip tema dipindah ke root layout (next/script beforeInteractive, melewati /scoreboard dan /stats); (operator)/layout.js dihapus. Error hydration 'cz-shortcut-listen' berasal dari ekstensi ColorZilla, bukan dari kode.
