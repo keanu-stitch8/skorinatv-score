@@ -2,7 +2,7 @@
 
 Dokumen ini untuk melanjutkan pekerjaan di chat baru. **Perbarui setiap kali satu task selesai**: status di tabel, commit, catatan, dan "Langkah berikutnya".
 
-Terakhir diperbarui: setelah Task 8 (`cde365f`).
+Terakhir diperbarui: setelah Task 9 (`d7f0a64`).
 
 ## Cara melanjutkan di chat baru
 
@@ -43,7 +43,7 @@ Kasus pertama: Timnas Putri Indonesia vs Bhutan di Kudus, **29 November dan 2 De
 | 6 | Config service + query | ✅ | `de6eaa0` | 46 test lulus total. |
 | 7 | Score service per laga | ✅ | `2be15b7` | 52 test lulus. Query skor sementara masih memakai seedMatch sampai Task 8. |
 | 8 | Score query laga aktif, `/api/score`, route guard | ✅ | `cde365f` | 52 test, build OK. Smoke test lokal: /api/score membawa match Persib; file skor lama dipindah ke <seed id>.json. |
-| 9 | Statistik laga aktif, kolom vMix generik | ⬜ | | |
+| 9 | Statistik laga aktif, kolom vMix generik | ✅ | `d7f0a64` | 52 test lulus. ESPN lewat soccer/all, kolom vMix Home/Away. |
 | 10 | Pencarian SportAPI/ESPN | ⬜ | | |
 | 11 | API config | ⬜ | | |
 | 12 | Tema Havena, primitives, shell operator | ⬜ | | |
@@ -57,7 +57,7 @@ Legenda: ⬜ belum · 🔄 sedang dikerjakan · ✅ selesai · ⚠️ selesai de
 
 ## Langkah berikutnya
 
-Mulai **Task 9** (statistik laga aktif). Eksekusi langsung di chat, tanpa subagent (permintaan user). Update handoff ini setelah tiap task; perubahan handoff ikut di commit task berikutnya.
+Mulai **Task 10** (pencarian SportAPI/ESPN). Eksekusi langsung di chat, tanpa subagent (permintaan user). Update handoff ini setelah tiap task; perubahan handoff ikut di commit task berikutnya.
 
 ## Kondisi repo
 
@@ -87,3 +87,4 @@ Mulai **Task 9** (statistik laga aktif). Eksekusi langsung di chat, tanpa subage
 - **Task 6** ✅ `de6eaa0`: 46 test lulus total.
 - **Task 7** ✅ `2be15b7`: 52 test lulus. Query skor sementara masih memakai seedMatch sampai Task 8.
 - **Task 8** ✅ `cde365f`: 52 test, build OK. Smoke test lokal: /api/score membawa match Persib; file skor lama dipindah ke <seed id>.json.
+- **Task 9** ✅ `d7f0a64`: 52 test lulus. ESPN lewat soccer/all, kolom vMix Home/Away.
