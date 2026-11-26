@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { mapEspnStats } from '../src/modules/scoreboard/mappers/espn-stats.js';
+import { mapEspnStats } from '../src/modules/stats/mappers/espn-stats.js';
 
 const leg1 = JSON.parse(readFileSync(new URL('./fixtures/espn-summary-2026-09-16.json', import.meta.url)));
 
@@ -65,7 +65,7 @@ test('possession 0 vs 0 at kickoff stays neutral', () => {
 });
 
 test('vMix row uses the PSD layer names and graphic formatting', async () => {
-  const { toVmixStatsRow } = await import('../src/modules/scoreboard/mappers/vmix-stats.js');
+  const { toVmixStatsRow } = await import('../src/modules/stats/mappers/vmix-stats.js');
   const row = toVmixStatsRow({ home: 1, away: 0 }, mapEspnStats(swapped));
   assert.equal(row.Skor_Persib, '1');
   assert.equal(row.Skor_Seoul, '0');

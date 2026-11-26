@@ -1,6 +1,6 @@
-import { toVmixStatsRow } from '../../../modules/scoreboard/mappers/vmix-stats';
-import { getScoreboard } from '../../../modules/scoreboard/queries/scoreboard-query';
-import { getStats } from '../../../modules/scoreboard/queries/stats-query';
+import { toVmixStatsRow } from '../../../modules/stats/mappers/vmix-stats';
+import { getScoreboard } from '../../../modules/score/queries/scoreboard-query';
+import { getStats } from '../../../modules/stats/queries/stats-query';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

@@ -3,7 +3,7 @@
 //   npm run gt:psd [-- <output.psd>] [--point-text] [--folders] [--no-artwork]
 //
 // One raster artwork layer, bar tracks and card icons, plus real text layers named after the
-// columns of /api/stats?format=vmix. Geometry comes from src/modules/scoreboard/lib/stats-layout.js,
+// columns of /api/stats?format=vmix. Geometry comes from src/modules/stats/lib/stats-layout.js,
 // the same module the /stats page uses. Text previews are drawn by render.py (Pillow); set PYTHON
 // to a Python with Pillow and numpy if the default python3 lacks them.
 import { execFileSync } from 'node:child_process';
@@ -12,9 +12,9 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writePsdBuffer } from 'ag-psd';
-import { statRows } from '../../src/modules/scoreboard/lib/stats.js';
-import { artwork, group, inset, panel, scoreBoxes, groupPositions } from '../../src/modules/scoreboard/lib/stats-layout.js';
-import { gtFields } from '../../src/modules/scoreboard/mappers/vmix-stats.js';
+import { statRows } from '../../src/modules/stats/lib/stats.js';
+import { artwork, group, inset, panel, scoreBoxes, groupPositions } from '../../src/modules/stats/lib/stats-layout.js';
+import { gtFields } from '../../src/modules/stats/mappers/vmix-stats.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const args = process.argv.slice(2);

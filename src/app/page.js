@@ -1,7 +1,7 @@
 import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { isOperator, operatorPassword, sessionCookie } from '../modules/auth/operator-auth';
-import Scoreboard from '../modules/scoreboard';
+import Scoreboard from '../modules/score';
 
 export default async function Page() {
   const host = (await headers()).get('host');

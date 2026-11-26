@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { statRows } from '../lib/stats';
 import { artwork as canvas, group, inset, panel, panelPaddingY, scoreBoxes } from '../lib/stats-layout';
-import { useScoreboard } from './use-scoreboard';
+import { useScoreboard } from '../../score/components/use-scoreboard';
 
 /**
  * Overlay on the artwork (public/stats/background.png, 1670×941). The artwork has empty score boxes

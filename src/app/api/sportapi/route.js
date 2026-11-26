@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers';
 import { canRead, isOperator, sameOrigin, sessionCookie } from '../../../modules/auth/operator-auth';
-import { getScoreboard, updateScoreboard } from '../../../modules/scoreboard/queries/scoreboard-query';
+import { getScoreboard, updateScoreboard } from '../../../modules/score/queries/scoreboard-query';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';

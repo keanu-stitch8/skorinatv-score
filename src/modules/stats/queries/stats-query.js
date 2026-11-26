@@ -2,7 +2,7 @@ import 'server-only';
 
 import { fetchEspnSummary } from '../api/espn';
 import { emptyStats } from '../lib/stats';
-import { match } from '../lib/match';
+import { match } from '../../score/lib/match';
 import { mapEspnStats } from '../mappers/espn-stats';
 
 const cacheKey = Symbol.for('skorina-tv.stats');

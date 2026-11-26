@@ -1,4 +1,4 @@
-import Scoreboard from '../../modules/scoreboard';
+import Scoreboard from '../../modules/score';
 
 export const metadata = { title: 'Scoreboard | Skorina TV' };
 

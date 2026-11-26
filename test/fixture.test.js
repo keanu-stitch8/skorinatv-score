@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { isTarget, mapFixture } from '../src/modules/scoreboard/mappers/fixture.js';
+import { isTarget, mapFixture } from '../src/modules/score/mappers/fixture.js';
 
 const fixture = {
   id: 12345,

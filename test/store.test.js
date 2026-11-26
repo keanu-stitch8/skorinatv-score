@@ -7,9 +7,9 @@ import { PGlite } from '@electric-sql/pglite';
 import { drizzle } from 'drizzle-orm/pglite';
 import { migrate } from 'drizzle-orm/pglite/migrator';
 import * as schema from '../src/db/schema.js';
-import { pollFixture, toSnapshot } from '../src/modules/scoreboard/services/scoreboard-service.js';
-import { createFileStore } from '../src/modules/scoreboard/stores/file-store.js';
-import { createPostgresStore } from '../src/modules/scoreboard/stores/postgres-store.js';
+import { pollFixture, toSnapshot } from '../src/modules/score/services/scoreboard-service.js';
+import { createFileStore } from '../src/modules/score/stores/file-store.js';
+import { createPostgresStore } from '../src/modules/score/stores/postgres-store.js';
 
 const date = '2026-11-25';
 const fixture = {
