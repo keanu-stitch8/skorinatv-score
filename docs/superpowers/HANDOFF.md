@@ -2,7 +2,7 @@
 
 Dokumen ini untuk melanjutkan pekerjaan di chat baru. **Perbarui setiap kali satu task selesai**: status di tabel, commit, catatan, dan "Langkah berikutnya".
 
-Terakhir diperbarui: setelah Task 16 (`a1c4a48`).
+Terakhir diperbarui: setelah Task 17 (`d08f5b1`).
 
 ## Cara melanjutkan di chat baru
 
@@ -51,18 +51,18 @@ Kasus pertama: Timnas Putri Indonesia vs Bhutan di Kudus, **29 November dan 2 De
 | 14 | Halaman `/config` | ⚠️ | `b198541` | Dicek di browser: buat laga, validasi, upload artwork + garis bantu, cari ESPN + filter + chip, pindah laga via pil. Menyimpang dari plan: Urbanist dan skrip tema dipindah ke root layout (next/script beforeInteractive, melewati /scoreboard dan /stats); (operator)/layout.js dihapus. Error hydration 'cz-shortcut-listen' berasal dari ekstensi ColorZilla, bukan dari kode. |
 | 15 | Output mengikuti laga aktif | ✅ | `f7537e4` | 56 test. Dicek di browser: /scoreboard dan /stats ikut laga aktif (nama, warna, latar generik), banner 'Gol Indonesia Putri', pindah laga tanpa banner palsu. Data tes lokal dibersihkan, Persib aktif lagi. |
 | 16 | PSD GT generik | ✅ | `a1c4a48` | dist/Skorina-Statistik.psd: 22 layer Skor_/Home_/Away_. Python dengan Pillow: venv di scratchpad sesi lama (PYTHON=.../venv/bin/python). |
-| 17 | Docs, env, verifikasi akhir | ⬜ | | |
+| 17 | Docs, env, verifikasi akhir | ✅ | `d08f5b1` | 56 test lulus, build OK, tidak ada sisa referensi Persib/Seoul selain seed. README dan docs/data-flow.md diperbarui. |
 
 Legenda: ⬜ belum · 🔄 sedang dikerjakan · ✅ selesai · ⚠️ selesai dengan catatan
 
 ## Langkah berikutnya
 
-Mulai **Task 17** (README, .env.example, verifikasi akhir). Eksekusi langsung di chat, tanpa subagent. Update handoff ini setelah tiap task; perubahan handoff ikut di commit task berikutnya.
+Semua task selesai. **Jangan deploy dan jangan push dulu** (permintaan user 26 Nov): push bisa memicu build preview Vercel yang menjalankan migrasi 0002/0003 (`vercel-build`), dan kalau env preview memakai DATABASE_URL produksi, Neon produksi ikut termigrasi. Saat user siap: push branch, buka PR ke main, deploy, lalu hapus env SPORTAPI_FIXTURE_ID dan ESPN_EVENT_ID di Vercel. Sebelum 29 Nov: buat laga Indonesia Putri vs Bhutan Putri (29 Nov 19.00 dan 2 Des, cek jam kickoff), upload artwork, cek ulang SportAPI/ESPN H-1, buat ulang PSD GT (`npm run gt:psd`) dan import ulang di vMix.
 
 ## Kondisi repo
 
-- Branch: `feat/configurable-matches` (dari `main` @ `357a593`).
-- Commit di branch: `4c9cce8` (spec), commit "Add implementation plan and handoff…" (plan, revisi spec, handoff).
+- Branch: `feat/configurable-matches` (dari `main` @ `357a593`), belum di-push.
+- Semua 17 task sudah di-commit di branch ini. Lihat `git log --oneline main..`.
 
 ## Hal yang perlu diingat
 
@@ -95,3 +95,4 @@ Mulai **Task 17** (README, .env.example, verifikasi akhir). Eksekusi langsung di
 - **Task 14** ⚠️ `b198541`: Dicek di browser: buat laga, validasi, upload artwork + garis bantu, cari ESPN + filter + chip, pindah laga via pil. Menyimpang dari plan: Urbanist dan skrip tema dipindah ke root layout (next/script beforeInteractive, melewati /scoreboard dan /stats); (operator)/layout.js dihapus. Error hydration 'cz-shortcut-listen' berasal dari ekstensi ColorZilla, bukan dari kode.
 - **Task 15** ✅ `f7537e4`: 56 test. Dicek di browser: /scoreboard dan /stats ikut laga aktif (nama, warna, latar generik), banner 'Gol Indonesia Putri', pindah laga tanpa banner palsu. Data tes lokal dibersihkan, Persib aktif lagi.
 - **Task 16** ✅ `a1c4a48`: dist/Skorina-Statistik.psd: 22 layer Skor_/Home_/Away_. Python dengan Pillow: venv di scratchpad sesi lama (PYTHON=.../venv/bin/python).
+- **Task 17** ✅ `d08f5b1`: 56 test lulus, build OK, tidak ada sisa referensi Persib/Seoul selain seed. README dan docs/data-flow.md diperbarui.
