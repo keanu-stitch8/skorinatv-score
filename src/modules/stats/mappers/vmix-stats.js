@@ -24,16 +24,18 @@ function format(key, side) {
 
 /**
  * One JSON row for the vMix GT title. Column names equal the PSD layer names
- * (Skor_Persib, Persib_Tembakan, Seoul_Umpan, ...). Persib is home, FC Seoul away.
+ * (Nama_Home, Skor_Home, Home_Tembakan, Away_Umpan, ...), so one title works for every match.
  */
-export function toVmixStatsRow(score, stats) {
+export function toVmixStatsRow(score, stats, match) {
   const row = {
-    Skor_Persib: String(score.home ?? dash),
-    Skor_Seoul: String(score.away ?? dash),
+    Nama_Home: match?.homeName ?? dash,
+    Nama_Away: match?.awayName ?? dash,
+    Skor_Home: String(score.home ?? dash),
+    Skor_Away: String(score.away ?? dash),
   };
   for (const [key, field] of Object.entries(gtFields)) {
-    row[`Persib_${field}`] = format(key, stats.home);
-    row[`Seoul_${field}`] = format(key, stats.away);
+    row[`Home_${field}`] = format(key, stats.home);
+    row[`Away_${field}`] = format(key, stats.away);
   }
   return row;
 }

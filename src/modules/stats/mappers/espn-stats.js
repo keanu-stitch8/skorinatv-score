@@ -8,7 +8,7 @@ function number(value) {
 
 /**
  * Maps an ESPN soccer summary to `{home, away}` statistics.
- * Sides follow ESPN's homeAway, and the home team must be Persib so a wrong event ID never shows.
+ * Sides follow ESPN's homeAway. The operator checks the event by the team names in espnTeams().
  * Before kickoff every value is null ("–"). After kickoff missing counts are 0; possession stays null until sent.
  * @returns {{home: object, away: object} | null}
  */
@@ -18,9 +18,7 @@ export function mapEspnStats(summary) {
 
   const home = teams.find((team) => team?.homeAway === 'home');
   const away = teams.find((team) => team?.homeAway === 'away');
-  if (!/\bpersib\b/i.test(home?.team?.displayName ?? '') || !/\bseoul\b/i.test(away?.team?.displayName ?? '')) {
-    return null;
-  }
+  if (!home || !away) return null;
 
   const stats = emptyStats();
   for (const [side, team] of [['home', home], ['away', away]]) {
@@ -52,4 +50,14 @@ export function mapEspnStats(summary) {
   }
 
   return stats;
+}
+
+/** Team names as ESPN lists them, shown in /config so the operator can check the event. */
+export function espnTeams(summary) {
+  const teams = summary?.boxscore?.teams;
+  if (!Array.isArray(teams)) return null;
+  const name = (side) => teams.find((team) => team?.homeAway === side)?.team?.displayName ?? null;
+  const home = name('home');
+  const away = name('away');
+  return home && away ? { home, away } : null;
 }

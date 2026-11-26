@@ -1,42 +1,52 @@
 import 'server-only';
 
+import { getActiveMatch } from '../../config/queries/config-query';
 import { fetchEspnSummary } from '../api/espn';
 import { emptyStats } from '../lib/stats';
-import { match } from '../../score/lib/match';
-import { mapEspnStats } from '../mappers/espn-stats';
+import { espnTeams, mapEspnStats } from '../mappers/espn-stats';
 
 const cacheKey = Symbol.for('skorina-tv.stats');
 const cacheMs = 20_000;
 
-/**
- * ESPN statistics, cached for 20 seconds per server instance. Concurrent requests share one fetch.
- * @returns {Promise<{stats: {home: object, away: object}, available: boolean, error: string | null}>}
- */
-export function getStats() {
-  const cached = globalThis[cacheKey];
-  if (cached && Date.now() - cached.at < cacheMs) return cached.result;
-
-  const result = loadStats();
-  globalThis[cacheKey] = { at: Date.now(), result };
-  // A failed load is retried on the next request instead of being kept for 20 seconds.
-  result.then((value) => {
-    if (value.error && globalThis[cacheKey]?.result === result) delete globalThis[cacheKey];
-  });
-  return result;
+function result(fields = {}) {
+  return { stats: emptyStats(), available: false, connected: false, teams: null, error: null, ...fields };
 }
 
-async function loadStats() {
-  const eventId = process.env.ESPN_EVENT_ID?.trim() || match.espn.eventId;
-  try {
-    const response = await fetchEspnSummary(match.espn.league, eventId);
-    if (!response.ok) return { stats: emptyStats(), available: false, error: `ESPN mengembalikan HTTP ${response.status}.` };
+/**
+ * ESPN statistics of the active match, cached for 20 seconds per event and server instance.
+ * Concurrent requests share one fetch. Without an ESPN event the graphic shows "–".
+ * @returns {Promise<{stats: {home: object, away: object}, available: boolean, connected: boolean,
+ *   teams: {home: string, away: string} | null, error: string | null}>}
+ */
+export async function getStats() {
+  const eventId = (await getActiveMatch())?.espnEventId;
+  if (!eventId) return result();
 
-    const stats = mapEspnStats(await response.json());
-    if (!stats) return { stats: emptyStats(), available: false, error: 'Data ESPN tidak cocok dengan Persib vs FC Seoul.' };
+  const cache = (globalThis[cacheKey] ??= new Map());
+  const cached = cache.get(eventId);
+  if (cached && Date.now() - cached.at < cacheMs) return cached.result;
+
+  const loading = loadStats(eventId);
+  cache.set(eventId, { at: Date.now(), result: loading });
+  // A failed load is retried on the next request instead of being kept for 20 seconds.
+  loading.then((value) => {
+    if (value.error && cache.get(eventId)?.result === loading) cache.delete(eventId);
+  });
+  return loading;
+}
+
+async function loadStats(eventId) {
+  try {
+    const response = await fetchEspnSummary(eventId);
+    if (!response.ok) return result({ connected: true, error: `ESPN mengembalikan HTTP ${response.status}.` });
+
+    const summary = await response.json();
+    const stats = mapEspnStats(summary);
+    if (!stats) return result({ connected: true, error: 'Respons ESPN tidak berisi statistik laga ini.' });
 
     const available = Object.values(stats.home).some((value) => value != null);
-    return { stats, available, error: null };
+    return { stats, available, connected: true, teams: espnTeams(summary), error: null };
   } catch {
-    return { stats: emptyStats(), available: false, error: 'ESPN belum bisa dihubungi.' };
+    return result({ connected: true, error: 'ESPN belum bisa dihubungi.' });
   }
 }

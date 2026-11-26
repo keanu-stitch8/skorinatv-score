@@ -1,19 +1,19 @@
-import { toVmixStatsRow } from '../../../modules/stats/mappers/vmix-stats';
+import { json, requireReader } from '../../../modules/auth/route-guard';
 import { getScore } from '../../../modules/score/queries/score-query';
+import { toVmixStatsRow } from '../../../modules/stats/mappers/vmix-stats';
 import { getStats } from '../../../modules/stats/queries/stats-query';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-function respond(data) {
-  return Response.json(data, { headers: { 'Cache-Control': 'no-store' } });
-}
-
 /** `?format=vmix` returns one row whose columns match the GT title's PSD layer names. */
 export async function GET(request) {
+  const denied = requireReader(request);
+  if (denied) return denied;
+
   if (new URL(request.url).searchParams.get('format') === 'vmix') {
-    const [scoreboard, { stats }] = await Promise.all([getScore(), getStats()]);
-    return respond([toVmixStatsRow(scoreboard.score, stats)]);
+    const [snapshot, { stats }] = await Promise.all([getScore(), getStats()]);
+    return json([toVmixStatsRow(snapshot.score, stats, snapshot.match)]);
   }
-  return respond(await getStats());
+  return json(await getStats());
 }

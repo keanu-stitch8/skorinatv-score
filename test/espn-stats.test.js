@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { mapEspnStats } from '../src/modules/stats/mappers/espn-stats.js';
+import { espnTeams, mapEspnStats } from '../src/modules/stats/mappers/espn-stats.js';
 
 const leg1 = JSON.parse(readFileSync(new URL('./fixtures/espn-summary-2026-09-16.json', import.meta.url)));
 
@@ -23,9 +23,11 @@ test('maps ESPN boxscore to graphic rows with Persib at home', () => {
   assert.equal(stats.away.passesAccurate, 474);
 });
 
-test('rejects an event that is not Persib at home vs FC Seoul', () => {
-  assert.equal(mapEspnStats(leg1), null);
+test('maps any event and reports ESPN team names', () => {
+  assert.equal(mapEspnStats(leg1).home.possession, 60);
+  assert.deepEqual(espnTeams(leg1), { home: 'FC Seoul', away: 'Persib Bandung' });
   assert.equal(mapEspnStats({}), null);
+  assert.equal(espnTeams({}), null);
 });
 
 test('leaves values missing before kickoff as null', () => {
@@ -64,17 +66,21 @@ test('possession 0 vs 0 at kickoff stays neutral', () => {
   assert.equal(stats.home.shots, 0);
 });
 
-test('vMix row uses the PSD layer names and graphic formatting', async () => {
+test('vMix row uses generic Home/Away layer names', async () => {
   const { toVmixStatsRow } = await import('../src/modules/stats/mappers/vmix-stats.js');
-  const row = toVmixStatsRow({ home: 1, away: 0 }, mapEspnStats(swapped));
-  assert.equal(row.Skor_Persib, '1');
-  assert.equal(row.Skor_Seoul, '0');
-  assert.equal(row.Persib_PenguasaanBola, '40%');
-  assert.equal(row.Seoul_Umpan, '552(474)');
-  assert.equal(row.Persib_KartuMerah, '0');
-  assert.equal(Object.keys(row).length, 22);
+  const match = { homeName: 'Persib Bandung', awayName: 'FC Seoul' };
+  const row = toVmixStatsRow({ home: 1, away: 0 }, mapEspnStats(swapped), match);
+  assert.equal(row.Nama_Home, 'Persib Bandung');
+  assert.equal(row.Nama_Away, 'FC Seoul');
+  assert.equal(row.Skor_Home, '1');
+  assert.equal(row.Skor_Away, '0');
+  assert.equal(row.Home_PenguasaanBola, '40%');
+  assert.equal(row.Away_Umpan, '552(474)');
+  assert.equal(row.Home_KartuMerah, '0');
+  assert.equal(Object.keys(row).length, 24);
 
-  const empty = toVmixStatsRow({ home: null, away: null }, { home: {}, away: {} });
-  assert.equal(empty.Skor_Persib, '–');
-  assert.equal(empty.Persib_Umpan, '–');
+  const empty = toVmixStatsRow({ home: null, away: null }, { home: {}, away: {} }, null);
+  assert.equal(empty.Nama_Home, '–');
+  assert.equal(empty.Skor_Home, '–');
+  assert.equal(empty.Home_Umpan, '–');
 });
