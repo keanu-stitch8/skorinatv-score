@@ -2,7 +2,7 @@
 
 Dokumen ini untuk melanjutkan pekerjaan di chat baru. **Perbarui setiap kali satu task selesai**: status di tabel, commit, catatan, dan "Langkah berikutnya".
 
-Terakhir diperbarui: setelah Task 12 (`74da67f`).
+Terakhir diperbarui: setelah Task 13 (`a5356fd`).
 
 ## Cara melanjutkan di chat baru
 
@@ -47,7 +47,7 @@ Kasus pertama: Timnas Putri Indonesia vs Bhutan di Kudus, **29 November dan 2 De
 | 10 | Pencarian SportAPI/ESPN | ✅ | `a8e8e6d` | 4 test lulus. |
 | 11 | API config | ✅ | `061e961` | Build OK. Smoke test: buat laga, validasi 422, aktifkan, artwork PNG 200 / file palsu 400, hapus laga aktif 409, origin asing 401, vMix stats Home/Away, cari ESPN, duplikat. |
 | 12 | Tema Havena, primitives, shell operator | ✅ | `74da67f` | Build OK. Shell belum dipakai halaman mana pun sampai Task 13. |
-| 13 | Controller skor di `/` | ⬜ | | |
+| 13 | Controller skor di `/` | ✅ | `a5356fd` | Build OK, dicek di browser: tema gelap/terang, shortcut 1–4. Tambahan di luar plan: kontras angka shortcut di tombol +1. |
 | 14 | Halaman `/config` | ⬜ | | |
 | 15 | Output mengikuti laga aktif | ⬜ | | |
 | 16 | PSD GT generik | ⬜ | | |
@@ -57,7 +57,7 @@ Legenda: ⬜ belum · 🔄 sedang dikerjakan · ✅ selesai · ⚠️ selesai de
 
 ## Langkah berikutnya
 
-Mulai **Task 13** (controller skor di `/`). Eksekusi langsung di chat, tanpa subagent (permintaan user). Update handoff ini setelah tiap task; perubahan handoff ikut di commit task berikutnya.
+Mulai **Task 14** (halaman `/config`). Eksekusi langsung di chat, tanpa subagent (permintaan user). Update handoff ini setelah tiap task; perubahan handoff ikut di commit task berikutnya.
 
 ## Kondisi repo
 
@@ -91,3 +91,4 @@ Mulai **Task 13** (controller skor di `/`). Eksekusi langsung di chat, tanpa sub
 - **Task 10** ✅ `a8e8e6d`: 4 test lulus.
 - **Task 11** ✅ `061e961`: Build OK. Smoke test: buat laga, validasi 422, aktifkan, artwork PNG 200 / file palsu 400, hapus laga aktif 409, origin asing 401, vMix stats Home/Away, cari ESPN, duplikat.
 - **Task 12** ✅ `74da67f`: Build OK. Shell belum dipakai halaman mana pun sampai Task 13.
+- **Task 13** ✅ `a5356fd`: Build OK, dicek di browser: tema gelap/terang, shortcut 1–4. Tambahan di luar plan: kontras angka shortcut di tombol +1.

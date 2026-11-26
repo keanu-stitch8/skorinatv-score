@@ -7,7 +7,7 @@
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 @theme inline {
-  --font-sans: var(--font-urbanist), Inter, "Segoe UI", system-ui, sans-serif;
+  --font-sans: var(--font-urbanist, Inter), Inter, "Segoe UI", system-ui, sans-serif;
   --font-display: var(--font-montserrat), "Montserrat", "Segoe UI", sans-serif;
   --radius-sm: 0.5rem;
   --radius-md: 0.75rem;
