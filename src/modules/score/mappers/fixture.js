@@ -1,14 +1,11 @@
-import { match, periods } from '../lib/match.js';
-
-export function isTarget(fixture) {
-  return typeof fixture?.home_team === 'string' && /\bpersib\b/i.test(fixture.home_team) &&
-    typeof fixture.away_team === 'string' && /\bseoul\b/i.test(fixture.away_team) &&
-    (fixture.date === match.date || (typeof fixture.kickoff_utc === 'string' &&
-      fixture.kickoff_utc.startsWith(`${match.date}T`)));
-}
+import { periods } from '../lib/match.js';
 
 function validScore(value) {
   return Number.isSafeInteger(value) && value >= 0 ? value : null;
+}
+
+function teamName(value) {
+  return typeof value === 'string' && value.trim() ? value.trim() : null;
 }
 
 /** @returns {import('../types/scoreboard.js').LiveFixture | null} */
@@ -32,5 +29,7 @@ export function mapFixture(fixture, previous) {
     away: hasScore ? away : (last?.away ?? null),
     status: status === 'LIVE' && minute === 'HT' ? 'HT' : status,
     minute,
+    homeTeam: teamName(fixture.home_team) ?? last?.homeTeam ?? null,
+    awayTeam: teamName(fixture.away_team) ?? last?.awayTeam ?? null,
   };
 }

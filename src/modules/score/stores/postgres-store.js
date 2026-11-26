@@ -1,6 +1,6 @@
-import { and, eq, lte, sql } from 'drizzle-orm';
+import { and, eq, lte, or, sql } from 'drizzle-orm';
 import { scoreboards } from '../../../db/schema.js';
-import { applyControl, emptyState, pollLeaseMs } from '../services/scoreboard-service.js';
+import { applyControl, emptyState, pollLeaseMs } from '../services/score-service.js';
 
 function toState(row) {
   return {
@@ -40,12 +40,24 @@ export function createPostgresStore(db, matchId) {
       return toState(row);
     },
 
-    /** Takes the poll lease atomically. Only one instance gets a row back per due check, none while polling is stopped. */
-    async claimPoll(now = Date.now()) {
+    /**
+     * Takes the poll lease atomically. Only one instance gets a row back per due check, none while polling is
+     * stopped. A fixture that differs from the stored one is due at once, even if the old one had finished.
+     */
+    async claimPoll(fixtureId, now = Date.now()) {
+      if (!fixtureId) return null;
       await ensureRow();
+      const switched = sql`${scoreboards.fixtureId} is distinct from ${fixtureId}`;
       const [row] = await db.update(scoreboards)
-        .set({ nextCheckAt: new Date(now + pollLeaseMs) })
-        .where(and(where, eq(scoreboards.finished, false), eq(scoreboards.polling, true), lte(scoreboards.nextCheckAt, new Date(now))))
+        .set({
+          nextCheckAt: new Date(now + pollLeaseMs),
+          fixtureId,
+          finished: sql`${scoreboards.finished} and ${scoreboards.fixtureId} is not distinct from ${fixtureId}`,
+        })
+        .where(and(where, eq(scoreboards.polling, true), or(
+          switched,
+          and(eq(scoreboards.finished, false), lte(scoreboards.nextCheckAt, new Date(now))),
+        )))
         .returning();
       return row ? toState(row) : null;
     },
@@ -65,12 +77,12 @@ export function createPostgresStore(db, matchId) {
     },
 
     /** Row lock keeps concurrent operator clicks from losing an increment. */
-    async control(action) {
+    async control(action, match) {
       await ensureRow();
       return db.transaction(async (tx) => {
         const [row] = await tx.select().from(scoreboards).where(where).for('update');
         const state = toState(row);
-        const result = applyControl(state, action);
+        const result = applyControl(state, action, match);
         if (result.error || !result.changed) return result.error ? result : { state };
 
         const [updated] = await tx.update(scoreboards).set({

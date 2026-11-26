@@ -3,7 +3,7 @@ import 'server-only';
 import { after } from 'next/server';
 import { getDb } from '../../../db/client';
 import { seedMatch } from '../../config/lib/match';
-import { pollFixture, sportApiKey, toSnapshot } from '../services/scoreboard-service';
+import { pollFixture, sportApiKey, toSnapshot } from '../services/score-service';
 import { createFileStore } from '../stores/file-store';
 import { createPostgresStore } from '../stores/postgres-store';
 
@@ -23,7 +23,7 @@ function getStore() {
 }
 
 function snapshotOf(store, state) {
-  return toSnapshot(state, store.storageError?.() ?? null);
+  return toSnapshot(state, seedMatch, store.storageError?.() ?? null);
 }
 
 /**
@@ -32,12 +32,12 @@ function snapshotOf(store, state) {
  */
 export async function getScoreboard() {
   const store = getStore();
-  const claimed = sportApiKey() ? await store.claimPoll() : null;
+  const claimed = sportApiKey() ? await store.claimPoll(seedMatch.sportapiFixtureId) : null;
 
   if (claimed) {
     after(async () => {
       try {
-        await store.savePoll(await pollFixture(claimed));
+        await store.savePoll(await pollFixture(claimed, seedMatch));
       } catch (error) {
         console.error('Gagal menyimpan hasil SportAPI.', error);
       }
@@ -49,6 +49,6 @@ export async function getScoreboard() {
 
 export async function updateScoreboard(action) {
   const store = getStore();
-  const result = await store.control(action);
+  const result = await store.control(action, seedMatch);
   return result.error ? result : snapshotOf(store, result.state);
 }

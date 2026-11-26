@@ -1,6 +1,6 @@
 /**
  * @typedef {{home: number | null, away: number | null, status: string, minute: string | null}} Score
- * @typedef {Score & {id: number}} LiveFixture
+ * @typedef {Score & {id: number, homeTeam: string | null, awayTeam: string | null}} LiveFixture
  * @typedef {object} ScoreboardSnapshot
  * @property {string} instance
  * @property {number} revision
@@ -14,6 +14,7 @@
  * @property {number} interval
  * @property {string | null} error
  * @property {string | null} storageError
+ * @property {ReturnType<typeof import('../../config/lib/match.js').publicMatch>} match Active match, null when none.
  */
 
 export {};

@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { applyControl, emptyState, pollLeaseMs } from '../services/scoreboard-service.js';
+import { applyControl, emptyState, pollLeaseMs } from '../services/score-service.js';
 
 /**
  * Single-process store for the portable app on the vMix PC. State lives in memory,
@@ -45,8 +45,12 @@ export function createFileStore(matchId, directory = join(process.cwd(), '.score
       return { ...state };
     },
 
-    async claimPoll(now = Date.now()) {
-      if (!state.polling || state.finished || now < state.nextCheckAt) return null;
+    async claimPoll(fixtureId, now = Date.now()) {
+      if (!fixtureId || !state.polling) return null;
+      const switched = state.fixtureId !== fixtureId;
+      if (!switched && (state.finished || now < state.nextCheckAt)) return null;
+      if (switched) state.finished = false;
+      state.fixtureId = fixtureId;
       state.nextCheckAt = now + pollLeaseMs;
       return { ...state };
     },
@@ -58,8 +62,8 @@ export function createFileStore(matchId, directory = join(process.cwd(), '.score
       if (liveChanged) persist();
     },
 
-    async control(action) {
-      const result = applyControl(state, action);
+    async control(action, match) {
+      const result = applyControl(state, action, match);
       if (result.error) return result;
       if (result.changed) {
         state.mode = result.mode;

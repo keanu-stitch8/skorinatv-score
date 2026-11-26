@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { isTarget, mapFixture } from '../src/modules/score/mappers/fixture.js';
+import { mapFixture } from '../src/modules/score/mappers/fixture.js';
 
 const fixture = {
   id: 12345,
@@ -13,14 +13,6 @@ const fixture = {
   minute: '45+2',
 };
 
-test('matches the teams, sides and match date', () => {
-  assert.equal(isTarget(fixture), true);
-  assert.equal(isTarget({ ...fixture, date: '2026-09-16' }), false);
-  assert.equal(isTarget({ ...fixture, home_team: 'FC Seoul', away_team: 'Persib Bandung' }), false);
-  assert.equal(isTarget({ ...fixture, date: null, kickoff_utc: {} }), false);
-  assert.equal(isTarget(null), false);
-});
-
 test('keeps the last score pair when a response is missing a score', () => {
   const previous = mapFixture(fixture);
   const partial = { ...fixture, home_score: null, away_score: 1 };
@@ -30,5 +22,5 @@ test('keeps the last score pair when a response is missing a score', () => {
 
 test('applies VAR corrections and recognizes half time', () => {
   const corrected = mapFixture({ ...fixture, home_score: 0, minute: 'HT' }, mapFixture(fixture));
-  assert.deepEqual(corrected, { id: fixture.id, home: 0, away: 0, status: 'HT', minute: 'HT' });
+  assert.deepEqual(corrected, { id: fixture.id, home: 0, away: 0, status: 'HT', minute: 'HT', homeTeam: 'Persib Bandung', awayTeam: 'FC Seoul' });
 });
