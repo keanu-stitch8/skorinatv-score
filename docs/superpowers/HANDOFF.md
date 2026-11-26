@@ -1,0 +1,82 @@
+# Handoff: pertandingan yang bisa dikonfigurasi
+
+Dokumen ini untuk melanjutkan pekerjaan di chat baru. **Perbarui setiap kali satu task selesai**: status di tabel, commit, catatan, dan "Langkah berikutnya".
+
+Terakhir diperbarui: 26 November 2026, setelah plan selesai ditulis (belum ada task implementasi).
+
+## Cara melanjutkan di chat baru
+
+1. Baca dokumen ini sampai habis.
+2. Baca spec: `docs/superpowers/specs/2026-11-26-configurable-matches-design.md`.
+3. Buka plan: `docs/superpowers/plans/2026-11-26-configurable-matches.md`, lalu kerjakan task pertama yang statusnya belum ✅. Setiap task berisi kode lengkap, perintah test, dan pesan commit.
+4. Pastikan berada di branch `feat/configurable-matches` (`git status`).
+5. Sebelum menulis route atau page Next.js, cek dokumentasi di `node_modules/next/dist/docs/` (aturan `AGENTS.md`). Next 16: `params` dan `searchParams` berupa Promise.
+6. Setelah task selesai: jalankan test, commit, lalu perbarui dokumen ini dan commit bersama task-nya.
+
+## Tujuan
+
+App scoreboard Skorina (Next.js, vMix) yang tadinya khusus Persib vs FC Seoul dibuat reusable untuk semua episode podcast live reaction. Operator membuat pertandingan di `/config`, memilih satu yang aktif, lalu `/`, `/scoreboard`, `/stats`, dan endpoint JSON vMix mengikuti laga aktif tersebut.
+
+Kasus pertama: Timnas Putri Indonesia vs Bhutan di Kudus, **29 November dan 2 Desember 2026**. Kedua laga tidak ada di SportAPI maupun ESPN (sudah dicek 26 Nov), jadi harus bisa jalan penuh secara manual. Cek ulang H-1, siapa tahu laganya ditambahkan.
+
+## Keputusan yang sudah disepakati user
+
+- Satu pertandingan aktif. URL vMix tetap sama.
+- Tiga modul: `config` (pertandingan + API), `score` (controller, API, output videotron), `stats` (tanpa controller, API, output grafik). Dependensi satu arah: `stats → score → config`.
+- Artwork statistik di-upload per laga dan disimpan di Neon (bytea). Mode lokal menyimpannya di `.scoreboard/artwork/`. Laga tanpa artwork memakai latar generik.
+- Kolom GT vMix generik: `Nama_Home`, `Nama_Away`, `Skor_Home`, `Skor_Away`, `Home_<Field>`, `Away_<Field>`.
+- Sumber data opsional. Tombol **Cari** menampilkan laga SportAPI (1 kuota per pencarian) dan ESPN (`soccer/all`, cukup event ID).
+- Tanpa ESPN, statistik tampil "–". Tidak ada input statistik manual.
+- UI operator bergaya dashboard **Havena** (`https://demo.codeandchill.store/havena/`): kaca cokelat hangat, aksen oranye, Urbanist, sidebar ikon melayang, pil laga di bawah, toggle Light/Dark, ⌘K, lonceng notifikasi. Itu template berbayar: tiru gayanya saja, jangan salin kode atau asetnya.
+- Persib vs FC Seoul menjadi laga pertama dan aktif lewat migrasi 0002 (ID `00000000-0000-4000-8000-000000002511`).
+- `/api/sportapi` tetap ada sebagai alias `/api/score`.
+
+## Status task
+
+| # | Task | Status | Commit | Catatan |
+| --- | --- | --- | --- | --- |
+| 1 | Pecah `scoreboard` → `score` + `stats` | ⬜ | | |
+| 2 | `config/lib/match.js` | ⬜ | | |
+| 3 | `config/lib/artwork.js` | ⬜ | | |
+| 4 | Schema + migrasi 0002/0003, store skor per match ID | ⬜ | | |
+| 5 | Store config (Postgres + file) | ⬜ | | |
+| 6 | Config service + query | ⬜ | | |
+| 7 | Score service per laga | ⬜ | | |
+| 8 | Score query laga aktif, `/api/score`, route guard | ⬜ | | |
+| 9 | Statistik laga aktif, kolom vMix generik | ⬜ | | |
+| 10 | Pencarian SportAPI/ESPN | ⬜ | | |
+| 11 | API config | ⬜ | | |
+| 12 | Tema Havena, primitives, shell operator | ⬜ | | |
+| 13 | Controller skor di `/` | ⬜ | | |
+| 14 | Halaman `/config` | ⬜ | | |
+| 15 | Output mengikuti laga aktif | ⬜ | | |
+| 16 | PSD GT generik | ⬜ | | |
+| 17 | Docs, env, verifikasi akhir | ⬜ | | |
+
+Legenda: ⬜ belum · 🔄 sedang dikerjakan · ✅ selesai · ⚠️ selesai dengan catatan
+
+## Langkah berikutnya
+
+Mulai **Task 1**. Sebelumnya user belum memilih cara eksekusi: subagent per task, atau langsung di chat. Tanyakan kalau belum jelas.
+
+## Kondisi repo
+
+- Branch: `feat/configurable-matches` (dari `main` @ `357a593`).
+- Commit di branch: `4c9cce8` (spec), commit "Add implementation plan and handoff…" (plan, revisi spec, handoff).
+- Belum ada perubahan kode.
+
+## Hal yang perlu diingat
+
+- Bahasa: user menulis dalam bahasa Indonesia santai. Jawab dalam bahasa Indonesia. Kode dan komentar dalam bahasa Inggris, teks UI untuk operator dalam bahasa Indonesia.
+- Commit hanya di branch ini. Akhiri pesan commit dengan `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Jangan push atau buat PR tanpa diminta.
+- Jangan commit `.scoreboard/`, `.env.local`, atau `.env.neon`.
+- `sed -i ''` (macOS/BSD) dipakai di plan.
+- `drizzle-kit generate` dibagi dua langkah (0002 lalu 0003) supaya tidak muncul prompt interaktif soal rename kolom.
+- Test: `npm test` (`node --conditions=react-server --test`) dengan PGlite. Satu file: `npm test -- test/<file>.test.js`.
+- Dev server: `npm run dev` (port 3030, 127.0.0.1). Tanpa `DATABASE_URL`, state disimpan di `.scoreboard/`.
+- Produksi: `https://skorina-tv.vercel.app` (Vercel + Neon `raspy-poetry-31619593`, region sin1). Setelah deploy, hapus env `SPORTAPI_FIXTURE_ID` dan `ESPN_EVENT_ID` di Vercel.
+- PSD GT lama (layer `Persib_…`) harus dibuat ulang dengan `npm run gt:psd` lalu di-import ulang di vMix.
+
+## Log
+
+- **26 Nov 2026**: brainstorming selesai, spec dan plan ditulis. Kedua laga Indonesia vs Bhutan tidak ada di ESPN (`fifa.friendly.w`, `soccer/all`) maupun SportAPI (28 Nov–3 Des).

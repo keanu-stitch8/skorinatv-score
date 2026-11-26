@@ -53,7 +53,7 @@ src/components/
   shell/                  kerangka operator: top bar, sidebar, pil laga, tema
 ```
 
-Aturan dependensi: `score` dan `stats` hanya mengimpor `getActiveMatch()` dari `config`. `score` dan `stats` tidak saling mengimpor. `config/search` boleh memakai client API dari `score/api` dan `stats/api`.
+Aturan dependensi satu arah: `score` dan `stats` membaca laga aktif dari `config`. `stats` membaca skor lewat API publik `score` (`getScore`, `useScore`), sedangkan `score` tidak pernah mengimpor `stats`. `config` tidak mengimpor `score` atau `stats`, kecuali client API (`score/api`, `stats/api`) untuk pencarian dan geometri artwork (`stats/lib/stats-layout.js`).
 
 ## Data
 
@@ -80,7 +80,7 @@ Tabel `active_match`: satu baris (`id = 1`, `match_id` FK, `ON DELETE RESTRICT`)
 
 ### Skor
 
-Kolom kunci `scoreboards.match_date` diganti `match_id` (text, FK `matches.id`, `ON DELETE CASCADE`). Semua kolom lain tetap. Baris skor dibuat saat laga pertama kali dibaca. Laga tanpa `sportapi_fixture_id` dibuat dengan `mode = 'manual'`.
+Kolom kunci `scoreboards.match_date` diganti `match_id` (uuid, FK `matches.id`, `ON DELETE CASCADE`). Semua kolom lain tetap. Baris skor dibuat saat laga pertama kali dibaca. Laga tanpa `sportapi_fixture_id` selalu diperlakukan sebagai mode manual (mode efektif), apa pun isi kolom `mode`.
 
 ### Migrasi 0002
 
@@ -103,7 +103,7 @@ Dihapus: `SPORTAPI_FIXTURE_ID` dan `ESPN_EVENT_ID`. Isinya pindah ke form.
 
 ### Pertandingan aktif
 
-`getActiveMatch()` membaca laga aktif. Di Postgres, laga aktif dan baris skornya diambil dengan satu query join, sehingga polling 2 detik dari vMix dan browser tidak menambah round trip. Snapshot skor membawa objek `match`:
+`getActiveMatch()` membaca laga aktif dan menyimpannya di memori 2 detik per instance. Perubahan dari instance yang sama langsung menghapus cache itu. Instance lain ikut berubah paling lama 2 detik kemudian. Snapshot skor membawa objek `match`:
 
 ```js
 match: {
@@ -122,7 +122,7 @@ Output `/scoreboard` dan `/stats` membaca nama, warna, dan artwork dari snapshot
 - SportAPI hanya dipanggil bila laga aktif punya `sportapi_fixture_id` dan `SPORTAPI_KEY` terisi. Pencarian per tanggal saat polling dan regex `persib|seoul` dihapus. Validasinya cukup ID fixture di respons sama dengan yang dikonfigurasi.
 - `mapFixture` ikut menyimpan `homeTeam` dan `awayTeam` dari SportAPI. Panel feed menampilkannya supaya operator bisa melihat kalau fixture yang dipilih salah.
 - Laga tanpa fixture: `canAuto = false`, mode selalu manual, panel feed menampilkan *"Laga ini manual. Hubungkan SportAPI di Pertandingan."*, dan tombol polling serta otomatis disembunyikan.
-- Mengubah atau menghapus fixture ID pada laga mengosongkan `live`, `fixtureId`, `checkedAt`, `error`, dan `finished`, lalu mengatur `nextCheckAt = 0`. Kalau fixture dihapus saat mode otomatis, skor ditahan ke manual (sama dengan aksi `hold`).
+- Fixture ID yang berubah ditangani modul `score` sendiri, tanpa panggilan dari `config`. Data `live` yang ID-nya berbeda dari fixture laga diabaikan. Kalau `scoreboards.fixture_id` berbeda dari fixture laga, `claimPoll` langsung mengambil lease walaupun `finished` atau `next_check_at` belum jatuh tempo, lalu menulis fixture baru dan `finished = false` dalam update yang sama. Kalau fixture dihapus, mode efektif menjadi manual dan skor manual yang tersimpan yang tampil.
 - Logika polling, lease, mode, dan aksi operator yang sudah ada tidak berubah.
 
 ### Statistik (`stats`)
@@ -152,7 +152,7 @@ Output `/scoreboard` dan `/stats` membaca nama, warna, dan artwork dari snapshot
 | `POST /api/config/matches` | Operator | Buat laga |
 | `PATCH /api/config/matches/[id]` | Operator | Ubah laga |
 | `DELETE /api/config/matches/[id]` | Operator | Hapus laga (ditolak bila aktif) |
-| `POST /api/config/matches/[id]/duplicate` | Operator | Salin tanpa tanggal, ID API, dan skor |
+| `POST /api/config/matches/[id]/duplicate` | Operator | Salin nama, warna, kompetisi, dan kickoff. ID API, artwork, dan skor tidak ikut. Form laga baru langsung terbuka. |
 | `PUT /api/config/active` | Operator | `{ matchId }` |
 | `PUT /api/config/matches/[id]/artwork` | Operator | Body gambar mentah, `Content-Type: image/png` atau `image/jpeg` |
 | `DELETE /api/config/matches/[id]/artwork` | Operator | |
@@ -217,7 +217,7 @@ Memakai `node --test` dan PGlite seperti sekarang.
 - **Store config Postgres + file:** CRUD, set aktif, tolak hapus laga aktif, duplikat, simpan/baca/hapus artwork, cascade hapus skor.
 - **Migrasi:** database dengan baris `scoreboards` lama (2026-11-25) di-upgrade, lalu dicek bahwa laga Persib aktif dan skor lamanya tetap ada.
 - **Score service:** laga manual tanpa fixture (tidak ada fetch, `canAuto` false, mode manual), ganti fixture mengosongkan feed, validasi ID respons, `homeTeam` dan `awayTeam` tersimpan. Test polling dan aksi yang sudah ada tetap lulus.
-- **Store skor:** dua laga punya state terpisah, dan ganti laga aktif tidak mengubah skor laga lain.
+- **Store skor:** dua laga punya state terpisah, ganti laga aktif tidak mengubah skor laga lain, dan ganti fixture langsung memicu polling walaupun fixture lama sudah selesai.
 - **Stats:** mapper ESPN tanpa cek nama, laga tanpa ESPN, kolom vMix generik.
 - **Pencarian:** parsing respons SportAPI dan ESPN dari fixture JSON di `test/fixtures`, plus cache 60 detik.
 - **Manual di browser** (`npm run dev`): buat laga Indonesia vs Bhutan, upload artwork, cari ID, aktifkan, ubah skor dengan 1–4, lalu cek `/scoreboard`, `/stats`, dan kedua URL vMix. Cek juga mode terang/gelap dan tampilan HP.
