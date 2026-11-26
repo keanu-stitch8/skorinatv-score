@@ -15,6 +15,20 @@
       "when": 1795600436840,
       "tag": "0001_polling_switch",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795698865703,
+      "tag": "0002_matches",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795698872042,
+      "tag": "0003_scoreboards_by_match",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { PGlite } from '@electric-sql/pglite';
+import { sql } from 'drizzle-orm';
+import { drizzle } from 'drizzle-orm/pglite';
+import { migrate } from 'drizzle-orm/pglite/migrator';
+import { seedMatch } from '../src/modules/config/lib/match.js';
+
+const folder = 'src/db/migrations';
+
+/** Applies only the first `count` migrations, like a database deployed before this change. */
+async function migrateUpTo(db, count) {
+  const dir = mkdtempSync(join(tmpdir(), 'skorina-migrations-'));
+  const journal = JSON.parse(readFileSync(join(folder, 'meta/_journal.json'), 'utf8'));
+  const entries = journal.entries.slice(0, count);
+  mkdirSync(join(dir, 'meta'));
+  writeFileSync(join(dir, 'meta/_journal.json'), JSON.stringify({ ...journal, entries }));
+  for (const entry of entries) copyFileSync(join(folder, `${entry.tag}.sql`), join(dir, `${entry.tag}.sql`));
+  await migrate(db, { migrationsFolder: dir });
+}
+
+test('upgrades the Persib scoreboard row to the seeded, active match', async () => {
+  const db = drizzle({ client: new PGlite(), casing: 'snake_case' });
+  await migrateUpTo(db, 2);
+  await db.execute(sql`insert into scoreboards (match_date, mode, manual) values
+    ('2026-11-25', 'manual', '{"home":3,"away":1,"status":"FT","minute":null}'),
+    ('2026-09-16', 'auto', '{"home":0,"away":0,"status":"Scheduled","minute":null}')`);
+
+  await migrate(db, { migrationsFolder: folder });
+
+  const scores = (await db.execute(sql`select match_id, mode, manual from scoreboards`)).rows;
+  assert.deepEqual(scores, [{ match_id: seedMatch.id, mode: 'manual', manual: { home: 3, away: 1, status: 'FT', minute: null } }]);
+  const active = (await db.execute(sql`select match_id from active_match`)).rows;
+  assert.deepEqual(active, [{ match_id: seedMatch.id }]);
+  const [persib] = (await db.execute(sql`select home_name, kickoff_at from matches`)).rows;
+  assert.equal(persib.home_name, 'Persib Bandung');
+  assert.equal(new Date(persib.kickoff_at).toISOString(), seedMatch.kickoffAt);
+});
+
+test('a fresh database starts with Persib active', async () => {
+  const db = drizzle({ client: new PGlite(), casing: 'snake_case' });
+  await migrate(db, { migrationsFolder: folder });
+  const rows = (await db.execute(sql`select match_id from active_match`)).rows;
+  assert.deepEqual(rows, [{ match_id: seedMatch.id }]);
+});

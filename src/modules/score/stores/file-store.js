@@ -7,8 +7,8 @@ import { applyControl, emptyState, pollLeaseMs } from '../services/scoreboard-se
  * Single-process store for the portable app on the vMix PC. State lives in memory,
  * and mode, manual score and the last feed are written to `.scoreboard/` for restarts.
  */
-export function createFileStore(matchDate, directory = join(process.cwd(), '.scoreboard')) {
-  const path = join(directory, `${matchDate}.json`);
+export function createFileStore(matchId, directory = join(process.cwd(), '.scoreboard')) {
+  const path = join(directory, `${matchId}.json`);
   let saved = {};
   try {
     saved = JSON.parse(readFileSync(path, 'utf8')) ?? {};

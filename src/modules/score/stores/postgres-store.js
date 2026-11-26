@@ -21,12 +21,12 @@ function toState(row) {
 }
 
 /** Postgres store shared by every Vercel instance. `db` is a Drizzle handle (node-postgres or PGlite). */
-export function createPostgresStore(db, matchDate) {
-  const where = eq(scoreboards.matchDate, matchDate);
+export function createPostgresStore(db, matchId) {
+  const where = eq(scoreboards.matchId, matchId);
   let ready;
 
   function ensureRow() {
-    ready ??= db.insert(scoreboards).values({ matchDate, nextCheckAt: new Date(0) }).onConflictDoNothing().catch((error) => {
+    ready ??= db.insert(scoreboards).values({ matchId, nextCheckAt: new Date(0) }).onConflictDoNothing().catch((error) => {
       ready = undefined;
       throw error;
     });

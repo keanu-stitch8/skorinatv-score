@@ -11,6 +11,9 @@ import { pollFixture, toSnapshot } from '../src/modules/score/services/scoreboar
 import { createFileStore } from '../src/modules/score/stores/file-store.js';
 import { createPostgresStore } from '../src/modules/score/stores/postgres-store.js';
 
+import { seedMatch } from '../src/modules/config/lib/match.js';
+
+const matchId = seedMatch.id;
 const date = '2026-11-25';
 const fixture = {
   id: 18612737, home_team: 'Persib Bandung', away_team: 'FC Seoul', date,
@@ -29,12 +32,12 @@ globalThis.fetch = async () => {
 async function postgresStore() {
   const db = drizzle({ client: new PGlite(), schema, casing: 'snake_case' });
   await migrate(db, { migrationsFolder: 'src/db/migrations' });
-  return createPostgresStore(db, date);
+  return createPostgresStore(db, matchId);
 }
 
 const stores = {
   postgres: postgresStore,
-  file: async () => createFileStore(date, mkdtempSync(join(tmpdir(), 'skorina-'))),
+  file: async () => createFileStore(matchId, mkdtempSync(join(tmpdir(), 'skorina-'))),
 };
 
 beforeEach(() => {
@@ -88,8 +91,8 @@ for (const [name, create] of Object.entries(stores)) {
 test('postgres: state survives a new store instance (redeploy)', async () => {
   const db = drizzle({ client: new PGlite(), schema, casing: 'snake_case' });
   await migrate(db, { migrationsFolder: 'src/db/migrations' });
-  await createPostgresStore(db, date).control({ type: 'adjust', side: 'home', delta: 1 });
-  const snapshot = toSnapshot(await createPostgresStore(db, date).load());
+  await createPostgresStore(db, matchId).control({ type: 'adjust', side: 'home', delta: 1 });
+  const snapshot = toSnapshot(await createPostgresStore(db, matchId).load());
   assert.equal(snapshot.score.home, 1);
   assert.equal(snapshot.mode, 'manual');
 });

@@ -2,7 +2,7 @@ import 'server-only';
 
 import { after } from 'next/server';
 import { getDb } from '../../../db/client';
-import { match } from '../lib/match';
+import { seedMatch } from '../../config/lib/match';
 import { pollFixture, sportApiKey, toSnapshot } from '../services/scoreboard-service';
 import { createFileStore } from '../stores/file-store';
 import { createPostgresStore } from '../stores/postgres-store';
@@ -12,11 +12,11 @@ const storeKey = Symbol.for('skorina-tv.store');
 function getStore() {
   if (!globalThis[storeKey]) {
     if (process.env.DATABASE_URL) {
-      globalThis[storeKey] = createPostgresStore(getDb(), match.date);
+      globalThis[storeKey] = createPostgresStore(getDb(), seedMatch.id);
     } else if (process.env.VERCEL) {
       throw new Error('DATABASE_URL wajib di Vercel. Filesystem Vercel tidak menyimpan skor.');
     } else {
-      globalThis[storeKey] = createFileStore(match.date);
+      globalThis[storeKey] = createFileStore(seedMatch.id);
     }
   }
   return globalThis[storeKey];
