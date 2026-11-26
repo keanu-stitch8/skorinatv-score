@@ -2,7 +2,7 @@
 
 Dokumen ini untuk melanjutkan pekerjaan di chat baru. **Perbarui setiap kali satu task selesai**: status di tabel, commit, catatan, dan "Langkah berikutnya".
 
-Terakhir diperbarui: setelah Task 15 (`f7537e4`).
+Terakhir diperbarui: setelah Task 16 (`a1c4a48`).
 
 ## Cara melanjutkan di chat baru
 
@@ -50,14 +50,14 @@ Kasus pertama: Timnas Putri Indonesia vs Bhutan di Kudus, **29 November dan 2 De
 | 13 | Controller skor di `/` | ✅ | `a5356fd` | Build OK, dicek di browser: tema gelap/terang, shortcut 1–4. Tambahan di luar plan: kontras angka shortcut di tombol +1. |
 | 14 | Halaman `/config` | ⚠️ | `b198541` | Dicek di browser: buat laga, validasi, upload artwork + garis bantu, cari ESPN + filter + chip, pindah laga via pil. Menyimpang dari plan: Urbanist dan skrip tema dipindah ke root layout (next/script beforeInteractive, melewati /scoreboard dan /stats); (operator)/layout.js dihapus. Error hydration 'cz-shortcut-listen' berasal dari ekstensi ColorZilla, bukan dari kode. |
 | 15 | Output mengikuti laga aktif | ✅ | `f7537e4` | 56 test. Dicek di browser: /scoreboard dan /stats ikut laga aktif (nama, warna, latar generik), banner 'Gol Indonesia Putri', pindah laga tanpa banner palsu. Data tes lokal dibersihkan, Persib aktif lagi. |
-| 16 | PSD GT generik | ⬜ | | |
+| 16 | PSD GT generik | ✅ | `a1c4a48` | dist/Skorina-Statistik.psd: 22 layer Skor_/Home_/Away_. Python dengan Pillow: venv di scratchpad sesi lama (PYTHON=.../venv/bin/python). |
 | 17 | Docs, env, verifikasi akhir | ⬜ | | |
 
 Legenda: ⬜ belum · 🔄 sedang dikerjakan · ✅ selesai · ⚠️ selesai dengan catatan
 
 ## Langkah berikutnya
 
-Mulai **Task 16** (PSD GT generik). Eksekusi langsung di chat, tanpa subagent. Update handoff ini setelah tiap task; perubahan handoff ikut di commit task berikutnya.
+Mulai **Task 17** (README, .env.example, verifikasi akhir). Eksekusi langsung di chat, tanpa subagent. Update handoff ini setelah tiap task; perubahan handoff ikut di commit task berikutnya.
 
 ## Kondisi repo
 
@@ -94,3 +94,4 @@ Mulai **Task 16** (PSD GT generik). Eksekusi langsung di chat, tanpa subagent. U
 - **Task 13** ✅ `a5356fd`: Build OK, dicek di browser: tema gelap/terang, shortcut 1–4. Tambahan di luar plan: kontras angka shortcut di tombol +1.
 - **Task 14** ⚠️ `b198541`: Dicek di browser: buat laga, validasi, upload artwork + garis bantu, cari ESPN + filter + chip, pindah laga via pil. Menyimpang dari plan: Urbanist dan skrip tema dipindah ke root layout (next/script beforeInteractive, melewati /scoreboard dan /stats); (operator)/layout.js dihapus. Error hydration 'cz-shortcut-listen' berasal dari ekstensi ColorZilla, bukan dari kode.
 - **Task 15** ✅ `f7537e4`: 56 test. Dicek di browser: /scoreboard dan /stats ikut laga aktif (nama, warna, latar generik), banner 'Gol Indonesia Putri', pindah laga tanpa banner palsu. Data tes lokal dibersihkan, Persib aktif lagi.
+- **Task 16** ✅ `a1c4a48`: dist/Skorina-Statistik.psd: 22 layer Skor_/Home_/Away_. Python dengan Pillow: venv di scratchpad sesi lama (PYTHON=.../venv/bin/python).

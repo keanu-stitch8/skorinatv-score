@@ -1,35 +1,64 @@
 # Skorina TV
 
-Scoreboard Next.js untuk live reaction Persib Bandung vs FC Seoul pada 25 November 2026. Bisa dijalankan lokal di PC vMix atau di Vercel + Neon.
+Scoreboard dan grafik statistik untuk podcast live reaction Skorina. Pertandingan diatur di panel operator, jadi app bisa dipakai untuk laga mana pun tanpa mengubah kode. App bisa dijalankan lokal di PC vMix atau di Vercel + Neon.
 
 ## Jalankan di PC vMix
 
-Install Node.js 20.9 atau lebih baru. Salin `.env.example` ke `.env.local`, lalu isi API key dari dashboard SportAPI.ai. Untuk Persib vs FC Seoul, gunakan konfigurasi berikut.
+Install Node.js 20.9 atau lebih baru. Salin `.env.example` ke `.env.local`, lalu isi API key dari dashboard SportAPI.ai.
 
 ```dotenv
 SPORTAPI_KEY=ISI_DENGAN_API_KEY_SPORTAPI
-SPORTAPI_FIXTURE_ID=18612737
 SPORTAPI_POLL_SECONDS=6
 ```
 
-`SPORTAPI_FIXTURE_ID` bisa dikosongkan untuk pencarian berdasarkan tanggal dan nama tim. App bisa dijalankan tanpa key untuk latihan manual. Setelah mengisi konfigurasi, buka terminal di folder ini dan jalankan:
+App bisa dijalankan tanpa key. Semua laga berjalan manual. Setelah mengisi konfigurasi, buka terminal di folder ini dan jalankan:
 
 ```sh
 npm ci
 npm run studio
 ```
 
-`npm run studio` membuat build produksi lalu menjalankannya di port `3030`. Gunakan `npm start` untuk menjalankan ulang build yang sudah ada. Gunakan `npm run dev` untuk pengembangan kode.
+`npm run studio` membuat build produksi lalu menjalankannya di port `3030`. Gunakan `npm start` untuk menjalankan ulang build yang sudah ada, dan `npm run dev` untuk pengembangan kode.
+
+Buka `http://127.0.0.1:3030/config`, buat pertandingan, lalu tekan **Jadikan aktif**.
+
+## Atur pertandingan
+
+Halaman `/config` berisi daftar pertandingan di kiri dan form di kanan. Semua output selalu mengikuti **satu pertandingan aktif**.
+
+- **Tim**: nama kandang (kiri) dan tamu (kanan), masing-masing dengan warna. Warna dipakai untuk garis aksen videotron dan bar statistik.
+- **Jadwal**: kompetisi, tanggal, dan jam kickoff dalam WIB.
+- **Sumber data**: keduanya opsional.
+  - **Skor (SportAPI)**: tekan **Cari**, pilih tanggal, lalu tekan **Cari** lagi. Satu pencarian memakai satu request kuota dan hasilnya disimpan 60 detik. Tanpa SportAPI, skor diatur manual.
+  - **Statistik (ESPN)**: tekan **Cari**. Daftar laga sepak bola ESPN di tanggal itu langsung muncul, tanpa kuota. Tanpa ESPN, panel statistik menampilkan "–".
+  - Laga yang dipilih tampil sebagai chip dengan nama tim dari API. Cocokkan nama tim di chip sebelum menyimpan. Tombol ‹ › pindah satu hari untuk laga yang tanggal UTC-nya berbeda.
+- **Artwork statistik**: PNG atau JPEG dengan rasio 1670×941 (misalnya 1670×941 atau 3340×1882), maksimal 4 MB. Pratinjau menandai kotak skor dan panel statistik dengan garis oranye. Tanpa artwork, `/stats` menggambar latar generik berisi nama tim, kompetisi, dan tanggal.
+- **Duplikat** menyalin nama, warna, kompetisi, dan kickoff untuk leg berikutnya. ID API, artwork, dan skor tidak ikut.
+- **Jadikan aktif**, atau klik pil laga di bagian bawah layar. Videotron dan grafik statistik pindah ke laga itu dalam siklus refresh 2 detik, tanpa reload input vMix.
+- Laga aktif tidak bisa dihapus. Aktifkan laga lain dulu.
+
+Kartu **URL vMix** di bagian bawah `/config` berisi semua URL output dengan tombol salin, plus daftar kolom GT.
+
+## Panel operator
+
+`http://127.0.0.1:3030/` adalah dashboard skor untuk laga aktif.
+
+- Tekan `1` atau `2` untuk menambah gol kandang atau tamu. Tombol `3` dan `4` mengoreksi skor. Tombol skor dan status langsung mengaktifkan mode manual.
+- Kartu **Feed SportAPI** menampilkan nama laga dari SportAPI, ID fixture, dan waktu cek terakhir. Switch di kartu itu menyalakan atau menghentikan polling. Laga tanpa fixture SportAPI tidak menampilkan kontrol ini.
+- **Kembali ke otomatis** tersedia setelah SportAPI mengirim data laga yang valid.
+- Top bar berisi pencarian laga (⌘K atau Ctrl+K), toggle Light/Dark, dan lonceng notifikasi untuk error feed, kuota di bawah 200, error ESPN, dan error penyimpanan.
+
+Mode dan skor manual tersimpan per laga, jadi berganti laga aktif tidak mengubah skor laga lain.
 
 ## Hubungkan title vMix lewat JSON
 
 Buka **Data Sources Manager → Add → JSON** dan tempel URL berikut pada PC vMix.
 
 ```text
-http://127.0.0.1:3030/api/sportapi?format=vmix
+http://127.0.0.1:3030/api/score?format=vmix
 ```
 
-Di **Title Editor → Data Source**, pilih sumber JSON tersebut untuk kedua layer. Gunakan baris pertama dan pilih kolom `home-score` untuk Persib serta `away-score` untuk FC Seoul. Kedua kolom mengikuti skor aktif dari panel operator dalam mode otomatis maupun manual.
+Di **Title Editor → Data Source**, pilih kolom `home-score` untuk tim kandang dan `away-score` untuk tim tamu. Kedua kolom mengikuti skor aktif dari panel operator dalam mode otomatis maupun manual. URL lama `/api/sportapi?format=vmix` tetap berfungsi.
 
 ## Tampilkan halaman scoreboard lewat Web Browser
 
@@ -41,15 +70,14 @@ Di **Title Editor → Data Source**, pilih sumber JSON tersebut untuk kedua laye
 
    Isi **Width** dan **Height** sesuai canvas yang disepakati teknisi LED. Untuk canvas 1080p, gunakan `1920` dan `1080`.
 2. Jadikan prosesor LED display kedua Windows dengan **Extend these displays**. Pilih display itu di **Settings → Display** vMix, lalu arahkan **Fullscreen → Input X** ke input scoreboard. YouTube memakai output Program.
-3. Buka `http://127.0.0.1:3030` di browser untuk melihat kontrol operator, skor dari SportAPI, dan sisa kuota jika tersedia. Mode **Otomatis** mengambil skor dari SportAPI dan menampilkannya di videotron.
 
-Untuk gladi, tekan `1` atau `2` di panel operator untuk menambah gol Persib atau FC Seoul. Tombol `3` dan `4` mengoreksi skor. Tampilan mengambil perubahan dalam siklus refresh 2 detik. Mode dan skor manual tersimpan saat app dimatikan. Setelah gladi, pilih **Kembali ke otomatis** saat SportAPI sudah mengirim data laga.
+Videotron menampilkan kompetisi, kickoff atau status, nama tim dengan garis warna tim, skor, dan banner "Gol <tim>" selama 4 detik setelah gol.
 
 ## Deploy (Vercel + Neon)
 
-Versi online membuat vMix cukup membaca URL HTTPS. PC vMix tidak perlu Node.js atau Git. Skor, mode, dan jadwal polling disimpan di Neon Postgres sehingga semua instance Vercel memakai state yang sama dan skor tetap ada setelah redeploy.
+Versi online membuat vMix cukup membaca URL HTTPS. PC vMix tidak perlu Node.js atau Git. Pertandingan, artwork, skor, mode, dan jadwal polling disimpan di Neon Postgres, sehingga semua instance Vercel memakai state yang sama dan data tetap ada setelah redeploy.
 
-1. Proyek Neon **Skorina TV** (`raspy-poetry-31619593`, region `aws-ap-southeast-1`) sudah dibuat dan di-link lewat `.neon`. Ambil connection string ke `.env.neon`, bukan `.env.local`, agar `npm run dev` tidak mengubah skor produksi. `neon link` ikut menulis ke `.env.local`, jadi hapus baris `DATABASE_URL` dari sana setelah link ulang.
+1. Proyek Neon **Skorina TV** (`raspy-poetry-31619593`, region `aws-ap-southeast-1`) sudah dibuat dan di-link lewat `.neon`. Ambil connection string ke `.env.neon`, bukan `.env.local`, agar `npm run dev` tidak mengubah data produksi. `neon link` ikut menulis ke `.env.local`, jadi hapus baris `DATABASE_URL` dari sana setelah link ulang.
 
    ```sh
    neon env pull --file .env.neon -s postgres
@@ -65,61 +93,64 @@ Versi online membuat vMix cukup membaca URL HTTPS. PC vMix tidak perlu Node.js a
    | `DATABASE_URL_UNPOOLED` | URL direct Neon. Dipakai migrasi saat build. |
    | `OPERATOR_PASSWORD` | Password panel operator. Buat dengan `openssl rand -base64 24`. |
    | `SPORTAPI_KEY` | API key SportAPI.ai. |
-   | `SPORTAPI_FIXTURE_ID` | `18612737` |
    | `SPORTAPI_POLL_SECONDS` | `6` |
 
 4. Deploy. Script `vercel-build` menjalankan migrasi sebelum `next build`. Build gagal bila `DATABASE_URL` belum diisi.
 5. Tempel URL ini di **Data Sources Manager → Add → JSON** vMix. Panel operator ada di `https://<nama-project>.vercel.app` dan meminta password.
 
    ```text
-   https://<nama-project>.vercel.app/api/sportapi?format=vmix
+   https://<nama-project>.vercel.app/api/score?format=vmix
    ```
+
+**Upgrade dari versi Persib vs FC Seoul.** Migrasi 0002 menjadikan Persib vs FC Seoul pertandingan pertama yang aktif dan memindahkan skornya. Setelah deploy, hapus `SPORTAPI_FIXTURE_ID` dan `ESPN_EVENT_ID` dari Environment Variables Vercel karena keduanya sekarang diatur per laga di `/config`. Artwork Persib tidak ikut dimigrasi. Upload `public/stats/background.png` di `/config` bila masih dibutuhkan.
 
 | Akses | Lokal tanpa `OPERATOR_PASSWORD` | Vercel dengan `OPERATOR_PASSWORD` |
 | --- | --- | --- |
-| `GET /api/sportapi`, `/scoreboard` | Hanya `127.0.0.1` | Publik, hanya baca |
-| Panel operator `/` dan `POST /api/sportapi` | Hanya `127.0.0.1` | Wajib login, sesi 12 jam |
+| `GET /api/score`, `/api/stats`, artwork, `/scoreboard`, `/stats` | Hanya `127.0.0.1` | Publik, hanya baca |
+| Panel operator `/`, `/config`, `POST /api/score`, `/api/config/*` | Hanya `127.0.0.1` | Wajib login, sesi 12 jam |
 
-Polling SportAPI dikoordinasikan lewat kolom `next_check_at`. Request yang jatuh tempo mengambil lease 30 detik secara atomik di Postgres, lalu memanggil SportAPI setelah respons terkirim. Request lain di instance mana pun hanya membaca skor, sehingga vMix, videotron, dan beberapa tab operator tidak memakai kuota untuk pengecekan yang sama.
+Polling SportAPI dikoordinasikan lewat kolom `next_check_at`. Request yang jatuh tempo mengambil lease 30 detik secara atomik di Postgres, lalu memanggil SportAPI setelah respons terkirim. Request lain di instance mana pun hanya membaca skor, sehingga vMix, videotron, dan beberapa tab operator tidak memakai kuota untuk pengecekan yang sama. Fixture yang baru diganti langsung dicek, walaupun fixture lama sudah selesai.
 
-Tombol **Hentikan polling** dan **Mulai polling** di panel operator mengatur apakah app memanggil SportAPI. Statusnya disimpan di kolom `polling` (Neon) atau `.scoreboard/` (lokal), jadi tetap sama setelah reload, di perangkat lain, dan setelah redeploy. Default-nya aktif. Saat dihentikan, skor otomatis ditahan ke mode manual dan tidak ada request ke SportAPI. Untuk menghemat kuota, hentikan polling sebelum laga dan mulai lagi sekitar 15 menit sebelum kickoff.
+Switch polling di kartu **Feed SportAPI** mengatur apakah app memanggil SportAPI untuk laga aktif. Statusnya tersimpan per laga, jadi tetap sama setelah reload, di perangkat lain, dan setelah redeploy. Default-nya aktif. Saat dihentikan, skor otomatis ditahan ke mode manual dan tidak ada request ke SportAPI. Untuk menghemat kuota, hentikan polling sebelum laga dan mulai lagi sekitar 15 menit sebelum kickoff.
 
-Tanpa `DATABASE_URL`, app tetap berjalan seperti sebelumnya di PC vMix dan menyimpan state ke `.scoreboard/`. Mode ini menjadi cadangan bila internet venue putus.
+Tanpa `DATABASE_URL`, app tetap berjalan di PC vMix dan menyimpan state ke `.scoreboard/` (`config.json`, `artwork/`, dan satu file skor per laga). Mode ini menjadi cadangan bila internet venue putus.
 
 ## Grafik statistik pertandingan
 
-Tambahkan **Add Input → Web Browser** di vMix dengan URL berikut. Ukuran 1920×1080 cocok karena artwork berrasio hampir 16:9.
+Tambahkan **Add Input → Web Browser** di vMix dengan URL berikut. Ukuran 1920×1080 cocok karena artwork berasio hampir 16:9.
 
 ```text
 https://skorina-tv.vercel.app/stats
 ```
 
-Latar adalah artwork `public/stats/background.png` (1670×941) tanpa perubahan. App hanya menggambar skor di dua kotak dan isi panel statistik. Persib di kiri, FC Seoul di kanan.
+Latar adalah artwork laga aktif. App hanya menggambar skor di dua kotak dan isi panel statistik. Tim kandang di kiri, tamu di kanan, dengan bar sesuai warna tim. Laga tanpa artwork memakai latar generik dengan posisi kotak dan panel yang sama.
 
-- Skor berasal dari `/api/sportapi`, jadi ikut mode otomatis atau manual operator.
-- Statistik berasal dari API publik ESPN (`afc.cup`, event `401912753`, bisa diganti lewat `ESPN_EVENT_ID`). Tanpa API key dan tanpa kuota SportAPI. Tiap instance server menyimpan respons ESPN 20 detik di memori, dan halaman mengambil `/api/stats` tiap 15 detik, jadi statistik tertinggal paling lama sekitar 35 detik dari ESPN.
-- "–" berarti laga belum dimulai. Setelah kickoff, hitungan yang belum dikirim ESPN tampil 0. Penguasaan bola tetap "–" sampai ESPN mengirim persentasenya.
-- SportAPI tidak menyediakan statistik untuk AFC Champions League Two. Peluang emas terlewat juga tidak ada di ESPN, jadi baris itu diganti tembakan tepat sasaran.
-- API ESPN tidak resmi dan bisa berubah. Bila gagal, panel menampilkan "–" dan skor tetap berjalan.
+- Skor berasal dari `/api/score`, jadi ikut mode otomatis atau manual operator.
+- Statistik berasal dari API publik ESPN (`soccer/all/summary?event=<id>`) sesuai event ESPN di laga aktif. Tanpa API key dan tanpa kuota SportAPI. Tiap instance server menyimpan respons ESPN 20 detik di memori, dan halaman mengambil `/api/stats` tiap 15 detik, jadi statistik tertinggal paling lama sekitar 35 detik dari ESPN.
+- "–" berarti laga belum dimulai atau laga tidak terhubung ke ESPN. Setelah kickoff, hitungan yang belum dikirim ESPN tampil 0. Penguasaan bola tetap "–" sampai ESPN mengirim persentasenya.
+- API ESPN tidak resmi dan bisa berubah. Bila gagal, panel menampilkan "–", skor tetap berjalan, dan lonceng di panel operator menampilkan errornya.
 
 ### Versi GT Title (PSD)
 
-`Skorina-Statistik-Persib-vs-Seoul.psd` (1920×1080, 8-bit) berisi artwork sebagai satu layer gambar dan 30 layer teks asli dalam folder satu tingkat. Import teks sebagai field data memerlukan vMix edisi Advanced atau lebih tinggi. Font teks adalah Arial Bold dan Arial Black (skor), yang tersedia di Windows dan macOS.
+`Skorina-Statistik.psd` (1920×1080, 8-bit) berisi artwork sebagai satu layer gambar dan layer teks asli. Satu title bisa dipakai untuk semua laga karena nama layernya generik. Import teks sebagai field data memerlukan vMix edisi Advanced atau lebih tinggi. Font teks adalah Arial Bold dan Arial Black (skor), yang tersedia di Windows dan macOS.
 
-Tambahkan data source JSON berikut di vMix. Nama kolomnya sama dengan nama layer, misalnya `Skor_Persib`, `Persib_Tembakan`, `Seoul_Umpan`, dan `Persib_KartuKuning`.
+Tambahkan data source JSON berikut di vMix. Nama kolomnya sama dengan nama layer: `Nama_Home`, `Nama_Away`, `Skor_Home`, `Skor_Away`, serta `Home_<Field>` dan `Away_<Field>`, misalnya `Home_Tembakan`, `Away_Umpan`, dan `Home_KartuKuning`.
 
 ```text
 https://skorina-tv.vercel.app/api/stats?format=vmix
 ```
 
+PSD tidak berisi layer `Nama_Home` dan `Nama_Away` karena nama tim sudah ada di artwork. Tambahkan layer teks dengan nama itu di Photoshop bila diperlukan. Title GT lama dengan layer `Persib_…` dan `Seoul_…` harus dibuat ulang dan di-import ulang sekali.
+
 Panjang bar perbandingan tidak bisa mengikuti data di GT, jadi PSD hanya berisi track abu-abunya. Gunakan input Web Browser `/stats` bila bar dinamis diperlukan.
 
-Buat ulang PSD dengan `npm run gt:psd`. Hasilnya ada di `dist/` (diabaikan Git). Skrip memakai `public/stats/background.png` dan geometri yang sama dengan halaman `/stats` (`src/modules/scoreboard/lib/stats-layout.js`), sedangkan nama layer diambil dari kolom JSON vMix. Pratinjau teks digambar oleh `scripts/gt-psd/render.py`, yang butuh Python dengan Pillow dan numpy (`PYTHON=/path/ke/python npm run gt:psd`).
+Buat ulang PSD dengan `npm run gt:psd`. Hasilnya ada di `dist/` (diabaikan Git). Skrip memakai geometri yang sama dengan halaman `/stats` (`src/modules/stats/lib/stats-layout.js`), sedangkan nama layer diambil dari kolom JSON vMix. Artwork pratinjau default-nya `public/stats/background.png`. Pakai `--artwork=<file>` untuk artwork laga lain. Pratinjau teks digambar oleh `scripts/gt-psd/render.py`, yang butuh Python dengan Pillow dan numpy (`PYTHON=/path/ke/python npm run gt:psd`).
 
 ```sh
-npm run gt:psd                                   # tanpa folder, kotak teks
-npm run gt:psd -- dist/stat-point.psd --point-text   # point text
-npm run gt:psd -- dist/stat-folder.psd --folders     # dengan folder
+npm run gt:psd                                        # tanpa folder, kotak teks
+npm run gt:psd -- --artwork=artwork-indonesia.png     # artwork laga lain
+npm run gt:psd -- dist/stat-point.psd --point-text    # point text
+npm run gt:psd -- dist/stat-folder.psd --folders      # dengan folder
 ```
 
 Default-nya tanpa folder, karena layer di dalam folder bisa hilang saat import di GT.
@@ -129,27 +160,21 @@ Default-nya tanpa folder, karena layer di dalam folder bisa hilang saat import d
 Untuk mengecek respons JSON, buka URL ini di browser pada PC vMix atau jalankan perintah berikut di PowerShell.
 
 ```powershell
-curl.exe http://127.0.0.1:3030/api/sportapi
+curl.exe http://127.0.0.1:3030/api/score
 ```
 
-| Field `GET /api/sportapi` | Isi |
+| Field `GET /api/score` | Isi |
 | --- | --- |
-| `mode` | `auto` atau `manual`. |
-| `score` | Skor yang ditampilkan. `home` untuk Persib, `away` untuk FC Seoul, plus `status` dan `minute`. Angka bisa `null` sebelum tersedia. |
-| `live` | Data SportAPI terakhir yang lolos verifikasi, termasuk `id` fixture. Bisa `null` sebelum laga ditemukan. |
+| `match` | Laga aktif: nama dan warna tim, kompetisi, kickoff, sumber data, dan URL artwork. `null` bila belum ada laga aktif. |
+| `mode` | `auto` atau `manual`. Laga tanpa fixture SportAPI selalu `manual`. |
+| `score` | Skor yang ditampilkan. `home` untuk tim kandang, `away` untuk tim tamu, plus `status` dan `minute`. Angka bisa `null` sebelum tersedia. |
+| `live` | Data SportAPI terakhir untuk fixture laga aktif, termasuk `id`, `homeTeam`, dan `awayTeam`. Bisa `null` sebelum data masuk. |
 | `checkedAt` | Waktu pengecekan feed terakhir yang berhasil dalam format ISO 8601. |
 | `remaining` | Sisa request harian jika dilaporkan SportAPI. |
 | `error` | Pesan jika feed bermasalah atau API key belum diisi. Skor valid terakhir tetap tersedia di `score`. |
 
-Next.js mengirim API key dari `.env.local` sebagai header `X-Api-Key`. Endpoint tanggal dipakai saat fixture ID belum diisi. Setelah ID diketahui, backend mengambil detail satu laga.
-
-| SportAPI.ai | URL |
-| --- | --- |
-| Cari fixture tanggal 25 November | `https://sportapi.ai/api/fixtures/date/2026-11-25` |
-| Ambil skor dan status Persib vs FC Seoul | `https://sportapi.ai/api/fixtures/18612737` |
-
-Lihat [dokumentasi fixture SportAPI](https://sportapi.ai/docs#fixtures) untuk kontrak upstream.
+Next.js mengirim API key dari `.env.local` sebagai header `X-Api-Key`. Polling mengambil detail satu fixture (`https://sportapi.ai/api/fixtures/<id>`). Pencarian di `/config` memakai `https://sportapi.ai/api/fixtures/date/<YYYY-MM-DD>`. Lihat [dokumentasi fixture SportAPI](https://sportapi.ai/docs#fixtures) untuk kontrak upstream.
 
 Feed SportAPI bisa tiba puluhan detik setelah gol. Pada jeda bawaan 6 detik, tiga jam polling live memakai paling banyak sekitar 1.800 request. Sebelum laga dan saat HT, app polling tiap 30 detik. Tab operator dan videotron berbagi polling upstream yang sama. Polling berhenti setelah SportAPI melaporkan hasil akhir.
 
-Lihat [data flow scoreboard](docs/data-flow.md) untuk alur server dan browser. Jalankan `npm test` untuk memeriksa pemetaan fixture, koreksi skor, lease polling, dan kedua store (Postgres diuji dengan PGlite).
+Lihat [data flow scoreboard](docs/data-flow.md) untuk alur server dan browser. Jalankan `npm test` untuk memeriksa validasi pertandingan dan artwork, store config dan skor (Postgres diuji dengan PGlite), migrasi, pemetaan fixture dan statistik, lease polling, serta pencarian.
