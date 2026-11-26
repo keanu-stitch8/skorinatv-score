@@ -2,7 +2,7 @@
 
 Dokumen ini untuk melanjutkan pekerjaan di chat baru. **Perbarui setiap kali satu task selesai**: status di tabel, commit, catatan, dan "Langkah berikutnya".
 
-Terakhir diperbarui: setelah Task 3 (`5de6c10`).
+Terakhir diperbarui: setelah Task 4 (`cc38ad4`).
 
 ## Cara melanjutkan di chat baru
 
@@ -38,7 +38,7 @@ Kasus pertama: Timnas Putri Indonesia vs Bhutan di Kudus, **29 November dan 2 De
 | 1 | Pecah `scoreboard` → `score` + `stats` | ✅ | `7c621f3` | Modul dipindah, 20 test lulus, build OK. |
 | 2 | `config/lib/match.js` | ✅ | `f0ea75e` | 6 test lulus. |
 | 3 | `config/lib/artwork.js` | ✅ | `5de6c10` | 2 test lulus. |
-| 4 | Schema + migrasi 0002/0003, store skor per match ID | ⬜ | | |
+| 4 | Schema + migrasi 0002/0003, store skor per match ID | ⚠️ | `cc38ad4` | 30 test lulus. 0003 diurutkan ulang manual: DROP match_date dulu, baru ADD PRIMARY KEY (urutan drizzle-kit gagal karena PK ganda). |
 | 5 | Store config (Postgres + file) | ⬜ | | |
 | 6 | Config service + query | ⬜ | | |
 | 7 | Score service per laga | ⬜ | | |
@@ -57,7 +57,7 @@ Legenda: ⬜ belum · 🔄 sedang dikerjakan · ✅ selesai · ⚠️ selesai de
 
 ## Langkah berikutnya
 
-Mulai **Task 4** (schema + migrasi). Eksekusi langsung di chat, tanpa subagent (permintaan user). Update handoff ini setelah tiap task; perubahan handoff ikut di commit task berikutnya.
+Mulai **Task 5** (store config). Eksekusi langsung di chat, tanpa subagent (permintaan user). Update handoff ini setelah tiap task; perubahan handoff ikut di commit task berikutnya.
 
 ## Kondisi repo
 
@@ -82,3 +82,4 @@ Mulai **Task 4** (schema + migrasi). Eksekusi langsung di chat, tanpa subagent (
 - **Task 1** ✅ `7c621f3`: Modul dipindah, 20 test lulus, build OK.
 - **Task 2** ✅ `f0ea75e`: 6 test lulus.
 - **Task 3** ✅ `5de6c10`: 2 test lulus.
+- **Task 4** ⚠️ `cc38ad4`: 30 test lulus. 0003 diurutkan ulang manual: DROP match_date dulu, baru ADD PRIMARY KEY (urutan drizzle-kit gagal karena PK ganda).

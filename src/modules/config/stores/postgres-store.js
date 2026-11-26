@@ -1,0 +1,105 @@
+import { asc, eq, getTableColumns } from 'drizzle-orm';
+import { activeMatch, matchArtwork, matches } from '../../../db/schema.js';
+
+const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const isUuid = (id) => typeof id === 'string' && uuidPattern.test(id);
+const columns = { ...getTableColumns(matches), artworkUpdatedAt: matchArtwork.updatedAt };
+
+function toMatch(row) {
+  return {
+    id: row.id,
+    homeName: row.homeName,
+    awayName: row.awayName,
+    homeColor: row.homeColor,
+    awayColor: row.awayColor,
+    competition: row.competition,
+    kickoffAt: row.kickoffAt.toISOString(),
+    sportapiFixtureId: row.sportapiFixtureId,
+    sportapiLabel: row.sportapiLabel,
+    espnEventId: row.espnEventId,
+    espnLabel: row.espnLabel,
+    artworkUpdatedAt: row.artworkUpdatedAt?.toISOString() ?? null,
+  };
+}
+
+function toRow(value) {
+  return { ...value, kickoffAt: new Date(value.kickoffAt) };
+}
+
+/** Matches, the active match and artwork in Postgres. `db` is a Drizzle handle (node-postgres or PGlite). */
+export function createPostgresConfigStore(db) {
+  const select = () => db.select(columns).from(matches).leftJoin(matchArtwork, eq(matchArtwork.matchId, matches.id));
+
+  async function get(id) {
+    if (!isUuid(id)) return null;
+    const [row] = await select().where(eq(matches.id, id));
+    return row ? toMatch(row) : null;
+  }
+
+  return {
+    async list() {
+      return (await select().orderBy(asc(matches.kickoffAt), asc(matches.createdAt))).map(toMatch);
+    },
+
+    get,
+
+    async activeId() {
+      const [row] = await db.select().from(activeMatch).where(eq(activeMatch.id, 1));
+      return row?.matchId ?? null;
+    },
+
+    async create(value) {
+      const [row] = await db.insert(matches).values(toRow(value)).returning({ id: matches.id });
+      return get(row.id);
+    },
+
+    async update(id, value) {
+      if (!isUuid(id)) return null;
+      const rows = await db.update(matches).set({ ...toRow(value), updatedAt: new Date() })
+        .where(eq(matches.id, id)).returning({ id: matches.id });
+      return rows.length ? get(id) : null;
+    },
+
+    /** The row lock on active_match stops a concurrent switch from deleting the match that just became active. */
+    async remove(id) {
+      if (!isUuid(id)) return null;
+      return db.transaction(async (tx) => {
+        const [active] = await tx.select().from(activeMatch).where(eq(activeMatch.id, 1)).for('update');
+        if (active?.matchId === id) return { error: 'Pilih laga lain sebagai aktif dulu.' };
+        const rows = await tx.delete(matches).where(eq(matches.id, id)).returning({ id: matches.id });
+        return rows.length ? { ok: true } : null;
+      });
+    },
+
+    async setActive(id) {
+      if (!(await get(id))) return null;
+      await db.insert(activeMatch).values({ id: 1, matchId: id })
+        .onConflictDoUpdate({ target: activeMatch.id, set: { matchId: id } });
+      return { ok: true };
+    },
+
+    async artwork(id) {
+      if (!isUuid(id)) return null;
+      const [row] = await db.select().from(matchArtwork).where(eq(matchArtwork.matchId, id));
+      return row
+        ? { content: new Uint8Array(row.content), contentType: row.contentType, updatedAt: row.updatedAt.toISOString() }
+        : null;
+    },
+
+    async saveArtwork(id, art) {
+      if (!(await get(id))) return null;
+      const values = {
+        matchId: id, content: Buffer.from(art.content), contentType: art.contentType,
+        width: art.width, height: art.height, updatedAt: new Date(),
+      };
+      await db.insert(matchArtwork).values(values).onConflictDoUpdate({ target: matchArtwork.matchId, set: values });
+      return get(id);
+    },
+
+    async removeArtwork(id) {
+      if (!isUuid(id)) return null;
+      await db.delete(matchArtwork).where(eq(matchArtwork.matchId, id));
+      return get(id);
+    },
+  };
+}

@@ -1,0 +1,123 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { existsSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { PGlite } from '@electric-sql/pglite';
+import { sql } from 'drizzle-orm';
+import { drizzle } from 'drizzle-orm/pglite';
+import { migrate } from 'drizzle-orm/pglite/migrator';
+import * as schema from '../src/db/schema.js';
+import { seedMatch } from '../src/modules/config/lib/match.js';
+import { createFileConfigStore } from '../src/modules/config/stores/file-store.js';
+import { createPostgresConfigStore } from '../src/modules/config/stores/postgres-store.js';
+import { createPostgresStore } from '../src/modules/score/stores/postgres-store.js';
+
+async function database() {
+  const db = drizzle({ client: new PGlite(), schema, casing: 'snake_case' });
+  await migrate(db, { migrationsFolder: 'src/db/migrations' });
+  return db;
+}
+
+const stores = {
+  postgres: async () => createPostgresConfigStore(await database()),
+  file: async () => createFileConfigStore(mkdtempSync(join(tmpdir(), 'skorina-config-'))),
+};
+
+const indonesia = {
+  homeName: 'Indonesia Putri', awayName: 'Bhutan Putri', homeColor: '#E11D2E', awayColor: '#F5A623',
+  competition: 'FIFA Matchday', kickoffAt: '2026-11-29T12:00:00.000Z',
+  sportapiFixtureId: null, sportapiLabel: null, espnEventId: null, espnLabel: null,
+};
+
+const art = { content: new Uint8Array([1, 2, 3, 4]), contentType: 'image/png', width: 1670, height: 941 };
+
+for (const [name, create] of Object.entries(stores)) {
+  test(`${name}: starts with Persib active`, async () => {
+    const store = await create();
+    const matches = await store.list();
+    assert.equal(matches.length, 1);
+    assert.equal(matches[0].id, seedMatch.id);
+    assert.equal(matches[0].kickoffAt, seedMatch.kickoffAt);
+    assert.equal(matches[0].artworkUpdatedAt, null);
+    assert.equal(await store.activeId(), seedMatch.id);
+  });
+
+  test(`${name}: creates, updates and lists matches by kickoff`, async () => {
+    const store = await create();
+    const second = await store.create({ ...indonesia, kickoffAt: '2026-12-02T12:00:00.000Z' });
+    const first = await store.create(indonesia);
+    assert.match(first.id, /^[0-9a-f-]{36}$/);
+    assert.deepEqual((await store.list()).map((m) => m.id), [seedMatch.id, first.id, second.id]);
+
+    const updated = await store.update(first.id, { ...indonesia, competition: 'Laga Persahabatan', espnEventId: '1', espnLabel: 'x' });
+    assert.equal(updated.competition, 'Laga Persahabatan');
+    assert.equal(updated.espnEventId, '1');
+    assert.deepEqual(await store.get(first.id), updated);
+  });
+
+  test(`${name}: switches the active match and refuses to delete it`, async () => {
+    const store = await create();
+    const other = await store.create(indonesia);
+    assert.match((await store.remove(seedMatch.id)).error, /aktif/);
+    assert.deepEqual(await store.setActive(other.id), { ok: true });
+    assert.equal(await store.activeId(), other.id);
+    assert.deepEqual(await store.remove(seedMatch.id), { ok: true });
+    assert.equal(await store.get(seedMatch.id), null);
+  });
+
+  test(`${name}: stores, replaces and removes artwork`, async () => {
+    const store = await create();
+    const saved = await store.saveArtwork(seedMatch.id, art);
+    assert.ok(saved.artworkUpdatedAt);
+    const stored = await store.artwork(seedMatch.id);
+    assert.deepEqual([...stored.content], [1, 2, 3, 4]);
+    assert.equal(stored.contentType, 'image/png');
+
+    await store.saveArtwork(seedMatch.id, { ...art, content: new Uint8Array([9]), contentType: 'image/jpeg' });
+    assert.deepEqual([...(await store.artwork(seedMatch.id)).content], [9]);
+
+    const removed = await store.removeArtwork(seedMatch.id);
+    assert.equal(removed.artworkUpdatedAt, null);
+    assert.equal(await store.artwork(seedMatch.id), null);
+  });
+
+  test(`${name}: unknown ids return null`, async () => {
+    const store = await create();
+    const unknown = randomUUID();
+    assert.equal(await store.get('not-a-uuid'), null);
+    assert.equal(await store.update(unknown, indonesia), null);
+    assert.equal(await store.remove(unknown), null);
+    assert.equal(await store.setActive(unknown), null);
+    assert.equal(await store.saveArtwork(unknown, art), null);
+    assert.equal(await store.artwork(unknown), null);
+  });
+}
+
+test('postgres: deleting a match deletes its score row', async () => {
+  const db = await database();
+  const store = createPostgresConfigStore(db);
+  const match = await store.create(indonesia);
+  await createPostgresStore(db, match.id).control({ type: 'adjust', side: 'home', delta: 1 }, match);
+  await store.remove(match.id);
+  const rows = (await db.execute(sql`select count(*)::int as n from scoreboards where match_id = ${match.id}`)).rows;
+  assert.equal(rows[0].n, 0);
+});
+
+test('file: moves the legacy Persib score file to the seed id', async () => {
+  const directory = mkdtempSync(join(tmpdir(), 'skorina-config-'));
+  writeFileSync(join(directory, '2026-11-25.json'), '{"mode":"manual"}');
+  createFileConfigStore(directory);
+  assert.equal(existsSync(join(directory, '2026-11-25.json')), false);
+  assert.equal(existsSync(join(directory, `${seedMatch.id}.json`)), true);
+});
+
+test('file: state survives a restart', async () => {
+  const directory = mkdtempSync(join(tmpdir(), 'skorina-config-'));
+  const created = await createFileConfigStore(directory).create(indonesia);
+  await createFileConfigStore(directory).setActive(created.id);
+  const reopened = createFileConfigStore(directory);
+  assert.equal(await reopened.activeId(), created.id);
+  assert.equal((await reopened.list()).length, 2);
+});
