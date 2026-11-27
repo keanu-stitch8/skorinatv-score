@@ -10,6 +10,7 @@ const urbanist = Urbanist({ subsets: ['latin'], weight: ['400', '500', '600', '7
 export const metadata = {
   title: 'Skorina TV',
   description: 'Scoreboard dan grafik statistik untuk podcast live reaction Skorina.',
+  robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } },
 };
 
 export default function RootLayout({ children }) {
