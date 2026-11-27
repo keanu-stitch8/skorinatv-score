@@ -52,7 +52,7 @@ Di langkah 2 dan 3, sumber yang laganya belum dipilih menampilkan pencarian yang
 
 - **Artwork statistik**: PNG atau JPEG dengan rasio 1670×941 (misalnya 1670×941 atau 3340×1882), maksimal 4 MB. Pratinjau menandai kotak skor dan panel statistik dengan garis oranye. Tanpa artwork, `/stats` menggambar latar generik berisi nama tim, kompetisi, dan tanggal.
 - **Duplikat** menyalin nama, warna, kompetisi, dan kickoff untuk leg berikutnya. ID API, artwork, dan skor tidak ikut, jadi salinannya laga manual.
-- **Aktifkan** di daftar laga (atau **Jadikan aktif** di form) memindahkan output ke laga itu setelah konfirmasi. Laga aktif ditandai **Aktif**. Videotron dan grafik statistik pindah ke laga itu dalam siklus refresh 2 detik, tanpa reload input vMix.
+- Tombol **Aktif** bergaris di daftar laga (atau **Jadikan aktif** di form) memindahkan output ke laga itu setelah konfirmasi. Laga aktif ditandai badge **Aktif** berwarna. Videotron dan grafik statistik pindah ke laga itu dalam siklus refresh 2 detik, tanpa reload input vMix.
 - Laga aktif tidak bisa dihapus. Aktifkan laga lain dulu.
 
 ### URL pengaturan laga

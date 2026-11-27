@@ -29,7 +29,7 @@ export function MatchList({ matches, activeId, selectedId, onSelect, onActivate 
                 match.id === selectedId && 'border-border bg-secondary',
               )}
             >
-              <span className="block truncate pr-24 text-sm font-semibold">{kickoffLabel(match.kickoffAt)}</span>
+              <span className="block truncate pr-14 text-sm font-semibold">{kickoffLabel(match.kickoffAt)}</span>
               {match.competition && <span className="mt-0.5 block truncate text-xs text-muted-foreground">{match.competition}</span>}
               <span className="mt-0.5 block truncate text-sm">{matchTitle(match)}</span>
               <span className="mt-0.5 grid text-xs text-muted-foreground">
@@ -42,14 +42,16 @@ export function MatchList({ matches, activeId, selectedId, onSelect, onActivate 
               {match.id === activeId ? (
                 <Badge>Aktif</Badge>
               ) : (
+                // Sized like the badge: same pill, outlined until the match is active.
                 <ConfirmButton
-                  size="sm"
+                  className="h-auto gap-1 border-border px-2 py-0.5 text-xs font-medium"
+                  label={`Jadikan ${matchTitle(match)} aktif`}
                   title={`Jadikan ${matchTitle(match)} aktif?`}
                   description="Videotron dan grafik statistik langsung pindah ke laga ini."
                   confirmLabel="Jadikan aktif"
                   onConfirm={() => onActivate(match.id)}
                 >
-                  Aktifkan
+                  Aktif
                 </ConfirmButton>
               )}
             </span>

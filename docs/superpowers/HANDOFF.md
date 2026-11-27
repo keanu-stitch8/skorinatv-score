@@ -145,4 +145,4 @@ Event `fifa-match-day`, U-17, venue "Supersoccer Arena". Laga 29 Nov `hidden: 1`
 - **27 Nov 2026**: Task 11 URL ramah (`e16565e`), Task 12 noindex (`5a3328c`), Task 14 docs (commit "Document per-match sources").
 - **27 Nov 2026**: tiap laga di daftar `/config`: tanggal + jam (tebal), kompetisi (bila ada), "tim vs tim", "API Skor: …", "API Statistik: …" (tanpa statistik: "–").
 - **27 Nov 2026**: bar pil laga di bawah dihapus (pindah laga aktif lewat `/config` → Jadikan aktif). Sisa tombol + mengambang di pojok kanan bawah (`new-match-button.jsx`) ke `/config/baru`. `shortKickoff` dan `ActivateDialog` ikut dihapus karena tidak dipakai lagi.
-- **27 Nov 2026**: tiap laga di daftar `/config` selalu punya penanda: badge "Aktif" atau tombol "Aktifkan" (dengan konfirmasi). `ConfirmButton` menerima `size`.
+- **27 Nov 2026**: tiap laga di daftar `/config` selalu punya penanda: badge "Aktif" (isi) atau tombol "Aktif" bergaris seukuran badge (dengan konfirmasi). `ConfirmButton` menerima `size`, `className`, `label`.
