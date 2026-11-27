@@ -10,8 +10,9 @@ function warningsOf(snapshot, connectionError, stats) {
   const warnings = [];
   if (connectionError) warnings.push(connectionError);
   if (snapshot.match?.sportapi && snapshot.polling && snapshot.error) warnings.push(`SportAPI: ${snapshot.error}`);
-  if (snapshot.match?.sportapi && snapshot.remaining != null && snapshot.remaining < lowQuota) {
-    warnings.push(`Kuota SportAPI tinggal ${snapshot.remaining} request.`);
+  const remaining = snapshot.quota?.remaining;
+  if (snapshot.match?.sportapi && remaining != null && remaining < lowQuota) {
+    warnings.push(`Kuota SportAPI tinggal ${remaining} request.`);
   }
   if (snapshot.storageError) warnings.push(snapshot.storageError);
   if (stats?.error) warnings.push(`ESPN: ${stats.error}`);

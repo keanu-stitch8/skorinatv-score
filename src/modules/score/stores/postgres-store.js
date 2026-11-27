@@ -16,8 +16,7 @@ function toState(row) {
     finished: row.finished,
     nextCheckAt: row.nextCheckAt.getTime(),
     error: row.error,
-    remaining: row.remaining,
-    quotaLimit: row.quotaLimit,
+    quota: row.quota,
   };
 }
 
@@ -71,8 +70,7 @@ export function createPostgresStore(db, matchId) {
         finished: poll.finished,
         nextCheckAt: new Date(poll.nextCheckAt),
         error: poll.error,
-        remaining: poll.remaining,
-        quotaLimit: poll.quotaLimit,
+        quota: poll.quota,
         revision: sql`${scoreboards.revision} + 1`,
         updatedAt: new Date(),
       }).where(where);

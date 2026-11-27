@@ -49,7 +49,6 @@ export const scoreboards = pgTable('scoreboards', {
   finished: boolean().notNull().default(false),
   nextCheckAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   error: text(),
-  remaining: integer(),
-  quotaLimit: integer(),
+  quota: jsonb(),
   updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });

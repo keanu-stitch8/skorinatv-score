@@ -9,7 +9,7 @@ import { migrate } from 'drizzle-orm/pglite/migrator';
 import * as schema from '../src/db/schema.js';
 import { seedMatch } from '../src/modules/config/lib/match.js';
 import { createPostgresConfigStore } from '../src/modules/config/stores/postgres-store.js';
-import { applyControl, emptyState, noMatchSnapshot, pollFixture, toSnapshot } from '../src/modules/score/services/score-service.js';
+import { applyControl, emptyState, noMatchSnapshot, pollFixture, readQuota, toSnapshot } from '../src/modules/score/services/score-service.js';
 import { createFileStore } from '../src/modules/score/stores/file-store.js';
 import { createPostgresStore } from '../src/modules/score/stores/postgres-store.js';
 
@@ -101,4 +101,17 @@ test('postgres: two matches keep separate scores', async () => {
   const indonesia = toSnapshot(await createPostgresStore(db, other.id).load(), other);
   assert.deepEqual([persib.score.home, persib.score.away], [1, 0]);
   assert.deepEqual([indonesia.score.home, indonesia.score.away], [0, 1]);
+});
+
+test('quota without monthly headers (paid plan) leaves the month empty', () => {
+  const headers = new Headers({ 'x-ratelimit-limit': '10000', 'x-ratelimit-remaining': '9876' });
+  assert.deepEqual(readQuota(headers, null), {
+    limit: 10000, remaining: 9876, monthLimit: null, monthRemaining: null, monthResetAt: null,
+  });
+});
+
+test('a response without quota headers keeps the last quota', () => {
+  const last = { limit: 2000, remaining: 1998, monthLimit: null, monthRemaining: null, monthResetAt: null };
+  assert.equal(readQuota(new Headers(), last), last);
+  assert.equal(readQuota(new Headers({ 'x-ratelimit-remaining': 'abc', 'x-ratelimit-limit': '2000' }), last), last);
 });

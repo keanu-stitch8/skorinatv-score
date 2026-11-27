@@ -21,8 +21,7 @@ export function emptyState() {
     finished: false,
     nextCheckAt: 0,
     error: null,
-    remaining: null,
-    quotaLimit: null,
+    quota: null,
   };
 }
 
@@ -50,9 +49,29 @@ function liveInterval() {
   return Number.isSafeInteger(seconds) && seconds > 0 ? seconds : 6;
 }
 
-function headerCount(response, name) {
-  const value = response.headers.get(name);
+function headerCount(headers, name) {
+  const value = headers.get(name);
   return value !== null && /^\d+$/.test(value) ? Number(value) : null;
+}
+
+/**
+ * SportAPI quota from the rate-limit headers. The daily quota is per API key and resets at 00:00 UTC. Only the
+ * Free plan sends the monthly `x-ratelimit-month-*` headers. Without daily headers the last quota is kept.
+ * @returns {import('../types/scoreboard.js').Quota | null}
+ */
+export function readQuota(headers, previous) {
+  const limit = headerCount(headers, 'x-ratelimit-limit');
+  const remaining = headerCount(headers, 'x-ratelimit-remaining');
+  if (limit === null || remaining === null) return previous;
+
+  const monthReset = headerCount(headers, 'x-ratelimit-month-reset');
+  return {
+    limit,
+    remaining,
+    monthLimit: headerCount(headers, 'x-ratelimit-month-limit'),
+    monthRemaining: headerCount(headers, 'x-ratelimit-month-remaining'),
+    monthResetAt: monthReset === null ? null : new Date(monthReset * 1000).toISOString(),
+  };
 }
 
 function retryTime(response) {
@@ -78,8 +97,7 @@ export async function pollFixture(state, match, key = sportApiKey()) {
     finished: state.finished,
     nextCheckAt: Date.now() + pollLeaseMs,
     error: state.error,
-    remaining: state.remaining,
-    quotaLimit: state.quotaLimit,
+    quota: state.quota,
   };
 
   if (!fixtureId) return { ...poll, error: null };
@@ -87,11 +105,7 @@ export async function pollFixture(state, match, key = sportApiKey()) {
   try {
     const response = await fetchFixture(fixtureId, key);
 
-    // Daily quota per API key, reset at 00:00 UTC.
-    const remaining = headerCount(response, 'x-ratelimit-remaining');
-    if (remaining !== null) poll.remaining = remaining;
-    const quotaLimit = headerCount(response, 'x-ratelimit-limit');
-    if (quotaLimit !== null) poll.quotaLimit = quotaLimit;
+    poll.quota = readQuota(response.headers, poll.quota);
 
     if (response.status === 429) {
       return { ...poll, nextCheckAt: retryTime(response), error: 'Kuota SportAPI habis. Pakai kontrol manual sementara.' };
@@ -155,8 +169,7 @@ export function toSnapshot(state, match, storageError = null) {
     score: (mode === 'manual' ? state.manual : live) ?? blankScore(),
     live,
     checkedAt: state.checkedAt,
-    remaining: state.remaining,
-    quotaLimit: state.quotaLimit,
+    quota: state.quota,
     interval: liveInterval(),
     error: feedError(state, match),
     storageError,
@@ -175,8 +188,7 @@ export function noMatchSnapshot() {
     score: blankScore(),
     live: null,
     checkedAt: null,
-    remaining: null,
-    quotaLimit: null,
+    quota: null,
     interval: liveInterval(),
     error: null,
     storageError: null,

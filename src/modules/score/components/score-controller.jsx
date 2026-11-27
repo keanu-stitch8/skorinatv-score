@@ -1,7 +1,7 @@
 'use client';
 
 import { cn } from 'cn';
-import { CalendarDaysIcon, CircleAlertIcon, GaugeIcon, RadioIcon, TrophyIcon } from 'lucide-react';
+import { CalendarDaysIcon, CircleAlertIcon, RadioIcon, TrophyIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect } from 'react';
 import { Badge } from '@/components/shadcn/badge';
@@ -10,7 +10,7 @@ import { Switch } from '@/components/shadcn/switch';
 import { ScoreButton } from '@/components/shadcn-extend/operator-controls';
 import { CardHeading, GlassCard } from '@/components/shell/glass-card';
 import { manualPeriods, periods } from '../lib/periods';
-import { QuotaGauge } from './quota-gauge';
+import { QuotaCard } from './quota-card';
 import { useScore, useScoreControl } from './use-score';
 
 const sides = [
@@ -18,7 +18,6 @@ const sides = [
   { side: 'away', plus: '2', minus: '4' },
 ];
 
-const quotaFormat = new Intl.NumberFormat('id-ID');
 const timeFormat = new Intl.DateTimeFormat('id-ID', {
   timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
 });
@@ -91,24 +90,6 @@ function FeedCard({ snapshot, connectionError, busy, send, className }) {
           <CircleAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />{feedError}
         </p>
       )}
-    </GlassCard>
-  );
-}
-
-function quotaNote({ match, polling, quotaLimit }) {
-  if (!match.sportapi) return 'Tidak dipakai laga manual.';
-  if (!polling) return 'Polling berhenti, kuota tidak terpakai.';
-  // SportAPI resets the daily quota at 00:00 UTC.
-  return quotaLimit ? `Dari ${quotaFormat.format(quotaLimit)} request hari ini. Reset 07.00 WIB.` : 'Request hari ini. Reset 07.00 WIB.';
-}
-
-function QuotaCard({ snapshot, className }) {
-  const { match, remaining, quotaLimit } = snapshot;
-  return (
-    <GlassCard className={className}>
-      <CardHeading icon={GaugeIcon} title="Kuota SportAPI" />
-      <QuotaGauge remaining={match.sportapi ? remaining : null} limit={quotaLimit} label="tersisa" />
-      <p className="m-0 mt-2 text-center text-xs text-muted-foreground">{quotaNote(snapshot)}</p>
     </GlassCard>
   );
 }
@@ -189,9 +170,9 @@ export function ScoreController({ initial }) {
   return (
     <div className="grid gap-4 lg:grid-cols-12">
       <h1 className="sr-only">Kontrol skor {match.homeName} vs {match.awayName}</h1>
-      <MatchCard className="lg:col-span-5" match={match} score={score} />
+      <MatchCard className="lg:col-span-4" match={match} score={score} />
       <FeedCard className="lg:col-span-4" snapshot={snapshot} connectionError={connectionError} busy={busy} send={send} />
-      <QuotaCard className="lg:col-span-3" snapshot={snapshot} />
+      <QuotaCard className="lg:col-span-4" snapshot={snapshot} />
       {sides.map(({ side, plus, minus }) => (
         <TeamCard key={side} className="lg:col-span-4" side={side} plus={plus} minus={minus} value={score[side]} busy={busy} locked={auto} send={send} {...teams[side]} />
       ))}

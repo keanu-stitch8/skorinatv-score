@@ -26,7 +26,13 @@ process.env.SPORTAPI_KEY = 'test-key';
 let calls = 0;
 globalThis.fetch = async () => {
   calls += 1;
-  return Response.json({ success: true, fixture }, { headers: { 'x-ratelimit-limit': '2000', 'x-ratelimit-remaining': '99' } });
+  return Response.json({ success: true, fixture }, { headers: {
+    'x-ratelimit-limit': '2000',
+    'x-ratelimit-remaining': '99',
+    'x-ratelimit-month-limit': '14000',
+    'x-ratelimit-month-remaining': '12983',
+    'x-ratelimit-month-reset': '1796083200',
+  } });
 };
 
 async function postgresStore() {
@@ -64,8 +70,9 @@ for (const [name, create] of Object.entries(stores)) {
     assert.equal(snapshot.mode, 'manual');
     assert.deepEqual(snapshot.score, { home: 0, away: 1, status: 'LIVE', minute: null });
     assert.deepEqual(snapshot.live, { id: fixture.id, home: 1, away: 0, status: 'LIVE', minute: '12', homeTeam: 'Persib Bandung', awayTeam: 'FC Seoul' });
-    assert.equal(snapshot.remaining, 99);
-    assert.equal(snapshot.quotaLimit, 2000);
+    assert.deepEqual(snapshot.quota, {
+      limit: 2000, remaining: 99, monthLimit: 14000, monthRemaining: 12983, monthResetAt: '2026-12-01T00:00:00.000Z',
+    });
     assert.equal(snapshot.canAuto, true);
     assert.equal(snapshot.revision, 2);
 

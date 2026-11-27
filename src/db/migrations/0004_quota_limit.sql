@@ -1,1 +1,0 @@
-ALTER TABLE "scoreboards" ADD COLUMN "quota_limit" integer;

@@ -1,5 +1,5 @@
 {
-  "id": "5fcda45e-cfee-4ff6-9eac-7280ccb7670a",
+  "id": "1e5c334f-6c4f-40fb-9a28-2b4351da3b54",
   "prevId": "9e25f939-20c0-47b5-b072-c769624dea66",
   "version": "7",
   "dialect": "postgresql",
@@ -288,15 +288,9 @@
           "primaryKey": false,
           "notNull": false
         },
-        "remaining": {
-          "name": "remaining",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "quota_limit": {
-          "name": "quota_limit",
-          "type": "integer",
+        "quota": {
+          "name": "quota",
+          "type": "jsonb",
           "primaryKey": false,
           "notNull": false
         },
