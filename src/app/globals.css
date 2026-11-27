@@ -33,20 +33,21 @@
   --color-ring: var(--primary);
 }
 
-/* Warm dark (default) and cream light, after the Havena dashboard. Accent is the Skorina red from skorina.id. */
+/* Dark (default) after skorina.id/business (Tailwind gray-950/900 surfaces), cream light after the Havena
+   dashboard. Accent is the Skorina red from skorina.id. */
 :root,
 [data-theme=dark] {
-  --background: #1c1713;
-  --foreground: #f6efe7;
-  --card: rgb(52 43 35 / 0.62);
-  --popover: #2a221c;
+  --background: #030712;
+  --foreground: #ffffff;
+  --card: rgb(255 255 255 / 0.08);
+  --popover: #101828;
   --primary: #ff243b;
   --primary-foreground: #ffffff;
   --secondary: rgb(255 255 255 / 0.08);
-  --muted-foreground: #b9aa99;
+  --muted-foreground: #99a1af;
   --destructive: #ff7262;
-  --border: rgb(255 255 255 / 0.1);
-  --input: rgb(255 255 255 / 0.16);
+  --border: #1e2939;
+  --input: #364153;
 }
 
 [data-theme=light] {

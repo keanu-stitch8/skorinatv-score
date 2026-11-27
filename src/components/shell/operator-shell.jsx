@@ -14,7 +14,7 @@ export function OperatorShell({ current, initialScore, initialMatches, logout = 
 
   return (
     <div className="relative min-h-screen">
-      <div aria-hidden="true" className="fixed inset-0 -z-10 overflow-hidden bg-background">
+      <div aria-hidden="true" className="fixed inset-0 -z-10 overflow-hidden bg-background dark:bg-[linear-gradient(90deg,var(--background),var(--popover))]">
         {artwork && <img src={artwork} alt="" className="size-full scale-110 object-cover opacity-35 blur-2xl" />}
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,transparent_10%,var(--background)_78%)]" />
       </div>
