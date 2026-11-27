@@ -2,7 +2,7 @@
 
 Dokumen ini untuk melanjutkan pekerjaan di chat baru. **Perbarui setiap kali satu task selesai**: status di tabel, commit, catatan, dan "Langkah berikutnya".
 
-Terakhir diperbarui: 27 Nov 2026. Fase 2 Task 1–10 selesai (target tenggat 29 Nov terpenuhi). Lanjut Task 11 (URL ramah). Dikerjakan dengan executing-plans tanpa subagent (user menilai subagent boros). Dev server 3030 yang sudah jalan sejak sebelum Task 1 perlu di-restart agar memuat store baru.
+Terakhir diperbarui: 27 Nov 2026. Fase 2 Task 1–12 dan 14 selesai. Tersisa Task 13 (template PSD per sumber) dan Task 15 (animasi, boleh ditunda). Dikerjakan dengan executing-plans tanpa subagent (user menilai subagent boros). Dev server 3030 yang sudah jalan sejak sebelum Task 1 perlu di-restart agar memuat store baru.
 
 ## Cara melanjutkan di chat baru
 
@@ -97,10 +97,10 @@ Brainstorming selesai 27 Nov. Semua keputusan ada di spec; ringkasnya:
 | 9 | Pencarian MilkLife + `rankByTeams` | ✅ | `0f0ad94` | 89 test, build OK. Route dicek ke API asli: 200 (dua laga MilkLife), 404, 400. Kompetisi otomatis "Fifa Match Day · Semi Final · Women's" (operator bisa edit). `teamTokens` membuang fc/sc/cf/club/women/putri/wanita/timnas/uNN. |
 | 10 | Form 3 langkah | ✅ | `23a9a58` | 91 test, build OK. Dicek di browser (build di 3031): Indonesia vs Bhutan via tab MilkLife → skor + statistik MilkLife (tabel 17 layer) tersimpan; Persib diganti skor ESPN → `/api/score` source espn, ID SportAPI dibuang; validasi "Isi nama kedua tim dulu.". State `.scoreboard` lokal dikembalikan ke semula setelah uji. Tambahan: `scheduleFromResult`/`sourceFromResult` (lib/match.js), `labelField` diekspor; tab awal langkah 1 saat edit = sumber skor laga (tidak memuat ESPN yang tak relevan). |
 | 11 | URL ramah `/config` | ✅ | `e16565e` | 95 test, build OK. Dicek di build 3031: redirect `?new=1` → `/config/baru`, `?match=` → path laga, path asing → `/config`; duplikat dapat `-2`, pindah laga/Baru/back/hapus memperbarui URL. `resolveConfigPath` (lib/match.js) dipakai page. Beda dari plan: tidak ada `publicMatch.configPath`; tautan controller cukup ke `/config` (selalu laga aktif), jadi score-service tidak perlu daftar laga. |
-| 12 | Noindex | ✅ | lihat log | 97 test, build OK. Dicek di 3031: `X-Robots-Tag: noindex, nofollow, noarchive` di `/scoreboard`, `/config`, `/api/score`, `/robots.txt`; robots.txt `Disallow: /`; meta `robots` + `googlebot` di HTML. |
+| 12 | Noindex | ✅ | `5a3328c` | 97 test, build OK. Dicek di 3031: `X-Robots-Tag: noindex, nofollow, noarchive` di `/scoreboard`, `/config`, `/api/score`, `/robots.txt`; robots.txt `Disallow: /`; meta `robots` + `googlebot` di HTML. |
 | 13 | Template PSD per sumber | ⬜ | | |
-| 14 | Docs | ⬜ | | |
-| 15 | Animasi UI operator | ⬜ | | |
+| 14 | Docs | ✅ | lihat log | 97 test, build OK. README: form 3 langkah, tabel sumber skor, tabel 26 layer ESPN/MilkLife (dicek otomatis terhadap `catalog.js`), URL ramah, noindex, field `/api/score` baru (`source`, `interval`, `quota`), polling per sumber. Bagian PSD masih menjelaskan PSD sekarang (satu file, baris `/stats`); perbarui setelah Task 13. `.env.example`: `ESPN_POLL_SECONDS`, `MILKLIFE_POLL_SECONDS`. `docs/data-flow.md` belum disentuh (di luar plan). |
+| 15 | Animasi UI operator | ⬜ | | Detail preset ada di HANDOFF lama `git show 8b62c9b:docs/superpowers/HANDOFF.md` ("Bagian 5, Animasi"). |
 
 ### Laga MilkLife
 
@@ -142,3 +142,4 @@ Event `fifa-match-day`, U-17, venue "Supersoccer Arena". Laga 29 Nov `hidden: 1`
 - **Task 1–17** ✅ (`7c621f3` … `d08f5b1`): Fase 1 selesai, 56 test lulus, build OK. Rincian per task ada di tabel status.
 - **26–27 Nov 2026**: brainstorming Fase 2. Diperluas jadi sumber per laga (SportAPI/ESPN/MilkLife), form 3 langkah, katalog layer statistik, URL ramah, noindex. Spec `362d6f1`, plan `4c06d36`.
 - **27 Nov 2026**: warna tema mengikuti skorina.id dan dial kuota SportAPI (`31f5b38` … `1a6f4e4`), migrasi 0004. Tombol skor terkunci di mode otomatis (`d177efd`). Kartu kuota ala sportapi.ai (`bf42446`), migrasi 0004 ditulis ulang jadi `0004_sportapi_quota`.
+- **27 Nov 2026**: Task 11 URL ramah (`e16565e`), Task 12 noindex (`5a3328c`), Task 14 docs (commit "Document per-match sources").

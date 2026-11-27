@@ -1,6 +1,6 @@
 # Skorina TV
 
-Scoreboard dan grafik statistik untuk podcast live reaction Skorina. Pertandingan diatur di panel operator, jadi app bisa dipakai untuk laga mana pun tanpa mengubah kode. App bisa dijalankan lokal di PC vMix atau di Vercel + Neon.
+Scoreboard dan grafik statistik untuk podcast live reaction Skorina. Pertandingan diatur di panel operator, jadi app bisa dipakai untuk laga mana pun tanpa mengubah kode. Tiap laga memilih sumber skornya sendiri (SportAPI, ESPN, MilkLife, atau manual) dan sumber statistiknya (ESPN, MilkLife, atau tanpa statistik). App bisa dijalankan lokal di PC vMix atau di Vercel + Neon.
 
 ## Jalankan di PC vMix
 
@@ -9,9 +9,11 @@ Install Node.js 20.9 atau lebih baru. Salin `.env.example` ke `.env.local`, lalu
 ```dotenv
 SPORTAPI_KEY=ISI_DENGAN_API_KEY_SPORTAPI
 SPORTAPI_POLL_SECONDS=6
+ESPN_POLL_SECONDS=10
+MILKLIFE_POLL_SECONDS=5
 ```
 
-App bisa dijalankan tanpa key. Semua laga berjalan manual. Setelah mengisi konfigurasi, buka terminal di folder ini dan jalankan:
+Hanya SportAPI yang butuh key. ESPN dan MilkLife publik, tanpa key dan tanpa kuota. Tanpa `SPORTAPI_KEY`, laga bersumber skor SportAPI menampilkan peringatan dan skornya diisi manual. Variabel `*_POLL_SECONDS` mengatur jeda cek skor saat laga berjalan dan HT. Kosongkan untuk memakai nilai bawaan di atas. Setelah mengisi konfigurasi, buka terminal di folder ini dan jalankan:
 
 ```sh
 npm ci
@@ -20,22 +22,50 @@ npm run studio
 
 `npm run studio` membuat build produksi lalu menjalankannya di port `3030`. Gunakan `npm start` untuk menjalankan ulang build yang sudah ada, dan `npm run dev` untuk pengembangan kode.
 
-Buka `http://127.0.0.1:3030/config`, buat pertandingan, lalu tekan **Jadikan aktif**.
+Buka `http://127.0.0.1:3030/config/baru`, buat pertandingan, lalu tekan **Jadikan aktif**.
 
 ## Atur pertandingan
 
-Halaman `/config` berisi daftar pertandingan di kiri dan form di kanan. Semua output selalu mengikuti **satu pertandingan aktif**.
+Halaman `/config` berisi daftar pertandingan di kiri dan form 3 langkah di kanan. Semua output selalu mengikuti **satu pertandingan aktif**.
 
-- **Tim**: nama kandang (kiri) dan tamu (kanan), masing-masing dengan warna. Warna dipakai untuk garis aksen videotron dan bar statistik.
-- **Jadwal**: kompetisi, tanggal, dan jam kickoff dalam WIB.
-- **Sumber data**: keduanya opsional.
-  - **Skor (SportAPI)**: tekan **Cari**, pilih tanggal, lalu tekan **Cari** lagi. Satu pencarian memakai satu request kuota dan hasilnya disimpan 60 detik. Tanpa SportAPI, skor diatur manual.
-  - **Statistik (ESPN)**: tekan **Cari**. Daftar laga sepak bola ESPN di tanggal itu langsung muncul, tanpa kuota. Tanpa ESPN, panel statistik menampilkan "–".
-  - Laga yang dipilih tampil sebagai chip dengan nama tim dari API. Cocokkan nama tim di chip sebelum menyimpan. Tombol ‹ › pindah satu hari untuk laga yang tanggal UTC-nya berbeda.
+**Langkah 1, Jadwal.** Cari laga lewat tab di kartu **Cari jadwal**, lalu periksa **Detail laga**.
+
+- **ESPN**: daftar laga sepak bola ESPN di tanggal itu langsung muncul, tanpa kuota.
+- **SportAPI**: pilih tanggal lalu tekan **Cari**. Satu pencarian memakai satu request kuota dan hasilnya disimpan 60 detik.
+- **MilkLife**: tempel ID laga dari milklifesoccer.com (UUID, misalnya `4bbc36d4-78ac-4e26-9638-b2d87c5cb625`). Laga yang disembunyikan dari jadwal MilkLife tetap bisa dibaca.
+- **Isi manual**: untuk laga yang tidak ada di API mana pun.
+
+Memilih laga mengisi nama tim, kompetisi, serta tanggal dan jam kickoff (WIB), lalu menjadikan API itu sumber skor dan statistiknya. Semua isian tetap bisa diubah. Tim kandang di kiri, tamu di kanan, masing-masing dengan warna untuk garis aksen videotron dan bar statistik. Tombol ‹ › pindah satu hari untuk laga yang tanggal UTC-nya berbeda.
+
+**Langkah 2, Skor.**
+
+| Sumber | Catatan |
+| --- | --- |
+| SportAPI | Ada menit. Memakai kuota harian. |
+| ESPN | Tanpa kuota. Menit kadang kosong saat live. |
+| MilkLife | Tanpa kuota dan tanpa menit. Tekan **Babak pertama selesai** bila HT tidak terbaca. |
+| Manual | Operator mengisi skor sendiri. |
+
+**Langkah 3, Statistik.** ESPN (hingga 23 statistik), MilkLife (17 statistik, mulai kickoff), atau **Tanpa statistik** (grafik hanya nama tim dan skor). Statistik SportAPI tidak dipakai karena terbatas, tidak live, dan memakai kuota. Langkah ini juga menampilkan nama layer vMix yang tersedia dari sumber terpilih, dengan tombol salin.
+
+Di langkah 2 dan 3, sumber yang laganya belum dipilih menampilkan pencarian yang diurutkan menurut kemiripan nama tim dari langkah 1. Hanya ID dan label laga yang disimpan. Saat mengedit laga, langkah mana pun bisa langsung diklik.
+
 - **Artwork statistik**: PNG atau JPEG dengan rasio 1670×941 (misalnya 1670×941 atau 3340×1882), maksimal 4 MB. Pratinjau menandai kotak skor dan panel statistik dengan garis oranye. Tanpa artwork, `/stats` menggambar latar generik berisi nama tim, kompetisi, dan tanggal.
-- **Duplikat** menyalin nama, warna, kompetisi, dan kickoff untuk leg berikutnya. ID API, artwork, dan skor tidak ikut.
+- **Duplikat** menyalin nama, warna, kompetisi, dan kickoff untuk leg berikutnya. ID API, artwork, dan skor tidak ikut, jadi salinannya laga manual.
 - **Jadikan aktif**, atau klik pil laga di bagian bawah layar. Videotron dan grafik statistik pindah ke laga itu dalam siklus refresh 2 detik, tanpa reload input vMix.
 - Laga aktif tidak bisa dihapus. Aktifkan laga lain dulu.
+
+### URL pengaturan laga
+
+Setiap laga punya alamat yang bisa dibaca dan dibagikan ke operator lain.
+
+| URL | Isi |
+| --- | --- |
+| `/config` | Laga aktif (atau laga pertama bila belum ada yang aktif) |
+| `/config/baru` | Form laga baru |
+| `/config/{ddmmyyyy}/{kompetisi}/{kandang}-vs-{tamu}` | Laga itu, misalnya `/config/25112026/afc-champions-league-two/persib-bandung-vs-fc-seoul` |
+
+Alamat dihitung dari tanggal kickoff WIB, kompetisi, dan nama tim: huruf kecil, aksen dibuang, karakter lain jadi `-`, dan kompetisi kosong jadi `tanpa-kompetisi`. Alamat tidak disimpan, jadi ikut berubah setelah laga diedit. Laga kembar mendapat akhiran `-2`, `-3` menurut urutan dibuat. Alamat yang tidak dikenal dialihkan ke `/config`, begitu juga tautan lama `?match=<id>` (ke alamat laganya) dan `?new=1` (ke `/config/baru`).
 
 Kartu **URL vMix** di bagian bawah `/config` berisi semua URL output dengan tombol salin, plus daftar kolom GT.
 
@@ -44,9 +74,9 @@ Kartu **URL vMix** di bagian bawah `/config` berisi semua URL output dengan tomb
 `http://127.0.0.1:3030/` adalah dashboard skor untuk laga aktif.
 
 - Tekan `1` atau `2` untuk menambah gol kandang atau tamu. Tombol `3` dan `4` mengoreksi skor. Tombol skor dan status langsung mengaktifkan mode manual.
-- Kartu **Feed SportAPI** menampilkan nama laga dari SportAPI, ID fixture, dan waktu cek terakhir. Switch di kartu itu menyalakan atau menghentikan polling. Laga tanpa fixture SportAPI tidak menampilkan kontrol ini.
-- **Kembali ke otomatis** tersedia setelah SportAPI mengirim data laga yang valid.
-- Top bar berisi pencarian laga (⌘K atau Ctrl+K), toggle Light/Dark, dan lonceng notifikasi untuk error feed, kuota di bawah 200, error ESPN, dan error penyimpanan.
+- Dashboard hanya menampilkan kartu API yang dipakai laga aktif. Kartu **Feed SportAPI/ESPN/MilkLife** menampilkan nama laga dari sumber skor, ID-nya, dan waktu cek terakhir. Switch di kartu itu menyalakan atau menghentikan polling. Kartu kuota hanya muncul untuk sumber skor SportAPI. Laga manual hanya menampilkan kontrol skor dan tautan **Buka pengaturan laga**.
+- **Kembali ke otomatis** tersedia setelah sumber skor mengirim data laga yang valid.
+- Top bar berisi pencarian laga (⌘K atau Ctrl+K), toggle Light/Dark, dan lonceng notifikasi untuk error feed skor, kuota SportAPI di bawah 200, error sumber statistik, dan error penyimpanan.
 
 Mode dan skor manual tersimpan per laga, jadi berganti laga aktif tidak mengubah skor laga lain.
 
@@ -94,6 +124,7 @@ Versi online membuat vMix cukup membaca URL HTTPS. PC vMix tidak perlu Node.js a
    | `OPERATOR_PASSWORD` | Password panel operator. Buat dengan `openssl rand -base64 24`. |
    | `SPORTAPI_KEY` | API key SportAPI.ai. |
    | `SPORTAPI_POLL_SECONDS` | `6` |
+   | `ESPN_POLL_SECONDS`, `MILKLIFE_POLL_SECONDS` | Opsional. Bawaan `10` dan `5`. |
 
 4. Deploy. Script `vercel-build` menjalankan migrasi sebelum `next build`. Build gagal bila `DATABASE_URL` belum diisi.
 5. Tempel URL ini di **Data Sources Manager → Add → JSON** vMix. Panel operator ada di `https://<nama-project>.vercel.app` dan meminta password.
@@ -109,9 +140,9 @@ Versi online membuat vMix cukup membaca URL HTTPS. PC vMix tidak perlu Node.js a
 | `GET /api/score`, `/api/stats`, artwork, `/scoreboard`, `/stats` | Hanya `127.0.0.1` | Publik, hanya baca |
 | Panel operator `/`, `/config`, `POST /api/score`, `/api/config/*` | Hanya `127.0.0.1` | Wajib login, sesi 12 jam |
 
-Polling SportAPI dikoordinasikan lewat kolom `next_check_at`. Request yang jatuh tempo mengambil lease 30 detik secara atomik di Postgres, lalu memanggil SportAPI setelah respons terkirim. Request lain di instance mana pun hanya membaca skor, sehingga vMix, videotron, dan beberapa tab operator tidak memakai kuota untuk pengecekan yang sama. Fixture yang baru diganti langsung dicek, walaupun fixture lama sudah selesai.
+Polling skor, dari sumber mana pun, dikoordinasikan lewat kolom `next_check_at`. Request yang jatuh tempo mengambil lease 30 detik secara atomik di Postgres, lalu memanggil sumber skor setelah respons terkirim. Request lain di instance mana pun hanya membaca skor, sehingga vMix, videotron, dan beberapa tab operator tidak memanggil API untuk pengecekan yang sama. Mengganti sumber atau ID laga langsung memicu pengecekan baru, walaupun laga lama sudah selesai.
 
-Switch polling di kartu **Feed SportAPI** mengatur apakah app memanggil SportAPI untuk laga aktif. Statusnya tersimpan per laga, jadi tetap sama setelah reload, di perangkat lain, dan setelah redeploy. Default-nya aktif. Saat dihentikan, skor otomatis ditahan ke mode manual dan tidak ada request ke SportAPI. Untuk menghemat kuota, hentikan polling sebelum laga dan mulai lagi sekitar 15 menit sebelum kickoff.
+Switch polling di kartu feed mengatur apakah app memanggil sumber skor untuk laga aktif. Statusnya tersimpan per laga, jadi tetap sama setelah reload, di perangkat lain, dan setelah redeploy. Default-nya aktif. Saat dihentikan, skor otomatis ditahan ke mode manual dan tidak ada request ke API. Untuk menghemat kuota SportAPI, hentikan polling sebelum laga dan mulai lagi sekitar 15 menit sebelum kickoff.
 
 Tanpa `DATABASE_URL`, app tetap berjalan di PC vMix dan menyimpan state ke `.scoreboard/` (`config.json`, `artwork/`, dan satu file skor per laga). Mode ini menjadi cadangan bila internet venue putus.
 
@@ -126,15 +157,50 @@ https://skorina-tv.vercel.app/stats
 Latar adalah artwork laga aktif. App hanya menggambar skor di dua kotak dan isi panel statistik. Tim kandang di kiri, tamu di kanan, dengan bar sesuai warna tim. Laga tanpa artwork memakai latar generik dengan posisi kotak dan panel yang sama.
 
 - Skor berasal dari `/api/score`, jadi ikut mode otomatis atau manual operator.
-- Statistik berasal dari API publik ESPN (`soccer/all/summary?event=<id>`) sesuai event ESPN di laga aktif. Tanpa API key dan tanpa kuota SportAPI. Tiap instance server menyimpan respons ESPN 20 detik di memori, dan halaman mengambil `/api/stats` tiap 15 detik, jadi statistik tertinggal paling lama sekitar 35 detik dari ESPN.
-- "–" berarti laga belum dimulai atau laga tidak terhubung ke ESPN. Setelah kickoff, hitungan yang belum dikirim ESPN tampil 0. Penguasaan bola tetap "–" sampai ESPN mengirim persentasenya.
-- API ESPN tidak resmi dan bisa berubah. Bila gagal, panel menampilkan "–", skor tetap berjalan, dan lonceng di panel operator menampilkan errornya.
+- Statistik berasal dari sumber statistik laga aktif: API publik ESPN (`soccer/all/summary?event=<id>`) atau MilkLife (`match/statistik`). Keduanya tanpa API key dan tanpa kuota. Tiap instance server menyimpan respons 20 detik di memori, dan halaman mengambil `/api/stats` tiap 15 detik, jadi statistik tertinggal paling lama sekitar 35 detik dari sumbernya.
+- Halaman `/stats` menggambar baris tetap (penguasaan bola, tembakan, dan seterusnya). Baris yang tidak dikirim sumbernya ditiadakan, misalnya Tekel untuk MilkLife. Halaman ini untuk pratinjau. Siaran memakai title GT di bawah.
+- "–" berarti laga belum dimulai atau laga tanpa sumber statistik. MilkLife baru mengirim statistik setelah kickoff. Setelah kickoff, hitungan yang belum dikirim tampil 0. Persentase, termasuk penguasaan bola, tetap "–" sampai sumbernya mengirim angkanya.
+- API ESPN dan MilkLife tidak resmi dan bisa berubah. Bila gagal, panel menampilkan "–", skor tetap berjalan, dan lonceng di panel operator menampilkan errornya.
+
+### Layer statistik per sumber
+
+Nama layer sama di semua sumber, jadi satu title GT bisa dipakai lintas laga selama layernya tersedia. Daftar lengkapnya ada di `src/modules/stats/lib/catalog.js`. Persentase dikirim sebagai angka 0–100.
+
+| Layer | Statistik | ESPN | MilkLife |
+| --- | --- | :-: | :-: |
+| `PenguasaanBola` | Penguasaan Bola (%) | ✓ | ✓ |
+| `Tembakan` | Tembakan | ✓ | ✓ |
+| `TepatSasaran` | Tembakan Tepat Sasaran | ✓ | ✓ |
+| `TembakanMeleset` | Tembakan Meleset |  | ✓ |
+| `TembakanDiblok` | Tembakan Diblok | ✓ | ✓ |
+| `AkurasiTembakan` | Akurasi Tembakan (%) | ✓ |  |
+| `Penyelamatan` | Penyelamatan | ✓ | ✓ |
+| `SepakPojok` | Sepak Pojok | ✓ | ✓ |
+| `Offside` | Offside | ✓ | ✓ |
+| `Pelanggaran` | Pelanggaran | ✓ | ✓ |
+| `KartuKuning` | Kartu Kuning | ✓ | ✓ |
+| `KartuMerah` | Kartu Merah | ✓ | ✓ |
+| `Umpan` | Umpan | ✓ | ✓ |
+| `UmpanSukses` | Umpan Sukses | ✓ | ✓ |
+| `UmpanGagal` | Umpan Gagal |  | ✓ |
+| `AkurasiUmpan` | Akurasi Umpan (%) | ✓ | ✓ |
+| `AkurasiUmpanSilang` | Akurasi Umpan Silang (%) | ✓ |  |
+| `AkurasiUmpanPanjang` | Akurasi Umpan Panjang (%) | ✓ |  |
+| `Tekel` | Tekel | ✓ |  |
+| `TekelSukses` | Tekel Sukses | ✓ |  |
+| `AkurasiTekel` | Akurasi Tekel (%) | ✓ |  |
+| `Intersepsi` | Intersepsi |  | ✓ |
+| `Sapuan` | Sapuan | ✓ | ✓ |
+| `SapuanSukses` | Sapuan Sukses | ✓ |  |
+| `GolPenalti` | Gol Penalti | ✓ |  |
+| `TendanganPenalti` | Tendangan Penalti | ✓ |  |
+
 
 ### Versi GT Title (PSD)
 
 `Skorina-Statistik.psd` (1920×1080, 8-bit) berisi artwork sebagai satu layer gambar dan layer teks asli. Satu title bisa dipakai untuk semua laga karena nama layernya generik. Import teks sebagai field data memerlukan vMix edisi Advanced atau lebih tinggi. Font teks adalah Arial Bold dan Arial Black (skor), yang tersedia di Windows dan macOS.
 
-Tambahkan data source JSON berikut di vMix. Nama kolomnya sama dengan nama layer: `Nama_Home`, `Nama_Away`, `Skor_Home`, `Skor_Away`, serta `Home_<Field>` dan `Away_<Field>`, misalnya `Home_Tembakan`, `Away_Umpan`, dan `Home_KartuKuning`.
+Tambahkan data source JSON berikut di vMix. Nama kolomnya sama dengan nama layer: `Nama_Home`, `Nama_Away`, `Skor_Home`, `Skor_Away`, lalu `Home_<Layer>` dan `Away_<Layer>` untuk setiap layer sumber statistik laga aktif (tabel di atas), misalnya `Home_Tembakan`, `Away_Umpan`, dan `Home_KartuKuning`. Laga ESPN mengirim 50 kolom, laga MilkLife 38, dan laga tanpa statistik hanya nama dan skor. `Umpan` kini angka saja, tanpa umpan sukses dalam kurung. Kolom GT untuk laga aktif juga tercantum di kartu **URL vMix** di `/config`.
 
 ```text
 https://skorina-tv.vercel.app/api/stats?format=vmix
@@ -143,6 +209,8 @@ https://skorina-tv.vercel.app/api/stats?format=vmix
 PSD tidak berisi layer `Nama_Home` dan `Nama_Away` karena nama tim sudah ada di artwork. Tambahkan layer teks dengan nama itu di Photoshop bila diperlukan. Title GT lama dengan layer `Persib_…` dan `Seoul_…` harus dibuat ulang dan di-import ulang sekali.
 
 Panjang bar perbandingan tidak bisa mengikuti data di GT, jadi PSD hanya berisi track abu-abunya. Gunakan input Web Browser `/stats` bila bar dinamis diperlukan.
+
+PSD saat ini hanya berisi baris yang digambar `/stats`. Untuk layer lain di tabel, tambahkan layer teks dengan nama kolomnya (misalnya `Home_Intersepsi`) di Photoshop. Artwork tiap laga boleh memilih layer mana saja yang ditampilkan.
 
 Buat ulang PSD dengan `npm run gt:psd`. Hasilnya ada di `dist/` (diabaikan Git). Skrip memakai geometri yang sama dengan halaman `/stats` (`src/modules/stats/lib/stats-layout.js`), sedangkan nama layer diambil dari kolom JSON vMix. Artwork pratinjau default-nya `public/stats/background.png`. Pakai `--artwork=<file>` untuk artwork laga lain. Pratinjau teks digambar oleh `scripts/gt-psd/render.py`, yang butuh Python dengan Pillow dan numpy (`PYTHON=/path/ke/python npm run gt:psd`).
 
@@ -166,15 +234,23 @@ curl.exe http://127.0.0.1:3030/api/score
 | Field `GET /api/score` | Isi |
 | --- | --- |
 | `match` | Laga aktif: nama dan warna tim, kompetisi, kickoff, sumber data, dan URL artwork. `null` bila belum ada laga aktif. |
-| `mode` | `auto` atau `manual`. Laga tanpa fixture SportAPI selalu `manual`. |
-| `score` | Skor yang ditampilkan. `home` untuk tim kandang, `away` untuk tim tamu, plus `status` dan `minute`. Angka bisa `null` sebelum tersedia. |
-| `live` | Data SportAPI terakhir untuk fixture laga aktif, termasuk `id`, `homeTeam`, dan `awayTeam`. Bisa `null` sebelum data masuk. |
+| `mode` | `auto` atau `manual`. Laga bersumber skor manual selalu `manual`. |
+| `source` | Sumber skor laga aktif: `sportapi`, `espn`, `milklife`, atau `null` untuk manual. |
+| `interval` | Jeda cek skor (detik) saat laga berjalan dan HT, dari `*_POLL_SECONDS` sumber itu. |
+| `score` | Skor yang ditampilkan. `home` untuk tim kandang, `away` untuk tim tamu, plus `status` dan `minute`. Angka bisa `null` sebelum tersedia. MilkLife tidak mengirim menit. |
+| `live` | Data terakhir dari sumber skor untuk laga aktif, termasuk `id`, `homeTeam`, dan `awayTeam`. Bisa `null` sebelum data masuk. |
 | `checkedAt` | Waktu pengecekan feed terakhir yang berhasil dalam format ISO 8601. |
-| `remaining` | Sisa request harian jika dilaporkan SportAPI. |
+| `quota` | Sisa kuota SportAPI harian (dan bulanan pada paket Free) dari respons terakhir. `null` bila belum diketahui. |
 | `error` | Pesan jika feed bermasalah atau API key belum diisi. Skor valid terakhir tetap tersedia di `score`. |
 
 Next.js mengirim API key dari `.env.local` sebagai header `X-Api-Key`. Polling mengambil detail satu fixture (`https://sportapi.ai/api/fixtures/<id>`). Pencarian di `/config` memakai `https://sportapi.ai/api/fixtures/date/<YYYY-MM-DD>`. Lihat [dokumentasi fixture SportAPI](https://sportapi.ai/docs#fixtures) untuk kontrak upstream.
 
-Feed SportAPI bisa tiba puluhan detik setelah gol. Pada jeda bawaan 6 detik, tiga jam polling live memakai paling banyak sekitar 1.800 request. Sebelum laga dan saat HT, app polling tiap 30 detik. Tab operator dan videotron berbagi polling upstream yang sama. Polling berhenti setelah SportAPI melaporkan hasil akhir.
+Feed SportAPI bisa tiba puluhan detik setelah gol. Pada jeda bawaan 6 detik, tiga jam polling live memakai paling banyak sekitar 1.800 request. Sebelum laga, app polling tiap 30 detik. Saat laga berjalan dan HT, app memakai jeda `*_POLL_SECONDS` sumbernya. Tab operator dan videotron berbagi polling upstream yang sama. Polling berhenti setelah sumber skor melaporkan hasil akhir.
 
-Lihat [data flow scoreboard](docs/data-flow.md) untuk alur server dan browser. Jalankan `npm test` untuk memeriksa validasi pertandingan dan artwork, store config dan skor (Postgres diuji dengan PGlite), migrasi, pemetaan fixture dan statistik, lease polling, serta pencarian.
+ESPN dibaca dari `site.api.espn.com/apis/site/v2/sports/soccer/all/summary?event=<id>`, MilkLife dari `https://milklifesoccer.com/competition/api/vpertandingan/<id>`. Keduanya publik dan tidak resmi.
+
+## Mesin pencari
+
+Semua halaman dan API dijaga agar tidak diindeks. `robots.txt` berisi `Disallow: /`, setiap halaman membawa meta `robots` `noindex, nofollow`, dan setiap respons, termasuk JSON vMix dan artwork, membawa header `X-Robots-Tag: noindex, nofollow, noarchive`.
+
+Lihat [data flow scoreboard](docs/data-flow.md) untuk alur server dan browser. Jalankan `npm test` untuk memeriksa validasi pertandingan dan artwork, URL pengaturan laga, store config dan skor (Postgres diuji dengan PGlite), migrasi, adapter skor SportAPI/ESPN/MilkLife, katalog dan pemetaan statistik, lease polling, pencarian dan pencocokan nama tim, serta `robots.txt`.
