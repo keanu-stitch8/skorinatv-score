@@ -47,7 +47,7 @@ Pencarian (semua di belakang route guard):
 | Lainnya | 30 dtk | 30 dtk | 30 dtk |
 | Menit | ada | `status.displayClock` bila ada, else null | null |
 
-- Status ESPN: `state pre`→Scheduled, `STATUS_HALFTIME`→HT, `state in`→LIVE, `STATUS_FINAL_PEN`→PENS (skor adu penalti dari `shootoutScore`), `STATUS_FINAL_AET`→AET, `state post` lainnya→FT, `STATUS_POSTPONED|CANCELED|ABANDONED`→Cancelled.
+- Status ESPN: `state pre`→Scheduled, `STATUS_HALFTIME`→HT, `state in`→LIVE, `STATUS_FINAL_PEN`→PENS (skor tetap skor laga), `STATUS_FINAL_AET`→AET, `state post` lainnya→FT, `STATUS_POSTPONED|CANCELED|ABANDONED`→Cancelled.
 - Status MilkLife: `0`→Scheduled, `5`+`isBreak=1`→HT, `5`→LIVE, `6`→FT (PENS bila ada skor penalti), lainnya status terakhir. `team1` = kandang.
 - `finished` saat FT/AET/PENS/Cancelled. Error dalam bahasa Indonesia per sumber. `SPORTAPI_KEY` hanya disyaratkan untuk SportAPI. Snapshot menambah `source`.
 - Controller: hanya kartu API yang dipakai yang tampil. Kartu Feed berjudul sesuai sumber dan tidak tampil di laga manual. Kartu Kuota SportAPI hanya di laga `scoreSource=sportapi`. Kartu yang tersisa melebar.
