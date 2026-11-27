@@ -28,11 +28,12 @@ export function MatchList({ matches, activeId, selectedId, onSelect }) {
               )}
             >
               <span className="flex items-center gap-2">
-                <span className="min-w-0 flex-1 truncate text-sm font-semibold">{matchTitle(match)}</span>
+                <span className="min-w-0 flex-1 truncate text-sm font-semibold">{kickoffLabel(match.kickoffAt)}</span>
                 {match.id === activeId && <Badge className="shrink-0">Aktif</Badge>}
               </span>
+              {match.competition && <span className="mt-0.5 block truncate text-xs text-muted-foreground">{match.competition}</span>}
+              <span className="mt-0.5 block truncate text-sm">{matchTitle(match)}</span>
               <span className="mt-0.5 grid text-xs text-muted-foreground">
-                <span>{kickoffLabel(match.kickoffAt)}</span>
                 <span>API Skor: {providerLabel[match.scoreSource] ?? 'Manual'}</span>
                 <span>API Statistik: {providerLabel[match.statsSource] ?? '–'}</span>
               </span>
