@@ -1,52 +1,65 @@
 import 'server-only';
 
+import { idField, providerLabel } from '../../config/lib/match';
 import { getActiveMatch } from '../../config/queries/config-query';
 import { fetchEspnSummary } from '../api/espn';
-import { emptyStats } from '../lib/stats';
-import { espnTeams, mapEspnStats } from '../mappers/espn-stats';
+import { fetchMilklifeStats } from '../api/milklife';
+import { mapEspnLayers } from '../mappers/espn-stats';
+import { mapMilklifeStats } from '../mappers/milklife-stats';
+import { toStatsLayers } from '../mappers/vmix-stats';
 
 const cacheKey = Symbol.for('skorina-tv.stats');
 const cacheMs = 20_000;
 
-function result(fields = {}) {
-  return { stats: emptyStats(), available: false, connected: false, teams: null, error: null, ...fields };
+const adapters = {
+  espn: { request: fetchEspnSummary, map: mapEspnLayers },
+  milklife: { request: fetchMilklifeStats, map: mapMilklifeStats },
+};
+
+function result(source, fields = {}) {
+  return { source, layers: toStatsLayers(source, null), available: false, connected: false, error: null, ...fields };
 }
 
 /**
- * ESPN statistics of the active match, cached for 20 seconds per event and server instance.
- * Concurrent requests share one fetch. Without an ESPN event the graphic shows "–".
- * @returns {Promise<{stats: {home: object, away: object}, available: boolean, connected: boolean,
- *   teams: {home: string, away: string} | null, error: string | null}>}
+ * Statistics of the active match from its stats source, cached for 20 seconds per source and ID and
+ * server instance. Concurrent requests share one fetch. Without a source there are no layers.
+ * @returns {Promise<{source: 'espn' | 'milklife' | null, available: boolean, connected: boolean, error: string | null,
+ *   layers: Array<{layer: string, label: string, percent: boolean, home: number | null, away: number | null}>}>}
  */
 export async function getStats() {
-  const eventId = (await getActiveMatch())?.espnEventId;
-  if (!eventId) return result();
+  const match = await getActiveMatch();
+  const source = adapters[match?.statsSource] ? match.statsSource : null;
+  const id = source ? match[idField[source]] : null;
+  if (!id) return result(null);
 
+  const key = `${source}:${id}`;
   const cache = (globalThis[cacheKey] ??= new Map());
-  const cached = cache.get(eventId);
+  const cached = cache.get(key);
   if (cached && Date.now() - cached.at < cacheMs) return cached.result;
 
-  const loading = loadStats(eventId);
-  cache.set(eventId, { at: Date.now(), result: loading });
+  const loading = loadStats(source, id);
+  cache.set(key, { at: Date.now(), result: loading });
   // A failed load is retried on the next request instead of being kept for 20 seconds.
   loading.then((value) => {
-    if (value.error && cache.get(eventId)?.result === loading) cache.delete(eventId);
+    if (value.error && cache.get(key)?.result === loading) cache.delete(key);
   });
   return loading;
 }
 
-async function loadStats(eventId) {
+async function loadStats(source, id) {
+  const label = providerLabel[source];
+  const { request, map } = adapters[source];
   try {
-    const response = await fetchEspnSummary(eventId);
-    if (!response.ok) return result({ connected: true, error: `ESPN mengembalikan HTTP ${response.status}.` });
+    const response = await request(id);
+    if (!response.ok) return result(source, { connected: true, error: `${label} mengembalikan HTTP ${response.status}.` });
 
-    const summary = await response.json();
-    const stats = mapEspnStats(summary);
-    if (!stats) return result({ connected: true, error: 'Respons ESPN tidak berisi statistik laga ini.' });
+    const stats = map(await response.json());
+    if (!stats) return result(source, { connected: true, error: `Respons ${label} tidak berisi statistik laga ini.` });
 
-    const available = Object.values(stats.home).some((value) => value != null);
-    return { stats, available, connected: true, teams: espnTeams(summary), error: null };
+    const layers = toStatsLayers(source, stats);
+    const available = layers.some((entry) => entry.home != null);
+    return { source, layers, available, connected: true, error: null };
   } catch {
-    return result({ connected: true, error: 'ESPN belum bisa dihubungi.' });
+    return result(source, { connected: true, error: `${label} belum bisa dihubungi.` });
   }
 }

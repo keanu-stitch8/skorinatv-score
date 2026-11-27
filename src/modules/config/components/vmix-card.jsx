@@ -5,7 +5,8 @@ import { useState, useSyncExternalStore } from 'react';
 import { Button } from '@/components/shadcn/button';
 import { Input } from '@/components/shadcn/input';
 import { CardHeading, GlassCard } from '@/components/shell/glass-card';
-import { gtFields } from '@/modules/stats/mappers/vmix-stats';
+import { providerLabel } from '@/modules/config/lib/match';
+import { layersFor } from '@/modules/stats/lib/catalog';
 
 const outputs = [
   { label: 'Videotron (Web Browser)', path: '/scoreboard' },
@@ -14,9 +15,11 @@ const outputs = [
   { label: 'Statistik GT (Data Source JSON)', path: '/api/stats?format=vmix' },
 ];
 
-const columns = ['Nama_Home', 'Nama_Away', 'Skor_Home', 'Skor_Away', ...Object.values(gtFields).flatMap((field) => [`Home_${field}`, `Away_${field}`])];
+const baseColumns = ['Nama_Home', 'Nama_Away', 'Skor_Home', 'Skor_Away'];
 
-export function VmixCard() {
+/** @param {{statsSource: 'espn' | 'milklife' | null}} props Stats source of the active match. */
+export function VmixCard({ statsSource }) {
+  const columns = [...baseColumns, ...layersFor(statsSource).flatMap(({ layer }) => [`Home_${layer}`, `Away_${layer}`])];
   const origin = useSyncExternalStore(() => () => {}, () => window.location.origin, () => '');
   const [copied, setCopied] = useState(null);
 
@@ -47,7 +50,9 @@ export function VmixCard() {
         })}
       </div>
       <details className="mt-4 text-sm">
-        <summary className="cursor-pointer text-muted-foreground">Kolom GT title ({columns.length})</summary>
+        <summary className="cursor-pointer text-muted-foreground">
+          Kolom GT title laga aktif ({columns.length}{statsSource ? `, statistik ${providerLabel[statsSource]}` : ', tanpa statistik'})
+        </summary>
         <p className="m-0 mt-2 font-mono text-xs leading-relaxed break-words">{columns.join(', ')}</p>
       </details>
     </GlassCard>

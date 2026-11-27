@@ -12,7 +12,7 @@ export async function GET(request) {
   if (denied) return denied;
 
   if (new URL(request.url).searchParams.get('format') === 'vmix') {
-    const [snapshot, { stats }] = await Promise.all([getScore(), getStats()]);
+    const [snapshot, stats] = await Promise.all([getScore(), getStats()]);
     return json([toVmixStatsRow(snapshot.score, stats, snapshot.match)]);
   }
   return json(await getStats());

@@ -14,7 +14,6 @@ import { fileURLToPath } from 'node:url';
 import { writePsdBuffer } from 'ag-psd';
 import { statRows } from '../../src/modules/stats/lib/stats.js';
 import { artwork, group, inset, panel, scoreBoxes, groupPositions } from '../../src/modules/stats/lib/stats-layout.js';
-import { gtFields } from '../../src/modules/stats/mappers/vmix-stats.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const args = process.argv.slice(2);
@@ -93,11 +92,11 @@ try {
   }
 
   // ---- Geometry (artwork pixels → 1080p) ----
-  const positions = new Map(groupPositions(statRows).map((p) => [p.key, p]));
+  const positions = new Map(groupPositions(statRows).map((p) => [p.layer, p]));
   const innerL = panel.left + inset;
   const innerR = panel.left + panel.width - inset;
   const centreX = panel.left + panel.width / 2;
-  const textCentre = (row) => Y(positions.get(row.key).textTop + group.textHeight / 2);
+  const textCentre = (row) => Y(positions.get(row.layer).textTop + group.textHeight / 2);
   const body = size(group.textSize);
   const fieldHeight = size(group.textHeight) + 2;
   const valueWidth = size(group.valueColumn);
@@ -111,8 +110,8 @@ try {
   const iconLayers = [];
   const labelLayers = [];
   for (const row of statRows) {
-    const field = gtFields[row.key];
-    const { barTop } = positions.get(row.key);
+    const field = row.layer;
+    const { barTop } = positions.get(row.layer);
     if (row.kind === 'split') {
       barLayers.push(roundRect(`Track_${field}`, X(innerL), Y(barTop), X(innerR) - X(innerL), size(group.possessionBarHeight), size(6), track));
     } else if (!row.icon) {
@@ -120,7 +119,7 @@ try {
     }
     if (row.icon) {
       const { width, height } = group.cardIcon;
-      iconLayers.push(roundRect(`Icon_${field}`, X(centreX - width / 2), Y(positions.get(row.key).textTop + (group.textHeight - height) / 2), size(width), size(height), 3, cardColours[row.icon]));
+      iconLayers.push(roundRect(`Icon_${field}`, X(centreX - width / 2), Y(positions.get(row.layer).textTop + (group.textHeight - height) / 2), size(width), size(height), 3, cardColours[row.icon]));
     } else {
       const labelSize = size(row.kind === 'split' ? group.possessionLabelSize : group.textSize);
       labelLayers.push(text(`Label_${field}`, row.label, { box: boxAt(X(centreX), textCentre(row), 360, fieldHeight, 'center'), fontSize: labelSize, justify: 'center' }));
@@ -130,9 +129,9 @@ try {
   /** Value fields for one side: from the panel edge inwards, the width of the value column. */
   function sideLayers(team, justify, edgeX) {
     return statRows.map((row) => {
-      const field = gtFields[row.key];
+      const field = row.layer;
       if (row.kind === 'split') {
-        const { barTop } = positions.get(row.key);
+        const { barTop } = positions.get(row.layer);
         const centreY = Y(barTop + group.possessionBarHeight / 2);
         return text(`${team}_${field}`, placeholder(row), { box: boxAt(edgeX, centreY, 120, fieldHeight, justify), fontSize: body, justify, pad: 9 });
       }

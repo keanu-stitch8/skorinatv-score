@@ -44,7 +44,7 @@ async function fetchStats({ signal }) {
   return response.json();
 }
 
-/** ESPN statistics, refreshed every 15 seconds. The server caches ESPN for 20 seconds. */
+/** Statistics of the stats source, refreshed every 15 seconds. The server caches the source for 20 seconds. */
 function useStats(initial) {
   const { data } = useQuery({
     queryKey: ['stats'],
@@ -56,13 +56,27 @@ function useStats(initial) {
     networkMode: 'always',
     retry: false,
   });
-  return data.stats;
+  return data;
+}
+
+/**
+ * `{home, away}` values keyed by layer plus the graphic rows to draw. Rows whose layer the source does
+ * not serve are left out; without a stats source every row stays and shows "–".
+ */
+function graphicData({ source, layers }) {
+  const stats = { home: {}, away: {} };
+  for (const entry of layers) {
+    stats.home[entry.layer] = entry.home;
+    stats.away[entry.layer] = entry.away;
+  }
+  const rows = source ? statRows.filter((row) => Object.hasOwn(stats.home, row.layer)) : statRows;
+  return { stats, rows };
 }
 
 function display(row, stats) {
-  const value = stats[row.key];
+  const value = stats[row.layer];
   if (value == null) return '–';
-  return row.detail ? `${value}(${stats[row.detail] ?? '–'})` : String(value);
+  return row.detail && Object.hasOwn(stats, row.detail) ? `${value}(${stats[row.detail] ?? '–'})` : String(value);
 }
 
 function Value({ text, lead, side }) {
@@ -100,8 +114,8 @@ function Possession({ row, left, right, sides }) {
 }
 
 function StatRow({ row, left, right, sides }) {
-  const l = left[row.key];
-  const r = right[row.key];
+  const l = left[row.layer];
+  const r = right[row.layer];
   const [ls, rs] = share(l, r);
   const bar = 'absolute top-0 h-full rounded-full';
 
@@ -144,10 +158,10 @@ function ScoreDigit({ value, centre }) {
   );
 }
 
-/** @param {{initial: import('../../score/types/scoreboard.js').ScoreboardSnapshot, initialStats: {stats: {home: object, away: object}}}} props */
+/** @param {{initial: import('../../score/types/scoreboard.js').ScoreboardSnapshot, initialStats: Awaited<ReturnType<typeof import('../queries/stats-query.js').getStats>>}} props */
 export default function StatsGraphic({ initial, initialStats }) {
   const { snapshot } = useScore(initial);
-  const stats = useStats(initialStats);
+  const { stats, rows } = graphicData(useStats(initialStats));
   const scale = useCanvasScale();
   const { match } = snapshot;
   const sides = sidesFor(match);
@@ -170,9 +184,9 @@ export default function StatsGraphic({ initial, initialStats }) {
           <ScoreDigit value={snapshot.score[sides.right.key]} centre={scoreBoxes.right} />
 
           <section className="absolute flex flex-col justify-evenly font-medium" style={{ ...panel, paddingBlock: panelPaddingY }}>
-            {statRows.map((row) => (row.kind === 'split'
-              ? <Possession key={row.key} row={row} left={left[row.key]} right={right[row.key]} sides={sides} />
-              : <StatRow key={row.key} row={row} left={left} right={right} sides={sides} />))}
+            {rows.map((row) => (row.kind === 'split'
+              ? <Possession key={row.layer} row={row} left={left[row.layer]} right={right[row.layer]} sides={sides} />
+              : <StatRow key={row.layer} row={row} left={left} right={right} sides={sides} />))}
           </section>
         </main>
       )}

@@ -26,7 +26,7 @@ export const group = {
 
 /**
  * Top of each group's text line and bar, matching the browser's justify-evenly layout.
- * @param {Array<{key: string, kind?: string, icon?: string}>} rows
+ * @param {Array<{layer: string, kind?: string, icon?: string}>} rows
  */
 export function groupPositions(rows) {
   const heightOf = (row) => {
@@ -39,7 +39,7 @@ export function groupPositions(rows) {
 
   let top = panel.top + panelPaddingY + space;
   return rows.map((row) => {
-    const position = { key: row.key, textTop: top, barTop: top + group.textHeight + group.barGap };
+    const position = { layer: row.layer, textTop: top, barTop: top + group.textHeight + group.barGap };
     top += heightOf(row) + space;
     return position;
   });

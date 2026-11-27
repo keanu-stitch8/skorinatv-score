@@ -32,7 +32,7 @@ export function ConfigPage({ initialMatches }) {
           onDeleted={() => select(data.activeId)}
           onActivate={(id) => activate.mutateAsync(id)}
         />
-        <VmixCard />
+        <VmixCard statsSource={data.matches.find((match) => match.id === data.activeId)?.statsSource ?? null} />
       </div>
     </div>
   );
