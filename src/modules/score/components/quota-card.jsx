@@ -34,8 +34,7 @@ function UsageRing({ share, known }) {
   );
 }
 
-function note({ match, polling, quota }) {
-  if (!match.sportapi) return 'Laga manual tidak memakai kuota SportAPI.';
+function note({ polling, quota }) {
   const parts = [polling ? null : 'Polling berhenti, kuota tidak terpakai.', 'Kuota harian reset 07.00 WIB.'];
   if (quota?.monthLimit != null && quota.monthResetAt) {
     const reset = new Date(quota.monthResetAt);

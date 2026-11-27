@@ -3,32 +3,35 @@
 import { useQuery } from '@tanstack/react-query';
 import { BellIcon } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/shadcn/popover';
+import { providerLabel } from '@/modules/config/lib/match';
 
 const lowQuota = 200;
 
 function warningsOf(snapshot, connectionError, stats) {
   const warnings = [];
   if (connectionError) warnings.push(connectionError);
-  if (snapshot.match?.sportapi && snapshot.polling && snapshot.error) warnings.push(`SportAPI: ${snapshot.error}`);
+  const source = snapshot.source;
+  if (source && snapshot.polling && snapshot.error) warnings.push(`${providerLabel[source]}: ${snapshot.error}`);
   const remaining = snapshot.quota?.remaining;
-  if (snapshot.match?.sportapi && remaining != null && remaining < lowQuota) {
+  if (source === 'sportapi' && remaining != null && remaining < lowQuota) {
     warnings.push(`Kuota SportAPI tinggal ${remaining} request.`);
   }
   if (snapshot.storageError) warnings.push(snapshot.storageError);
-  if (stats?.error) warnings.push(`ESPN: ${stats.error}`);
+  const statsSource = snapshot.match?.statsSource;
+  if (statsSource && stats?.error) warnings.push(`Statistik ${providerLabel[statsSource]}: ${stats.error}`);
   return warnings;
 }
 
 export function Notifications({ snapshot, connectionError }) {
-  const espn = Boolean(snapshot.match?.espn);
+  const hasStats = Boolean(snapshot.match?.statsSource);
   const { data: stats } = useQuery({
     queryKey: ['stats'],
     queryFn: ({ signal }) => fetch('/api/stats', { cache: 'no-store', signal }).then((response) => response.json()),
-    enabled: espn,
+    enabled: hasStats,
     refetchInterval: 30_000,
     retry: false,
   });
-  const warnings = warningsOf(snapshot, connectionError, espn ? stats : null);
+  const warnings = warningsOf(snapshot, connectionError, hasStats ? stats : null);
 
   return (
     <Popover>

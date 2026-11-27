@@ -9,6 +9,7 @@ import { Button } from '@/components/shadcn/button';
 import { Switch } from '@/components/shadcn/switch';
 import { ScoreButton } from '@/components/shadcn-extend/operator-controls';
 import { CardHeading, GlassCard } from '@/components/shell/glass-card';
+import { providerLabel } from '../../config/lib/match';
 import { manualPeriods, periods } from '../lib/periods';
 import { QuotaCard } from './quota-card';
 import { useScore, useScoreControl } from './use-score';
@@ -43,48 +44,51 @@ function statusText(score) {
   return score.status === 'LIVE' && score.minute ? `${label} · ${score.minute}'` : label;
 }
 
+const idLabel = { sportapi: 'ID fixture', espn: 'ID event', milklife: 'ID laga' };
+const feedNote = {
+  espn: 'Menit dari ESPN bisa kosong saat live.',
+  milklife: 'MilkLife tidak mengirim menit. Tekan Babak pertama selesai bila HT tidak terbaca.',
+};
+
 function MatchCard({ match, score, className }) {
   return (
     <GlassCard className={cn('bg-[linear-gradient(135deg,color-mix(in_oklab,var(--primary)_22%,transparent),var(--card)_60%)]', className)}>
       <CardHeading icon={CalendarDaysIcon} title={match.competition || 'Pertandingan'} />
       <p className="m-0 text-sm text-muted-foreground">{match.kickoffLabel}</p>
       <p className="m-0 mt-3 text-3xl font-semibold tracking-tight">{statusText(score)}</p>
+      {match.scoreSource === 'manual' && (
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <p className="m-0 text-sm text-muted-foreground">Skor laga ini diisi manual.</p>
+          <Button asChild variant="outline" size="sm" className="rounded-full">
+            <Link href={`/config?match=${match.id}`}>Buka pengaturan laga</Link>
+          </Button>
+        </div>
+      )}
     </GlassCard>
   );
 }
 
 function FeedCard({ snapshot, connectionError, busy, send, className }) {
-  const { match, live, polling, checkedAt, interval, error } = snapshot;
-
-  if (!match.sportapi) {
-    return (
-      <GlassCard className={className}>
-        <CardHeading icon={RadioIcon} title="Feed SportAPI" />
-        <p className="m-0 text-sm text-muted-foreground">Laga ini manual. Hubungkan SportAPI di menu Pertandingan.</p>
-        <Button asChild variant="outline" size="sm" className="mt-4 rounded-full">
-          <Link href={`/config?match=${match.id}`}>Buka pengaturan laga</Link>
-        </Button>
-      </GlassCard>
-    );
-  }
-
+  const { live, polling, checkedAt, interval, error, source } = snapshot;
+  const label = providerLabel[source];
   const feedError = connectionError || (polling ? error : null);
   const state = connectionError ? 'Offline' : !polling ? 'Berhenti' : error ? 'Perlu dicek' : checkedAt ? 'Tersambung' : 'Menunggu';
 
   return (
     <GlassCard className={className}>
-      <CardHeading icon={RadioIcon} title="Feed SportAPI">
-        <Switch checked={polling} disabled={busy} onCheckedChange={(enabled) => send({ type: 'polling', enabled })} aria-label="Polling SportAPI" />
+      <CardHeading icon={RadioIcon} title={`Feed ${label}`}>
+        <Switch checked={polling} disabled={busy} onCheckedChange={(enabled) => send({ type: 'polling', enabled })} aria-label={`Polling ${label}`} />
       </CardHeading>
       <Badge variant="outline" className={cn('gap-1.5', feedError ? 'text-destructive' : polling && checkedAt && 'text-emerald-500')}>
         <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />{state}
       </Badge>
       <dl className="m-0 mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
-        <div><dt className="text-xs text-muted-foreground">Laga di SportAPI</dt><dd className="m-0 mt-0.5 font-medium">{live?.homeTeam ? `${live.homeTeam} vs ${live.awayTeam}` : '—'}</dd></div>
-        <div><dt className="text-xs text-muted-foreground">ID fixture</dt><dd className="m-0 mt-0.5 font-medium tabular-nums">{live?.id ?? '—'}</dd></div>
+        <div><dt className="text-xs text-muted-foreground">Laga di {label}</dt><dd className="m-0 mt-0.5 font-medium">{live?.homeTeam ? `${live.homeTeam} vs ${live.awayTeam}` : '—'}</dd></div>
+        <div><dt className="text-xs text-muted-foreground">{idLabel[source]}</dt><dd className="m-0 mt-0.5 truncate font-medium tabular-nums" title={live?.id ? String(live.id) : undefined}>{live?.id ?? '—'}</dd></div>
         <div><dt className="text-xs text-muted-foreground">Cek terakhir</dt><dd className="m-0 mt-0.5 font-medium tabular-nums">{checkedAt ? `${timeFormat.format(new Date(checkedAt))} WIB` : '—'}</dd></div>
         <div><dt className="text-xs text-muted-foreground">Interval live</dt><dd className="m-0 mt-0.5 font-medium">{interval} detik</dd></div>
       </dl>
+      {feedNote[source] && <p className="m-0 mt-3 text-xs text-muted-foreground">{feedNote[source]}</p>}
       {feedError && (
         <p className="m-0 mt-3 flex gap-2 text-sm text-destructive" role="status">
           <CircleAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />{feedError}
@@ -129,7 +133,7 @@ function StatusCard({ snapshot, busy, send, className }) {
           </button>
         ))}
       </div>
-      {match.sportapi && (
+      {snapshot.source && (
         mode === 'auto' ? (
           <Button type="button" variant="outline" className="mt-4 w-full rounded-full" disabled={busy} onClick={() => send({ type: 'hold' })}>Manual</Button>
         ) : (
@@ -137,7 +141,9 @@ function StatusCard({ snapshot, busy, send, className }) {
         )
       )}
       <p className="m-0 mt-3 text-xs text-muted-foreground">
-        {mode === 'auto' ? 'Skor mengikuti SportAPI. Tekan Manual untuk mengubah skor sendiri.' : 'Tombol skor dan status langsung mengaktifkan mode manual.'}
+        {mode === 'auto'
+          ? `Skor mengikuti ${providerLabel[snapshot.source]}. Tekan Manual untuk mengubah skor sendiri.`
+          : 'Tombol skor dan status langsung mengaktifkan mode manual.'}
       </p>
     </GlassCard>
   );
@@ -166,13 +172,17 @@ export function ScoreController({ initial }) {
 
   const teams = { home: { name: match.homeName, color: match.homeColor }, away: { name: match.awayName, color: match.awayColor } };
   const controlError = actionError || storageError;
+  // Only the cards of the score source in use are shown; together they fill the 12-column top row.
+  const topSpan = snapshot.source === 'sportapi'
+    ? ['lg:col-span-4', 'lg:col-span-4', 'lg:col-span-4']
+    : snapshot.source ? ['lg:col-span-6', 'lg:col-span-6'] : ['lg:col-span-12'];
 
   return (
     <div className="grid gap-4 lg:grid-cols-12">
       <h1 className="sr-only">Kontrol skor {match.homeName} vs {match.awayName}</h1>
-      <MatchCard className="lg:col-span-4" match={match} score={score} />
-      <FeedCard className="lg:col-span-4" snapshot={snapshot} connectionError={connectionError} busy={busy} send={send} />
-      <QuotaCard className="lg:col-span-4" snapshot={snapshot} />
+      <MatchCard className={topSpan[0]} match={match} score={score} />
+      {snapshot.source && <FeedCard className={topSpan[1]} snapshot={snapshot} connectionError={connectionError} busy={busy} send={send} />}
+      {snapshot.source === 'sportapi' && <QuotaCard className={topSpan[2]} snapshot={snapshot} />}
       {sides.map(({ side, plus, minus }) => (
         <TeamCard key={side} className="lg:col-span-4" side={side} plus={plus} minus={minus} value={score[side]} busy={busy} locked={auto} send={send} {...teams[side]} />
       ))}

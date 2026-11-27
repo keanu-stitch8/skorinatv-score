@@ -90,8 +90,8 @@ Brainstorming selesai 27 Nov. Semua keputusan ada di spec; ringkasnya:
 | 2 | Validasi + `publicMatch` | ✅ | `340eefe` | 65 test. Form tanpa `scoreSource`/`statsSource` (form lama) menurunkan sumber dari ID. Duplikat = manual. Daftar laga menampilkan sumber skor + statistik. |
 | 3 | Adapter skor ESPN | ✅ | `04e45ce` | 70 test. Fixture dipangkas ke header + boxscore (19 KB). POSTPONED → Cancelled sesuai spec. `LiveFixture.id` kini number atau string. |
 | 4 | Adapter skor MilkLife | ✅ | `9c16d5e` | 75 test. `fetchMilklifeMatch(id, {venue})` menambah `?collect=lapangan`. Laga 29 Nov kini `hidden: 0`, kategori "women's", roundKat "Semi Final". |
-| 5 | `score-service` multi-sumber | ✅ | lihat log | 81 test, build OK, smoke test ESPN + MilkLife asli. `pollableKey(match)` dipakai `score-query`. Interval live juga berlaku saat HT (semua sumber). `currentLive` cukup mencocokkan `live.id`. Snapshot `interval` per sumber. |
-| 6 | Controller: hanya API yang dipakai | ⬜ | | |
+| 5 | `score-service` multi-sumber | ✅ | `4b08182` | 81 test, build OK, smoke test ESPN + MilkLife asli. `pollableKey(match)` dipakai `score-query`. Interval live juga berlaku saat HT (semua sumber). `currentLive` cukup mencocokkan `live.id`. Snapshot `interval` per sumber. |
+| 6 | Controller: hanya API yang dipakai | ✅ | lihat log | Dicek di browser (build di port 3031): SportAPI 4/4/4, MilkLife 6/6 (tersambung API asli), manual 12 + tautan pengaturan di kartu Laga. Notifikasi memakai label sumber skor + statistik. **Dev server 3030 yang sudah jalan perlu di-restart**: config store di `globalThis` masih versi lama, sehingga laga tampil manual. |
 | 7 | Katalog statistik + mapper | ⬜ | | |
 | 8 | `stats-query`, vMix, `/stats` | ⬜ | | |
 | 9 | Pencarian MilkLife + `rankByTeams` | ⬜ | | |
