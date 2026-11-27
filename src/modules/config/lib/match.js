@@ -57,12 +57,6 @@ export function kickoffLabel(kickoffAt) {
   return `${dateLabel.format(date)} · ${timeLabel.format(date)} WIB`;
 }
 
-/** "29/11", for the match pills. */
-export function shortKickoff(kickoffAt) {
-  const { date } = kickoffParts(kickoffAt);
-  return `${date.slice(8, 10)}/${date.slice(5, 7)}`;
-}
-
 export function matchTitle(match) {
   return `${match.homeName} vs ${match.awayName}`;
 }

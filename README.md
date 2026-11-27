@@ -52,7 +52,7 @@ Di langkah 2 dan 3, sumber yang laganya belum dipilih menampilkan pencarian yang
 
 - **Artwork statistik**: PNG atau JPEG dengan rasio 1670×941 (misalnya 1670×941 atau 3340×1882), maksimal 4 MB. Pratinjau menandai kotak skor dan panel statistik dengan garis oranye. Tanpa artwork, `/stats` menggambar latar generik berisi nama tim, kompetisi, dan tanggal.
 - **Duplikat** menyalin nama, warna, kompetisi, dan kickoff untuk leg berikutnya. ID API, artwork, dan skor tidak ikut, jadi salinannya laga manual.
-- **Jadikan aktif**, atau klik pil laga di bagian bawah layar. Videotron dan grafik statistik pindah ke laga itu dalam siklus refresh 2 detik, tanpa reload input vMix.
+- **Jadikan aktif** memindahkan output ke laga itu. Videotron dan grafik statistik pindah ke laga itu dalam siklus refresh 2 detik, tanpa reload input vMix.
 - Laga aktif tidak bisa dihapus. Aktifkan laga lain dulu.
 
 ### URL pengaturan laga
@@ -76,6 +76,7 @@ Kartu **URL vMix** di bagian bawah `/config` berisi semua URL output dengan tomb
 - Tekan `1` atau `2` untuk menambah gol kandang atau tamu. Tombol `3` dan `4` mengoreksi skor. Tombol skor dan status langsung mengaktifkan mode manual.
 - Dashboard hanya menampilkan kartu API yang dipakai laga aktif. Kartu **Feed SportAPI/ESPN/MilkLife** menampilkan nama laga dari sumber skor, ID-nya, dan waktu cek terakhir. Switch di kartu itu menyalakan atau menghentikan polling. Kartu kuota hanya muncul untuk sumber skor SportAPI. Laga manual hanya menampilkan kontrol skor dan tautan **Buka pengaturan laga**.
 - **Kembali ke otomatis** tersedia setelah sumber skor mengirim data laga yang valid.
+- Tombol **+** di pojok kanan bawah setiap halaman operator membuka `/config/baru`.
 - Top bar berisi pencarian laga (⌘K atau Ctrl+K), toggle Light/Dark, dan lonceng notifikasi untuk error feed skor, kuota SportAPI di bawah 200, error sumber statistik, dan error penyimpanan.
 
 Mode dan skor manual tersimpan per laga, jadi berganti laga aktif tidak mengubah skor laga lain.

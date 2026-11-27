@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   kickoffLabel, kickoffParts, matchPath, matchTitle, parseMatchInput, publicMatch, resolveConfigPath, seedMatch,
-  shortKickoff, slugify,
+  slugify,
 } from '../src/modules/config/lib/match.js';
 
 const valid = {
@@ -89,7 +89,6 @@ test('keeps API labels only together with an ID', () => {
 test('formats kickoff in WIB', () => {
   assert.equal(kickoffLabel('2026-11-29T12:00:00.000Z'), '29 November 2026 · 19.00 WIB');
   assert.deepEqual(kickoffParts('2026-11-29T17:30:00.000Z'), { date: '2026-11-30', time: '00:30' });
-  assert.equal(shortKickoff('2026-12-02T12:00:00.000Z'), '02/12');
 });
 
 test('public match carries what the outputs need', () => {
