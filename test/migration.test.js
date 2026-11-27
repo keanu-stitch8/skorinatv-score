@@ -46,3 +46,17 @@ test('a fresh database starts with Persib active', async () => {
   const rows = (await db.execute(sql`select match_id from active_match`)).rows;
   assert.deepEqual(rows, [{ match_id: seedMatch.id }]);
 });
+
+test('backfills score and stats sources from the provider IDs', async () => {
+  const db = drizzle({ client: new PGlite(), casing: 'snake_case' });
+  await migrateUpTo(db, 5);
+  await db.execute(sql`insert into matches (home_name, away_name, kickoff_at) values ('Indonesia', 'Bhutan', now())`);
+
+  await migrate(db, { migrationsFolder: folder });
+
+  const rows = (await db.execute(sql`select home_name, score_source, stats_source, milklife_match_id from matches order by home_name`)).rows;
+  assert.deepEqual(rows, [
+    { home_name: 'Indonesia', score_source: 'manual', stats_source: null, milklife_match_id: null },
+    { home_name: 'Persib Bandung', score_source: 'sportapi', stats_source: 'espn', milklife_match_id: null },
+  ]);
+});

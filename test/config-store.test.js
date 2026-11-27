@@ -29,6 +29,7 @@ const indonesia = {
   homeName: 'Indonesia Putri', awayName: 'Bhutan Putri', homeColor: '#E11D2E', awayColor: '#F5A623',
   competition: 'FIFA Matchday', kickoffAt: '2026-11-29T12:00:00.000Z',
   sportapiFixtureId: null, sportapiLabel: null, espnEventId: null, espnLabel: null,
+  milklifeMatchId: null, milklifeLabel: null, scoreSource: 'manual', statsSource: null,
 };
 
 const art = { content: new Uint8Array([1, 2, 3, 4]), contentType: 'image/png', width: 1670, height: 941 };
@@ -42,6 +43,19 @@ for (const [name, create] of Object.entries(stores)) {
     assert.equal(matches[0].kickoffAt, seedMatch.kickoffAt);
     assert.equal(matches[0].artworkUpdatedAt, null);
     assert.equal(await store.activeId(), seedMatch.id);
+    assert.equal(matches[0].scoreSource, 'sportapi');
+    assert.equal(matches[0].statsSource, 'espn');
+  });
+
+  test(`${name}: keeps the MilkLife ID and both sources`, async () => {
+    const store = await create();
+    const milklife = {
+      ...indonesia, milklifeMatchId: '4bbc36d4-78ac-4e26-9638-b2d87c5cb625', milklifeLabel: 'Indonesia vs Bhutan',
+      scoreSource: 'milklife', statsSource: 'milklife',
+    };
+    const created = await store.create(milklife);
+    const stored = await store.get(created.id);
+    for (const key of ['milklifeMatchId', 'milklifeLabel', 'scoreSource', 'statsSource']) assert.equal(stored[key], milklife[key]);
   });
 
   test(`${name}: creates, updates and lists matches by kickoff`, async () => {
@@ -120,4 +134,22 @@ test('file: state survives a restart', async () => {
   const reopened = createFileConfigStore(directory);
   assert.equal(await reopened.activeId(), created.id);
   assert.equal((await reopened.list()).length, 2);
+});
+
+test('file: an old config without sources reads them from the provider IDs', async () => {
+  const directory = mkdtempSync(join(tmpdir(), 'skorina-config-'));
+  const { scoreSource, statsSource, milklifeMatchId, milklifeLabel, ...old } = seedMatch;
+  const plain = { ...indonesia, id: randomUUID(), createdAt: '2026-11-26T00:00:00.000Z' };
+  delete plain.scoreSource;
+  delete plain.statsSource;
+  writeFileSync(join(directory, 'config.json'), JSON.stringify({
+    matches: [{ ...old, createdAt: '2026-11-26T00:00:00.000Z' }, plain], activeId: seedMatch.id,
+  }));
+  const store = createFileConfigStore(directory);
+  const persib = await store.get(seedMatch.id);
+  assert.equal(persib.scoreSource, 'sportapi');
+  assert.equal(persib.statsSource, 'espn');
+  const manual = await store.get(plain.id);
+  assert.equal(manual.scoreSource, 'manual');
+  assert.equal(manual.statsSource, null);
 });

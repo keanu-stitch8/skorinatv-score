@@ -2,7 +2,7 @@ import { boolean, customType, integer, jsonb, pgTable, text, timestamp, uuid } f
 
 const bytea = customType({ dataType: () => 'bytea' });
 
-/** One row per configured match. API IDs are optional; without them the match runs manually. */
+/** One row per configured match. Score and stats each pick a provider; its ID must be set when picked. */
 export const matches = pgTable('matches', {
   id: uuid().primaryKey().defaultRandom(),
   homeName: text().notNull(),
@@ -15,6 +15,12 @@ export const matches = pgTable('matches', {
   sportapiLabel: text(),
   espnEventId: text(),
   espnLabel: text(),
+  milklifeMatchId: text(),
+  milklifeLabel: text(),
+  /** manual | sportapi | espn | milklife */
+  scoreSource: text().notNull().default('manual'),
+  /** espn | milklife, or null for no stats */
+  statsSource: text(),
   createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });

@@ -14,6 +14,10 @@ export const seedMatch = {
   sportapiLabel: 'Persib Bandung vs FC Seoul',
   espnEventId: '401912753',
   espnLabel: 'Persib Bandung vs FC Seoul',
+  milklifeMatchId: null,
+  milklifeLabel: null,
+  scoreSource: 'sportapi',
+  statsSource: 'espn',
 };
 
 const hexColor = /^#[0-9a-f]{6}$/i;

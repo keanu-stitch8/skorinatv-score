@@ -2,7 +2,7 @@
 
 Dokumen ini untuk melanjutkan pekerjaan di chat baru. **Perbarui setiap kali satu task selesai**: status di tabel, commit, catatan, dan "Langkah berikutnya".
 
-Terakhir diperbarui: 27 Nov 2026. Brainstorming Fase 2 selesai: spec dan plan sudah di-commit. Belum ada kode Fase 2. Mulai dari Task 1 plan.
+Terakhir diperbarui: 27 Nov 2026. Fase 2 sedang dikerjakan (executing-plans, tanpa subagent: user menilai subagent boros). Lanjut dari task ⬜ pertama di tabel Fase 2.
 
 ## Cara melanjutkan di chat baru
 
@@ -86,7 +86,7 @@ Brainstorming selesai 27 Nov. Semua keputusan ada di spec; ringkasnya:
 
 | # | Task | Status | Commit | Catatan |
 | --- | --- | --- | --- | --- |
-| 1 | Migrasi 0005 + kolom sumber | ⬜ | | |
+| 1 | Migrasi 0005 + kolom sumber | ✅ | (commit ini) | 62 test lulus. File store membaca config lama dengan aturan backfill yang sama. |
 | 2 | Validasi + `publicMatch` | ⬜ | | |
 | 3 | Adapter skor ESPN | ⬜ | | |
 | 4 | Adapter skor MilkLife | ⬜ | | |

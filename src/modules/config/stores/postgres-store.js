@@ -18,6 +18,10 @@ function toMatch(row) {
     sportapiLabel: row.sportapiLabel,
     espnEventId: row.espnEventId,
     espnLabel: row.espnLabel,
+    milklifeMatchId: row.milklifeMatchId,
+    milklifeLabel: row.milklifeLabel,
+    scoreSource: row.scoreSource,
+    statsSource: row.statsSource,
     artworkUpdatedAt: row.artworkUpdatedAt?.toISOString() ?? null,
   };
 }

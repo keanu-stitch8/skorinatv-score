@@ -5,11 +5,23 @@ import { seedMatch } from '../lib/match.js';
 
 const publicFields = [
   'id', 'homeName', 'awayName', 'homeColor', 'awayColor', 'competition', 'kickoffAt',
-  'sportapiFixtureId', 'sportapiLabel', 'espnEventId', 'espnLabel', 'artworkUpdatedAt',
+  'sportapiFixtureId', 'sportapiLabel', 'espnEventId', 'espnLabel', 'milklifeMatchId', 'milklifeLabel',
+  'scoreSource', 'statsSource', 'artworkUpdatedAt',
 ];
 
+/** Configs written before sources existed get them the way migration 0005 backfills Postgres. */
+function withSources(record) {
+  return {
+    ...record,
+    scoreSource: record.scoreSource ?? (record.sportapiFixtureId ? 'sportapi' : 'manual'),
+    statsSource: record.statsSource !== undefined ? record.statsSource : (record.espnEventId ? 'espn' : null),
+  };
+}
+
 function view(record) {
-  return record ? Object.fromEntries(publicFields.map((key) => [key, record[key] ?? null])) : null;
+  if (!record) return null;
+  const full = withSources(record);
+  return Object.fromEntries(publicFields.map((key) => [key, full[key] ?? null]));
 }
 
 /**
