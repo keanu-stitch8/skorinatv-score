@@ -68,6 +68,7 @@ Permintaan user di tengah brainstorming Fase 2, dikerjakan langsung sebagai comm
 | `e552d1b` | Dark mengikuti `skorina.id/business/game-management-system`: latar gray-950 `#030712` → gray-900 `#101828` (gradien di `operator-shell`), kartu `white/8`, border gray-800, muted gray-400. |
 | `227a565` | Light: kartu `#fff` di atas gray-100 `#f3f4f6`, teks gray-900, muted gray-500. |
 | `1a6f4e4` | Kartu Kuota jadi dial 270° (`score/components/quota-gauge.jsx`, referensi screenshot user). Limit dibaca dari header `X-RateLimit-Limit` dan disimpan di kolom baru `scoreboards.quota_limit` (**migrasi `0004_quota_limit`**). Dial mulai 100% lalu turun ke remaining/limit. Reset kuota 00.00 UTC = 07.00 WIB. 56 test lulus, build OK. |
+| `d177efd` | Mode otomatis: tombol +1/−1 dan shortcut 1–4 nonaktif, tombol "Tahan skor" jadi **Manual**. Endpoint control tidak berubah (adjust di mode auto tetap pindah ke manual). |
 
 Header SportAPI yang terkonfirmasi (27 Nov): `x-ratelimit-limit` 2000/hari (Free, turun ke 1000 mulai 1 Des), `x-ratelimit-remaining`, `x-ratelimit-reset`, dan `x-ratelimit-month-*` (14000/bulan). Output `/scoreboard` dan `/stats` punya warna sendiri dan tidak ikut berubah.
 
@@ -175,4 +176,4 @@ Base: `https://milklifesoccer.com/competition/api`. Envelope: `{status: 'success
 - **26 Nov 2026**: brainstorming Fase 1 selesai, spec dan plan ditulis. Laga Indonesia vs Bhutan tidak ada di ESPN maupun SportAPI.
 - **Task 1–17** ✅ (`7c621f3` … `d08f5b1`): Fase 1 selesai, 56 test lulus, build OK. Rincian per task ada di tabel status.
 - **26–27 Nov 2026**: brainstorming Fase 2 (MilkLife + animasi). API milklife diriset, bagian 1, 2, dan cakupan 5 disetujui, bagian 3 sudah dipresentasikan, bagian 4 belum.
-- **27 Nov 2026**: warna tema mengikuti skorina.id dan dial kuota SportAPI (`31f5b38` … `1a6f4e4`), migrasi 0004.
+- **27 Nov 2026**: warna tema mengikuti skorina.id dan dial kuota SportAPI (`31f5b38` … `1a6f4e4`), migrasi 0004. Tombol skor terkunci di mode otomatis (`d177efd`).
