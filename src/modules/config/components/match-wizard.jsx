@@ -137,7 +137,7 @@ export function MatchWizard({ match, active, onSaved, onDeleted, onActivate }) {
     }
     setLocalError(null);
     save.mutate(data, {
-      onSuccess: (body) => onSaved(body.match.id),
+      onSuccess: (body) => onSaved(body.match),
       onError: (error) => {
         const target = stepOf(error.fields, data);
         if (target !== null) go(target);
@@ -225,7 +225,7 @@ export function MatchWizard({ match, active, onSaved, onDeleted, onActivate }) {
             </ConfirmButton>
           )}
           {match && (
-            <Button type="button" variant="outline" className="rounded-full" disabled={duplicate.isPending} onClick={() => duplicate.mutate(undefined, { onSuccess: (body) => onSaved(body.match.id) })}>
+            <Button type="button" variant="outline" className="rounded-full" disabled={duplicate.isPending} onClick={() => duplicate.mutate(undefined, { onSuccess: (body) => onSaved(body.match) })}>
               <CopyPlusIcon aria-hidden="true" />Duplikat
             </Button>
           )}

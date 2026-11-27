@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  kickoffLabel, kickoffParts, matchTitle, parseMatchInput, publicMatch, seedMatch, shortKickoff,
+  kickoffLabel, kickoffParts, matchPath, matchTitle, parseMatchInput, publicMatch, resolveConfigPath, seedMatch,
+  shortKickoff, slugify,
 } from '../src/modules/config/lib/match.js';
 
 const valid = {
@@ -148,4 +149,41 @@ test('a picked source fills only its ID and label', async () => {
   assert.deepEqual(sourceFromResult('milklife', { id: milklifeId, home: 'Indonesia', away: 'Bhutan' }), {
     milklifeMatchId: milklifeId, milklifeLabel: 'Indonesia vs Bhutan',
   });
+});
+
+test('slugifies names for readable config URLs', () => {
+  assert.equal(slugify(' Atlético Madrid '), 'atletico-madrid');
+  assert.equal(slugify('Fifa Match Day · Semi Final · Women\'s'), 'fifa-match-day-semi-final-women-s');
+  assert.equal(slugify('---'), '');
+});
+
+test('builds the config path of a match from its WIB date, competition and teams', () => {
+  assert.equal(matchPath(seedMatch, [seedMatch]), '/config/25112026/afc-champions-league-two/persib-bandung-vs-fc-seoul');
+  const late = { ...seedMatch, id: 'late', competition: '', kickoffAt: '2026-11-29T18:30:00.000Z', homeName: 'Atlético' };
+  assert.equal(matchPath(late, [late]), '/config/30112026/tanpa-kompetisi/atletico-vs-fc-seoul');
+  assert.equal(matchPath({ ...seedMatch, homeName: '東京' }, []), '/config/25112026/afc-champions-league-two/tim-vs-fc-seoul');
+});
+
+test('numbers twin matches in the order they were made', () => {
+  const copy = { ...seedMatch, id: 'copy', kickoffAt: '2026-11-25T13:00:00.000Z' };
+  const base = '/config/25112026/afc-champions-league-two/persib-bandung-vs-fc-seoul';
+  assert.equal(matchPath(copy, [seedMatch, copy]), `${base}-2`);
+  assert.equal(matchPath(seedMatch, [seedMatch, copy]), base);
+  const dated = [{ ...seedMatch, createdAt: '2026-11-27T00:00:00.000Z' }, { ...copy, createdAt: '2026-11-26T00:00:00.000Z' }];
+  assert.equal(matchPath(dated[0], dated), `${base}-2`);
+  assert.equal(matchPath(dated[1], dated), base);
+  // A match missing from the list, such as one just saved, counts as the newest.
+  assert.equal(matchPath({ ...seedMatch, id: 'new' }, [seedMatch]), `${base}-2`);
+});
+
+test('resolves a config path to the match it opens', () => {
+  const other = { ...seedMatch, id: 'other', homeName: 'Indonesia', awayName: 'Bhutan', kickoffAt: '2026-11-29T12:30:00.000Z' };
+  const list = [seedMatch, other];
+  assert.deepEqual(resolveConfigPath(undefined, list, 'other'), { id: 'other' });
+  assert.deepEqual(resolveConfigPath([], list, null), { id: seedMatch.id });
+  assert.equal(resolveConfigPath([], [], null), 'new');
+  assert.equal(resolveConfigPath(['baru'], list, null), 'new');
+  assert.deepEqual(resolveConfigPath(matchPath(other, list).split('/').slice(2), list, null), { id: 'other' });
+  assert.equal(resolveConfigPath(['29112026', 'x', 'indonesia-vs-bhutan'], list, null), null);
+  assert.equal(resolveConfigPath(['baru', 'x'], list, null), null);
 });

@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/shadcn/dialog';
 import { Input } from '@/components/shadcn/input';
 import { Kbd } from '@/components/shadcn/kbd';
-import { kickoffLabel, matchTitle } from '@/modules/config/lib/match';
+import { kickoffLabel, matchPath, matchTitle } from '@/modules/config/lib/match';
 
 export function CommandSearch({ matches }) {
   const [open, setOpen] = useState(false);
@@ -28,10 +28,10 @@ export function CommandSearch({ matches }) {
   const results = matches.filter((match) =>
     `${match.homeName} ${match.awayName} ${match.competition}`.toLowerCase().includes(needle));
 
-  function go(id) {
+  function go(match) {
     setOpen(false);
     setQuery('');
-    router.push(`/config?match=${id}`);
+    router.push(matchPath(match, matches));
   }
 
   return (
@@ -55,7 +55,7 @@ export function CommandSearch({ matches }) {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           onKeyDown={(event) => {
-            if (event.key === 'Enter' && results[0]) go(results[0].id);
+            if (event.key === 'Enter' && results[0]) go(results[0]);
           }}
           placeholder="Nama tim atau kompetisi"
           aria-label="Kata kunci"
@@ -63,7 +63,7 @@ export function CommandSearch({ matches }) {
         <ul className="m-0 grid list-none gap-1 p-0">
           {results.map((match) => (
             <li key={match.id}>
-              <button type="button" onClick={() => go(match.id)} className="w-full rounded-xl px-3 py-2 text-left hover:bg-secondary">
+              <button type="button" onClick={() => go(match)} className="w-full rounded-xl px-3 py-2 text-left hover:bg-secondary">
                 <span className="block text-sm font-medium">{matchTitle(match)}</span>
                 <span className="block text-xs text-muted-foreground">{kickoffLabel(match.kickoffAt)}</span>
               </button>

@@ -55,7 +55,7 @@ export function MatchPills({ matches, activeId }) {
           );
         })}
         <Link
-          href="/config?new=1"
+          href="/config/baru"
           aria-label="Pertandingan baru"
           className="grid size-9 shrink-0 place-items-center rounded-full bg-foreground text-background"
         >

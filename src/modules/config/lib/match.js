@@ -199,3 +199,51 @@ export function publicMatch(match) {
       : null,
   };
 }
+
+/** "Atlético Madrid" → "atletico-madrid". Accents are dropped, anything else that is not a letter or digit becomes "-". */
+export function slugify(text) {
+  return String(text ?? '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+
+function basePath(match) {
+  const { date } = kickoffParts(match.kickoffAt);
+  const day = `${date.slice(8, 10)}${date.slice(5, 7)}${date.slice(0, 4)}`;
+  const team = (name) => slugify(name) || 'tim';
+  return `/config/${day}/${slugify(match.competition) || 'tanpa-kompetisi'}/${team(match.homeName)}-vs-${team(match.awayName)}`;
+}
+
+/**
+ * Readable settings URL, `/config/{ddmmyyyy}/{competition}/{home}-vs-{away}`, computed from the data and never stored.
+ * Twins that share a path get "-2", "-3" in the order they were made: `createdAt` when known, else list order
+ * (the stores list by kickoff, then creation). A match missing from `matches` counts as the newest.
+ */
+export function matchPath(match, matches) {
+  const base = basePath(match);
+  const listed = matches.some((other) => other.id === match.id) ? matches : [...matches, match];
+  const twins = listed
+    .map((other, index) => ({ other, index }))
+    .filter(({ other }) => basePath(other) === base)
+    .sort((a, b) => (a.other.createdAt && b.other.createdAt
+      ? a.other.createdAt.localeCompare(b.other.createdAt) || a.index - b.index
+      : a.index - b.index));
+  const rank = twins.findIndex(({ other }) => other.id === match.id);
+  return rank > 0 ? `${base}-${rank + 1}` : base;
+}
+
+/**
+ * What a `/config/...` path opens: `{ id }`, `'new'` for `/config/baru`, or null when nothing matches.
+ * An empty path opens the active match, or the first one when none is active.
+ */
+export function resolveConfigPath(slug, matches, activeId) {
+  const parts = slug ?? [];
+  if (!parts.length) {
+    const id = matches.some((match) => match.id === activeId) ? activeId : matches[0]?.id;
+    return id ? { id } : 'new';
+  }
+  if (parts.length === 1 && parts[0] === 'baru') return 'new';
+  if (parts.length !== 3) return null;
+  const path = `/config/${parts.join('/')}`;
+  const found = matches.find((match) => matchPath(match, matches) === path);
+  return found ? { id: found.id } : null;
+}

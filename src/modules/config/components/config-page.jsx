@@ -1,24 +1,41 @@
 'use client';
 
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { matchPath } from '../lib/match';
 import { MatchList } from './match-list';
 import { MatchWizard } from './match-wizard';
 import { sendJson, useConfigAction, useMatches } from './use-matches';
 import { VmixCard } from './vmix-card';
 
-export function ConfigPage({ initialMatches }) {
+/** `selection` is the match ID the URL opens, or 'new'. The server resolves it from the path. */
+export function ConfigPage({ initialMatches, selection }) {
   const { data } = useMatches(initialMatches);
-  const params = useSearchParams();
   const router = useRouter();
   const activate = useConfigAction((id) => sendJson('/api/config/active', 'PUT', { matchId: id }));
 
-  const creating = params.get('new') === '1';
-  const requested = creating ? null : params.get('match') ?? data.activeId;
-  const selected = data.matches.find((match) => match.id === requested) ?? (creating ? null : data.matches[0] ?? null);
-
-  function select(id) {
-    router.replace(id ? `/config?match=${id}` : '/config?new=1', { scroll: false });
+  // Follows the URL: a click switches at once, and a later navigation (sidebar, ⌘K) brings a new `selection`.
+  const [current, setCurrent] = useState(selection);
+  const [seen, setSeen] = useState(selection);
+  if (seen !== selection) {
+    setSeen(selection);
+    setCurrent(selection);
   }
+
+  const creating = current === 'new';
+  const selected = creating ? null : data.matches.find((match) => match.id === current)
+    ?? data.matches.find((match) => match.id === data.activeId) ?? data.matches[0] ?? null;
+
+  /** Opens a match (a record, which may be newer than the list) or the new-match form. */
+  function open(match) {
+    setCurrent(match?.id ?? 'new');
+    if (!match) return router.replace('/config/baru', { scroll: false });
+    // matchPath counts a match missing from the list as the newest, which a just-created one is.
+    const list = data.matches.map((item) => (item.id === match.id ? match : item));
+    router.replace(matchPath(match, list), { scroll: false });
+  }
+
+  const select = (id) => open(id ? data.matches.find((match) => match.id === id) ?? null : null);
 
   return (
     <div className="grid gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]">
@@ -28,8 +45,11 @@ export function ConfigPage({ initialMatches }) {
           key={selected?.id ?? 'new'}
           match={selected}
           active={selected?.id === data.activeId}
-          onSaved={select}
-          onDeleted={() => select(data.activeId)}
+          onSaved={open}
+          onDeleted={() => {
+            setCurrent(data.activeId ?? 'new');
+            router.replace('/config', { scroll: false });
+          }}
           onActivate={(id) => activate.mutateAsync(id)}
         />
         <VmixCard statsSource={data.matches.find((match) => match.id === data.activeId)?.statsSource ?? null} />

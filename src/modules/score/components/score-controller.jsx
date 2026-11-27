@@ -60,7 +60,7 @@ function MatchCard({ match, score, className }) {
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <p className="m-0 text-sm text-muted-foreground">Skor laga ini diisi manual.</p>
           <Button asChild variant="outline" size="sm" className="rounded-full">
-            <Link href={`/config?match=${match.id}`}>Buka pengaturan laga</Link>
+            <Link href="/config">Buka pengaturan laga</Link>
           </Button>
         </div>
       )}
@@ -154,7 +154,7 @@ function EmptyState() {
     <GlassCard className="mx-auto max-w-md text-center">
       <h1 className="m-0 text-xl font-semibold">Belum ada pertandingan aktif</h1>
       <p className="m-0 mt-2 text-sm text-muted-foreground">Buat laga, lalu jadikan aktif untuk mulai mengontrol skor.</p>
-      <Button asChild className="mt-5 rounded-full"><Link href="/config?new=1">Buat pertandingan</Link></Button>
+      <Button asChild className="mt-5 rounded-full"><Link href="/config/baru">Buat pertandingan</Link></Button>
     </GlassCard>
   );
 }
