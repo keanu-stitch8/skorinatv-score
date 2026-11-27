@@ -28,7 +28,7 @@ export const scoreSources = ['manual', 'sportapi', 'espn', 'milklife'];
 export const statsSources = ['espn', 'milklife'];
 export const providerLabel = { sportapi: 'SportAPI', espn: 'ESPN', milklife: 'MilkLife' };
 export const idField = { sportapi: 'sportapiFixtureId', espn: 'espnEventId', milklife: 'milklifeMatchId' };
-const labelField = { sportapi: 'sportapiLabel', espn: 'espnLabel', milklife: 'milklifeLabel' };
+export const labelField = { sportapi: 'sportapiLabel', espn: 'espnLabel', milklife: 'milklifeLabel' };
 const idPattern = { sportapi: numericId, espn: numericId, milklife: uuid };
 const idError = {
   sportapi: 'Fixture ID SportAPI harus angka.',
@@ -144,6 +144,36 @@ export function parseMatchInput(input) {
       milklifeMatchId: ids.milklife, milklifeLabel: label('milklife'),
       scoreSource, statsSource,
     },
+  };
+}
+
+/** "2026-womens-international-friendly" → "Womens International Friendly". ESPN search gives a season slug. */
+function leagueName(kind, league) {
+  const text = String(league ?? '').trim();
+  if (kind !== 'espn') return text;
+  return text.replace(/^\d{4}(-\d{2,4})?-/, '').split('-').filter(Boolean)
+    .map((word) => word[0].toUpperCase() + word.slice(1)).join(' ');
+}
+
+/** Form fields for the provider ID and label of a picked search result. */
+export function sourceFromResult(kind, result) {
+  return { [idField[kind]]: String(result.id), [labelField[kind]]: `${result.home} vs ${result.away}` };
+}
+
+/**
+ * Form fields from a match picked in the schedule step: teams, competition, WIB kickoff, the provider ID,
+ * and default sources (score from that provider, stats too when it serves stats).
+ */
+export function scheduleFromResult(kind, result) {
+  const kickoff = result.kickoffAt ?? result.kickoffUtc;
+  return {
+    homeName: result.home,
+    awayName: result.away,
+    competition: (kind === 'milklife' ? result.competition : leagueName(kind, result.league)).slice(0, 60),
+    ...(kickoff && !Number.isNaN(Date.parse(kickoff)) ? kickoffParts(kickoff) : {}),
+    ...sourceFromResult(kind, result),
+    scoreSource: kind,
+    statsSource: statsSources.includes(kind) ? kind : null,
   };
 }
 

@@ -1,8 +1,8 @@
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
-import { MatchForm } from './match-form';
 import { MatchList } from './match-list';
+import { MatchWizard } from './match-wizard';
 import { sendJson, useConfigAction, useMatches } from './use-matches';
 import { VmixCard } from './vmix-card';
 
@@ -24,7 +24,7 @@ export function ConfigPage({ initialMatches }) {
     <div className="grid gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]">
       <MatchList matches={data.matches} activeId={data.activeId} selectedId={selected?.id ?? null} onSelect={select} />
       <div className="grid min-w-0 gap-4">
-        <MatchForm
+        <MatchWizard
           key={selected?.id ?? 'new'}
           match={selected}
           active={selected?.id === data.activeId}

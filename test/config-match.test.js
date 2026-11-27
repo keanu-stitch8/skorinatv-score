@@ -118,3 +118,34 @@ test('seed is the Persib match that the migration inserts', () => {
   assert.equal(seedMatch.sportapiFixtureId, '18612737');
   assert.equal(seedMatch.espnEventId, '401912753');
 });
+
+test('a picked schedule fills the form and the default sources', async () => {
+  const { scheduleFromResult } = await import('../src/modules/config/lib/match.js');
+  assert.deepEqual(scheduleFromResult('espn', {
+    id: '401936999', home: 'Indonesia', away: 'Bhutan', league: '2026-womens-international-friendly', kickoffUtc: '2026-11-29T12:00Z',
+  }), {
+    homeName: 'Indonesia', awayName: 'Bhutan', competition: 'Womens International Friendly', date: '2026-11-29', time: '19:00',
+    espnEventId: '401936999', espnLabel: 'Indonesia vs Bhutan', scoreSource: 'espn', statsSource: 'espn',
+  });
+  const sportapi = scheduleFromResult('sportapi', {
+    id: '19234567', home: 'Indonesia W', away: 'Bhutan W', league: 'Internationals Women', kickoffUtc: '2026-11-29T12:00:00Z',
+  });
+  assert.equal(sportapi.competition, 'Internationals Women');
+  assert.equal(sportapi.sportapiFixtureId, '19234567');
+  assert.equal(sportapi.scoreSource, 'sportapi');
+  assert.equal(sportapi.statsSource, null);
+  const milklife = scheduleFromResult('milklife', {
+    id: milklifeId, home: 'Indonesia', away: 'Bhutan', kickoffAt: '2026-11-29T12:30:00.000Z', competition: 'Fifa Match Day · Semi Final',
+  });
+  assert.deepEqual([milklife.date, milklife.time, milklife.competition], ['2026-11-29', '19:30', 'Fifa Match Day · Semi Final']);
+  assert.equal(milklife.milklifeMatchId, milklifeId);
+  assert.equal(milklife.statsSource, 'milklife');
+  assert.equal(scheduleFromResult('espn', { id: '1', home: 'A', away: 'B', league: '', kickoffUtc: null }).date, undefined);
+});
+
+test('a picked source fills only its ID and label', async () => {
+  const { sourceFromResult } = await import('../src/modules/config/lib/match.js');
+  assert.deepEqual(sourceFromResult('milklife', { id: milklifeId, home: 'Indonesia', away: 'Bhutan' }), {
+    milklifeMatchId: milklifeId, milklifeLabel: 'Indonesia vs Bhutan',
+  });
+});
