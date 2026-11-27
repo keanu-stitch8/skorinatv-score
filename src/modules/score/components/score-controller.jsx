@@ -113,14 +113,14 @@ function QuotaCard({ snapshot, className }) {
   );
 }
 
-function TeamCard({ name, color, value, plus, minus, side, busy, send, className }) {
+function TeamCard({ name, color, value, plus, minus, side, busy, locked, send, className }) {
   return (
     <GlassCard className={cn('border-l-[6px]', className)} style={{ borderLeftColor: color }}>
       <h2 className="m-0 truncate text-lg font-semibold">{name}</h2>
       <strong className="block py-4 text-center text-[clamp(3.5rem,9vw,6rem)] leading-none tabular-nums" aria-live="polite">{value ?? '–'}</strong>
       <div className="grid grid-cols-2 gap-2">
-        <ScoreButton label={`Kurangi skor ${name}`} shortcut={minus} disabled={busy} onClick={() => send({ type: 'adjust', side, delta: -1 })} />
-        <ScoreButton increment label={`Tambah gol ${name}`} shortcut={plus} disabled={busy} onClick={() => send({ type: 'adjust', side, delta: 1 })} />
+        <ScoreButton label={`Kurangi skor ${name}`} shortcut={minus} disabled={busy || locked} onClick={() => send({ type: 'adjust', side, delta: -1 })} />
+        <ScoreButton increment label={`Tambah gol ${name}`} shortcut={plus} disabled={busy || locked} onClick={() => send({ type: 'adjust', side, delta: 1 })} />
       </div>
     </GlassCard>
   );
@@ -150,12 +150,14 @@ function StatusCard({ snapshot, busy, send, className }) {
       </div>
       {match.sportapi && (
         mode === 'auto' ? (
-          <Button type="button" variant="outline" className="mt-4 w-full rounded-full" disabled={busy} onClick={() => send({ type: 'hold' })}>Tahan skor</Button>
+          <Button type="button" variant="outline" className="mt-4 w-full rounded-full" disabled={busy} onClick={() => send({ type: 'hold' })}>Manual</Button>
         ) : (
           <Button type="button" variant="outline" className="mt-4 w-full rounded-full" disabled={busy || !canAuto} onClick={() => send({ type: 'auto' })}>Kembali ke otomatis</Button>
         )
       )}
-      <p className="m-0 mt-3 text-xs text-muted-foreground">Tombol skor dan status langsung mengaktifkan mode manual.</p>
+      <p className="m-0 mt-3 text-xs text-muted-foreground">
+        {mode === 'auto' ? 'Skor mengikuti SportAPI. Tekan Manual untuk mengubah skor sendiri.' : 'Tombol skor dan status langsung mengaktifkan mode manual.'}
+      </p>
     </GlassCard>
   );
 }
@@ -174,8 +176,10 @@ function EmptyState() {
 export function ScoreController({ initial }) {
   const { snapshot, connectionError } = useScore(initial, { pauseWhenHidden: true });
   const { send, busy, actionError } = useScoreControl();
-  const { match, score, storageError } = snapshot;
-  useShortcuts(send, Boolean(match));
+  const { match, score, mode, storageError } = snapshot;
+  // In auto mode the score follows the feed, so score buttons and shortcuts stay off until the operator picks Manual.
+  const auto = mode === 'auto';
+  useShortcuts(send, Boolean(match) && !auto);
 
   if (!match) return <EmptyState />;
 
@@ -189,7 +193,7 @@ export function ScoreController({ initial }) {
       <FeedCard className="lg:col-span-4" snapshot={snapshot} connectionError={connectionError} busy={busy} send={send} />
       <QuotaCard className="lg:col-span-3" snapshot={snapshot} />
       {sides.map(({ side, plus, minus }) => (
-        <TeamCard key={side} className="lg:col-span-4" side={side} plus={plus} minus={minus} value={score[side]} busy={busy} send={send} {...teams[side]} />
+        <TeamCard key={side} className="lg:col-span-4" side={side} plus={plus} minus={minus} value={score[side]} busy={busy} locked={auto} send={send} {...teams[side]} />
       ))}
       <StatusCard className="lg:col-span-4" snapshot={snapshot} busy={busy} send={send} />
       {controlError && <p className="m-0 text-sm text-destructive lg:col-span-12" role="status">{controlError}</p>}
