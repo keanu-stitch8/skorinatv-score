@@ -86,7 +86,7 @@ Brainstorming selesai 27 Nov. Semua keputusan ada di spec; ringkasnya:
 
 | # | Task | Status | Commit | Catatan |
 | --- | --- | --- | --- | --- |
-| 1 | Migrasi 0005 + kolom sumber | ✅ | (commit ini) | 62 test lulus. File store membaca config lama dengan aturan backfill yang sama. |
+| 1 | Migrasi 0005 + kolom sumber | ✅ | `b4701fb` | 62 test lulus. File store membaca config lama dengan aturan backfill yang sama. |
 | 2 | Validasi + `publicMatch` | ⬜ | | |
 | 3 | Adapter skor ESPN | ⬜ | | |
 | 4 | Adapter skor MilkLife | ⬜ | | |
