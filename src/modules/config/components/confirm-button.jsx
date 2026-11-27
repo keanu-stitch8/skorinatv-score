@@ -5,7 +5,7 @@ import { Button } from '@/components/shadcn/button';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/shadcn/dialog';
 
 /** A button that asks first. `onConfirm` returns a promise; the dialog closes when it resolves. */
-export function ConfirmButton({ children, title, description, confirmLabel, onConfirm, variant = 'outline', disabled }) {
+export function ConfirmButton({ children, title, description, confirmLabel, onConfirm, variant = 'outline', size, disabled }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState(null);
   const [pending, setPending] = useState(false);
@@ -26,7 +26,7 @@ export function ConfirmButton({ children, title, description, confirmLabel, onCo
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button type="button" variant={variant} className="rounded-full" disabled={disabled}>{children}</Button>
+        <Button type="button" variant={variant} size={size} className="rounded-full" disabled={disabled}>{children}</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogTitle>{title}</DialogTitle>

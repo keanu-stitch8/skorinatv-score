@@ -39,7 +39,8 @@ export function ConfigPage({ initialMatches, selection }) {
 
   return (
     <div className="grid gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]">
-      <MatchList matches={data.matches} activeId={data.activeId} selectedId={selected?.id ?? null} onSelect={select} />
+      <MatchList matches={data.matches} activeId={data.activeId} selectedId={selected?.id ?? null} onSelect={select}
+        onActivate={(id) => activate.mutateAsync(id)} />
       <div className="grid min-w-0 gap-4">
         <MatchWizard
           key={selected?.id ?? 'new'}

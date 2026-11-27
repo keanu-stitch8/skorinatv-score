@@ -6,8 +6,10 @@ import { Badge } from '@/components/shadcn/badge';
 import { Button } from '@/components/shadcn/button';
 import { CardHeading, GlassCard } from '@/components/shell/glass-card';
 import { kickoffLabel, matchTitle, providerLabel } from '../lib/match';
+import { ConfirmButton } from './confirm-button';
 
-export function MatchList({ matches, activeId, selectedId, onSelect }) {
+/** Every match shows its state: the active one a badge, the others a button that makes them active. */
+export function MatchList({ matches, activeId, selectedId, onSelect, onActivate }) {
   return (
     <GlassCard className="self-start">
       <CardHeading icon={ListIcon} title="Pertandingan">
@@ -17,7 +19,7 @@ export function MatchList({ matches, activeId, selectedId, onSelect }) {
       </CardHeading>
       <ul className="m-0 grid list-none gap-1.5 p-0">
         {matches.map((match) => (
-          <li key={match.id}>
+          <li key={match.id} className="relative">
             <button
               type="button"
               aria-current={match.id === selectedId ? 'true' : undefined}
@@ -27,10 +29,7 @@ export function MatchList({ matches, activeId, selectedId, onSelect }) {
                 match.id === selectedId && 'border-border bg-secondary',
               )}
             >
-              <span className="flex items-center gap-2">
-                <span className="min-w-0 flex-1 truncate text-sm font-semibold">{kickoffLabel(match.kickoffAt)}</span>
-                {match.id === activeId && <Badge className="shrink-0">Aktif</Badge>}
-              </span>
+              <span className="block truncate pr-24 text-sm font-semibold">{kickoffLabel(match.kickoffAt)}</span>
               {match.competition && <span className="mt-0.5 block truncate text-xs text-muted-foreground">{match.competition}</span>}
               <span className="mt-0.5 block truncate text-sm">{matchTitle(match)}</span>
               <span className="mt-0.5 grid text-xs text-muted-foreground">
@@ -38,6 +37,22 @@ export function MatchList({ matches, activeId, selectedId, onSelect }) {
                 <span>API Statistik: {providerLabel[match.statsSource] ?? '–'}</span>
               </span>
             </button>
+            {/* Beside the row button, not inside it: a button cannot contain another. */}
+            <span className="absolute top-2 right-3">
+              {match.id === activeId ? (
+                <Badge>Aktif</Badge>
+              ) : (
+                <ConfirmButton
+                  size="sm"
+                  title={`Jadikan ${matchTitle(match)} aktif?`}
+                  description="Videotron dan grafik statistik langsung pindah ke laga ini."
+                  confirmLabel="Jadikan aktif"
+                  onConfirm={() => onActivate(match.id)}
+                >
+                  Aktifkan
+                </ConfirmButton>
+              )}
+            </span>
           </li>
         ))}
       </ul>
