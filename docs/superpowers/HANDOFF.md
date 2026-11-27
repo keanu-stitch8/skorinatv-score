@@ -2,7 +2,7 @@
 
 Dokumen ini untuk melanjutkan pekerjaan di chat baru. **Perbarui setiap kali satu task selesai**: status di tabel, commit, catatan, dan "Langkah berikutnya".
 
-Terakhir diperbarui: 27 Nov 2026, di tengah brainstorming Fase 2 (integrasi MilkLife + animasi). Belum ada kode Fase 2.
+Terakhir diperbarui: 27 Nov 2026. Tema warna skorina.id dan gauge kuota selesai (di luar Fase 2). Fase 2 (MilkLife + animasi) masih brainstorming, belum ada kodenya.
 
 ## Cara melanjutkan di chat baru
 
@@ -28,7 +28,7 @@ Kasus pertama: Timnas Putri Indonesia vs Bhutan di Kudus (FIFA Match Day, "Garud
 - Kolom GT vMix generik: `Nama_Home`, `Nama_Away`, `Skor_Home`, `Skor_Away`, `Home_<Field>`, `Away_<Field>`.
 - Sumber data opsional. Tombol **Cari** menampilkan laga SportAPI (1 kuota per pencarian) dan ESPN (`soccer/all`, cukup event ID).
 - Tanpa ESPN, statistik tampil "–". Tidak ada input statistik manual.
-- UI operator bergaya dashboard **Havena** (`https://demo.codeandchill.store/havena/`): kaca cokelat hangat, aksen oranye, Urbanist, sidebar ikon melayang, pil laga di bawah, toggle Light/Dark, ⌘K, lonceng notifikasi. Itu template berbayar: tiru gayanya saja, jangan salin kode atau asetnya.
+- UI operator bergaya dashboard **Havena** (tata letak dan gaya kaca; warnanya sejak 27 Nov mengikuti skorina.id, lihat "Tema skorina.id") (`https://demo.codeandchill.store/havena/`): kaca cokelat hangat, aksen oranye, Urbanist, sidebar ikon melayang, pil laga di bawah, toggle Light/Dark, ⌘K, lonceng notifikasi. Itu template berbayar: tiru gayanya saja, jangan salin kode atau asetnya.
 - Persib vs FC Seoul menjadi laga pertama dan aktif lewat migrasi 0002 (ID `00000000-0000-4000-8000-000000002511`).
 - `/api/sportapi` tetap ada sebagai alias `/api/score`.
 
@@ -57,6 +57,19 @@ Spec: `docs/superpowers/specs/2026-11-26-configurable-matches-design.md`. Plan: 
 | 17 | Docs, env, verifikasi akhir | ✅ | `d08f5b1` | 56 test lulus, build OK. |
 
 Legenda: ⬜ belum · 🔄 sedang dikerjakan · ✅ selesai · ⚠️ selesai dengan catatan
+
+## Tema skorina.id dan gauge kuota (selesai, 27 Nov)
+
+Permintaan user di tengah brainstorming Fase 2, dikerjakan langsung sebagai commit kecil:
+
+| Commit | Isi |
+| --- | --- |
+| `31f5b38` | Aksen merah Skorina: light `#d00024` (persis `--accent` skorina.id), dark `#ff243b`. |
+| `e552d1b` | Dark mengikuti `skorina.id/business/game-management-system`: latar gray-950 `#030712` → gray-900 `#101828` (gradien di `operator-shell`), kartu `white/8`, border gray-800, muted gray-400. |
+| `227a565` | Light: kartu `#fff` di atas gray-100 `#f3f4f6`, teks gray-900, muted gray-500. |
+| `1a6f4e4` | Kartu Kuota jadi dial 270° (`score/components/quota-gauge.jsx`, referensi screenshot user). Limit dibaca dari header `X-RateLimit-Limit` dan disimpan di kolom baru `scoreboards.quota_limit` (**migrasi `0004_quota_limit`**). Dial mulai 100% lalu turun ke remaining/limit. Reset kuota 00.00 UTC = 07.00 WIB. 56 test lulus, build OK. |
+
+Header SportAPI yang terkonfirmasi (27 Nov): `x-ratelimit-limit` 2000/hari (Free, turun ke 1000 mulai 1 Des), `x-ratelimit-remaining`, `x-ratelimit-reset`, dan `x-ratelimit-month-*` (14000/bulan). Output `/scoreboard` dan `/stats` punya warna sendiri dan tidak ikut berubah.
 
 ## Fase 2: sumber data MilkLife + animasi komponen (brainstorming)
 
@@ -87,7 +100,7 @@ Base: `https://milklifesoccer.com/competition/api`. Envelope: `{status: 'success
 - **MilkLife menyediakan skor + statistik** untuk laga yang terhubung. SportAPI dan ESPN tetap ada untuk laga lain.
 - **Pendekatan A**: kolom baru `milklifeMatchId` + adapter per sumber, bukan skema sumber generik (B) atau jalur terpisah (C).
 - **Bagian 1, Data dan `/config`** (disetujui):
-  - Migrasi `0004`: `milklife_match_id text`, `milklife_label text`.
+  - Migrasi `0005` (`0004` sudah dipakai `quota_limit`): `milklife_match_id text`, `milklife_label text`.
   - `parseMatchInput` memvalidasi UUID ("ID laga MilkLife harus UUID.").
   - Satu laga satu sumber: MilkLife tidak boleh digabung dengan SportAPI/ESPN ("Laga MilkLife tidak bisa digabung dengan SportAPI/ESPN.").
   - `publicMatch` dapat field `milklife: boolean`.
@@ -134,7 +147,7 @@ Base: `https://milklifesoccer.com/competition/api`. Envelope: `{status: 'success
 
 ### Langkah berikutnya
 
-1. Minta konfirmasi user untuk **bagian 3**, lalu presentasikan **bagian 4**.
+1. Minta konfirmasi user untuk **bagian 3** (sudah dipresentasikan ulang 27 Nov, user belum menjawab karena beralih ke tema), lalu presentasikan **bagian 4**.
 2. Tulis spec `docs/superpowers/specs/2026-11-27-milklife-source-design.md` (gabungan bagian 1–5), self-review, commit, minta user review.
 3. Skill `superpowers:writing-plans` → `docs/superpowers/plans/2026-11-27-milklife-source.md`. Urutan task: migrasi + validasi → adapter skor → score-service → adapter statistik + rows → stats-query + vMix → API search + UI `/config` → PSD varian → docs → animasi.
 4. Kerjakan plan. **Tenggat: laga pertama 29 Nov 19.30 WIB.**
@@ -162,3 +175,4 @@ Base: `https://milklifesoccer.com/competition/api`. Envelope: `{status: 'success
 - **26 Nov 2026**: brainstorming Fase 1 selesai, spec dan plan ditulis. Laga Indonesia vs Bhutan tidak ada di ESPN maupun SportAPI.
 - **Task 1–17** ✅ (`7c621f3` … `d08f5b1`): Fase 1 selesai, 56 test lulus, build OK. Rincian per task ada di tabel status.
 - **26–27 Nov 2026**: brainstorming Fase 2 (MilkLife + animasi). API milklife diriset, bagian 1, 2, dan cakupan 5 disetujui, bagian 3 sudah dipresentasikan, bagian 4 belum.
+- **27 Nov 2026**: warna tema mengikuti skorina.id dan dial kuota SportAPI (`31f5b38` … `1a6f4e4`), migrasi 0004.
