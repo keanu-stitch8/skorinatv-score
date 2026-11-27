@@ -88,8 +88,8 @@ Brainstorming selesai 27 Nov. Semua keputusan ada di spec; ringkasnya:
 | --- | --- | --- | --- | --- |
 | 1 | Migrasi 0005 + kolom sumber | ✅ | `b4701fb` | 62 test lulus. File store membaca config lama dengan aturan backfill yang sama. |
 | 2 | Validasi + `publicMatch` | ✅ | `340eefe` | 65 test. Form tanpa `scoreSource`/`statsSource` (form lama) menurunkan sumber dari ID. Duplikat = manual. Daftar laga menampilkan sumber skor + statistik. |
-| 3 | Adapter skor ESPN | ✅ | lihat log | 70 test. Fixture dipangkas ke header + boxscore (19 KB). POSTPONED → Cancelled sesuai spec. `LiveFixture.id` kini number | string. |
-| 4 | Adapter skor MilkLife | ⬜ | | |
+| 3 | Adapter skor ESPN | ✅ | `04e45ce` | 70 test. Fixture dipangkas ke header + boxscore (19 KB). POSTPONED → Cancelled sesuai spec. `LiveFixture.id` kini number atau string. |
+| 4 | Adapter skor MilkLife | ✅ | lihat log | 75 test. `fetchMilklifeMatch(id, {venue})` menambah `?collect=lapangan`. Laga 29 Nov kini `hidden: 0`, kategori "women's", roundKat "Semi Final". |
 | 5 | `score-service` multi-sumber | ⬜ | | |
 | 6 | Controller: hanya API yang dipakai | ⬜ | | |
 | 7 | Katalog statistik + mapper | ⬜ | | |
