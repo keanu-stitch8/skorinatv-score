@@ -87,8 +87,8 @@ Brainstorming selesai 27 Nov. Semua keputusan ada di spec; ringkasnya:
 | # | Task | Status | Commit | Catatan |
 | --- | --- | --- | --- | --- |
 | 1 | Migrasi 0005 + kolom sumber | ✅ | `b4701fb` | 62 test lulus. File store membaca config lama dengan aturan backfill yang sama. |
-| 2 | Validasi + `publicMatch` | ✅ | lihat log | 65 test. Form tanpa `scoreSource`/`statsSource` (form lama) menurunkan sumber dari ID. Duplikat = manual. Daftar laga menampilkan sumber skor + statistik. |
-| 3 | Adapter skor ESPN | ⬜ | | |
+| 2 | Validasi + `publicMatch` | ✅ | `340eefe` | 65 test. Form tanpa `scoreSource`/`statsSource` (form lama) menurunkan sumber dari ID. Duplikat = manual. Daftar laga menampilkan sumber skor + statistik. |
+| 3 | Adapter skor ESPN | ✅ | lihat log | 70 test. Fixture dipangkas ke header + boxscore (19 KB). POSTPONED → Cancelled sesuai spec. `LiveFixture.id` kini number | string. |
 | 4 | Adapter skor MilkLife | ⬜ | | |
 | 5 | `score-service` multi-sumber | ⬜ | | |
 | 6 | Controller: hanya API yang dipakai | ⬜ | | |

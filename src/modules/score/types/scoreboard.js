@@ -1,6 +1,6 @@
 /**
  * @typedef {{home: number | null, away: number | null, status: string, minute: string | null}} Score
- * @typedef {Score & {id: number, homeTeam: string | null, awayTeam: string | null}} LiveFixture
+ * @typedef {Score & {id: number | string, homeTeam: string | null, awayTeam: string | null}} LiveFixture
  * @typedef {object} Quota
  * @property {number} limit Daily requests per API key.
  * @property {number} remaining Requests left today. Resets at 00:00 UTC.
