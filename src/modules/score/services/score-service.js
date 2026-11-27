@@ -22,6 +22,7 @@ export function emptyState() {
     nextCheckAt: 0,
     error: null,
     remaining: null,
+    quotaLimit: null,
   };
 }
 
@@ -49,6 +50,11 @@ function liveInterval() {
   return Number.isSafeInteger(seconds) && seconds > 0 ? seconds : 6;
 }
 
+function headerCount(response, name) {
+  const value = response.headers.get(name);
+  return value !== null && /^\d+$/.test(value) ? Number(value) : null;
+}
+
 function retryTime(response) {
   const retryAfter = response.headers.get('retry-after');
   const seconds = Number(retryAfter);
@@ -73,6 +79,7 @@ export async function pollFixture(state, match, key = sportApiKey()) {
     nextCheckAt: Date.now() + pollLeaseMs,
     error: state.error,
     remaining: state.remaining,
+    quotaLimit: state.quotaLimit,
   };
 
   if (!fixtureId) return { ...poll, error: null };
@@ -80,10 +87,11 @@ export async function pollFixture(state, match, key = sportApiKey()) {
   try {
     const response = await fetchFixture(fixtureId, key);
 
-    const remaining = response.headers.get('x-ratelimit-remaining');
-    if (remaining !== null && /^\d+$/.test(remaining)) {
-      poll.remaining = Number(remaining);
-    }
+    // Daily quota per API key, reset at 00:00 UTC.
+    const remaining = headerCount(response, 'x-ratelimit-remaining');
+    if (remaining !== null) poll.remaining = remaining;
+    const quotaLimit = headerCount(response, 'x-ratelimit-limit');
+    if (quotaLimit !== null) poll.quotaLimit = quotaLimit;
 
     if (response.status === 429) {
       return { ...poll, nextCheckAt: retryTime(response), error: 'Kuota SportAPI habis. Pakai kontrol manual sementara.' };
@@ -148,6 +156,7 @@ export function toSnapshot(state, match, storageError = null) {
     live,
     checkedAt: state.checkedAt,
     remaining: state.remaining,
+    quotaLimit: state.quotaLimit,
     interval: liveInterval(),
     error: feedError(state, match),
     storageError,
@@ -167,6 +176,7 @@ export function noMatchSnapshot() {
     live: null,
     checkedAt: null,
     remaining: null,
+    quotaLimit: null,
     interval: liveInterval(),
     error: null,
     storageError: null,

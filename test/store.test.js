@@ -26,7 +26,7 @@ process.env.SPORTAPI_KEY = 'test-key';
 let calls = 0;
 globalThis.fetch = async () => {
   calls += 1;
-  return Response.json({ success: true, fixture }, { headers: { 'x-ratelimit-remaining': '99' } });
+  return Response.json({ success: true, fixture }, { headers: { 'x-ratelimit-limit': '2000', 'x-ratelimit-remaining': '99' } });
 };
 
 async function postgresStore() {
@@ -65,6 +65,7 @@ for (const [name, create] of Object.entries(stores)) {
     assert.deepEqual(snapshot.score, { home: 0, away: 1, status: 'LIVE', minute: null });
     assert.deepEqual(snapshot.live, { id: fixture.id, home: 1, away: 0, status: 'LIVE', minute: '12', homeTeam: 'Persib Bandung', awayTeam: 'FC Seoul' });
     assert.equal(snapshot.remaining, 99);
+    assert.equal(snapshot.quotaLimit, 2000);
     assert.equal(snapshot.canAuto, true);
     assert.equal(snapshot.revision, 2);
 

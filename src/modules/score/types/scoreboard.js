@@ -10,7 +10,8 @@
  * @property {Score} score
  * @property {LiveFixture | null} live
  * @property {string | null} checkedAt
- * @property {number | null} remaining
+ * @property {number | null} remaining SportAPI requests left today.
+ * @property {number | null} quotaLimit SportAPI daily request limit.
  * @property {number} interval
  * @property {string | null} error
  * @property {string | null} storageError

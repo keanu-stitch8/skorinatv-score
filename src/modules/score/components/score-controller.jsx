@@ -10,6 +10,7 @@ import { Switch } from '@/components/shadcn/switch';
 import { ScoreButton } from '@/components/shadcn-extend/operator-controls';
 import { CardHeading, GlassCard } from '@/components/shell/glass-card';
 import { manualPeriods, periods } from '../lib/periods';
+import { QuotaGauge } from './quota-gauge';
 import { useScore, useScoreControl } from './use-score';
 
 const sides = [
@@ -94,15 +95,20 @@ function FeedCard({ snapshot, connectionError, busy, send, className }) {
   );
 }
 
+function quotaNote({ match, polling, quotaLimit }) {
+  if (!match.sportapi) return 'Tidak dipakai laga manual.';
+  if (!polling) return 'Polling berhenti, kuota tidak terpakai.';
+  // SportAPI resets the daily quota at 00:00 UTC.
+  return quotaLimit ? `Dari ${quotaFormat.format(quotaLimit)} request hari ini. Reset 07.00 WIB.` : 'Request hari ini. Reset 07.00 WIB.';
+}
+
 function QuotaCard({ snapshot, className }) {
-  const { match, remaining, polling } = snapshot;
+  const { match, remaining, quotaLimit } = snapshot;
   return (
     <GlassCard className={className}>
-      <CardHeading icon={GaugeIcon} title="Kuota" />
-      <p className="m-0 text-4xl font-semibold tabular-nums">{match.sportapi && remaining != null ? quotaFormat.format(remaining) : '—'}</p>
-      <p className="m-0 mt-1 text-sm text-muted-foreground">
-        {match.sportapi ? (polling ? 'request tersisa hari ini' : 'polling berhenti, kuota tidak terpakai') : 'tidak dipakai laga manual'}
-      </p>
+      <CardHeading icon={GaugeIcon} title="Kuota SportAPI" />
+      <QuotaGauge remaining={match.sportapi ? remaining : null} limit={quotaLimit} label="tersisa" />
+      <p className="m-0 mt-2 text-center text-xs text-muted-foreground">{quotaNote(snapshot)}</p>
     </GlassCard>
   );
 }

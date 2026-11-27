@@ -50,5 +50,6 @@ export const scoreboards = pgTable('scoreboards', {
   nextCheckAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   error: text(),
   remaining: integer(),
+  quotaLimit: integer(),
   updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });
