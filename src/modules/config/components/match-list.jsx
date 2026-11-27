@@ -5,11 +5,11 @@ import { ListIcon, PlusIcon } from 'lucide-react';
 import { Badge } from '@/components/shadcn/badge';
 import { Button } from '@/components/shadcn/button';
 import { CardHeading, GlassCard } from '@/components/shell/glass-card';
-import { kickoffLabel, matchTitle } from '../lib/match';
+import { kickoffLabel, matchTitle, providerLabel } from '../lib/match';
 
 function sources(match) {
-  const list = [match.sportapiFixtureId && 'SportAPI', match.espnEventId && 'ESPN'].filter(Boolean);
-  return list.length ? list.join(' · ') : 'Manual';
+  const score = providerLabel[match.scoreSource] ?? 'Manual';
+  return match.statsSource ? `${score} · Statistik ${providerLabel[match.statsSource]}` : score;
 }
 
 export function MatchList({ matches, activeId, selectedId, onSelect }) {

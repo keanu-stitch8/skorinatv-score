@@ -22,6 +22,19 @@ export const seedMatch = {
 
 const hexColor = /^#[0-9a-f]{6}$/i;
 const numericId = /^\d{1,15}$/;
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export const scoreSources = ['manual', 'sportapi', 'espn', 'milklife'];
+export const statsSources = ['espn', 'milklife'];
+export const providerLabel = { sportapi: 'SportAPI', espn: 'ESPN', milklife: 'MilkLife' };
+export const idField = { sportapi: 'sportapiFixtureId', espn: 'espnEventId', milklife: 'milklifeMatchId' };
+const labelField = { sportapi: 'sportapiLabel', espn: 'espnLabel', milklife: 'milklifeLabel' };
+const idPattern = { sportapi: numericId, espn: numericId, milklife: uuid };
+const idError = {
+  sportapi: 'Fixture ID SportAPI harus angka.',
+  espn: 'Event ID ESPN harus angka.',
+  milklife: 'ID laga MilkLife harus UUID.',
+};
 const partsFormat = new Intl.DateTimeFormat('en-CA', {
   timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
 });
@@ -95,18 +108,41 @@ export function parseMatchInput(input) {
   }
   if (!kickoffAt) errors.kickoff = 'Isi tanggal dan jam kickoff yang valid.';
 
-  const sportapiFixtureId = clean(source.sportapiFixtureId) || null;
-  if (sportapiFixtureId && !numericId.test(sportapiFixtureId)) errors.sportapiFixtureId = 'Fixture ID SportAPI harus angka.';
-  const espnEventId = clean(source.espnEventId) || null;
-  if (espnEventId && !numericId.test(espnEventId)) errors.espnEventId = 'Event ID ESPN harus angka.';
-  const label = (value, id) => (id ? clean(value).slice(0, 120) || null : null);
+  // Forms from before sources existed send only IDs; read them the way migration 0005 backfills.
+  const rawId = (kind) => clean(source[idField[kind]]) || null;
+  const scoreSource = source.scoreSource === undefined
+    ? (rawId('sportapi') ? 'sportapi' : 'manual')
+    : clean(source.scoreSource);
+  const statsSource = source.statsSource === undefined
+    ? (rawId('espn') ? 'espn' : null)
+    : clean(source.statsSource) || null;
+  if (!scoreSources.includes(scoreSource)) errors.scoreSource = 'Pilih sumber skor.';
+  else if (scoreSource !== 'manual' && !rawId(scoreSource)) {
+    errors.scoreSource = `Pilih laga ${providerLabel[scoreSource]} untuk sumber skor.`;
+  }
+  if (statsSource && !statsSources.includes(statsSource)) errors.statsSource = 'Pilih sumber statistik.';
+  else if (statsSource && !rawId(statsSource)) {
+    errors.statsSource = `Pilih laga ${providerLabel[statsSource]} untuk sumber statistik.`;
+  }
+
+  // An ID that neither source uses is dropped, together with its label.
+  const used = (kind) => kind === scoreSource || kind === statsSource;
+  const ids = {};
+  for (const kind of Object.keys(idField)) {
+    const id = used(kind) ? rawId(kind) : null;
+    if (id && !idPattern[kind].test(id)) errors[idField[kind]] = idError[kind];
+    ids[kind] = kind === 'milklife' ? id?.toLowerCase() ?? null : id;
+  }
+  const label = (kind) => (ids[kind] ? clean(source[labelField[kind]]).slice(0, 120) || null : null);
 
   if (Object.keys(errors).length) return { errors };
   return {
     value: {
       homeName, awayName, homeColor, awayColor, competition, kickoffAt,
-      sportapiFixtureId, sportapiLabel: label(source.sportapiLabel, sportapiFixtureId),
-      espnEventId, espnLabel: label(source.espnLabel, espnEventId),
+      sportapiFixtureId: ids.sportapi, sportapiLabel: label('sportapi'),
+      espnEventId: ids.espn, espnLabel: label('espn'),
+      milklifeMatchId: ids.milklife, milklifeLabel: label('milklife'),
+      scoreSource, statsSource,
     },
   };
 }
@@ -123,8 +159,11 @@ export function publicMatch(match) {
     competition: match.competition,
     kickoffAt: match.kickoffAt,
     kickoffLabel: kickoffLabel(match.kickoffAt),
-    sportapi: Boolean(match.sportapiFixtureId),
-    espn: Boolean(match.espnEventId),
+    scoreSource: match.scoreSource,
+    statsSource: match.statsSource,
+    sportapi: match.scoreSource === 'sportapi',
+    espn: match.statsSource === 'espn',
+    milklife: match.scoreSource === 'milklife' || match.statsSource === 'milklife',
     artworkUrl: match.artworkUpdatedAt
       ? `/api/config/matches/${match.id}/artwork?v=${Date.parse(match.artworkUpdatedAt)}`
       : null,

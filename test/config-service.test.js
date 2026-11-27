@@ -38,6 +38,8 @@ test('duplicates names, colours, competition and kickoff without API ids or artw
   assert.equal(match.kickoffAt, seedMatch.kickoffAt);
   assert.equal(match.sportapiFixtureId, null);
   assert.equal(match.espnEventId, null);
+  assert.equal(match.scoreSource, 'manual');
+  assert.equal(match.statsSource, null);
   assert.equal(match.artworkUpdatedAt, null);
 });
 

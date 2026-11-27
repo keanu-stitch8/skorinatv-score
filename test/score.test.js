@@ -15,7 +15,7 @@ import { createPostgresStore } from '../src/modules/score/stores/postgres-store.
 
 process.env.SPORTAPI_KEY = 'test-key';
 
-const manualMatch = { ...seedMatch, id: '00000000-0000-4000-8000-0000000000aa', sportapiFixtureId: null, sportapiLabel: null };
+const manualMatch = { ...seedMatch, id: '00000000-0000-4000-8000-0000000000aa', sportapiFixtureId: null, sportapiLabel: null, scoreSource: 'manual' };
 const finished = { id: 18612737, home_team: 'Persib Bandung', away_team: 'FC Seoul', status: 'FT', home_score: 2, away_score: 1, minute: null };
 
 let served = finished;

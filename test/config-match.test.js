@@ -16,7 +16,52 @@ test('parses a manual match and stores kickoff as WIB', () => {
     homeName: 'Indonesia Putri', awayName: 'Bhutan Putri', homeColor: '#E11D2E', awayColor: '#E5364D',
     competition: 'FIFA Matchday', kickoffAt: '2026-11-29T12:00:00.000Z',
     sportapiFixtureId: null, sportapiLabel: null, espnEventId: null, espnLabel: null,
+    milklifeMatchId: null, milklifeLabel: null, scoreSource: 'manual', statsSource: null,
   });
+});
+
+const milklifeId = '4bbc36d4-78ac-4e26-9638-b2d87c5cb625';
+
+test('validates the score and stats sources', () => {
+  assert.ok(parseMatchInput({ ...valid, scoreSource: 'fotmob' }).errors.scoreSource);
+  assert.ok(parseMatchInput({ ...valid, statsSource: 'sportapi' }).errors.statsSource);
+  assert.equal(parseMatchInput({ ...valid, scoreSource: 'espn' }).errors.scoreSource, 'Pilih laga ESPN untuk sumber skor.');
+  assert.equal(
+    parseMatchInput({ ...valid, scoreSource: 'manual', statsSource: 'milklife' }).errors.statsSource,
+    'Pilih laga MilkLife untuk sumber statistik.',
+  );
+  assert.equal(
+    parseMatchInput({ ...valid, scoreSource: 'milklife', milklifeMatchId: '123' }).errors.milklifeMatchId,
+    'ID laga MilkLife harus UUID.',
+  );
+  assert.equal(parseMatchInput({ ...valid, scoreSource: 'manual', statsSource: '' }).value.statsSource, null);
+});
+
+test('keeps only the provider IDs that a source uses', () => {
+  const { value } = parseMatchInput({
+    ...valid, scoreSource: 'espn', statsSource: '', sportapiFixtureId: '19234567', sportapiLabel: 'x',
+    espnEventId: '401912753', espnLabel: 'A vs B', milklifeMatchId: milklifeId, milklifeLabel: 'y',
+  });
+  assert.equal(value.scoreSource, 'espn');
+  assert.equal(value.statsSource, null);
+  assert.equal(value.espnEventId, '401912753');
+  assert.equal(value.espnLabel, 'A vs B');
+  assert.equal(value.sportapiFixtureId, null);
+  assert.equal(value.sportapiLabel, null);
+  assert.equal(value.milklifeMatchId, null);
+  assert.equal(value.milklifeLabel, null);
+
+  const both = parseMatchInput({
+    ...valid, scoreSource: 'milklife', statsSource: 'milklife', milklifeMatchId: milklifeId.toUpperCase(), milklifeLabel: 'y',
+  }).value;
+  assert.equal(both.milklifeMatchId, milklifeId);
+  assert.equal(both.milklifeLabel, 'y');
+});
+
+test('a form without sources takes them from the provider IDs', () => {
+  const { value } = parseMatchInput({ ...valid, sportapiFixtureId: '1', espnEventId: '2' });
+  assert.equal(value.scoreSource, 'sportapi');
+  assert.equal(value.statsSource, 'espn');
 });
 
 test('reports each invalid field', () => {
@@ -50,14 +95,19 @@ test('public match carries what the outputs need', () => {
   const match = {
     id: 'm1', homeName: 'A', awayName: 'B', homeColor: '#111111', awayColor: '#222222', competition: 'C',
     kickoffAt: '2026-11-29T12:00:00.000Z', sportapiFixtureId: '1', sportapiLabel: 'A vs B', espnEventId: null,
-    espnLabel: null, artworkUpdatedAt: '2026-11-26T10:00:00.000Z',
+    espnLabel: null, milklifeMatchId: null, milklifeLabel: null, scoreSource: 'sportapi', statsSource: null,
+    artworkUpdatedAt: '2026-11-26T10:00:00.000Z',
   };
   assert.deepEqual(publicMatch(match), {
     id: 'm1', homeName: 'A', awayName: 'B', homeColor: '#111111', awayColor: '#222222', competition: 'C',
-    kickoffAt: match.kickoffAt, kickoffLabel: '29 November 2026 · 19.00 WIB', sportapi: true, espn: false,
+    kickoffAt: match.kickoffAt, kickoffLabel: '29 November 2026 · 19.00 WIB',
+    scoreSource: 'sportapi', statsSource: null, sportapi: true, espn: false, milklife: false,
     artworkUrl: `/api/config/matches/m1/artwork?v=${Date.parse(match.artworkUpdatedAt)}`,
   });
   assert.equal(publicMatch({ ...match, artworkUpdatedAt: null }).artworkUrl, null);
+  const milklife = publicMatch({ ...match, scoreSource: 'manual', statsSource: 'milklife', milklifeMatchId: 'x' });
+  assert.deepEqual([milklife.sportapi, milklife.espn, milklife.milklife], [false, false, true]);
+  assert.equal(publicMatch({ ...match, scoreSource: 'espn', espnEventId: '2' }).espn, false);
   assert.equal(publicMatch(null), null);
   assert.equal(matchTitle(match), 'A vs B');
 });

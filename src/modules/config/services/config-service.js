@@ -30,6 +30,10 @@ export async function duplicateMatch(store, id) {
     sportapiLabel: null,
     espnEventId: null,
     espnLabel: null,
+    milklifeMatchId: null,
+    milklifeLabel: null,
+    scoreSource: 'manual',
+    statsSource: null,
   });
   return { match };
 }
