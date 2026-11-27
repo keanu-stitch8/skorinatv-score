@@ -7,7 +7,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { drizzle } from 'drizzle-orm/pglite';
 import { migrate } from 'drizzle-orm/pglite/migrator';
 import * as schema from '../src/db/schema.js';
-import { pollFixture, toSnapshot } from '../src/modules/score/services/score-service.js';
+import { pollFixture, sourceKey, toSnapshot } from '../src/modules/score/services/score-service.js';
 import { createFileStore } from '../src/modules/score/stores/file-store.js';
 import { createPostgresStore } from '../src/modules/score/stores/postgres-store.js';
 
@@ -54,14 +54,14 @@ for (const [name, create] of Object.entries(stores)) {
   test(`${name}: only one caller gets the poll lease`, async () => {
     const store = await create();
     const now = Date.now();
-    const claims = await Promise.all([store.claimPoll(match.sportapiFixtureId, now), store.claimPoll(match.sportapiFixtureId, now), store.claimPoll(match.sportapiFixtureId, now)]);
+    const claims = await Promise.all([store.claimPoll(sourceKey(match), now), store.claimPoll(sourceKey(match), now), store.claimPoll(sourceKey(match), now)]);
     assert.equal(claims.filter(Boolean).length, 1);
-    assert.equal(await store.claimPoll(match.sportapiFixtureId, now + 1000), null);
+    assert.equal(await store.claimPoll(sourceKey(match), now + 1000), null);
   });
 
   test(`${name}: poll result is saved and keeps the manual score`, async () => {
     const store = await create();
-    const claimed = await store.claimPoll(match.sportapiFixtureId);
+    const claimed = await store.claimPoll(sourceKey(match));
     await store.control({ type: 'adjust', side: 'away', delta: 1 }, match);
     await store.savePoll(await pollFixture(claimed, match));
 
@@ -111,13 +111,13 @@ for (const [name, create] of Object.entries(stores)) {
     const stopped = await store.control({ type: 'polling', enabled: false }, match);
     assert.equal(stopped.state.polling, false);
     assert.equal(stopped.state.mode, 'manual');
-    assert.equal(await store.claimPoll(match.sportapiFixtureId, Date.now() + 3_600_000), null);
+    assert.equal(await store.claimPoll(sourceKey(match), Date.now() + 3_600_000), null);
     assert.match((await store.control({ type: 'auto' }, match)).error, /Mulai polling/);
     assert.ok((await store.control({ type: 'polling', enabled: 'yes' }, match)).error);
 
     const started = await store.control({ type: 'polling', enabled: true }, match);
     assert.equal(started.state.polling, true);
-    assert.ok(await store.claimPoll(match.sportapiFixtureId));
+    assert.ok(await store.claimPoll(sourceKey(match)));
     assert.equal(toSnapshot((await store.load()), match).polling, true);
   });
 }

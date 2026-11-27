@@ -1,11 +1,15 @@
-import { publicMatch } from '../../config/lib/match.js';
+import { idField, providerLabel, publicMatch } from '../../config/lib/match.js';
+import { fetchEspnSummary } from '../../stats/api/espn.js';
+import { fetchMilklifeMatch } from '../api/milklife.js';
 import { fetchFixture } from '../api/sportapi.js';
 import { manualPeriods } from '../lib/periods.js';
+import { mapEspnMatch } from '../mappers/espn-match.js';
 import { mapFixture } from '../mappers/fixture.js';
+import { mapMilklifeMatch } from '../mappers/milklife-match.js';
 
 const terminalPeriods = ['FT', 'AET', 'PENS', 'Cancelled'];
 
-/** Lease for one upstream check. Other instances skip SportAPI until it expires. */
+/** Lease for one upstream check. Other instances skip the provider until it expires. */
 export const pollLeaseMs = 30_000;
 
 export function emptyState() {
@@ -29,25 +33,59 @@ export function sportApiKey() {
   return process.env.SPORTAPI_KEY?.trim() || null;
 }
 
-function fixtureOf(match) {
-  return match?.sportapiFixtureId || null;
+/**
+ * The provider the score is polled from, or null for a manual match.
+ * @returns {{kind: 'sportapi' | 'espn' | 'milklife', id: string} | null}
+ */
+export function scoreSource(match) {
+  const kind = match?.scoreSource;
+  const id = kind && kind !== 'manual' ? match[idField[kind]] : null;
+  return id ? { kind, id } : null;
+}
+
+/** Key the poll lease is held under (`fixture_id` column). Switching source or ID polls again at once. */
+export function sourceKey(match) {
+  const source = scoreSource(match);
+  return source ? `${source.kind}:${source.id}` : null;
+}
+
+/** A source that can poll now. SportAPI also needs an API key. */
+export function pollableKey(match) {
+  const source = scoreSource(match);
+  if (!source || (source.kind === 'sportapi' && !sportApiKey())) return null;
+  return sourceKey(match);
 }
 
 /** Live data belongs to one fixture. After the match points at another fixture it is stale. */
 function currentLive(state, match) {
-  const id = fixtureOf(match);
+  const id = scoreSource(match)?.id;
   return id && String(state.live?.id) === id ? state.live : null;
 }
 
-/** A match without a SportAPI fixture is always manual, whatever the stored mode says. */
+/** A match without a score source is always manual, whatever the stored mode says. */
 export function effectiveMode(state, match) {
-  return fixtureOf(match) ? state.mode : 'manual';
+  return scoreSource(match) ? state.mode : 'manual';
 }
 
-function liveInterval() {
-  const seconds = Number(process.env.SPORTAPI_POLL_SECONDS || 6);
-  return Number.isSafeInteger(seconds) && seconds > 0 ? seconds : 6;
+const intervalSettings = {
+  sportapi: ['SPORTAPI_POLL_SECONDS', 6],
+  espn: ['ESPN_POLL_SECONDS', 10],
+  milklife: ['MILKLIFE_POLL_SECONDS', 5],
+};
+
+/** Seconds between checks while the match is live or at half-time. */
+function liveInterval(kind = 'sportapi') {
+  const [name, fallback] = intervalSettings[kind] ?? intervalSettings.sportapi;
+  const seconds = Number(process.env[name] || fallback);
+  return Number.isSafeInteger(seconds) && seconds > 0 ? seconds : fallback;
 }
+
+function nextCheck(kind, status) {
+  return Date.now() + (status === 'LIVE' || status === 'HT' ? liveInterval(kind) : 30) * 1000;
+}
+
+const knownScore = (live) => live.home !== null && live.away !== null;
+const isFinished = (live) => live.status === 'Cancelled' || (terminalPeriods.includes(live.status) && knownScore(live));
 
 function headerCount(headers, name) {
   const value = headers.get(name);
@@ -85,14 +123,14 @@ function retryTime(response) {
 }
 
 /**
- * Checks the match's SportAPI fixture once and returns the new feed fields. Mode and manual score are never
+ * Checks the match's score source once and returns the new feed fields. Mode and manual score are never
  * touched, so a store can save the result without overwriting an operator change made during the request.
  */
 export async function pollFixture(state, match, key = sportApiKey()) {
-  const fixtureId = fixtureOf(match);
+  const source = scoreSource(match);
   const poll = {
     live: currentLive(state, match),
-    fixtureId,
+    fixtureId: sourceKey(match),
     checkedAt: state.checkedAt,
     finished: state.finished,
     nextCheckAt: Date.now() + pollLeaseMs,
@@ -100,8 +138,11 @@ export async function pollFixture(state, match, key = sportApiKey()) {
     quota: state.quota,
   };
 
-  if (!fixtureId) return { ...poll, error: null };
+  if (!source) return { ...poll, error: null };
+  return pollers[source.kind](poll, source.id, key);
+}
 
+async function pollSportApi(poll, fixtureId, key) {
   try {
     const response = await fetchFixture(fixtureId, key);
 
@@ -136,16 +177,47 @@ export async function pollFixture(state, match, key = sportApiKey()) {
         Number.isSafeInteger(fixture.home_score) && fixture.home_score >= 0 &&
         Number.isSafeInteger(fixture.away_score) && fixture.away_score >= 0),
       error: null,
-      nextCheckAt: Date.now() + (live.status === 'LIVE' ? liveInterval() : 30) * 1000,
+      nextCheckAt: nextCheck('sportapi', live.status),
     };
   } catch {
     return { ...poll, error: 'SportAPI belum bisa dihubungi. Skor terakhir tetap tampil.' };
   }
 }
 
+/** ESPN and MilkLife: no key and no quota, so only the HTTP status and the payload can fail. */
+function keylessPoller(kind, label, request, map) {
+  return async (poll, id) => {
+    try {
+      const response = await request(id);
+      if (!response.ok) {
+        return { ...poll, nextCheckAt: Date.now() + 30_000, error: `${label} mengembalikan HTTP ${response.status}.` };
+      }
+      const live = map(await response.json(), id, poll.live);
+      if (!live) return { ...poll, error: `Respons ${label} tidak cocok dengan ID laga ini.` };
+      return {
+        ...poll,
+        live,
+        checkedAt: new Date().toISOString(),
+        finished: isFinished(live),
+        error: null,
+        nextCheckAt: nextCheck(kind, live.status),
+      };
+    } catch {
+      return { ...poll, error: `${label} belum bisa dihubungi. Skor terakhir tetap tampil.` };
+    }
+  };
+}
+
+const pollers = {
+  sportapi: pollSportApi,
+  espn: keylessPoller('espn', 'ESPN', fetchEspnSummary, mapEspnMatch),
+  milklife: keylessPoller('milklife', 'MilkLife', fetchMilklifeMatch, mapMilklifeMatch),
+};
+
 function autoAvailable(state, match) {
   const live = currentLive(state, match);
-  return Boolean(fixtureOf(match) && sportApiKey() && state.polling && !state.error && state.checkedAt &&
+  const source = scoreSource(match);
+  return Boolean(source && (source.kind !== 'sportapi' || sportApiKey()) && state.polling && !state.error && state.checkedAt &&
     live && (live.status === 'Scheduled' || live.status === 'Cancelled' ||
       (live.home !== null && live.away !== null)));
 }
@@ -153,8 +225,12 @@ function autoAvailable(state, match) {
 const blankScore = () => ({ home: null, away: null, status: 'Scheduled', minute: null });
 
 function feedError(state, match) {
-  if (!fixtureOf(match)) return null;
-  return sportApiKey() ? state.error : 'Isi SPORTAPI_KEY di environment server untuk mengaktifkan skor otomatis.';
+  const source = scoreSource(match);
+  if (!source) return null;
+  if (source.kind === 'sportapi' && !sportApiKey()) {
+    return 'Isi SPORTAPI_KEY di environment server untuk mengaktifkan skor otomatis.';
+  }
+  return state.error;
 }
 
 /** @returns {import('../types/scoreboard.js').ScoreboardSnapshot} */
@@ -170,7 +246,8 @@ export function toSnapshot(state, match, storageError = null) {
     live,
     checkedAt: state.checkedAt,
     quota: state.quota,
-    interval: liveInterval(),
+    source: scoreSource(match)?.kind ?? null,
+    interval: liveInterval(scoreSource(match)?.kind),
     error: feedError(state, match),
     storageError,
     revision: state.revision,
@@ -189,6 +266,7 @@ export function noMatchSnapshot() {
     live: null,
     checkedAt: null,
     quota: null,
+    source: null,
     interval: liveInterval(),
     error: null,
     storageError: null,
@@ -198,7 +276,7 @@ export function noMatchSnapshot() {
 }
 
 /**
- * Applies one operator action to the mode, manual score and SportAPI polling switch.
+ * Applies one operator action to the mode, manual score and polling switch.
  * @returns {{mode: string, manual: object, polling: boolean, changed: boolean} | {error: string}}
  */
 export function applyControl(state, action, match) {
@@ -216,10 +294,12 @@ export function applyControl(state, action, match) {
   }
 
   if (action?.type === 'auto') {
-    if (!fixtureOf(match)) return { error: 'Laga ini tidak terhubung ke SportAPI.' };
+    const source = scoreSource(match);
+    if (!source) return { error: 'Laga ini tidak punya sumber skor otomatis.' };
     if (mode === 'auto') return unchanged;
-    if (!state.polling) return { error: 'Mulai polling SportAPI dulu sebelum kembali ke otomatis.' };
-    if (!autoAvailable(state, match)) return { error: 'Tunggu sampai SportAPI mengirim data laga yang valid.' };
+    const label = providerLabel[source.kind];
+    if (!state.polling) return { error: `Mulai polling ${label} dulu sebelum kembali ke otomatis.` };
+    if (!autoAvailable(state, match)) return { error: `Tunggu sampai ${label} mengirim data laga yang valid.` };
     return { ...unchanged, mode: 'auto', changed: true };
   }
 

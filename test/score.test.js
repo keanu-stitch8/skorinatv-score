@@ -9,7 +9,10 @@ import { migrate } from 'drizzle-orm/pglite/migrator';
 import * as schema from '../src/db/schema.js';
 import { seedMatch } from '../src/modules/config/lib/match.js';
 import { createPostgresConfigStore } from '../src/modules/config/stores/postgres-store.js';
-import { applyControl, emptyState, noMatchSnapshot, pollFixture, readQuota, toSnapshot } from '../src/modules/score/services/score-service.js';
+import { readFileSync } from 'node:fs';
+import {
+  applyControl, emptyState, noMatchSnapshot, pollFixture, readQuota, scoreSource, sourceKey, toSnapshot,
+} from '../src/modules/score/services/score-service.js';
 import { createFileStore } from '../src/modules/score/stores/file-store.js';
 import { createPostgresStore } from '../src/modules/score/stores/postgres-store.js';
 
@@ -18,16 +21,94 @@ process.env.SPORTAPI_KEY = 'test-key';
 const manualMatch = { ...seedMatch, id: '00000000-0000-4000-8000-0000000000aa', sportapiFixtureId: null, sportapiLabel: null, scoreSource: 'manual' };
 const finished = { id: 18612737, home_team: 'Persib Bandung', away_team: 'FC Seoul', status: 'FT', home_score: 2, away_score: 1, minute: null };
 
+const espnSummary = JSON.parse(readFileSync('test/fixtures/espn-summary-persib-ft.json', 'utf8'));
+const milklifePayload = JSON.parse(readFileSync('test/fixtures/milklife-match-indonesia-bhutan.json', 'utf8'));
+const milklifeId = '4bbc36d4-78ac-4e26-9638-b2d87c5cb625';
+const espnMatch = { ...seedMatch, scoreSource: 'espn', sportapiFixtureId: null };
+const milklifeMatch = { ...manualMatch, scoreSource: 'milklife', milklifeMatchId: milklifeId };
+
+const sportApi = () => Response.json({ success: true, fixture: served });
 let served = finished;
 let calls = 0;
-globalThis.fetch = async () => {
+let respond = sportApi;
+globalThis.fetch = async (url) => {
   calls += 1;
-  return Response.json({ success: true, fixture: served });
+  return respond(String(url));
 };
 
 beforeEach(() => {
   served = finished;
   calls = 0;
+  respond = sportApi;
+});
+
+test('reads the score source of a match', () => {
+  assert.deepEqual(scoreSource(espnMatch), { kind: 'espn', id: '401912753' });
+  assert.deepEqual(scoreSource(seedMatch), { kind: 'sportapi', id: '18612737' });
+  assert.equal(scoreSource(manualMatch), null);
+  assert.equal(sourceKey(milklifeMatch), `milklife:${milklifeId}`);
+  assert.equal(sourceKey(manualMatch), null);
+});
+
+test('a manual match never fetches', async () => {
+  const poll = await pollFixture(emptyState(), manualMatch);
+  assert.equal(calls, 0);
+  assert.equal(poll.error, null);
+});
+
+test('polls ESPN for an ESPN match', async () => {
+  let requested;
+  respond = (url) => { requested = url; return Response.json(espnSummary); };
+  const before = Date.now();
+  const poll = await pollFixture(emptyState(), espnMatch);
+  assert.match(requested, /espn\.com.*summary\?event=401912753/);
+  assert.equal(poll.fixtureId, 'espn:401912753');
+  assert.equal(poll.live.status, 'FT');
+  assert.deepEqual([poll.live.home, poll.live.away], [3, 1]);
+  assert.equal(poll.finished, true);
+  assert.equal(poll.error, null);
+  assert.ok(Math.abs(poll.nextCheckAt - (before + 30_000)) < 2000);
+
+  const snapshot = toSnapshot({ ...emptyState(), ...poll, instance: 'i' }, espnMatch);
+  assert.equal(snapshot.source, 'espn');
+  assert.equal(snapshot.live.homeTeam, 'Persib Bandung');
+});
+
+test('polls MilkLife every 5 seconds while live', async () => {
+  respond = () => Response.json({ ...milklifePayload, data: { ...milklifePayload.data, status: 5, team1score: 1 } });
+  const before = Date.now();
+  const poll = await pollFixture(emptyState(), milklifeMatch);
+  assert.equal(poll.live.status, 'LIVE');
+  assert.equal(poll.live.home, 1);
+  assert.equal(poll.finished, false);
+  assert.ok(Math.abs(poll.nextCheckAt - (before + 5_000)) < 1000);
+});
+
+test('reports errors per source', async () => {
+  respond = () => new Response('nope', { status: 500 });
+  assert.equal((await pollFixture(emptyState(), espnMatch)).error, 'ESPN mengembalikan HTTP 500.');
+  respond = () => { throw new TypeError('fetch failed'); };
+  assert.equal(
+    (await pollFixture(emptyState(), milklifeMatch)).error,
+    'MilkLife belum bisa dihubungi. Skor terakhir tetap tampil.',
+  );
+  respond = () => Response.json({ status: 'success', data: { uid: 'other' } });
+  assert.match((await pollFixture(emptyState(), milklifeMatch)).error, /MilkLife/);
+});
+
+test('ESPN and MilkLife need no SportAPI key', async () => {
+  const key = process.env.SPORTAPI_KEY;
+  delete process.env.SPORTAPI_KEY;
+  try {
+    respond = () => Response.json(espnSummary);
+    const poll = await pollFixture(emptyState(), espnMatch);
+    const snapshot = toSnapshot({ ...emptyState(), ...poll, instance: 'i' }, espnMatch);
+    assert.equal(snapshot.canAuto, true);
+    assert.equal(snapshot.error, null);
+    assert.match(toSnapshot(emptyState(), seedMatch).error, /SPORTAPI_KEY/);
+  } finally {
+    process.env.SPORTAPI_KEY = key;
+  }
 });
 
 test('a match without a fixture is always manual and never polls', async () => {
@@ -38,7 +119,8 @@ test('a match without a fixture is always manual and never polls', async () => {
   assert.equal(snapshot.error, null);
   assert.deepEqual(snapshot.score, state.manual);
   assert.equal(snapshot.match.sportapi, false);
-  assert.match(applyControl(state, { type: 'auto' }, manualMatch).error, /SportAPI/);
+  assert.equal(snapshot.source, null);
+  assert.equal(applyControl(state, { type: 'auto' }, manualMatch).error, 'Laga ini tidak punya sumber skor otomatis.');
 
   // Adjusting keeps the stored manual score instead of copying an absent feed.
   const result = applyControl(state, { type: 'adjust', side: 'home', delta: 1 }, manualMatch);
@@ -80,12 +162,13 @@ for (const [name, create] of Object.entries(scoreStores)) {
   test(`${name}: a new fixture polls at once even after the old one finished`, async () => {
     const store = await create();
     const now = Date.now();
-    const claimed = await store.claimPoll(seedMatch.sportapiFixtureId, now);
+    const claimed = await store.claimPoll(sourceKey(seedMatch), now);
     await store.savePoll(await pollFixture(claimed, seedMatch));
-    assert.equal(await store.claimPoll(seedMatch.sportapiFixtureId, now + 3_600_000), null);
+    assert.equal(await store.claimPoll(sourceKey(seedMatch), now + 3_600_000), null);
 
     const switched = { ...seedMatch, sportapiFixtureId: '19234567' };
-    const claims = await Promise.all([store.claimPoll('19234567', now + 1000), store.claimPoll('19234567', now + 1000)]);
+    const key = sourceKey(switched);
+    const claims = await Promise.all([store.claimPoll(key, now + 1000), store.claimPoll(key, now + 1000)]);
     assert.equal(claims.filter(Boolean).length, 1);
     assert.equal(toSnapshot(claims.find(Boolean), switched).live, null);
     assert.equal(await store.claimPoll(null, now + 1000), null);

@@ -3,7 +3,7 @@ import 'server-only';
 import { after } from 'next/server';
 import { getDb } from '../../../db/client';
 import { getActiveMatch } from '../../config/queries/config-query';
-import { noMatchSnapshot, pollFixture, sportApiKey, toSnapshot } from '../services/score-service';
+import { noMatchSnapshot, pollableKey, pollFixture, toSnapshot } from '../services/score-service';
 import { createFileStore } from '../stores/file-store';
 import { createPostgresStore } from '../stores/postgres-store';
 
@@ -24,22 +24,23 @@ function storeFor(matchId) {
 }
 
 /**
- * Score of the active match. When a SportAPI check is due, this request takes the poll lease and runs
- * the check after the response, so vMix and browsers never wait on SportAPI.
+ * Score of the active match. When a check of its score source is due, this request takes the poll lease
+ * and runs the check after the response, so vMix and browsers never wait on the provider.
  */
 export async function getScore() {
   const match = await getActiveMatch();
   if (!match) return noMatchSnapshot();
 
   const store = storeFor(match.id);
-  const claimed = sportApiKey() ? await store.claimPoll(match.sportapiFixtureId) : null;
+  const key = pollableKey(match);
+  const claimed = key ? await store.claimPoll(key) : null;
 
   if (claimed) {
     after(async () => {
       try {
         await store.savePoll(await pollFixture(claimed, match));
       } catch (error) {
-        console.error('Gagal menyimpan hasil SportAPI.', error);
+        console.error('Gagal menyimpan hasil polling skor.', error);
       }
     });
   }

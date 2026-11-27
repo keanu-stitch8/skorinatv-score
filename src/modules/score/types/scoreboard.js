@@ -11,13 +11,14 @@
  * @property {string} instance
  * @property {number} revision
  * @property {'auto' | 'manual'} mode
- * @property {boolean} polling Operator switch. False means no SportAPI requests.
+ * @property {boolean} polling Operator switch. False means no provider requests.
  * @property {boolean} canAuto
  * @property {Score} score
  * @property {LiveFixture | null} live
  * @property {string | null} checkedAt
  * @property {Quota | null} quota SportAPI quota of the API key, from the last response.
- * @property {number} interval
+ * @property {'sportapi' | 'espn' | 'milklife' | null} source Score provider of the match, null when manual.
+ * @property {number} interval Seconds between checks while live.
  * @property {string | null} error
  * @property {string | null} storageError
  * @property {ReturnType<typeof import('../../config/lib/match.js').publicMatch>} match Active match, null when none.
