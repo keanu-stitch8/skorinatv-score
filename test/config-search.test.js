@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { searchEspn, toEspnResults } from '../src/modules/config/search/espn-search.js';
 import { searchSportApi, toSportApiResults } from '../src/modules/config/search/sportapi-search.js';
+
+const milklifeId = '4bbc36d4-78ac-4e26-9638-b2d87c5cb625';
+const otherId = '85041da9-3b71-4bb9-aa85-e44b376a390c';
+const thirdId = 'ea76a59f-633e-4684-bffd-2c212cf89845';
 
 const sportapiPayload = {
   success: true,
@@ -62,4 +67,52 @@ test('search errors are reported and not cached', async () => {
   assert.match((await searchSportApi('2026-12-01', 'key')).error, /Kuota/);
   globalThis.fetch = async () => Response.json(sportapiPayload);
   assert.equal((await searchSportApi('2026-12-01', 'key')).results.length, 1);
+});
+
+test('maps a MilkLife match for the schedule step', async () => {
+  const { toMilklifeResult } = await import('../src/modules/config/search/milklife-search.js');
+  const payload = JSON.parse(readFileSync('test/fixtures/milklife-match-indonesia-bhutan.json', 'utf8'));
+  payload.data.lapangan = { nama: 'Supersoccer Arena' };
+  assert.deepEqual(toMilklifeResult(payload, milklifeId), {
+    id: milklifeId, home: 'Indonesia', away: 'Bhutan', kickoffAt: '2026-11-29T12:30:00.000Z',
+    competition: "Fifa Match Day · Semi Final · Women's", venue: 'Supersoccer Arena', status: 'Scheduled',
+  });
+  assert.equal(toMilklifeResult({ status: 'error', code: 404 }, milklifeId), null);
+});
+
+test('looks up a MilkLife match by ID', async () => {
+  const { searchMilklife } = await import('../src/modules/config/search/milklife-search.js');
+  const payload = JSON.parse(readFileSync('test/fixtures/milklife-match-indonesia-bhutan.json', 'utf8'));
+  const original = globalThis.fetch;
+  let requested;
+  try {
+    globalThis.fetch = async (url) => { requested = String(url); return Response.json(payload); };
+    assert.equal((await searchMilklife(milklifeId.toUpperCase())).result.home, 'Indonesia');
+    assert.match(requested, /vpertandingan\/4bbc36d4-78ac-4e26-9638-b2d87c5cb625\?collect=lapangan$/);
+    globalThis.fetch = async () => Response.json({ status: 'error', code: 404 }, { status: 404 });
+    assert.deepEqual(await searchMilklife(otherId), { notFound: true, error: 'Laga MilkLife tidak ditemukan.' });
+    globalThis.fetch = async () => { throw new TypeError('fetch failed'); };
+    assert.deepEqual(await searchMilklife(thirdId), { error: 'MilkLife belum bisa dihubungi.' });
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test('ranks search results by team names', async () => {
+  const { rankByTeams, teamTokens } = await import('../src/modules/config/lib/team-match.js');
+  assert.deepEqual(teamTokens('Indonesia Women U-17'), ['indonesia']);
+  assert.deepEqual(teamTokens('Atlético Madrid FC'), ['atletico', 'madrid']);
+  const results = [
+    { id: '1', home: 'Bhutan Women', away: 'Nepal Women' },
+    { id: '2', home: 'Persib Bandung', away: 'FC Seoul' },
+    { id: '3', home: 'Indonesia Women', away: 'Bhutan Women' },
+    { id: '4', home: 'Arema', away: 'Persija' },
+  ];
+  const ranked = rankByTeams(results, 'Indonesia', 'Bhutan');
+  assert.deepEqual(ranked.map((result) => result.id), ['3', '1', '2', '4']);
+  assert.equal(ranked[0].best, true);
+  assert.equal(ranked[1].best, undefined);
+  assert.equal(results[2].best, undefined);
+  assert.deepEqual(rankByTeams(results, '', '').map((result) => result.id), ['1', '2', '3', '4']);
+  assert.equal(rankByTeams(results, 'Real Madrid', 'Barcelona').some((result) => result.best), false);
 });
