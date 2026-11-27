@@ -2,7 +2,7 @@
 
 Dokumen ini untuk melanjutkan pekerjaan di chat baru. **Perbarui setiap kali satu task selesai**: status di tabel, commit, catatan, dan "Langkah berikutnya".
 
-Terakhir diperbarui: 27 Nov 2026. Fase 2 sedang dikerjakan (executing-plans, tanpa subagent: user menilai subagent boros). Lanjut dari task ⬜ pertama di tabel Fase 2.
+Terakhir diperbarui: 27 Nov 2026. Fase 2 Task 1–10 selesai (target tenggat 29 Nov terpenuhi). Lanjut Task 11 (URL ramah). Dikerjakan dengan executing-plans tanpa subagent (user menilai subagent boros). Dev server 3030 yang sudah jalan sejak sebelum Task 1 perlu di-restart agar memuat store baru.
 
 ## Cara melanjutkan di chat baru
 
@@ -95,7 +95,7 @@ Brainstorming selesai 27 Nov. Semua keputusan ada di spec; ringkasnya:
 | 7 | Katalog statistik + mapper | ✅ | `efbb161` | 86 test. ESPN punya **23** layer (tabel spec memetakan 23 stat; angka 22 sebelumnya salah hitung), MilkLife 17. Mapper baru `mapEspnLayers` sementara berdampingan dengan `mapEspnStats` lama (dihapus di Task 8). Logika "–" sebelum kickoff / 0 setelah kickoff / possession 100 ada di `buildLayers` (catalog.js). |
 | 8 | `stats-query`, vMix, `/stats` | ✅ | `6d68df5` | 86 test, build OK. Dicek: Persib vMix 50 kolom (ESPN 23 layer), laga sementara MilkLife SMC 38 kolom + `/stats` 9 baris tanpa Tekel. `mapEspnStats`, `espnTeams`, `gtFields`, `emptyStats` dihapus; `statRows` memakai `layer`. Kartu vMix di `/config` menampilkan kolom GT sesuai sumber statistik laga aktif. `build.mjs` hanya disesuaikan minimal (ditulis ulang di Task 13). |
 | 9 | Pencarian MilkLife + `rankByTeams` | ✅ | `0f0ad94` | 89 test, build OK. Route dicek ke API asli: 200 (dua laga MilkLife), 404, 400. Kompetisi otomatis "Fifa Match Day · Semi Final · Women's" (operator bisa edit). `teamTokens` membuang fc/sc/cf/club/women/putri/wanita/timnas/uNN. |
-| 10 | Form 3 langkah | ✅ | lihat log | 91 test, build OK. Dicek di browser (build di 3031): Indonesia vs Bhutan via tab MilkLife → skor + statistik MilkLife (tabel 17 layer) tersimpan; Persib diganti skor ESPN → `/api/score` source espn, ID SportAPI dibuang; validasi "Isi nama kedua tim dulu.". State `.scoreboard` lokal dikembalikan ke semula setelah uji. Tambahan: `scheduleFromResult`/`sourceFromResult` (lib/match.js), `labelField` diekspor; tab awal langkah 1 saat edit = sumber skor laga (tidak memuat ESPN yang tak relevan). |
+| 10 | Form 3 langkah | ✅ | `23a9a58` | 91 test, build OK. Dicek di browser (build di 3031): Indonesia vs Bhutan via tab MilkLife → skor + statistik MilkLife (tabel 17 layer) tersimpan; Persib diganti skor ESPN → `/api/score` source espn, ID SportAPI dibuang; validasi "Isi nama kedua tim dulu.". State `.scoreboard` lokal dikembalikan ke semula setelah uji. Tambahan: `scheduleFromResult`/`sourceFromResult` (lib/match.js), `labelField` diekspor; tab awal langkah 1 saat edit = sumber skor laga (tidak memuat ESPN yang tak relevan). |
 | 11 | URL ramah `/config` | ⬜ | | |
 | 12 | Noindex | ⬜ | | |
 | 13 | Template PSD per sumber | ⬜ | | |
