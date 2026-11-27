@@ -143,3 +143,4 @@ Event `fifa-match-day`, U-17, venue "Supersoccer Arena". Laga 29 Nov `hidden: 1`
 - **26–27 Nov 2026**: brainstorming Fase 2. Diperluas jadi sumber per laga (SportAPI/ESPN/MilkLife), form 3 langkah, katalog layer statistik, URL ramah, noindex. Spec `362d6f1`, plan `4c06d36`.
 - **27 Nov 2026**: warna tema mengikuti skorina.id dan dial kuota SportAPI (`31f5b38` … `1a6f4e4`), migrasi 0004. Tombol skor terkunci di mode otomatis (`d177efd`). Kartu kuota ala sportapi.ai (`bf42446`), migrasi 0004 ditulis ulang jadi `0004_sportapi_quota`.
 - **27 Nov 2026**: Task 11 URL ramah (`e16565e`), Task 12 noindex (`5a3328c`), Task 14 docs (commit "Document per-match sources").
+- **27 Nov 2026**: daftar laga di `/config` menampilkan tanggal, "API Skor: …", dan "API Statistik: …" di baris terpisah (laga tanpa statistik: "–").

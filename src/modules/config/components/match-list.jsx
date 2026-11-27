@@ -7,11 +7,6 @@ import { Button } from '@/components/shadcn/button';
 import { CardHeading, GlassCard } from '@/components/shell/glass-card';
 import { kickoffLabel, matchTitle, providerLabel } from '../lib/match';
 
-function sources(match) {
-  const score = providerLabel[match.scoreSource] ?? 'Manual';
-  return match.statsSource ? `${score} · Statistik ${providerLabel[match.statsSource]}` : score;
-}
-
 export function MatchList({ matches, activeId, selectedId, onSelect }) {
   return (
     <GlassCard className="self-start">
@@ -36,7 +31,11 @@ export function MatchList({ matches, activeId, selectedId, onSelect }) {
                 <span className="min-w-0 flex-1 truncate text-sm font-semibold">{matchTitle(match)}</span>
                 {match.id === activeId && <Badge className="shrink-0">Aktif</Badge>}
               </span>
-              <span className="mt-0.5 block text-xs text-muted-foreground">{kickoffLabel(match.kickoffAt)} · {sources(match)}</span>
+              <span className="mt-0.5 grid text-xs text-muted-foreground">
+                <span>{kickoffLabel(match.kickoffAt)}</span>
+                <span>API Skor: {providerLabel[match.scoreSource] ?? 'Manual'}</span>
+                <span>API Statistik: {providerLabel[match.statsSource] ?? '–'}</span>
+              </span>
             </button>
           </li>
         ))}
