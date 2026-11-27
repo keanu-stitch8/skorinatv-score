@@ -79,7 +79,7 @@ Brainstorming selesai 27 Nov. Semua keputusan ada di spec; ringkasnya:
 - Form `/config` 3 langkah: (1) cari jadwal lewat tab ESPN / SportAPI / MilkLife (tempel ID) / Isi manual, (2) sumber skor SportAPI / ESPN / MilkLife / Manual, (3) statistik ESPN / MilkLife / lewati. Edit laga memakai stepper yang sama, langkah bebas diklik.
 - Kolom baru `score_source`, `stats_source`, `milklife_match_id`, `milklife_label` (migrasi **0005**; 0004 sudah dipakai kuota).
 - Statistik SportAPI **tidak** dipakai (terbatas, tidak live, makan kuota).
-- Statistik = katalog layer per sumber (ESPN 22, MilkLife 17, nama layer sama lintas sumber). vMix menerima semua layer sumbernya. GT **teks saja**, bar dinamis tidak dipakai; artwork beda tiap laga, desainer bebas memilih layer. Foto contoh dari user (grafik SMC) hanya contoh.
+- Statistik = katalog layer per sumber (ESPN 23, MilkLife 17, nama layer sama lintas sumber). vMix menerima semua layer sumbernya. GT **teks saja**, bar dinamis tidak dipakai; artwork beda tiap laga, desainer bebas memilih layer. Foto contoh dari user (grafik SMC) hanya contoh.
 - Controller hanya menampilkan kartu API yang dipakai laga.
 - URL ramah `/config/{ddmmyyyy}/{kompetisi}/{home}-vs-{away}`, `/config/baru`; semua halaman noindex + `robots.txt` disallow.
 - Animasi UI operator jadi task terakhir (boleh ditunda).
@@ -91,8 +91,8 @@ Brainstorming selesai 27 Nov. Semua keputusan ada di spec; ringkasnya:
 | 3 | Adapter skor ESPN | ✅ | `04e45ce` | 70 test. Fixture dipangkas ke header + boxscore (19 KB). POSTPONED → Cancelled sesuai spec. `LiveFixture.id` kini number atau string. |
 | 4 | Adapter skor MilkLife | ✅ | `9c16d5e` | 75 test. `fetchMilklifeMatch(id, {venue})` menambah `?collect=lapangan`. Laga 29 Nov kini `hidden: 0`, kategori "women's", roundKat "Semi Final". |
 | 5 | `score-service` multi-sumber | ✅ | `4b08182` | 81 test, build OK, smoke test ESPN + MilkLife asli. `pollableKey(match)` dipakai `score-query`. Interval live juga berlaku saat HT (semua sumber). `currentLive` cukup mencocokkan `live.id`. Snapshot `interval` per sumber. |
-| 6 | Controller: hanya API yang dipakai | ✅ | lihat log | Dicek di browser (build di port 3031): SportAPI 4/4/4, MilkLife 6/6 (tersambung API asli), manual 12 + tautan pengaturan di kartu Laga. Notifikasi memakai label sumber skor + statistik. **Dev server 3030 yang sudah jalan perlu di-restart**: config store di `globalThis` masih versi lama, sehingga laga tampil manual. |
-| 7 | Katalog statistik + mapper | ⬜ | | |
+| 6 | Controller: hanya API yang dipakai | ✅ | `41068e3` | Dicek di browser (build di port 3031): SportAPI 4/4/4, MilkLife 6/6 (tersambung API asli), manual 12 + tautan pengaturan di kartu Laga. Notifikasi memakai label sumber skor + statistik. **Dev server 3030 yang sudah jalan perlu di-restart**: config store di `globalThis` masih versi lama, sehingga laga tampil manual. |
+| 7 | Katalog statistik + mapper | ✅ | lihat log | 86 test. ESPN punya **23** layer (tabel spec memetakan 23 stat; angka 22 sebelumnya salah hitung), MilkLife 17. Mapper baru `mapEspnLayers` sementara berdampingan dengan `mapEspnStats` lama (dihapus di Task 8). Logika "–" sebelum kickoff / 0 setelah kickoff / possession 100 ada di `buildLayers` (catalog.js). |
 | 8 | `stats-query`, vMix, `/stats` | ⬜ | | |
 | 9 | Pencarian MilkLife + `rankByTeams` | ⬜ | | |
 | 10 | Form 3 langkah | ⬜ | | |

@@ -1,0 +1,72 @@
+/**
+ * Every stats layer the vMix GT can bind to, in screen order. A layer keeps one name across sources;
+ * `espn` is the boxscore `name`, `milklife` the statistik `keterangan`. A source serves only the layers
+ * it has a key for. `percent` values are 0–100 and shown with "%".
+ * No `server-only`: the match form imports this to list the available layers.
+ */
+export const catalog = [
+  { layer: 'PenguasaanBola', label: 'Penguasaan Bola', percent: true, espn: 'possessionPct', milklife: 'POSSESSION' },
+  { layer: 'Tembakan', label: 'Tembakan', espn: 'totalShots', milklife: 'TOTAL SHOOTS' },
+  { layer: 'TepatSasaran', label: 'Tembakan Tepat Sasaran', espn: 'shotsOnTarget', milklife: 'SHOTS ON TARGET' },
+  { layer: 'TembakanMeleset', label: 'Tembakan Meleset', milklife: 'SHOTS OFF TARGET' },
+  { layer: 'TembakanDiblok', label: 'Tembakan Diblok', espn: 'blockedShots', milklife: 'SHOTS BLOCK' },
+  { layer: 'AkurasiTembakan', label: 'Akurasi Tembakan', percent: true, espn: 'shotPct' },
+  { layer: 'Penyelamatan', label: 'Penyelamatan', espn: 'saves', milklife: 'KEEPER SAVES' },
+  { layer: 'SepakPojok', label: 'Sepak Pojok', espn: 'wonCorners', milklife: 'CORNERS' },
+  { layer: 'Offside', label: 'Offside', espn: 'offsides', milklife: 'OFFSIDES' },
+  { layer: 'Pelanggaran', label: 'Pelanggaran', espn: 'foulsCommitted', milklife: 'FOULS' },
+  { layer: 'KartuKuning', label: 'Kartu Kuning', espn: 'yellowCards', milklife: 'YELLOWCARD' },
+  { layer: 'KartuMerah', label: 'Kartu Merah', espn: 'redCards', milklife: 'REDCARD' },
+  { layer: 'Umpan', label: 'Umpan', espn: 'totalPasses', milklife: 'TOTAL PASSES' },
+  { layer: 'UmpanSukses', label: 'Umpan Sukses', espn: 'accuratePasses', milklife: 'ACCURATE PASSES' },
+  { layer: 'UmpanGagal', label: 'Umpan Gagal', milklife: 'INACCURATE PASSES' },
+  { layer: 'AkurasiUmpan', label: 'Akurasi Umpan', percent: true, espn: 'passPct', milklife: 'PASS ACCURACY' },
+  { layer: 'AkurasiUmpanSilang', label: 'Akurasi Umpan Silang', percent: true, espn: 'crossPct' },
+  { layer: 'AkurasiUmpanPanjang', label: 'Akurasi Umpan Panjang', percent: true, espn: 'longballPct' },
+  { layer: 'Tekel', label: 'Tekel', espn: 'totalTackles' },
+  { layer: 'TekelSukses', label: 'Tekel Sukses', espn: 'effectiveTackles' },
+  { layer: 'AkurasiTekel', label: 'Akurasi Tekel', percent: true, espn: 'tacklePct' },
+  { layer: 'Intersepsi', label: 'Intersepsi', milklife: 'INTERCEPTION' },
+  { layer: 'Sapuan', label: 'Sapuan', espn: 'totalClearance', milklife: 'CLEARANCES' },
+  { layer: 'SapuanSukses', label: 'Sapuan Sukses', espn: 'effectiveClearance' },
+  { layer: 'GolPenalti', label: 'Gol Penalti', espn: 'penaltyKickGoals' },
+  { layer: 'TendanganPenalti', label: 'Tendangan Penalti', espn: 'penaltyKickShots' },
+];
+
+/** Catalog entries a source can fill, in catalog order. */
+export function layersFor(source) {
+  return catalog.filter((entry) => entry[source]);
+}
+
+/**
+ * Builds `{home, away}` keyed by layer from a per-side lookup. Before kickoff every value is null ("–").
+ * After kickoff a count the source has not sent is 0; percentages stay null until sent. Possession is
+ * rounded so both sides add up to 100; 0 vs 0 (kickoff) is not data yet.
+ * @param {(entry: object, side: 'home' | 'away') => number | null} read
+ */
+export function buildLayers(source, read, started) {
+  const stats = { home: {}, away: {} };
+  for (const entry of layersFor(source)) {
+    for (const side of ['home', 'away']) {
+      const value = started ? read(entry, side) : null;
+      const missing = started && !entry.percent ? 0 : null;
+      // Possession is rounded below, together with the other side.
+      stats[side][entry.layer] = value == null ? missing : entry.layer === 'PenguasaanBola' ? value : Math.round(value);
+    }
+  }
+
+  const { home, away } = stats;
+  if (Object.hasOwn(home, 'PenguasaanBola')) {
+    const known = home.PenguasaanBola + away.PenguasaanBola > 0;
+    home.PenguasaanBola = known ? Math.round(home.PenguasaanBola) : null;
+    away.PenguasaanBola = known ? 100 - home.PenguasaanBola : null;
+  }
+  return stats;
+}
+
+/** "84%" → 84, "12" → 12, 7 → 7. Anything else is null. */
+export function statNumber(value) {
+  if (value == null || value === '') return null;
+  const parsed = Number(String(value).replace('%', '').trim());
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+}

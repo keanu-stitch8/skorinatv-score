@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { catalog, layersFor } from '../src/modules/stats/lib/catalog.js';
+import { mapEspnLayers } from '../src/modules/stats/mappers/espn-stats.js';
+import { mapMilklifeStats } from '../src/modules/stats/mappers/milklife-stats.js';
+
+const persib = JSON.parse(readFileSync('test/fixtures/espn-summary-persib-ft.json', 'utf8'));
+const smc = JSON.parse(readFileSync('test/fixtures/milklife-stats-smc.json', 'utf8'));
+const names = (source) => layersFor(source).map((entry) => entry.layer);
+
+test('the catalog lists layers in screen order with one name across sources', () => {
+  assert.equal(catalog.length, 26);
+  assert.equal(new Set(catalog.map((entry) => entry.layer)).size, 26);
+  assert.equal(catalog[0].layer, 'PenguasaanBola');
+  assert.equal(catalog[0].percent, true);
+  assert.equal(layersFor('espn').length, 23);
+  assert.equal(layersFor('milklife').length, 17);
+  assert.ok(names('espn').includes('Tekel'));
+  assert.ok(!names('milklife').includes('Tekel'));
+  assert.ok(names('milklife').includes('Intersepsi'));
+  assert.deepEqual(layersFor('sportapi'), []);
+  for (const entry of catalog) assert.ok(entry.label, entry.layer);
+});
+
+test('maps the ESPN Persib boxscore to its layers', () => {
+  const stats = mapEspnLayers(persib);
+  assert.deepEqual(Object.keys(stats.home), names('espn'));
+  assert.deepEqual([stats.home.PenguasaanBola, stats.away.PenguasaanBola], [37, 63]);
+  assert.equal(stats.home.AkurasiUmpan, 90);
+  assert.equal(stats.home.AkurasiTembakan, 50);
+  assert.equal(stats.home.Sapuan, 45);
+  assert.equal(stats.away.KartuMerah, 1);
+  assert.equal(stats.home.Umpan, 323);
+  assert.equal(stats.home.UmpanSukses, 278);
+  assert.equal(mapEspnLayers({}), null);
+});
+
+test('ESPN before kickoff is all dashes, after kickoff missing counts are zero', () => {
+  const withState = (state) => ({
+    ...persib,
+    header: { ...persib.header, competitions: [{ ...persib.header.competitions[0], status: { type: { state } } }] },
+    boxscore: { teams: persib.boxscore.teams.map((team) => ({ ...team, statistics: [] })) },
+  });
+  const before = mapEspnLayers(withState('pre'));
+  assert.ok(Object.values(before.home).every((value) => value === null));
+  const live = mapEspnLayers(withState('in'));
+  assert.equal(live.home.Tembakan, 0);
+  assert.equal(live.home.PenguasaanBola, null);
+  assert.equal(live.home.AkurasiUmpan, null);
+});
+
+test('maps the MilkLife SMC statistics to its layers', () => {
+  const stats = mapMilklifeStats(smc);
+  assert.deepEqual(Object.keys(stats.home), names('milklife'));
+  assert.equal(stats.home.AkurasiUmpan, 84);
+  assert.deepEqual([stats.home.PenguasaanBola, stats.away.PenguasaanBola], [64, 36]);
+  assert.deepEqual([stats.home.UmpanGagal, stats.away.UmpanGagal], [56, 77]);
+  assert.deepEqual([stats.home.Tembakan, stats.away.Penyelamatan], [33, 10]);
+  assert.equal(stats.away.Intersepsi, 35);
+});
+
+test('MilkLife before kickoff is all dashes, after kickoff missing counts are zero', () => {
+  const before = mapMilklifeStats({ status: 'success', data: [] });
+  assert.ok(Object.values(before.away).every((value) => value === null));
+  const started = mapMilklifeStats({ status: 'success', data: [{ keterangan: 'FOULS', tim1: 1, tim2: 0 }] });
+  assert.equal(started.home.Pelanggaran, 1);
+  assert.equal(started.home.Tembakan, 0);
+  assert.equal(started.home.PenguasaanBola, null);
+  assert.equal(mapMilklifeStats({ status: 'error' }), null);
+});

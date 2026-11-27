@@ -1,0 +1,116 @@
+{
+ "status": "success",
+ "code": 200,
+ "data": [
+  {
+   "keterangan": "ACCURATE PASSES",
+   "tim1": 296,
+   "tim2": 166
+  },
+  {
+   "keterangan": "INACCURATE PASSES",
+   "tim1": 56,
+   "tim2": 77
+  },
+  {
+   "keterangan": "TOTAL PASSES",
+   "tim1": 352,
+   "tim2": 243
+  },
+  {
+   "keterangan": "PASS ACCURACY",
+   "tim1": "84%",
+   "tim2": "68%"
+  },
+  {
+   "keterangan": "POSSESSION",
+   "tim1": "64%",
+   "tim2": "36%"
+  },
+  {
+   "keterangan": "SHOTS ON TARGET",
+   "tim1": 13,
+   "tim2": 0
+  },
+  {
+   "keterangan": "SHOTS OFF TARGET",
+   "tim1": 14,
+   "tim2": 0
+  },
+  {
+   "keterangan": "SHOTS BLOCK",
+   "tim1": 6,
+   "tim2": 2
+  },
+  {
+   "keterangan": "TOTAL SHOOTS",
+   "tim1": 33,
+   "tim2": 2
+  },
+  {
+   "keterangan": "CORNERS",
+   "tim1": 10,
+   "tim2": 1
+  },
+  {
+   "keterangan": "OFFSIDES",
+   "tim1": 2,
+   "tim2": 1
+  },
+  {
+   "keterangan": "KEEPER SAVES",
+   "tim1": 0,
+   "tim2": 10
+  },
+  {
+   "keterangan": "CLEARANCES",
+   "tim1": 15,
+   "tim2": 25
+  },
+  {
+   "keterangan": "INTERCEPTION",
+   "tim1": 40,
+   "tim2": 35
+  },
+  {
+   "keterangan": "FOULS",
+   "tim1": 14,
+   "tim2": 12
+  },
+  {
+   "keterangan": "YELLOWCARD",
+   "tim1": 0,
+   "tim2": 1
+  },
+  {
+   "keterangan": "REDCARD",
+   "tim1": 0,
+   "tim2": 1
+  },
+  {
+   "keterangan": "SWITCHPLAYER",
+   "tim1": 0,
+   "tim2": 0
+  },
+  {
+   "keterangan": "STARTMATCH",
+   "tim1": 0,
+   "tim2": 0
+  },
+  {
+   "keterangan": "GOAL",
+   "tim1": 7,
+   "tim2": 0
+  },
+  {
+   "keterangan": "HALFTIME",
+   "tim1": 0,
+   "tim2": 0
+  },
+  {
+   "keterangan": "FULLTIME",
+   "tim1": 0,
+   "tim2": 0
+  }
+ ]
+}
