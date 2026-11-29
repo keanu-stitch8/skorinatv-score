@@ -204,15 +204,6 @@ export function MatchWizard({ match, active, onSaved, onDeleted, onActivate }) {
         <div className="flex flex-wrap items-center gap-2">
           {step > 0 && <Button type="button" variant="outline" className="rounded-full" onClick={() => go(step - 1)}>Kembali</Button>}
           {!editing && !last && <Button type="button" className="rounded-full" onClick={next}>Lanjut</Button>}
-          {!editing && last && (
-            <>
-              <Button type="submit" className="rounded-full" disabled={save.isPending}>Buat pertandingan</Button>
-              <Button type="button" variant="outline" className="rounded-full" disabled={save.isPending} onClick={() => { set({ statsSource: '' }); submit({ ...form, statsSource: '' }); }}>
-                Lewati statistik
-              </Button>
-            </>
-          )}
-          {editing && <Button type="submit" className="rounded-full" disabled={save.isPending}>Simpan</Button>}
           {editing && !last && <Button type="button" variant="outline" className="rounded-full" onClick={() => go(step + 1)}>Langkah berikutnya</Button>}
           {match && !active && (
             <ConfirmButton
@@ -240,6 +231,15 @@ export function MatchWizard({ match, active, onSaved, onDeleted, onActivate }) {
               <Trash2Icon aria-hidden="true" />Hapus
             </ConfirmButton>
           )}
+          {!editing && last && (
+            <div className="ml-auto flex flex-wrap items-center gap-2">
+              <Button type="button" variant="outline" className="rounded-full" disabled={save.isPending} onClick={() => { set({ statsSource: '' }); submit({ ...form, statsSource: '' }); }}>
+                Lewati statistik
+              </Button>
+              <Button type="submit" className="rounded-full" disabled={save.isPending}>Buat pertandingan</Button>
+            </div>
+          )}
+          {editing && <Button type="submit" className="ml-auto rounded-full" disabled={save.isPending}>Simpan</Button>}
         </div>
         {duplicate.error && <p className="m-0 text-sm text-destructive" role="alert">{duplicate.error.message}</p>}
       </form>
