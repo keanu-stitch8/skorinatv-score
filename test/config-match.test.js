@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  kickoffLabel, kickoffParts, matchPath, matchTitle, parseMatchInput, publicMatch, resolveConfigPath, seedMatch,
+  kickoffLabel, kickoffParts, listKickoffLabel, matchPath, matchTitle, parseMatchInput, publicMatch, resolveConfigPath, seedMatch,
   slugify,
 } from '../src/modules/config/lib/match.js';
 
@@ -89,6 +89,13 @@ test('keeps API labels only together with an ID', () => {
 test('formats kickoff in WIB', () => {
   assert.equal(kickoffLabel('2026-11-29T12:00:00.000Z'), '29 November 2026 · 19.00 WIB');
   assert.deepEqual(kickoffParts('2026-11-29T17:30:00.000Z'), { date: '2026-11-30', time: '00:30' });
+});
+
+test('the match list says Today for a kickoff on the current WIB date', () => {
+  const now = new Date('2026-11-29T16:59:00.000Z'); // 23.59 WIB
+  assert.equal(listKickoffLabel('2026-11-29T12:00:00.000Z', now), 'Today · 19.00 WIB');
+  assert.equal(listKickoffLabel('2026-11-28T17:00:00.000Z', now), 'Today · 00.00 WIB');
+  assert.equal(listKickoffLabel('2026-11-29T17:00:00.000Z', now), '30 November 2026 · 00.00 WIB');
 });
 
 test('public match carries what the outputs need', () => {

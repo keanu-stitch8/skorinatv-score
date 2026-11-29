@@ -57,6 +57,12 @@ export function kickoffLabel(kickoffAt) {
   return `${dateLabel.format(date)} · ${timeLabel.format(date)} WIB`;
 }
 
+/** Like `kickoffLabel`, but a kickoff on today's WIB date reads "Today · 19.00 WIB". */
+export function listKickoffLabel(kickoffAt, now = new Date()) {
+  if (kickoffParts(kickoffAt).date !== kickoffParts(now).date) return kickoffLabel(kickoffAt);
+  return `Today · ${timeLabel.format(new Date(kickoffAt))} WIB`;
+}
+
 export function matchTitle(match) {
   return `${match.homeName} vs ${match.awayName}`;
 }

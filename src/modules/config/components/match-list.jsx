@@ -5,7 +5,7 @@ import { ListIcon, PlusIcon } from 'lucide-react';
 import { Badge } from '@/components/shadcn/badge';
 import { Button } from '@/components/shadcn/button';
 import { CardHeading, GlassCard } from '@/components/shell/glass-card';
-import { kickoffLabel, matchTitle, providerLabel } from '../lib/match';
+import { listKickoffLabel, matchTitle, providerLabel } from '../lib/match';
 import { ConfirmButton } from './confirm-button';
 
 /** Every match shows its state: the active one a badge, the others a button that makes them active. */
@@ -29,7 +29,7 @@ export function MatchList({ matches, activeId, selectedId, onSelect, onActivate 
                 match.id === selectedId && 'border-border bg-secondary',
               )}
             >
-              <span className="block truncate pr-14 text-sm font-semibold">{kickoffLabel(match.kickoffAt)}</span>
+              <span className="block truncate pr-14 text-sm font-semibold">{listKickoffLabel(match.kickoffAt)}</span>
               {match.competition && <span className="mt-0.5 block truncate text-xs text-muted-foreground">{match.competition}</span>}
               <span className="mt-0.5 block truncate text-sm">{matchTitle(match)}</span>
               <span className="mt-0.5 grid text-xs text-muted-foreground">
