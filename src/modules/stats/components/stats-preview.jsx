@@ -29,7 +29,7 @@ function Possession({ row, home, away, colors }) {
   const known = home != null && away != null;
   const [share] = statShare(home, away);
   return (
-    <div className="sm:col-span-2">
+    <div>
       <p className="m-0 mb-1.5 text-center text-xs text-muted-foreground">{row.label}</p>
       <div className="flex h-7 overflow-hidden rounded-full bg-secondary text-sm font-semibold text-white">
         {known ? (
@@ -116,7 +116,7 @@ export function StatsPreview({ initialScore, initialStats, className }) {
             <span className="flex min-w-0 items-center gap-2"><span className="size-2.5 shrink-0 rounded-full" style={{ background: colors.home }} aria-hidden="true" /><span className="truncate">{match.homeName}</span></span>
             <span className="flex min-w-0 items-center gap-2"><span className="truncate">{match.awayName}</span><span className="size-2.5 shrink-0 rounded-full" style={{ background: colors.away }} aria-hidden="true" /></span>
           </div>
-          <div className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
+          <div className="grid gap-y-3">
             {rows.map((row) => (row.kind === 'split'
               ? <Possession key={row.layer} row={row} home={values.home[row.layer]} away={values.away[row.layer]} colors={colors} />
               : <StatRow key={row.layer} row={row} home={values.home} away={values.away} colors={colors} />))}
