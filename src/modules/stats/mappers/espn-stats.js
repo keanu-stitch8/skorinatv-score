@@ -18,6 +18,12 @@ export function mapEspnLayers(summary) {
     side, new Map((team.statistics ?? []).map((stat) => [stat?.name, stat?.displayValue])),
   ]));
   const read = (entry, side) => {
+    // passPct comes with one decimal (0.9), so 86% and 90% look the same. The counts are exact.
+    if (entry.layer === 'AkurasiUmpan') {
+      const accurate = statNumber(values[side].get('accuratePasses'));
+      const total = statNumber(values[side].get('totalPasses'));
+      if (accurate != null && total > 0) return (accurate / total) * 100;
+    }
     const value = statNumber(values[side].get(entry.espn));
     return value != null && entry.percent && entry.layer !== 'PenguasaanBola' ? value * 100 : value;
   };

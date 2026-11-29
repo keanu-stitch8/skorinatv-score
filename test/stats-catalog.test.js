@@ -27,13 +27,22 @@ test('maps the ESPN Persib boxscore to its layers', () => {
   const stats = mapEspnLayers(persib);
   assert.deepEqual(Object.keys(stats.home), names('espn'));
   assert.deepEqual([stats.home.PenguasaanBola, stats.away.PenguasaanBola], [37, 63]);
-  assert.equal(stats.home.AkurasiUmpan, 90);
+  // From accurate / total passes (278/323), not ESPN's rounded passPct of 0.9.
+  assert.deepEqual([stats.home.AkurasiUmpan, stats.away.AkurasiUmpan], [86, 90]);
   assert.equal(stats.home.AkurasiTembakan, 50);
   assert.equal(stats.home.Sapuan, 45);
   assert.equal(stats.away.KartuMerah, 1);
   assert.equal(stats.home.Umpan, 323);
   assert.equal(stats.home.UmpanSukses, 278);
   assert.equal(mapEspnLayers({}), null);
+});
+
+test('ESPN pass accuracy falls back to passPct without pass counts', () => {
+  const without = (team) => ({ ...team, statistics: team.statistics.filter((stat) => !['accuratePasses', 'totalPasses'].includes(stat.name)) });
+  const stats = mapEspnLayers({ ...persib, boxscore: { teams: persib.boxscore.teams.map(without) } });
+  assert.equal(stats.home.AkurasiUmpan, 90);
+  const zero = (team) => ({ ...team, statistics: team.statistics.map((stat) => (stat.name === 'totalPasses' ? { ...stat, displayValue: '0' } : stat)) });
+  assert.equal(mapEspnLayers({ ...persib, boxscore: { teams: persib.boxscore.teams.map(zero) } }).home.AkurasiUmpan, 90);
 });
 
 test('ESPN before kickoff is all dashes, after kickoff missing counts are zero', () => {
