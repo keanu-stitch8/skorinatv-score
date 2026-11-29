@@ -35,7 +35,7 @@ Halaman `/config` berisi daftar pertandingan di kiri dan form 3 langkah di kanan
 - **MilkLife**: tempel ID laga dari milklifesoccer.com (UUID, misalnya `4bbc36d4-78ac-4e26-9638-b2d87c5cb625`). Laga yang disembunyikan dari jadwal MilkLife tetap bisa dibaca.
 - **Isi manual**: untuk laga yang tidak ada di API mana pun.
 
-Memilih laga mengisi nama tim, kompetisi, serta tanggal dan jam kickoff (WIB), lalu menjadikan API itu sumber skor dan statistiknya. Semua isian tetap bisa diubah. Tim kandang di kiri, tamu di kanan, masing-masing dengan warna untuk garis aksen videotron dan bar statistik. Tombol ‹ › pindah satu hari untuk laga yang tanggal UTC-nya berbeda.
+Memilih laga mengisi nama tim, kompetisi, serta tanggal dan jam kickoff (WIB), lalu menjadikan API itu sumber skor dan statistiknya. Semua isian tetap bisa diubah. Tim kandang di kiri, tamu di kanan, masing-masing dengan warna untuk garis aksen videotron dan sorotan angka statistik. Tombol ‹ › pindah satu hari untuk laga yang tanggal UTC-nya berbeda.
 
 **Langkah 2, Skor.**
 
@@ -155,7 +155,7 @@ Tambahkan **Add Input → Web Browser** di vMix dengan URL berikut. Ukuran 1920�
 https://skorina-tv.vercel.app/stats
 ```
 
-Latar adalah artwork laga aktif. App hanya menggambar skor di dua kotak dan isi panel statistik. Tim kandang di kiri, tamu di kanan, dengan bar sesuai warna tim. Laga tanpa artwork memakai latar generik dengan posisi kotak dan panel yang sama.
+Latar adalah artwork laga aktif. App hanya menggambar skor di dua kotak dan isi panel statistik. Tim kandang di kiri, tamu di kanan. Tiap baris berisi angka kandang, label, dan angka tamu, tanpa bar. Angka tim yang unggul disorot dengan warna timnya. Laga tanpa artwork memakai latar generik dengan posisi kotak dan panel yang sama.
 
 - Skor berasal dari `/api/score`, jadi ikut mode otomatis atau manual operator.
 - Statistik berasal dari sumber statistik laga aktif: API publik ESPN (`soccer/all/summary?event=<id>`) atau MilkLife (`match/statistik`). Keduanya tanpa API key dan tanpa kuota. Tiap instance server menyimpan respons 20 detik di memori, dan halaman mengambil `/api/stats` tiap 15 detik, jadi statistik tertinggal paling lama sekitar 35 detik dari sumbernya.
@@ -208,8 +208,6 @@ https://skorina-tv.vercel.app/api/stats?format=vmix
 ```
 
 PSD tidak berisi layer `home-name` dan `away-name` karena nama tim sudah ada di artwork. Tambahkan layer teks dengan nama itu di Photoshop bila diperlukan. Title GT lama dengan layer `Persib_…`, `Seoul_…`, atau format lama `Skor_Home`/`Home_…` harus dibuat ulang (`npm run gt:psd`) dan di-import ulang sekali.
-
-Panjang bar perbandingan tidak bisa mengikuti data di GT, jadi PSD hanya berisi track abu-abunya. Gunakan input Web Browser `/stats` bila bar dinamis diperlukan.
 
 PSD saat ini hanya berisi baris yang digambar `/stats`. Untuk layer lain di tabel, tambahkan layer teks dengan nama kolomnya (misalnya `home-intersepsi`) di Photoshop. Artwork tiap laga boleh memilih layer mana saja yang ditampilkan.
 

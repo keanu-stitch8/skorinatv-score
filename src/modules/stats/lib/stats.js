@@ -30,10 +30,11 @@ export function statsView({ source, layers }) {
   return { stats, rows };
 }
 
-/** Text of one side of a row: "–" without data, "350(290)" for a row with a detail layer. */
+/** Text of one side of a row: "–" without data, "64%" for possession, "350(290)" for a row with a detail layer. */
 export function statText(row, side) {
   const value = side[row.layer];
   if (value == null) return '–';
+  if (row.kind === 'split') return `${value}%`;
   return row.detail && Object.hasOwn(side, row.detail) ? `${value}(${side[row.detail] ?? '–'})` : String(value);
 }
 

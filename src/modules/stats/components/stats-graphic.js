@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useScore } from '../../score/components/use-score';
-import { statShare as share, statText as display, statsView } from '../lib/stats';
+import { statText as display, statsView } from '../lib/stats';
 import { artwork as canvas, group, inset, panel, panelPaddingY, scoreBoxes } from '../lib/stats-layout';
 import { GenericBackground } from './generic-background';
 import { useStats } from './use-stats';
@@ -12,15 +12,12 @@ import { useStats } from './use-stats';
  * empty statistics panel; only those are drawn here. Home is on the left, in the home team's colour.
  */
 function sidesFor(match) {
-  const side = (key, color, align) => ({ key, color, align, bar: `linear-gradient(90deg, ${color}, ${color})` });
+  const side = (key, color, align) => ({ key, color, align });
   return {
     left: side('home', match?.homeColor ?? '#2F6BFF', 'left'),
     right: side('away', match?.awayColor ?? '#E5364D', 'right'),
   };
 }
-
-/** Longest bar from the centre line, half of the track minus the centre gap. */
-const barSpan = (panel.width - inset * 2) / 2 - 3;
 
 function useCanvasScale() {
   const [scale, setScale] = useState(1);
@@ -44,50 +41,18 @@ function Value({ text, lead, side }) {
   );
 }
 
-function CardIcon({ color }) {
-  return <span className="inline-block rounded-[3px] shadow-[0_0_8px_rgba(0,0,0,.6)]" style={{ width: group.cardIcon.width, height: group.cardIcon.height, background: color }} aria-hidden="true" />;
-}
-
-function Possession({ row, left, right, sides }) {
-  const [l] = share(left, right);
-  return (
-    <div style={{ paddingInline: inset }}>
-      <p className="m-0 text-center" style={{ fontSize: group.possessionLabelSize, lineHeight: `${group.textHeight}px` }}>{row.label}</p>
-      <div className="flex overflow-hidden rounded-[6px] bg-white/10 font-semibold" style={{ marginTop: group.barGap, height: group.possessionBarHeight, fontSize: group.textSize }}>
-        {left != null && right != null ? (
-          <>
-            <div className="flex items-center pl-[8px]" style={{ width: `${l * 100}%`, background: sides.left.bar }}>{left}%</div>
-            <div className="flex flex-1 items-center justify-end pr-[8px]" style={{ background: sides.right.bar }}>{right}%</div>
-          </>
-        ) : (
-          <div className="flex flex-1 items-center justify-between px-[8px]"><span>–</span><span>–</span></div>
-        )}
-      </div>
-    </div>
-  );
-}
-
+/** One line: home value, label, away value. The leading side's value is highlighted in its colour. */
 function StatRow({ row, left, right, sides }) {
   const l = left[row.layer];
   const r = right[row.layer];
-  const [ls, rs] = share(l, r);
-  const bar = 'absolute top-0 h-full rounded-full';
 
   return (
     <div style={{ paddingInline: inset }} aria-label={`${row.label}: ${display(row, left)} lawan ${display(row, right)}`}>
       <div className="flex items-center" style={{ height: group.textHeight, fontSize: group.textSize, lineHeight: `${group.textHeight}px` }}>
         <span className="flex" style={{ width: group.valueColumn }}><Value text={display(row, left)} lead={l > r} side={sides.left} /></span>
-        <span className="flex flex-1 justify-center" aria-hidden="true">
-          {row.icon ? <CardIcon color={row.icon === 'yellow' ? '#ffd21f' : '#ff1f2d'} /> : row.label}
-        </span>
+        <span className="flex flex-1 justify-center" aria-hidden="true">{row.label}</span>
         <span className="flex" style={{ width: group.valueColumn }}><Value text={display(row, right)} lead={r > l} side={sides.right} /></span>
       </div>
-      {!row.icon && (
-        <div className="relative rounded-full bg-white/10" style={{ marginTop: group.barGap, height: group.barHeight }}>
-          {ls > 0 && <span className={bar} style={{ right: 'calc(50% + 3px)', width: ls * barSpan, background: sides.left.bar, boxShadow: `0 0 6px ${sides.left.color}99` }} />}
-          {rs > 0 && <span className={bar} style={{ left: 'calc(50% + 3px)', width: rs * barSpan, background: sides.right.bar, boxShadow: `0 0 6px ${sides.right.color}99` }} />}
-        </div>
-      )}
     </div>
   );
 }
@@ -138,9 +103,7 @@ export default function StatsGraphic({ initial, initialStats }) {
           <ScoreDigit value={snapshot.score[sides.right.key]} centre={scoreBoxes.right} />
 
           <section className="absolute flex flex-col justify-evenly font-medium" style={{ ...panel, paddingBlock: panelPaddingY }}>
-            {rows.map((row) => (row.kind === 'split'
-              ? <Possession key={row.layer} row={row} left={left[row.layer]} right={right[row.layer]} sides={sides} />
-              : <StatRow key={row.layer} row={row} left={left} right={right} sides={sides} />))}
+            {rows.map((row) => <StatRow key={row.layer} row={row} left={left} right={right} sides={sides} />)}
           </section>
         </main>
       )}

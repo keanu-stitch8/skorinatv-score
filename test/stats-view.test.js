@@ -23,6 +23,8 @@ test('statText adds the detail layer and statShare splits a bar', () => {
   const row = { layer: 'Umpan', detail: 'UmpanSukses' };
   assert.equal(statText(row, { Umpan: 350, UmpanSukses: 290 }), '350(290)');
   assert.equal(statText({ layer: 'Tembakan' }, { Tembakan: 0 }), '0');
+  assert.equal(statText({ layer: 'PenguasaanBola', kind: 'split' }, { PenguasaanBola: 64 }), '64%');
+  assert.equal(statText({ layer: 'PenguasaanBola', kind: 'split' }, { PenguasaanBola: null }), '–');
   assert.deepEqual(statShare(3, 1), [0.75, 0.25]);
   assert.deepEqual(statShare(0, null), [0, 0]);
 });

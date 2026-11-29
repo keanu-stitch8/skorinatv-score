@@ -2,7 +2,7 @@
 //
 //   npm run gt:psd [-- <output.psd>] [--artwork=<file>] [--point-text] [--folders] [--no-artwork]
 //
-// One raster artwork layer, bar tracks and card icons, plus real text layers named after the
+// One raster artwork layer plus real text layers (label and both values per row) named after the
 // columns of /api/stats?format=vmix. Geometry comes from src/modules/stats/lib/stats-layout.js,
 // the same module the /stats page uses. Text previews are drawn by render.py (Pillow); set PYTHON
 // to a Python with Pillow and numpy if the default python3 lacks them.
@@ -27,7 +27,7 @@ const pointText = flags.has('--point-text');
 /** Keep the folders. Off by default: GT imports can drop layers that sit in folders. */
 const useFolders = flags.has('--folders');
 /**
- * Leave the artwork out: a transparent overlay of text, bars and icons, plus the artwork as a PNG
+ * Leave the artwork out: a transparent overlay of text, plus the artwork as a PNG
  * next to the PSD. Use when GT stacks the full-frame artwork above the other layers.
  */
 const overlayOnly = flags.has('--no-artwork');
@@ -49,19 +49,6 @@ try {
   const white = { r: 255, g: 255, b: 255 };
   // Arial ships with both Windows and macOS, so neither Photoshop nor GT reports a missing font.
   const fonts = { body: 'Arial-BoldMT', score: 'Arial-Black' };
-
-  /** Anti-aliased rounded rectangle as a raster layer. */
-  function roundRect(name, left, top, width, height, radius, [r, g, b, a]) {
-    const data = new Uint8ClampedArray(width * height * 4);
-    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
-      const cx = Math.min(Math.max(x + 0.5, radius), width - radius);
-      const cy = Math.min(Math.max(y + 0.5, radius), height - radius);
-      const cover = Math.max(0, Math.min(1, radius - Math.hypot(x + 0.5 - cx, y + 0.5 - cy) + 0.5));
-      const i = (y * width + x) * 4;
-      data[i] = r; data[i + 1] = g; data[i + 2] = b; data[i + 3] = Math.round(a * cover);
-    }
-    return { name, left, top, imageData: { width, height, data } };
-  }
 
   /** Box (paragraph) text with fixed bounds, so GT creates a field of a known size. */
   const textSpecs = [];
@@ -104,40 +91,15 @@ try {
 
   // Widest expected value, so GT sizes each field wide enough.
   const placeholder = (row) => (row.kind === 'split' ? '100%' : row.detail ? '000(000)' : '00');
-  const track = [0x1a, 0x1a, 0x1a, 255];
-  const cardColours = { yellow: [0xff, 0xd2, 0x1f, 255], red: [0xff, 0x1f, 0x2d, 255] };
-
-  const barLayers = [];
-  const iconLayers = [];
-  const labelLayers = [];
-  for (const row of statRows) {
-    const field = row.layer;
-    const { barTop } = positions.get(row.layer);
-    if (row.kind === 'split') {
-      barLayers.push(roundRect(gtColumn('track', field), X(innerL), Y(barTop), X(innerR) - X(innerL), size(group.possessionBarHeight), size(6), track));
-    } else if (!row.icon) {
-      barLayers.push(roundRect(gtColumn('track', field), X(innerL), Y(barTop), X(innerR) - X(innerL), size(group.barHeight), size(group.barHeight / 2), track));
-    }
-    if (row.icon) {
-      const { width, height } = group.cardIcon;
-      iconLayers.push(roundRect(gtColumn('icon', field), X(centreX - width / 2), Y(positions.get(row.layer).textTop + (group.textHeight - height) / 2), size(width), size(height), 3, cardColours[row.icon]));
-    } else {
-      const labelSize = size(row.kind === 'split' ? group.possessionLabelSize : group.textSize);
-      labelLayers.push(text(gtColumn('label', field), row.label, { box: boxAt(X(centreX), textCentre(row), 360, fieldHeight, 'center'), fontSize: labelSize, justify: 'center' }));
-    }
-  }
+  const labelLayers = statRows.map((row) => text(gtColumn('label', row.layer), row.label, {
+    box: boxAt(X(centreX), textCentre(row), 360, fieldHeight, 'center'), fontSize: body, justify: 'center',
+  }));
 
   /** Value fields for one side: from the panel edge inwards, the width of the value column. */
   function sideLayers(team, justify, edgeX) {
-    return statRows.map((row) => {
-      const field = row.layer;
-      if (row.kind === 'split') {
-        const { barTop } = positions.get(row.layer);
-        const centreY = Y(barTop + group.possessionBarHeight / 2);
-        return text(gtColumn(team, field), placeholder(row), { box: boxAt(edgeX, centreY, 120, fieldHeight, justify), fontSize: body, justify, pad: 9 });
-      }
-      return text(gtColumn(team, field), placeholder(row), { box: boxAt(edgeX, textCentre(row), valueWidth, fieldHeight, justify), fontSize: body, justify, pad: 8 });
-    });
+    return statRows.map((row) => text(gtColumn(team, row.layer), placeholder(row), {
+      box: boxAt(edgeX, textCentre(row), valueWidth, fieldHeight, justify), fontSize: body, justify, pad: 8,
+    }));
   }
 
   const scoreSize = size(scoreBoxes.fontSize);
@@ -155,7 +117,6 @@ try {
     // GT import supports one folder level only.
     children: [
       { name: 'Latar', children: [{ name: 'Artwork', left: 0, top: 0, imageData: { width: W, height: H, data: artworkPixels } }] },
-      { name: 'Bar dan Ikon', children: [...barLayers, ...iconLayers] },
       { name: 'Label', children: labelLayers },
       { name: 'Statistik Home', children: sideLayers('home', 'left', X(innerL)) },
       { name: 'Statistik Away', children: sideLayers('away', 'right', X(innerR)) },

@@ -12,35 +12,19 @@ export const panel = { left: 522, top: 350, width: 626, height: 466 };
 export const panelPaddingY = 6;
 export const inset = 22;
 
-/** One group is a text line with its bar directly underneath. Groups are spaced evenly (justify-evenly). */
+/** Every row is one text line: home value, label, away value. Rows are spaced evenly (justify-evenly). */
 export const group = {
   textHeight: 24,
   textSize: 19,
-  barGap: 3,
-  barHeight: 7,
-  possessionLabelSize: 20,
-  possessionBarHeight: 26,
   valueColumn: 150,
-  cardIcon: { width: 16, height: 22 },
 };
 
 /**
- * Top of each group's text line and bar, matching the browser's justify-evenly layout.
- * @param {Array<{layer: string, kind?: string, icon?: string}>} rows
+ * Top of each row's text line, matching the browser's justify-evenly layout.
+ * @param {Array<{layer: string}>} rows
  */
 export function groupPositions(rows) {
-  const heightOf = (row) => {
-    if (row.kind === 'split') return group.textHeight + group.barGap + group.possessionBarHeight;
-    if (row.icon) return group.textHeight;
-    return group.textHeight + group.barGap + group.barHeight;
-  };
-  const content = rows.reduce((sum, row) => sum + heightOf(row), 0);
+  const content = rows.length * group.textHeight;
   const space = (panel.height - panelPaddingY * 2 - content) / (rows.length + 1);
-
-  let top = panel.top + panelPaddingY + space;
-  return rows.map((row) => {
-    const position = { layer: row.layer, textTop: top, barTop: top + group.textHeight + group.barGap };
-    top += heightOf(row) + space;
-    return position;
-  });
+  return rows.map((row, index) => ({ layer: row.layer, textTop: panel.top + panelPaddingY + space + index * (group.textHeight + space) }));
 }
