@@ -55,7 +55,7 @@ test('ESPN before kickoff is all dashes, after kickoff missing counts are zero',
   assert.ok(Object.values(before.home).every((value) => value === null));
   const live = mapEspnLayers(withState('in'));
   assert.equal(live.home.Tembakan, 0);
-  assert.equal(live.home.PenguasaanBola, null);
+  assert.deepEqual([live.home.PenguasaanBola, live.away.PenguasaanBola], [50, 50]);
   assert.equal(live.home.AkurasiUmpan, null);
 });
 
@@ -75,6 +75,7 @@ test('MilkLife before kickoff is all dashes, after kickoff missing counts are ze
   const started = mapMilklifeStats({ status: 'success', data: [{ keterangan: 'FOULS', tim1: 1, tim2: 0 }] });
   assert.equal(started.home.Pelanggaran, 1);
   assert.equal(started.home.Tembakan, 0);
-  assert.equal(started.home.PenguasaanBola, null);
+  assert.deepEqual([started.home.PenguasaanBola, started.away.PenguasaanBola], [50, 50]);
+  assert.equal(started.home.AkurasiUmpan, null);
   assert.equal(mapMilklifeStats({ status: 'error' }), null);
 });

@@ -52,8 +52,8 @@ export function layersFor(source) {
 
 /**
  * Builds `{home, away}` keyed by layer from a per-side lookup. Before kickoff every value is null ("–").
- * After kickoff a count the source has not sent is 0; percentages stay null until sent. Possession is
- * rounded so both sides add up to 100; 0 vs 0 (kickoff) is not data yet.
+ * After kickoff a count the source has not sent is 0; other percentages stay null until sent. Possession is
+ * rounded so both sides add up to 100; after kickoff, unsent or 0 vs 0 possession shows 50 vs 50.
  * @param {(entry: object, side: 'home' | 'away') => number | null} read
  */
 export function buildLayers(source, read, started) {
@@ -70,8 +70,8 @@ export function buildLayers(source, read, started) {
   const { home, away } = stats;
   if (Object.hasOwn(home, 'PenguasaanBola')) {
     const known = home.PenguasaanBola + away.PenguasaanBola > 0;
-    home.PenguasaanBola = known ? Math.round(home.PenguasaanBola) : null;
-    away.PenguasaanBola = known ? 100 - home.PenguasaanBola : null;
+    home.PenguasaanBola = known ? Math.round(home.PenguasaanBola) : started ? 50 : null;
+    away.PenguasaanBola = home.PenguasaanBola == null ? null : 100 - home.PenguasaanBola;
   }
   return stats;
 }

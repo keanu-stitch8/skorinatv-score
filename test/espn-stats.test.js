@@ -28,13 +28,13 @@ test('maps the first-leg boxscore with Persib at home', () => {
   assert.equal(stats.away.SepakPojok, 6);
 });
 
-test('possession 0 vs 0 at kickoff stays neutral', () => {
+test('possession 0 vs 0 at kickoff is 50 vs 50', () => {
   const kickoff = {
     header: { competitions: [{ status: { type: { state: 'in' } } }] },
     boxscore: { teams: swapped.boxscore.teams.map((t) => ({ ...t, statistics: [{ name: 'possessionPct', displayValue: '0' }, { name: 'totalShots', displayValue: '0' }] })) },
   };
   const stats = mapEspnLayers(kickoff);
-  assert.equal(stats.home.PenguasaanBola, null);
+  assert.deepEqual([stats.home.PenguasaanBola, stats.away.PenguasaanBola], [50, 50]);
   assert.equal(stats.home.Tembakan, 0);
 });
 

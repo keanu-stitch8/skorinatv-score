@@ -160,7 +160,7 @@ Latar adalah artwork laga aktif. App hanya menggambar skor di dua kotak dan isi 
 - Skor berasal dari `/api/score`, jadi ikut mode otomatis atau manual operator.
 - Statistik berasal dari sumber statistik laga aktif: API publik ESPN (`soccer/all/summary?event=<id>`) atau MilkLife (`match/statistik`). Keduanya tanpa API key dan tanpa kuota. Tiap instance server menyimpan respons 20 detik di memori, dan halaman mengambil `/api/stats` tiap 15 detik, jadi statistik tertinggal paling lama sekitar 35 detik dari sumbernya.
 - Halaman `/stats` menggambar baris tetap (penguasaan bola, tembakan, dan seterusnya). Baris yang tidak dikirim sumbernya ditiadakan, misalnya Tekel untuk MilkLife. Halaman ini untuk pratinjau. Siaran memakai title GT di bawah.
-- "–" berarti laga belum dimulai atau laga tanpa sumber statistik. MilkLife baru mengirim statistik setelah kickoff. Setelah kickoff, hitungan yang belum dikirim tampil 0. Persentase, termasuk penguasaan bola, tetap "–" sampai sumbernya mengirim angkanya.
+- "–" berarti laga belum dimulai atau laga tanpa sumber statistik. MilkLife baru mengirim statistik setelah kickoff. Setelah kickoff, hitungan yang belum dikirim tampil 0 dan penguasaan bola tampil 50% / 50%. Persentase lain tetap "–" sampai sumbernya mengirim angkanya.
 - API ESPN dan MilkLife tidak resmi dan bisa berubah. Bila gagal, panel menampilkan "–", skor tetap berjalan, dan lonceng di panel operator menampilkan errornya.
 
 ### Layer statistik per sumber
