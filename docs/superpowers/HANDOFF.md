@@ -121,8 +121,8 @@ Event `fifa-match-day`, U-17, venue "Supersoccer Arena". Laga 29 Nov `hidden: 1`
 
 ## Kondisi repo
 
-- Branch: `feat/configurable-matches` (dari `main` @ `357a593`), belum di-push. Fase 1 selesai (17 task, `git log --oneline main..`).
-- **Jangan deploy dan jangan push dulu** (permintaan user 26 Nov): push bisa memicu build preview Vercel yang menjalankan migrasi (`vercel-build`), dan kalau env preview memakai DATABASE_URL produksi, Neon produksi ikut termigrasi. Saat user siap: push branch, buka PR ke main, deploy, lalu hapus env SPORTAPI_FIXTURE_ID dan ESPN_EVENT_ID di Vercel.
+- Branch `feat/configurable-matches` sudah di-fast-forward ke `main` (`0d50c52`) dan di-push ke GitHub pada 29 Nov 2026. Vercel tidak terhubung ke git: deploy produksi lewat `vercel --prod` (deploy `skorina-mojp8lozx`, migrasi 0002–0005 jalan di Neon produksi).
+- Sisa dari rencana deploy: hapus env `SPORTAPI_FIXTURE_ID` di Vercel bila sudah tidak dipakai (belum dihapus).
 
 ## Hal yang perlu diingat
 
@@ -150,3 +150,4 @@ Event `fifa-match-day`, U-17, venue "Supersoccer Arena". Laga 29 Nov `hidden: 1`
 - **29 Nov 2026**: menu sidebar "URL vMix" (pintasan ke `/config#vmix`) dihapus atas permintaan user; kartu URL vMix tetap di bawah `/config`.
 - **29 Nov 2026**: daftar laga `/config` menulis tanggal kickoff hari ini (WIB) sebagai "Today · 19.00 WIB" (`listKickoffLabel` di `config/lib/match.js`); tanggal lain tetap "29 November 2026 · 19.00 WIB". Label lain (top bar, videotron, pencarian) tidak berubah. 101 test lulus.
 - **29 Nov 2026**: tanggal pencarian ESPN/SportAPI tidak lagi reset saat pindah tab sumber. `MatchSearch` melapor lewat `onDateChange`; `ScheduleStep` dan `SourceStep` menyimpan `searchDate` (null = ikut `form.date`, setelah operator geser tanggal = tanggal itu). Tetap reset bila wizard pindah langkah (state hilang saat langkah di-unmount). 101 test lulus, build OK.
+- **29 Nov 2026**: push ke `main` + deploy produksi (101 test, build OK; `/api/score`, `/scoreboard`, `/stats`, `/login` 200). Artwork statistik GCS Women's 2026 Indonesia vs Bhutan (KV dari guideline PDF, geometri 1670×941 standar) dibuat di luar repo: `~/Downloads/GCS-Womens-2026-IDN-vs-BHU-statistik.png` (3340×1882), di-upload lewat `/config` per laga.
