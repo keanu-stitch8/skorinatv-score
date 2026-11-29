@@ -1,6 +1,7 @@
 /**
- * Rows of the /stats preview graphic, in screen order, by catalog layer. A row whose layer the
- * stats source does not serve is left out. Broadcasts use the GT title, which can bind any layer.
+ * Rows of the /stats preview graphic, in screen order, by catalog layer, as in the designer's GT title
+ * (DATA STATISTIC 1920x1080 GT.psd). A row whose layer the stats source does not serve is left out.
+ * Broadcasts use the GT title, which can bind any layer.
  */
 export const statRows = [
   { layer: 'PenguasaanBola', label: 'Penguasaan Bola', kind: 'split' },
@@ -9,8 +10,8 @@ export const statRows = [
   { layer: 'Penyelamatan', label: 'Penyelamatan' },
   { layer: 'SepakPojok', label: 'Tendangan Sudut' },
   { layer: 'Pelanggaran', label: 'Pelanggaran' },
-  { layer: 'Umpan', label: 'Umpan (suks.)', detail: 'UmpanSukses' },
-  { layer: 'Tekel', label: 'Tekel' },
+  { layer: 'AkurasiUmpan', label: 'Akurasi Umpan', percent: true },
+  { layer: 'Offside', label: 'Offside' },
   { layer: 'KartuKuning', label: 'Kartu Kuning', icon: 'yellow' },
   { layer: 'KartuMerah', label: 'Kartu Merah', icon: 'red' },
 ];
@@ -30,11 +31,11 @@ export function statsView({ source, layers }) {
   return { stats, rows };
 }
 
-/** Text of one side of a row: "–" without data, "64%" for possession, "350(290)" for a row with a detail layer. */
+/** Text of one side of a row: "–" without data, "64%" for possession and percentages, "350(290)" for a row with a detail layer. */
 export function statText(row, side) {
   const value = side[row.layer];
   if (value == null) return '–';
-  if (row.kind === 'split') return `${value}%`;
+  if (row.kind === 'split' || row.percent) return `${value}%`;
   return row.detail && Object.hasOwn(side, row.detail) ? `${value}(${side[row.detail] ?? '–'})` : String(value);
 }
 

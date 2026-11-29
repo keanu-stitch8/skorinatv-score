@@ -3,21 +3,16 @@
 import { useEffect, useState } from 'react';
 import { useScore } from '../../score/components/use-score';
 import { statText as display, statsView } from '../lib/stats';
-import { artwork as canvas, group, inset, panel, panelPaddingY, scoreBoxes } from '../lib/stats-layout';
+import { artwork as canvas, group, inset, panel, scoreBoxes } from '../lib/stats-layout';
 import { GenericBackground } from './generic-background';
 import { useStats } from './use-stats';
 
 /**
  * Overlay on the active match's artwork (1670×941 geometry). The artwork has empty score boxes and an
- * empty statistics panel; only those are drawn here. Home is on the left, in the home team's colour.
+ * empty statistics panel; only those are drawn here. Home is on the left. The rows follow the designer's
+ * GT title: uppercase Arial, values centred in their column, a divider under each row, card swatches.
  */
-function sidesFor(match) {
-  const side = (key, color, align) => ({ key, color, align });
-  return {
-    left: side('home', match?.homeColor ?? '#2F6BFF', 'left'),
-    right: side('away', match?.awayColor ?? '#E5364D', 'right'),
-  };
-}
+const swatchColors = { yellow: '#ffd21f', red: '#ff1f2d' };
 
 function useCanvasScale() {
   const [scale, setScale] = useState(1);
@@ -30,28 +25,23 @@ function useCanvasScale() {
   return scale;
 }
 
-function Value({ text, lead, side }) {
-  return (
-    <span
-      className={`inline-flex h-[24px] items-center rounded-[5px] px-[7px] tabular-nums ${side.align === 'right' ? 'ml-auto' : ''}`}
-      style={lead ? { background: side.color, boxShadow: `0 0 10px ${side.color}88` } : undefined}
-    >
-      {text}
-    </span>
-  );
-}
-
-/** One line: home value, label, away value. The leading side's value is highlighted in its colour. */
-function StatRow({ row, left, right, sides }) {
-  const l = left[row.layer];
-  const r = right[row.layer];
-
+/** One line: home value, label (or card swatch), away value. */
+function StatRow({ row, left, right }) {
+  const cell = { width: group.valueColumn };
   return (
     <div style={{ paddingInline: inset }} aria-label={`${row.label}: ${display(row, left)} lawan ${display(row, right)}`}>
-      <div className="flex items-center" style={{ height: group.textHeight, fontSize: group.textSize, lineHeight: `${group.textHeight}px` }}>
-        <span className="flex" style={{ width: group.valueColumn }}><Value text={display(row, left)} lead={l > r} side={sides.left} /></span>
-        <span className="flex flex-1 justify-center" aria-hidden="true">{row.label}</span>
-        <span className="flex" style={{ width: group.valueColumn }}><Value text={display(row, right)} lead={r > l} side={sides.right} /></span>
+      <div
+        className="flex items-center border-b border-white/25 uppercase"
+        style={{ height: group.rowHeight, fontSize: group.textSize, lineHeight: `${group.textHeight}px` }}
+        aria-hidden="true"
+      >
+        <span className="text-center" style={cell}>{display(row, left)}</span>
+        <span className="flex min-w-0 flex-1 justify-center whitespace-nowrap">
+          {row.icon
+            ? <span style={{ ...group.swatch, background: swatchColors[row.icon] }} />
+            : row.label}
+        </span>
+        <span className="text-center" style={cell}>{display(row, right)}</span>
       </div>
     </div>
   );
@@ -83,9 +73,6 @@ export default function StatsGraphic({ initial, initialStats }) {
   const { stats, rows } = statsView(useStats(initialStats).stats);
   const scale = useCanvasScale();
   const { match } = snapshot;
-  const sides = sidesFor(match);
-  const left = stats[sides.left.key];
-  const right = stats[sides.right.key];
 
   return (
     <div className="fixed inset-0 flex items-center justify-center overflow-hidden bg-black">
@@ -99,11 +86,11 @@ export default function StatsGraphic({ initial, initialStats }) {
             ? <img src={match.artworkUrl} alt="" className="absolute inset-0 h-full w-full" />
             : <GenericBackground match={match} />}
 
-          <ScoreDigit value={snapshot.score[sides.left.key]} centre={scoreBoxes.left} />
-          <ScoreDigit value={snapshot.score[sides.right.key]} centre={scoreBoxes.right} />
+          <ScoreDigit value={snapshot.score.home} centre={scoreBoxes.left} />
+          <ScoreDigit value={snapshot.score.away} centre={scoreBoxes.right} />
 
-          <section className="absolute flex flex-col justify-evenly font-medium" style={{ ...panel, paddingBlock: panelPaddingY }}>
-            {rows.map((row) => <StatRow key={row.layer} row={row} left={left} right={right} sides={sides} />)}
+          <section className="absolute flex flex-col justify-center font-[Arial,Helvetica,sans-serif]" style={panel}>
+            {rows.map((row) => <StatRow key={row.layer} row={row} left={stats.home} right={stats.away} />)}
           </section>
         </main>
       )}

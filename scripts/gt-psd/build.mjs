@@ -90,15 +90,15 @@ try {
   const valueWidth = size(group.valueColumn);
 
   // Widest expected value, so GT sizes each field wide enough.
-  const placeholder = (row) => (row.kind === 'split' ? '100%' : row.detail ? '000(000)' : '00');
+  const placeholder = (row) => (row.kind === 'split' || row.percent ? '100%' : row.detail ? '000(000)' : '00');
   const labelLayers = statRows.map((row) => text(gtColumn('label', row.layer), row.label, {
     box: boxAt(X(centreX), textCentre(row), 360, fieldHeight, 'center'), fontSize: body, justify: 'center',
   }));
 
-  /** Value fields for one side: from the panel edge inwards, the width of the value column. */
-  function sideLayers(team, justify, edgeX) {
+  /** Value fields for one side: the value column from the panel edge inwards, text centred in it. */
+  function sideLayers(team, anchor, edgeX) {
     return statRows.map((row) => text(gtColumn(team, row.layer), placeholder(row), {
-      box: boxAt(edgeX, textCentre(row), valueWidth, fieldHeight, justify), fontSize: body, justify, pad: 8,
+      box: boxAt(edgeX, textCentre(row), valueWidth, fieldHeight, anchor), fontSize: body, justify: 'center',
     }));
   }
 

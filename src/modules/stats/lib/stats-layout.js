@@ -9,22 +9,27 @@ export const scoreBoxes = { y: 277, left: 754, right: 918, fontSize: 86 };
 
 /** Inner area of the empty statistics panel. */
 export const panel = { left: 522, top: 350, width: 626, height: 466 };
-export const panelPaddingY = 6;
 export const inset = 22;
 
-/** Every row is one text line: home value, label, away value. Rows are spaced evenly (justify-evenly). */
+/**
+ * Rows follow the designer's GT title: one line each (home value, label, away value) with a divider
+ * under it, a fixed row height, the stack centred in the panel. Values sit centred in their column.
+ * Sizes are the PSD's (1920 px wide) divided by its scale to the artwork (1920 / 1670).
+ */
 export const group = {
-  textHeight: 24,
-  textSize: 19,
-  valueColumn: 150,
+  rowHeight: 39,
+  textHeight: 28,
+  textSize: 24,
+  valueColumn: 126,
+  /** Yellow and red card swatches in place of a label. */
+  swatch: { width: 53, height: 25 },
 };
 
 /**
- * Top of each row's text line, matching the browser's justify-evenly layout.
+ * Top of each row's text line, matching the browser layout (rows of `rowHeight`, centred in the panel).
  * @param {Array<{layer: string}>} rows
  */
 export function groupPositions(rows) {
-  const content = rows.length * group.textHeight;
-  const space = (panel.height - panelPaddingY * 2 - content) / (rows.length + 1);
-  return rows.map((row, index) => ({ layer: row.layer, textTop: panel.top + panelPaddingY + space + index * (group.textHeight + space) }));
+  const top = panel.top + (panel.height - rows.length * group.rowHeight) / 2;
+  return rows.map((row, index) => ({ layer: row.layer, textTop: top + index * group.rowHeight + (group.rowHeight - group.textHeight) / 2 }));
 }

@@ -8,14 +8,14 @@ test('statsView keeps only the rows the source serves', () => {
   const { stats, rows } = statsView({ source: 'milklife', layers });
   assert.equal(stats.home.Tembakan, 9);
   assert.equal(stats.away.PenguasaanBola, 36);
-  // MilkLife has no tackles.
-  assert.ok(!rows.some((row) => row.layer === 'Tekel'));
-  assert.equal(rows[0].layer, 'PenguasaanBola');
+  assert.deepEqual(rows.map((row) => row.layer), [
+    'PenguasaanBola', 'Tembakan', 'TepatSasaran', 'Penyelamatan', 'SepakPojok', 'Pelanggaran', 'AkurasiUmpan', 'Offside', 'KartuKuning', 'KartuMerah',
+  ]);
 });
 
 test('statsView without a source keeps every row empty', () => {
   const { rows, stats } = statsView({ source: null, layers: [] });
-  assert.ok(rows.some((row) => row.layer === 'Tekel'));
+  assert.equal(rows.length, 10);
   assert.equal(statText(rows[1], stats.home), '–');
 });
 
@@ -25,6 +25,7 @@ test('statText adds the detail layer and statShare splits a bar', () => {
   assert.equal(statText({ layer: 'Tembakan' }, { Tembakan: 0 }), '0');
   assert.equal(statText({ layer: 'PenguasaanBola', kind: 'split' }, { PenguasaanBola: 64 }), '64%');
   assert.equal(statText({ layer: 'PenguasaanBola', kind: 'split' }, { PenguasaanBola: null }), '–');
+  assert.equal(statText({ layer: 'AkurasiUmpan', percent: true }, { AkurasiUmpan: 84 }), '84%');
   assert.deepEqual(statShare(3, 1), [0.75, 0.25]);
   assert.deepEqual(statShare(0, null), [0, 0]);
 });
