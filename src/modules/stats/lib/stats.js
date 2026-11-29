@@ -14,3 +14,31 @@ export const statRows = [
   { layer: 'KartuKuning', label: 'Kartu Kuning', icon: 'yellow' },
   { layer: 'KartuMerah', label: 'Kartu Merah', icon: 'red' },
 ];
+
+/**
+ * `{home, away}` values keyed by layer plus the rows to draw, from a stats result (`getStats()`).
+ * Rows whose layer the source does not serve are left out; without a stats source every row stays and shows "–".
+ * @param {{source: string | null, layers: Array<{layer: string, home: number | null, away: number | null}>}} result
+ */
+export function statsView({ source, layers }) {
+  const stats = { home: {}, away: {} };
+  for (const entry of layers) {
+    stats.home[entry.layer] = entry.home;
+    stats.away[entry.layer] = entry.away;
+  }
+  const rows = source ? statRows.filter((row) => Object.hasOwn(stats.home, row.layer)) : statRows;
+  return { stats, rows };
+}
+
+/** Text of one side of a row: "–" without data, "350(290)" for a row with a detail layer. */
+export function statText(row, side) {
+  const value = side[row.layer];
+  if (value == null) return '–';
+  return row.detail && Object.hasOwn(side, row.detail) ? `${value}(${side[row.detail] ?? '–'})` : String(value);
+}
+
+/** Shares of a two-sided bar; [0, 0] when neither side has anything yet. */
+export function statShare(a, b) {
+  const total = (a ?? 0) + (b ?? 0);
+  return total > 0 ? [(a ?? 0) / total, (b ?? 0) / total] : [0, 0];
+}

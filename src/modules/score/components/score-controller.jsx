@@ -1,7 +1,7 @@
 'use client';
 
 import { cn } from 'cn';
-import { CalendarDaysIcon, CircleAlertIcon, RadioIcon, TrophyIcon } from 'lucide-react';
+import { CalendarDaysIcon, CircleAlertIcon, KeyboardIcon, LockIcon, RadioIcon, TrophyIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect } from 'react';
 import { Badge } from '@/components/shadcn/badge';
@@ -9,7 +9,7 @@ import { Button } from '@/components/shadcn/button';
 import { Switch } from '@/components/shadcn/switch';
 import { ScoreButton } from '@/components/shadcn-extend/operator-controls';
 import { CardHeading, GlassCard } from '@/components/shell/glass-card';
-import { providerLabel } from '../../config/lib/match';
+import { defaultColors, providerLabel } from '../../config/lib/match';
 import { manualPeriods, periods } from '../lib/periods';
 import { QuotaCard } from './quota-card';
 import { useScore, useScoreControl } from './use-score';
@@ -50,20 +50,91 @@ const feedNote = {
   milklife: 'MilkLife tidak mengirim menit. Tekan Babak pertama selesai bila HT tidak terbaca.',
 };
 
-function MatchCard({ match, score, className }) {
+function StatusPill({ score }) {
+  const live = score.status === 'LIVE';
   return (
-    <GlassCard className={cn('bg-[linear-gradient(135deg,color-mix(in_oklab,var(--primary)_22%,transparent),var(--card)_60%)]', className)}>
-      <CardHeading icon={CalendarDaysIcon} title={match.competition || 'Pertandingan'} />
-      <p className="m-0 text-sm text-muted-foreground">{match.kickoffLabel}</p>
-      <p className="m-0 mt-3 text-3xl font-semibold tracking-tight">{statusText(score)}</p>
-      {match.scoreSource === 'manual' && (
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          <p className="m-0 text-sm text-muted-foreground">Skor laga ini diisi manual.</p>
-          <Button asChild variant="outline" size="sm" className="rounded-full">
-            <Link href="/config">Buka pengaturan laga</Link>
-          </Button>
-        </div>
+    <span className={cn('inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-medium', live ? 'bg-primary/15 text-primary' : 'bg-secondary text-muted-foreground')}>
+      {live && (
+        <span className="relative flex size-2" aria-hidden="true">
+          <span className="absolute inline-flex size-full animate-ping rounded-full bg-current opacity-60 motion-reduce:animate-none" />
+          <span className="relative inline-flex size-2 rounded-full bg-current" />
+        </span>
       )}
+      {statusText(score)}
+    </span>
+  );
+}
+
+function TeamSide({ name, color, label, plus, minus, side, busy, locked, send, align }) {
+  const right = align === 'right';
+  return (
+    <div className={cn('flex min-w-0 flex-col gap-3', right ? 'items-end text-right' : 'items-start')}>
+      <div className={cn('flex min-w-0 items-center gap-2.5', right && 'flex-row-reverse')}>
+        <span className="h-9 w-1.5 shrink-0 rounded-full" style={{ background: color }} aria-hidden="true" />
+        <div className="min-w-0">
+          <h2 className="m-0 line-clamp-2 text-lg leading-tight font-semibold sm:text-xl">{name}</h2>
+          <p className="m-0 text-xs text-muted-foreground">{label}</p>
+        </div>
+      </div>
+      <div className={cn('grid w-full max-w-56 grid-cols-2 gap-2', right && 'justify-self-end')}>
+        <ScoreButton label={`Kurangi skor ${name}`} shortcut={minus} disabled={busy || locked} onClick={() => send({ type: 'adjust', side, delta: -1 })} />
+        <ScoreButton increment label={`Tambah gol ${name}`} shortcut={plus} disabled={busy || locked} onClick={() => send({ type: 'adjust', side, delta: 1 })} />
+      </div>
+    </div>
+  );
+}
+
+/** The score as the viewer reads it, home on the left, with the score controls under each team. */
+function ScoreboardCard({ snapshot, busy, send }) {
+  const { match, score, mode, canAuto, source } = snapshot;
+  const auto = mode === 'auto';
+  const teams = {
+    home: { name: match.homeName, color: match.homeColor ?? defaultColors.home, label: 'Kandang' },
+    away: { name: match.awayName, color: match.awayColor ?? defaultColors.away, label: 'Tandang' },
+  };
+
+  return (
+    <GlassCard className="bg-[linear-gradient(135deg,color-mix(in_oklab,var(--primary)_16%,transparent),var(--card)_55%)]">
+      <div className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+        <CalendarDaysIcon className="size-4 text-primary" aria-hidden="true" />
+        <span className="font-semibold text-foreground">{match.competition || 'Pertandingan'}</span>
+        <span>{match.kickoffLabel}</span>
+      </div>
+
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 sm:gap-6">
+        <TeamSide side="home" plus="1" minus="3" busy={busy} locked={auto} send={send} {...teams.home} />
+        <div className="flex flex-col items-center gap-3">
+          <div className="flex items-center gap-2 text-[clamp(3.5rem,8vw,6.5rem)] leading-none font-semibold tabular-nums sm:gap-4" aria-live="polite" aria-label={`${match.homeName} ${score.home ?? '–'}, ${match.awayName} ${score.away ?? '–'}`}>
+            <span>{score.home ?? '–'}</span>
+            <span className="text-[0.5em] text-muted-foreground" aria-hidden="true">–</span>
+            <span>{score.away ?? '–'}</span>
+          </div>
+          <StatusPill score={score} />
+        </div>
+        <TeamSide side="away" plus="2" minus="4" align="right" busy={busy} locked={auto} send={send} {...teams.away} />
+      </div>
+
+      <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-border pt-4 text-sm">
+        {!source ? (
+          <>
+            <KeyboardIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <p className="m-0 flex-1 text-muted-foreground">Skor diisi manual. Tombol 1/2 menambah gol, 3/4 mengurangi.</p>
+            <Button asChild variant="outline" size="sm" className="rounded-full"><Link href="/config">Pengaturan laga</Link></Button>
+          </>
+        ) : auto ? (
+          <>
+            <LockIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <p className="m-0 flex-1 text-muted-foreground">Skor mengikuti {providerLabel[source]}. Tombol skor dan shortcut terkunci.</p>
+            <Button type="button" variant="outline" size="sm" className="rounded-full" disabled={busy} onClick={() => send({ type: 'hold' })}>Ubah manual</Button>
+          </>
+        ) : (
+          <>
+            <KeyboardIcon className="size-4 shrink-0 text-primary" aria-hidden="true" />
+            <p className="m-0 flex-1 text-muted-foreground">Mode manual: skor tidak lagi mengikuti {providerLabel[source]}. Tombol 1/2 menambah gol, 3/4 mengurangi.</p>
+            <Button type="button" size="sm" className="rounded-full" disabled={busy || !canAuto} onClick={() => send({ type: 'auto' })}>Kembali ke otomatis</Button>
+          </>
+        )}
+      </div>
     </GlassCard>
   );
 }
@@ -83,10 +154,10 @@ function FeedCard({ snapshot, connectionError, busy, send, className }) {
         <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />{state}
       </Badge>
       <dl className="m-0 mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
-        <div><dt className="text-xs text-muted-foreground">Laga di {label}</dt><dd className="m-0 mt-0.5 font-medium">{live?.homeTeam ? `${live.homeTeam} vs ${live.awayTeam}` : '—'}</dd></div>
-        <div><dt className="text-xs text-muted-foreground">{idLabel[source]}</dt><dd className="m-0 mt-0.5 truncate font-medium tabular-nums" title={live?.id ? String(live.id) : undefined}>{live?.id ?? '—'}</dd></div>
+        <div className="col-span-2"><dt className="text-xs text-muted-foreground">Laga di {label}</dt><dd className="m-0 mt-0.5 font-medium">{live?.homeTeam ? `${live.homeTeam} vs ${live.awayTeam}` : '—'}</dd></div>
         <div><dt className="text-xs text-muted-foreground">Cek terakhir</dt><dd className="m-0 mt-0.5 font-medium tabular-nums">{checkedAt ? `${timeFormat.format(new Date(checkedAt))} WIB` : '—'}</dd></div>
         <div><dt className="text-xs text-muted-foreground">Interval live</dt><dd className="m-0 mt-0.5 font-medium">{interval} detik</dd></div>
+        <div className="col-span-2"><dt className="text-xs text-muted-foreground">{idLabel[source]}</dt><dd className="m-0 mt-0.5 truncate font-mono text-xs text-muted-foreground" title={live?.id ? String(live.id) : undefined}>{live?.id ?? '—'}</dd></div>
       </dl>
       {feedNote[source] && <p className="m-0 mt-3 text-xs text-muted-foreground">{feedNote[source]}</p>}
       {feedError && (
@@ -98,28 +169,15 @@ function FeedCard({ snapshot, connectionError, busy, send, className }) {
   );
 }
 
-function TeamCard({ name, color, value, plus, minus, side, busy, locked, send, className }) {
-  return (
-    <GlassCard className={cn('border-l-[6px]', className)} style={{ borderLeftColor: color }}>
-      <h2 className="m-0 truncate text-lg font-semibold">{name}</h2>
-      <strong className="block py-4 text-center text-[clamp(3.5rem,9vw,6rem)] leading-none tabular-nums" aria-live="polite">{value ?? '–'}</strong>
-      <div className="grid grid-cols-2 gap-2">
-        <ScoreButton label={`Kurangi skor ${name}`} shortcut={minus} disabled={busy || locked} onClick={() => send({ type: 'adjust', side, delta: -1 })} />
-        <ScoreButton increment label={`Tambah gol ${name}`} shortcut={plus} disabled={busy || locked} onClick={() => send({ type: 'adjust', side, delta: 1 })} />
-      </div>
-    </GlassCard>
-  );
-}
-
 function StatusCard({ snapshot, busy, send, className }) {
-  const { score, mode, canAuto, match } = snapshot;
+  const { score, mode } = snapshot;
   const selected = manualPeriods.includes(score.status) ? score.status : null;
   return (
     <GlassCard className={className}>
       <CardHeading icon={TrophyIcon} title="Status">
         <Badge variant={mode === 'manual' ? 'default' : 'secondary'}>{mode === 'manual' ? 'Manual' : 'Otomatis'}</Badge>
       </CardHeading>
-      <div className="grid grid-cols-2 gap-1 rounded-2xl bg-secondary p-1" role="group" aria-label="Status pertandingan">
+      <div className="grid grid-cols-2 gap-1 rounded-2xl bg-secondary p-1 sm:grid-cols-4" role="group" aria-label="Status pertandingan">
         {manualPeriods.map((period) => (
           <button
             key={period}
@@ -133,17 +191,10 @@ function StatusCard({ snapshot, busy, send, className }) {
           </button>
         ))}
       </div>
-      {snapshot.source && (
-        mode === 'auto' ? (
-          <Button type="button" variant="outline" className="mt-4 w-full rounded-full" disabled={busy} onClick={() => send({ type: 'hold' })}>Manual</Button>
-        ) : (
-          <Button type="button" variant="outline" className="mt-4 w-full rounded-full" disabled={busy || !canAuto} onClick={() => send({ type: 'auto' })}>Kembali ke otomatis</Button>
-        )
-      )}
       <p className="m-0 mt-3 text-xs text-muted-foreground">
         {mode === 'auto'
-          ? `Skor mengikuti ${providerLabel[snapshot.source]}. Tekan Manual untuk mengubah skor sendiri.`
-          : 'Tombol skor dan status langsung mengaktifkan mode manual.'}
+          ? `Status mengikuti ${providerLabel[snapshot.source]}. Memilih status sendiri mengaktifkan mode manual.`
+          : 'Status dipilih operator.'}
       </p>
     </GlassCard>
   );
@@ -159,35 +210,37 @@ function EmptyState() {
   );
 }
 
-/** @param {{initial: import('../types/scoreboard.js').ScoreboardSnapshot}} props */
-export function ScoreController({ initial }) {
+/**
+ * Operator home: match status, the scoreboard with its controls and the statistics preview (`stats`, rendered
+ * by the page so this module does not depend on the stats module) on the left; quota and feed on the right.
+ * @param {{initial: import('../types/scoreboard.js').ScoreboardSnapshot, stats?: import('react').ReactNode}} props
+ */
+export function ScoreController({ initial, stats }) {
   const { snapshot, connectionError } = useScore(initial, { pauseWhenHidden: true });
   const { send, busy, actionError } = useScoreControl();
-  const { match, score, mode, storageError } = snapshot;
+  const { match, mode, storageError } = snapshot;
   // In auto mode the score follows the feed, so score buttons and shortcuts stay off until the operator picks Manual.
-  const auto = mode === 'auto';
-  useShortcuts(send, Boolean(match) && !auto);
+  useShortcuts(send, Boolean(match) && mode !== 'auto');
 
   if (!match) return <EmptyState />;
 
-  const teams = { home: { name: match.homeName, color: match.homeColor }, away: { name: match.awayName, color: match.awayColor } };
   const controlError = actionError || storageError;
-  // Only the cards of the score source in use are shown; together they fill the 12-column top row.
-  const topSpan = snapshot.source === 'sportapi'
-    ? ['lg:col-span-4', 'lg:col-span-4', 'lg:col-span-4']
-    : snapshot.source ? ['lg:col-span-6', 'lg:col-span-6'] : ['lg:col-span-12'];
 
   return (
-    <div className="grid gap-4 lg:grid-cols-12">
+    <div className="grid items-start gap-4 lg:grid-cols-12">
       <h1 className="sr-only">Kontrol skor {match.homeName} vs {match.awayName}</h1>
-      <MatchCard className={topSpan[0]} match={match} score={score} />
-      {snapshot.source && <FeedCard className={topSpan[1]} snapshot={snapshot} connectionError={connectionError} busy={busy} send={send} />}
-      {snapshot.source === 'sportapi' && <QuotaCard className={topSpan[2]} snapshot={snapshot} />}
-      {sides.map(({ side, plus, minus }) => (
-        <TeamCard key={side} className="lg:col-span-4" side={side} plus={plus} minus={minus} value={score[side]} busy={busy} locked={auto} send={send} {...teams[side]} />
-      ))}
-      <StatusCard className="lg:col-span-4" snapshot={snapshot} busy={busy} send={send} />
-      {controlError && <p className="m-0 text-sm text-destructive lg:col-span-12" role="status">{controlError}</p>}
+      <div className={cn('flex min-w-0 flex-col gap-4', snapshot.source ? 'lg:col-span-8' : 'lg:col-span-12')}>
+        <StatusCard snapshot={snapshot} busy={busy} send={send} />
+        <ScoreboardCard snapshot={snapshot} busy={busy} send={send} />
+        {controlError && <p className="m-0 text-sm text-destructive" role="status">{controlError}</p>}
+        {stats}
+      </div>
+      {snapshot.source && (
+        <div className="flex min-w-0 flex-col gap-4 lg:col-span-4">
+          {snapshot.source === 'sportapi' && <QuotaCard snapshot={snapshot} />}
+          <FeedCard snapshot={snapshot} connectionError={connectionError} busy={busy} send={send} />
+        </div>
+      )}
     </div>
   );
 }

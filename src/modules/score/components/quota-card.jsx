@@ -12,7 +12,7 @@ const usedShare = (limit, remaining) => (limit > 0 ? Math.min(1, Math.max(0, (li
 
 function UsageRing({ share, known }) {
   return (
-    <div className="relative size-36 shrink-0">
+    <div className="relative size-28 shrink-0">
       <svg viewBox="0 0 120 120" className="size-full -rotate-90 overflow-visible" aria-hidden="true">
         <circle cx="60" cy="60" r="50" fill="none" strokeWidth="12" className="stroke-secondary" />
         <circle
@@ -27,7 +27,7 @@ function UsageRing({ share, known }) {
         )}
       </svg>
       <div className="absolute inset-0 grid place-content-center text-center">
-        <strong className="text-3xl leading-none font-semibold tabular-nums">{known ? `${Math.round(share * 100)}%` : '—'}</strong>
+        <strong className="text-2xl leading-none font-semibold tabular-nums">{known ? `${Math.round(share * 100)}%` : '—'}</strong>
         <span className="mt-1 text-sm text-muted-foreground">terpakai</span>
       </div>
     </div>
@@ -66,13 +66,13 @@ export function QuotaCard({ snapshot, className }) {
         )}
       </CardHeading>
 
-      <div className="flex items-center gap-6">
+      <div className="flex items-center gap-4">
         <UsageRing share={share} known={known} />
         <dl className="m-0 min-w-0 flex-1">
           {rows.map(([label, value]) => (
             <div key={label} className="flex items-baseline justify-between gap-3 border-b border-dashed border-border py-2 last:border-b-0">
               <dt className="text-sm text-muted-foreground">{label}</dt>
-              <dd className="m-0 text-lg font-semibold tabular-nums">{count(value)}</dd>
+              <dd className="m-0 text-base font-semibold tabular-nums">{count(value)}</dd>
             </div>
           ))}
         </dl>

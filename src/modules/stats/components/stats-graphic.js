@@ -1,11 +1,11 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useScore } from '../../score/components/use-score';
-import { statRows } from '../lib/stats';
+import { statShare as share, statText as display, statsView } from '../lib/stats';
 import { artwork as canvas, group, inset, panel, panelPaddingY, scoreBoxes } from '../lib/stats-layout';
 import { GenericBackground } from './generic-background';
+import { useStats } from './use-stats';
 
 /**
  * Overlay on the active match's artwork (1670×941 geometry). The artwork has empty score boxes and an
@@ -31,52 +31,6 @@ function useCanvasScale() {
     return () => window.removeEventListener('resize', fit);
   }, []);
   return scale;
-}
-
-function share(a, b) {
-  const total = (a ?? 0) + (b ?? 0);
-  return total > 0 ? [(a ?? 0) / total, (b ?? 0) / total] : [0, 0];
-}
-
-async function fetchStats({ signal }) {
-  const response = await fetch('/api/stats', { cache: 'no-store', signal });
-  if (!response.ok) throw new Error('Statistik tidak tersedia.');
-  return response.json();
-}
-
-/** Statistics of the stats source, refreshed every 15 seconds. The server caches the source for 20 seconds. */
-function useStats(initial) {
-  const { data } = useQuery({
-    queryKey: ['stats'],
-    queryFn: fetchStats,
-    initialData: initial,
-    refetchInterval: 15_000,
-    refetchIntervalInBackground: true,
-    refetchOnWindowFocus: false,
-    networkMode: 'always',
-    retry: false,
-  });
-  return data;
-}
-
-/**
- * `{home, away}` values keyed by layer plus the graphic rows to draw. Rows whose layer the source does
- * not serve are left out; without a stats source every row stays and shows "–".
- */
-function graphicData({ source, layers }) {
-  const stats = { home: {}, away: {} };
-  for (const entry of layers) {
-    stats.home[entry.layer] = entry.home;
-    stats.away[entry.layer] = entry.away;
-  }
-  const rows = source ? statRows.filter((row) => Object.hasOwn(stats.home, row.layer)) : statRows;
-  return { stats, rows };
-}
-
-function display(row, stats) {
-  const value = stats[row.layer];
-  if (value == null) return '–';
-  return row.detail && Object.hasOwn(stats, row.detail) ? `${value}(${stats[row.detail] ?? '–'})` : String(value);
 }
 
 function Value({ text, lead, side }) {
@@ -161,7 +115,7 @@ function ScoreDigit({ value, centre }) {
 /** @param {{initial: import('../../score/types/scoreboard.js').ScoreboardSnapshot, initialStats: Awaited<ReturnType<typeof import('../queries/stats-query.js').getStats>>}} props */
 export default function StatsGraphic({ initial, initialStats }) {
   const { snapshot } = useScore(initial);
-  const { stats, rows } = graphicData(useStats(initialStats));
+  const { stats, rows } = statsView(useStats(initialStats).stats);
   const scale = useCanvasScale();
   const { match } = snapshot;
   const sides = sidesFor(match);

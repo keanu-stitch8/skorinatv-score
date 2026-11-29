@@ -5,17 +5,19 @@ import { requireOperatorPage } from '../../modules/auth/page-guard';
 import { listMatches } from '../../modules/config/queries/config-query';
 import { ScoreController } from '../../modules/score/components/score-controller';
 import { getScore } from '../../modules/score/queries/score-query';
+import { StatsPreview } from '../../modules/stats/components/stats-preview';
+import { getStats } from '../../modules/stats/queries/stats-query';
 
 export const metadata = { title: 'Skor | Skorina TV' };
 
 export default async function ScorePage() {
   await requireOperatorPage();
   await connection();
-  const [initialScore, initialMatches] = await Promise.all([getScore(), listMatches()]);
+  const [initialScore, initialMatches, initialStats] = await Promise.all([getScore(), listMatches(), getStats()]);
 
   return (
     <OperatorShell current="score" initialScore={initialScore} initialMatches={initialMatches} logout={Boolean(operatorPassword())}>
-      <ScoreController initial={initialScore} />
+      <ScoreController initial={initialScore} stats={<StatsPreview initialScore={initialScore} initialStats={initialStats} />} />
     </OperatorShell>
   );
 }
