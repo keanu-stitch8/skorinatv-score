@@ -165,7 +165,7 @@ Latar adalah artwork laga aktif. App hanya menggambar skor di dua kotak dan isi 
 
 ### Layer statistik per sumber
 
-Nama layer sama di semua sumber, jadi satu title GT bisa dipakai lintas laga selama layernya tersedia. Daftar lengkapnya ada di `src/modules/stats/lib/catalog.js`. Persentase dikirim sebagai angka 0–100.
+Nama layer sama di semua sumber, jadi satu title GT bisa dipakai lintas laga selama layernya tersedia. Di GT dan JSON vMix, nama layer ditulis huruf kecil dengan tanda hubung dan diawali sisinya, misalnya `PenguasaanBola` menjadi `home-penguasaan-bola` dan `away-penguasaan-bola`. Daftar lengkapnya ada di `src/modules/stats/lib/catalog.js`. Persentase dikirim sebagai angka 0–100.
 
 | Layer | Statistik | ESPN | MilkLife |
 | --- | --- | :-: | :-: |
@@ -201,17 +201,17 @@ Nama layer sama di semua sumber, jadi satu title GT bisa dipakai lintas laga sel
 
 `Skorina-Statistik.psd` (1920×1080, 8-bit) berisi artwork sebagai satu layer gambar dan layer teks asli. Satu title bisa dipakai untuk semua laga karena nama layernya generik. Import teks sebagai field data memerlukan vMix edisi Advanced atau lebih tinggi. Font teks adalah Arial Bold dan Arial Black (skor), yang tersedia di Windows dan macOS.
 
-Tambahkan data source JSON berikut di vMix. Nama kolomnya sama dengan nama layer: `Nama_Home`, `Nama_Away`, `Skor_Home`, `Skor_Away`, lalu `Home_<Layer>` dan `Away_<Layer>` untuk setiap layer sumber statistik laga aktif (tabel di atas), misalnya `Home_Tembakan`, `Away_Umpan`, dan `Home_KartuKuning`. Laga ESPN mengirim 50 kolom, laga MilkLife 38, dan laga tanpa statistik hanya nama dan skor. `Umpan` kini angka saja, tanpa umpan sukses dalam kurung. Kolom GT untuk laga aktif juga tercantum di kartu **URL vMix** di `/config`.
+Tambahkan data source JSON berikut di vMix. Nama kolomnya sama dengan nama layer, huruf kecil dengan tanda hubung: `home-name`, `away-name`, `home-score`, `away-score`, lalu `home-<layer>` dan `away-<layer>` untuk setiap layer sumber statistik laga aktif (tabel di atas), misalnya `home-tembakan`, `away-umpan`, dan `home-kartu-kuning`. `/api/score?format=vmix` memakai `home-score` dan `away-score` yang sama. Laga ESPN mengirim 50 kolom, laga MilkLife 38, dan laga tanpa statistik hanya nama dan skor. `Umpan` kini angka saja, tanpa umpan sukses dalam kurung. Kolom GT untuk laga aktif juga tercantum di kartu **URL vMix** di `/config`.
 
 ```text
 https://skorina-tv.vercel.app/api/stats?format=vmix
 ```
 
-PSD tidak berisi layer `Nama_Home` dan `Nama_Away` karena nama tim sudah ada di artwork. Tambahkan layer teks dengan nama itu di Photoshop bila diperlukan. Title GT lama dengan layer `Persib_…` dan `Seoul_…` harus dibuat ulang dan di-import ulang sekali.
+PSD tidak berisi layer `home-name` dan `away-name` karena nama tim sudah ada di artwork. Tambahkan layer teks dengan nama itu di Photoshop bila diperlukan. Title GT lama dengan layer `Persib_…`, `Seoul_…`, atau format lama `Skor_Home`/`Home_…` harus dibuat ulang (`npm run gt:psd`) dan di-import ulang sekali.
 
 Panjang bar perbandingan tidak bisa mengikuti data di GT, jadi PSD hanya berisi track abu-abunya. Gunakan input Web Browser `/stats` bila bar dinamis diperlukan.
 
-PSD saat ini hanya berisi baris yang digambar `/stats`. Untuk layer lain di tabel, tambahkan layer teks dengan nama kolomnya (misalnya `Home_Intersepsi`) di Photoshop. Artwork tiap laga boleh memilih layer mana saja yang ditampilkan.
+PSD saat ini hanya berisi baris yang digambar `/stats`. Untuk layer lain di tabel, tambahkan layer teks dengan nama kolomnya (misalnya `home-intersepsi`) di Photoshop. Artwork tiap laga boleh memilih layer mana saja yang ditampilkan.
 
 Buat ulang PSD dengan `npm run gt:psd`. Hasilnya ada di `dist/` (diabaikan Git). Skrip memakai geometri yang sama dengan halaman `/stats` (`src/modules/stats/lib/stats-layout.js`), sedangkan nama layer diambil dari kolom JSON vMix. Artwork pratinjau default-nya `public/stats/background.png`. Pakai `--artwork=<file>` untuk artwork laga lain. Pratinjau teks digambar oleh `scripts/gt-psd/render.py`, yang butuh Python dengan Pillow dan numpy (`PYTHON=/path/ke/python npm run gt:psd`).
 

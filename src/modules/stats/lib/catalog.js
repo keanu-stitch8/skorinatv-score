@@ -33,6 +33,18 @@ export const catalog = [
   { layer: 'TendanganPenalti', label: 'Tendangan Penalti', espn: 'penaltyKickShots' },
 ];
 
+/** GT columns (and PSD layer names) that every match has, whatever its stats source. */
+export const gtBaseColumns = ['home-name', 'away-name', 'home-score', 'away-score'];
+
+/**
+ * GT column and PSD layer name of one side of a stats layer: lowercase, words joined by "-".
+ * gtColumn('home', 'PenguasaanBola') → "home-penguasaan-bola".
+ * @param {'home' | 'away' | 'label' | 'track' | 'icon'} prefix
+ */
+export function gtColumn(prefix, layer) {
+  return `${prefix}-${layer.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()}`;
+}
+
 /** Catalog entries a source can fill, in catalog order. */
 export function layersFor(source) {
   return catalog.filter((entry) => entry[source]);

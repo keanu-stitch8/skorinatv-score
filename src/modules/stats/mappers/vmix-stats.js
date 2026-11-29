@@ -1,4 +1,4 @@
-import { layersFor } from '../lib/catalog.js';
+import { gtColumn, layersFor } from '../lib/catalog.js';
 
 const dash = '–';
 
@@ -20,20 +20,21 @@ export function formatStat(entry, value) {
 }
 
 /**
- * One JSON row for the vMix GT title. Column names equal the PSD layer names: Nama_Home, Nama_Away,
- * Skor_Home, Skor_Away, then Home_<Layer> and Away_<Layer> for every layer of the stats source.
+ * One JSON row for the vMix GT title. Column names equal the PSD layer names: home-name, away-name,
+ * home-score, away-score, then home-<layer> and away-<layer> (see gtColumn) for every layer of the
+ * stats source.
  * A match without a stats source has names and score only.
  */
 export function toVmixStatsRow(score, { layers }, match) {
   const row = {
-    Nama_Home: match?.homeName ?? dash,
-    Nama_Away: match?.awayName ?? dash,
-    Skor_Home: String(score.home ?? dash),
-    Skor_Away: String(score.away ?? dash),
+    'home-name': match?.homeName ?? dash,
+    'away-name': match?.awayName ?? dash,
+    'home-score': String(score.home ?? dash),
+    'away-score': String(score.away ?? dash),
   };
   for (const entry of layers) {
-    row[`Home_${entry.layer}`] = formatStat(entry, entry.home);
-    row[`Away_${entry.layer}`] = formatStat(entry, entry.away);
+    row[gtColumn('home', entry.layer)] = formatStat(entry, entry.home);
+    row[gtColumn('away', entry.layer)] = formatStat(entry, entry.away);
   }
   return row;
 }

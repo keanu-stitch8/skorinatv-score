@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { layersFor } from '../src/modules/stats/lib/catalog.js';
+import { gtColumn, layersFor } from '../src/modules/stats/lib/catalog.js';
 import { statRows } from '../src/modules/stats/lib/stats.js';
 import { mapEspnLayers } from '../src/modules/stats/mappers/espn-stats.js';
 import { mapMilklifeStats } from '../src/modules/stats/mappers/milklife-stats.js';
@@ -40,34 +40,40 @@ test('possession 0 vs 0 at kickoff stays neutral', () => {
 
 const persib = { homeName: 'Persib Bandung', awayName: 'FC Seoul' };
 
+test('vMix columns are lowercase with hyphens', () => {
+  assert.equal(gtColumn('home', 'PenguasaanBola'), 'home-penguasaan-bola');
+  assert.equal(gtColumn('away', 'AkurasiUmpanSilang'), 'away-akurasi-umpan-silang');
+  assert.equal(gtColumn('home', 'Offside'), 'home-offside');
+});
+
 test('vMix row carries every layer of the source in catalog order', () => {
   const layers = toStatsLayers('espn', mapEspnLayers(swapped));
   const row = toVmixStatsRow({ home: 1, away: 0 }, { source: 'espn', layers }, persib);
   const keys = Object.keys(row);
-  assert.deepEqual(keys.slice(0, 4), ['Nama_Home', 'Nama_Away', 'Skor_Home', 'Skor_Away']);
-  assert.deepEqual(keys.slice(4, 6), ['Home_PenguasaanBola', 'Away_PenguasaanBola']);
+  assert.deepEqual(keys.slice(0, 4), ['home-name', 'away-name', 'home-score', 'away-score']);
+  assert.deepEqual(keys.slice(4, 6), ['home-penguasaan-bola', 'away-penguasaan-bola']);
   assert.equal(keys.length, 4 + 2 * layersFor('espn').length);
-  assert.equal(row.Skor_Home, '1');
-  assert.equal(row.Home_PenguasaanBola, '40%');
-  assert.equal(row.Away_Umpan, '552');
-  assert.equal(row.Home_KartuMerah, '0');
-  assert.ok('Home_Tekel' in row);
+  assert.equal(row['home-score'], '1');
+  assert.equal(row['home-penguasaan-bola'], '40%');
+  assert.equal(row['away-umpan'], '552');
+  assert.equal(row['home-kartu-merah'], '0');
+  assert.ok('home-tekel' in row);
 });
 
 test('vMix row of a MilkLife match has only MilkLife layers', () => {
   const row = toVmixStatsRow({ home: 7, away: 0 }, { source: 'milklife', layers: toStatsLayers('milklife', mapMilklifeStats(smc)) }, persib);
-  assert.equal(row.Home_AkurasiUmpan, '84%');
-  assert.equal(row.Away_UmpanGagal, '77');
-  assert.equal('Home_Tekel' in row, false);
+  assert.equal(row['home-akurasi-umpan'], '84%');
+  assert.equal(row['away-umpan-gagal'], '77');
+  assert.equal('home-tekel' in row, false);
   assert.equal(Object.keys(row).length, 4 + 2 * 17);
 });
 
 test('vMix row without a stats source has names and score only', () => {
   const row = toVmixStatsRow({ home: null, away: null }, { source: null, layers: [] }, null);
-  assert.deepEqual(row, { Nama_Home: '–', Nama_Away: '–', Skor_Home: '–', Skor_Away: '–' });
+  assert.deepEqual(row, { 'home-name': '–', 'away-name': '–', 'home-score': '–', 'away-score': '–' });
   const before = toVmixStatsRow({ home: 0, away: 0 }, { source: 'milklife', layers: toStatsLayers('milklife', null) }, persib);
-  assert.equal(before.Home_PenguasaanBola, '–');
-  assert.equal(before.Away_Tembakan, '–');
+  assert.equal(before['home-penguasaan-bola'], '–');
+  assert.equal(before['away-tembakan'], '–');
 });
 
 test('graphic rows refer to catalog layers', () => {

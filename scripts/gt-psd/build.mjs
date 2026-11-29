@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writePsdBuffer } from 'ag-psd';
+import { gtColumn } from '../../src/modules/stats/lib/catalog.js';
 import { statRows } from '../../src/modules/stats/lib/stats.js';
 import { artwork, group, inset, panel, scoreBoxes, groupPositions } from '../../src/modules/stats/lib/stats-layout.js';
 
@@ -113,16 +114,16 @@ try {
     const field = row.layer;
     const { barTop } = positions.get(row.layer);
     if (row.kind === 'split') {
-      barLayers.push(roundRect(`Track_${field}`, X(innerL), Y(barTop), X(innerR) - X(innerL), size(group.possessionBarHeight), size(6), track));
+      barLayers.push(roundRect(gtColumn('track', field), X(innerL), Y(barTop), X(innerR) - X(innerL), size(group.possessionBarHeight), size(6), track));
     } else if (!row.icon) {
-      barLayers.push(roundRect(`Track_${field}`, X(innerL), Y(barTop), X(innerR) - X(innerL), size(group.barHeight), size(group.barHeight / 2), track));
+      barLayers.push(roundRect(gtColumn('track', field), X(innerL), Y(barTop), X(innerR) - X(innerL), size(group.barHeight), size(group.barHeight / 2), track));
     }
     if (row.icon) {
       const { width, height } = group.cardIcon;
-      iconLayers.push(roundRect(`Icon_${field}`, X(centreX - width / 2), Y(positions.get(row.layer).textTop + (group.textHeight - height) / 2), size(width), size(height), 3, cardColours[row.icon]));
+      iconLayers.push(roundRect(gtColumn('icon', field), X(centreX - width / 2), Y(positions.get(row.layer).textTop + (group.textHeight - height) / 2), size(width), size(height), 3, cardColours[row.icon]));
     } else {
       const labelSize = size(row.kind === 'split' ? group.possessionLabelSize : group.textSize);
-      labelLayers.push(text(`Label_${field}`, row.label, { box: boxAt(X(centreX), textCentre(row), 360, fieldHeight, 'center'), fontSize: labelSize, justify: 'center' }));
+      labelLayers.push(text(gtColumn('label', field), row.label, { box: boxAt(X(centreX), textCentre(row), 360, fieldHeight, 'center'), fontSize: labelSize, justify: 'center' }));
     }
   }
 
@@ -133,17 +134,17 @@ try {
       if (row.kind === 'split') {
         const { barTop } = positions.get(row.layer);
         const centreY = Y(barTop + group.possessionBarHeight / 2);
-        return text(`${team}_${field}`, placeholder(row), { box: boxAt(edgeX, centreY, 120, fieldHeight, justify), fontSize: body, justify, pad: 9 });
+        return text(gtColumn(team, field), placeholder(row), { box: boxAt(edgeX, centreY, 120, fieldHeight, justify), fontSize: body, justify, pad: 9 });
       }
-      return text(`${team}_${field}`, placeholder(row), { box: boxAt(edgeX, textCentre(row), valueWidth, fieldHeight, justify), fontSize: body, justify, pad: 8 });
+      return text(gtColumn(team, field), placeholder(row), { box: boxAt(edgeX, textCentre(row), valueWidth, fieldHeight, justify), fontSize: body, justify, pad: 8 });
     });
   }
 
   const scoreSize = size(scoreBoxes.fontSize);
   const scoreBox = (x) => boxAt(X(x), Y(scoreBoxes.y), 130, Math.round(scoreSize * 1.1), 'center');
   const scoreLayers = [
-    text('Skor_Home', '0', { box: scoreBox(scoreBoxes.left), fontSize: scoreSize, justify: 'center', font: fonts.score }),
-    text('Skor_Away', '0', { box: scoreBox(scoreBoxes.right), fontSize: scoreSize, justify: 'center', font: fonts.score }),
+    text('home-score', '0', { box: scoreBox(scoreBoxes.left), fontSize: scoreSize, justify: 'center', font: fonts.score }),
+    text('away-score', '0', { box: scoreBox(scoreBoxes.right), fontSize: scoreSize, justify: 'center', font: fonts.score }),
   ];
 
   const artworkPixels = new Uint8ClampedArray(readFileSync(join(work, 'artwork.rgba')));
@@ -156,8 +157,8 @@ try {
       { name: 'Latar', children: [{ name: 'Artwork', left: 0, top: 0, imageData: { width: W, height: H, data: artworkPixels } }] },
       { name: 'Bar dan Ikon', children: [...barLayers, ...iconLayers] },
       { name: 'Label', children: labelLayers },
-      { name: 'Statistik Home', children: sideLayers('Home', 'left', X(innerL)) },
-      { name: 'Statistik Away', children: sideLayers('Away', 'right', X(innerR)) },
+      { name: 'Statistik Home', children: sideLayers('home', 'left', X(innerL)) },
+      { name: 'Statistik Away', children: sideLayers('away', 'right', X(innerR)) },
       { name: 'Skor', children: scoreLayers },
     ],
   };
