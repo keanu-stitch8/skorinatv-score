@@ -24,9 +24,12 @@ function shiftDate(date, days) {
 /**
  * Inline list of ESPN or SportAPI matches on one date. ESPN loads right away; SportAPI waits for Cari so
  * browsing dates spends no quota. With team names given, the closest match comes first as "Paling cocok".
- * @param {{kind: 'espn' | 'sportapi', initialDate?: string, home?: string, away?: string, onPick: (result: object) => void}} props
+ * `onDateChange` reports each date the operator moves to, so a parent can hand it back as `initialDate` when
+ * the search remounts on another provider.
+ * @param {{kind: 'espn' | 'sportapi', initialDate?: string, onDateChange?: (date: string) => void, home?: string, away?: string,
+ *   onPick: (result: object) => void}} props
  */
-export function MatchSearch({ kind, initialDate, home = '', away = '', onPick }) {
+export function MatchSearch({ kind, initialDate, onDateChange, home = '', away = '', onPick }) {
   const [date, setDate] = useState(initialDate || new Date().toISOString().slice(0, 10));
   const [filter, setFilter] = useState('');
   const [requested, setRequested] = useState(kind === 'espn');
@@ -42,6 +45,7 @@ export function MatchSearch({ kind, initialDate, home = '', away = '', onPick })
 
   function changeDate(value) {
     setDate(value);
+    onDateChange?.(value);
     if (kind === 'sportapi') setRequested(false);
   }
 

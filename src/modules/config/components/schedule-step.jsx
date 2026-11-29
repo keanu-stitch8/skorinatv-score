@@ -48,6 +48,8 @@ function TeamFields({ side, title, form, errors, set }) {
  */
 export function ScheduleStep({ form, errors, set, picked, onPicked, initialTab = 'espn' }) {
   const [tab, setTab] = useState(picked ?? initialTab);
+  // The search date outlives the tabs, so ESPN and SportAPI open on the date the operator last browsed.
+  const [searchDate, setSearchDate] = useState(null);
 
   function pick(kind, result) {
     set(scheduleFromResult(kind, result));
@@ -74,7 +76,7 @@ export function ScheduleStep({ form, errors, set, picked, onPicked, initialTab =
         </div>
         <div role="tabpanel">
           {(tab === 'espn' || tab === 'sportapi') && (
-            <MatchSearch key={tab} kind={tab} initialDate={form.date} onPick={(result) => pick(tab, result)} />
+            <MatchSearch key={tab} kind={tab} initialDate={searchDate ?? form.date} onDateChange={setSearchDate} onPick={(result) => pick(tab, result)} />
           )}
           {tab === 'milklife' && <MilklifeLookup initialId={form.milklifeMatchId} onPick={(result) => pick('milklife', result)} />}
           {tab === 'manual' && (

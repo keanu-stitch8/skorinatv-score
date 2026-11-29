@@ -34,6 +34,8 @@ function LinkedMatch({ kind, form, onChange }) {
  */
 export function SourceStep({ title, icon, options, value, onSelect, form, set, error, children }) {
   const [searching, setSearching] = useState(false);
+  // Kept across providers, like the schedule step: switching ESPN ↔ SportAPI keeps the browsed date.
+  const [searchDate, setSearchDate] = useState(null);
   const provider = idField[value] ? value : null;
   const linked = provider && form[idField[provider]];
 
@@ -70,7 +72,7 @@ export function SourceStep({ title, icon, options, value, onSelect, form, set, e
           <p className="m-0 text-sm">Pilih laga di {providerLabel[provider]}:</p>
           {provider === 'milklife'
             ? <MilklifeLookup initialId={form.milklifeMatchId} onPick={pick} />
-            : <MatchSearch key={provider} kind={provider} initialDate={form.date} home={form.homeName} away={form.awayName} onPick={pick} />}
+            : <MatchSearch key={provider} kind={provider} initialDate={searchDate ?? form.date} onDateChange={setSearchDate} home={form.homeName} away={form.awayName} onPick={pick} />}
         </div>
       )}
       {error && <p className="m-0 text-sm text-destructive" role="alert">{error}</p>}
