@@ -1,5 +1,5 @@
 import { cn } from 'cn';
-import { ChartColumnIcon, LinkIcon, ListIcon, MonitorIcon, TrophyIcon } from 'lucide-react';
+import { ChartColumnIcon, ListIcon, MonitorIcon, TrophyIcon } from 'lucide-react';
 import Link from 'next/link';
 
 const items = [
@@ -7,7 +7,6 @@ const items = [
   { key: 'config', href: '/config', label: 'Pertandingan', icon: ListIcon },
   { key: 'stats', href: '/stats', label: 'Grafik statistik (tab baru)', icon: ChartColumnIcon, external: true },
   { key: 'scoreboard', href: '/scoreboard', label: 'Videotron (tab baru)', icon: MonitorIcon, external: true },
-  { key: 'vmix', href: '/config#vmix', label: 'URL vMix', icon: LinkIcon },
 ];
 
 export function Sidebar({ current }) {
