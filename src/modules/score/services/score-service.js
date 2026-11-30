@@ -62,6 +62,15 @@ function currentLive(state, match) {
   return id && String(state.live?.id) === id ? state.live : null;
 }
 
+/**
+ * The match is over: its score source reported a final result for the current fixture, or a match without a
+ * score source was set to FT by the operator.
+ */
+export function matchFinished(state, match) {
+  if (!scoreSource(match)) return state.manual?.status === 'FT';
+  return Boolean(state.finished) && state.fixtureId === sourceKey(match);
+}
+
 /** A match without a score source is always manual, whatever the stored mode says. */
 export function effectiveMode(state, match) {
   return scoreSource(match) ? state.mode : 'manual';

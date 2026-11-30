@@ -3,7 +3,7 @@ import 'server-only';
 import { after } from 'next/server';
 import { getDb } from '../../../db/client';
 import { getActiveMatch } from '../../config/queries/config-query';
-import { noMatchSnapshot, pollableKey, pollFixture, toSnapshot } from '../services/score-service';
+import { matchFinished, noMatchSnapshot, pollableKey, pollFixture, toSnapshot } from '../services/score-service';
 import { createFileStore } from '../stores/file-store';
 import { createPostgresStore } from '../stores/postgres-store';
 
@@ -46,6 +46,11 @@ export async function getScore() {
   }
 
   return toSnapshot(claimed ?? await store.load(), match, store.storageError?.() ?? null);
+}
+
+/** Whether the match is over, read from its stored score. */
+export async function isMatchFinished(match) {
+  return matchFinished(await storeFor(match.id).load(), match);
 }
 
 export async function updateScore(action) {

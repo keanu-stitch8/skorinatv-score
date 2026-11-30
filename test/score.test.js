@@ -11,7 +11,7 @@ import { seedMatch } from '../src/modules/config/lib/match.js';
 import { createPostgresConfigStore } from '../src/modules/config/stores/postgres-store.js';
 import { readFileSync } from 'node:fs';
 import {
-  applyControl, emptyState, noMatchSnapshot, pollFixture, readQuota, scoreSource, sourceKey, toSnapshot,
+  applyControl, emptyState, matchFinished, noMatchSnapshot, pollFixture, readQuota, scoreSource, sourceKey, toSnapshot,
 } from '../src/modules/score/services/score-service.js';
 import { createFileStore } from '../src/modules/score/stores/file-store.js';
 import { createPostgresStore } from '../src/modules/score/stores/postgres-store.js';
@@ -48,6 +48,20 @@ test('reads the score source of a match', () => {
   assert.equal(scoreSource(manualMatch), null);
   assert.equal(sourceKey(milklifeMatch), `milklife:${milklifeId}`);
   assert.equal(sourceKey(manualMatch), null);
+});
+
+test('a match is over after its source reports a final result for the current fixture', () => {
+  const state = { ...emptyState(), finished: true, fixtureId: sourceKey(seedMatch) };
+  assert.equal(matchFinished(state, seedMatch), true);
+  assert.equal(matchFinished({ ...state, finished: false }, seedMatch), false);
+  assert.equal(matchFinished({ ...state, fixtureId: 'sportapi:1' }, seedMatch), false);
+});
+
+test('a match without a score source is over once the operator sets FT', () => {
+  const state = emptyState();
+  assert.equal(matchFinished(state, manualMatch), false);
+  assert.equal(matchFinished({ ...state, manual: { ...state.manual, status: 'FT' } }, manualMatch), true);
+  assert.equal(matchFinished({ ...state, finished: true, fixtureId: sourceKey(seedMatch) }, manualMatch), false);
 });
 
 test('a manual match never fetches', async () => {
