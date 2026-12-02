@@ -10,7 +10,7 @@ import { useStats } from './use-stats';
 /**
  * Overlay on the active match's artwork (1670×941 geometry). The artwork has empty score boxes and an
  * empty statistics panel; only those are drawn here. Home is on the left. The rows follow the designer's
- * GT title: uppercase Arial, values centred in their column, a divider under each row, card swatches.
+ * GT title: uppercase Arial, home values flush left, away values flush right, a divider under each row, card swatches.
  */
 const swatchColors = { yellow: '#ffd21f', red: '#ff1f2d' };
 
@@ -35,13 +35,13 @@ function StatRow({ row, left, right }) {
         style={{ height: group.rowHeight, fontSize: group.textSize, lineHeight: `${group.textHeight}px` }}
         aria-hidden="true"
       >
-        <span className="text-center" style={cell}>{display(row, left)}</span>
+        <span className="text-left" style={cell}>{display(row, left)}</span>
         <span className="flex min-w-0 flex-1 justify-center whitespace-nowrap">
           {row.icon
             ? <span style={{ ...group.swatch, background: swatchColors[row.icon] }} />
             : row.label}
         </span>
-        <span className="text-center" style={cell}>{display(row, right)}</span>
+        <span className="text-right" style={cell}>{display(row, right)}</span>
       </div>
     </div>
   );

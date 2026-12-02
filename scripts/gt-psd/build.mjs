@@ -3,7 +3,7 @@
 //   npm run gt:psd [-- <output.psd>] [--artwork=<file>] [--point-text] [--folders] [--no-artwork]
 //
 // One raster artwork layer plus real text layers (label and both values per row) named after the
-// columns of /api/stats?format=vmix. Geometry comes from src/modules/stats/lib/stats-layout.js,
+// columns of /api/stats?format=vmix (vMix adds ".Text" to each layer name, as the columns do). Geometry comes from src/modules/stats/lib/stats-layout.js,
 // the same module the /stats page uses. Text previews are drawn by render.py (Pillow); set PYTHON
 // to a Python with Pillow and numpy if the default python3 lacks them.
 import { execFileSync } from 'node:child_process';
@@ -95,10 +95,10 @@ try {
     box: boxAt(X(centreX), textCentre(row), 360, fieldHeight, 'center'), fontSize: body, justify: 'center',
   }));
 
-  /** Value fields for one side: the value column from the panel edge inwards, text centred in it. */
+  /** Value fields for one side: the value column from the panel edge inwards, text flush with that edge. */
   function sideLayers(team, anchor, edgeX) {
     return statRows.map((row) => text(gtColumn(team, row.layer), placeholder(row), {
-      box: boxAt(edgeX, textCentre(row), valueWidth, fieldHeight, anchor), fontSize: body, justify: 'center',
+      box: boxAt(edgeX, textCentre(row), valueWidth, fieldHeight, anchor), fontSize: body, justify: anchor,
     }));
   }
 

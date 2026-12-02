@@ -1,4 +1,4 @@
-import { gtColumn, layersFor } from '../lib/catalog.js';
+import { gtColumn, layersFor, vmixField } from '../lib/catalog.js';
 
 const dash = '–';
 
@@ -20,21 +20,28 @@ export function formatStat(entry, value) {
 }
 
 /**
- * One JSON row for the vMix GT title. Column names equal the PSD layer names: home-name, away-name,
- * home-score, away-score, then home-<layer> and away-<layer> (see gtColumn) for every layer of the
- * stats source.
+ * One JSON row for the vMix GT title. Column names are the GT field names (PSD layer name + ".Text", see
+ * vmixField) so vMix Auto mapping binds by name: home-name, away-name, home-score, away-score, then
+ * home-<layer> and away-<layer> (see gtColumn) for every layer of the stats source.
  * A match without a stats source has names and score only.
  */
 export function toVmixStatsRow(score, { layers }, match) {
   const row = {
-    'home-name': match?.homeName ?? dash,
-    'away-name': match?.awayName ?? dash,
-    'home-score': String(score.home ?? dash),
-    'away-score': String(score.away ?? dash),
+    [vmixField('home-name')]: match?.homeName ?? dash,
+    [vmixField('away-name')]: match?.awayName ?? dash,
+    ...toVmixScoreRow(score),
   };
   for (const entry of layers) {
-    row[gtColumn('home', entry.layer)] = formatStat(entry, entry.home);
-    row[gtColumn('away', entry.layer)] = formatStat(entry, entry.away);
+    row[vmixField(gtColumn('home', entry.layer))] = formatStat(entry, entry.home);
+    row[vmixField(gtColumn('away', entry.layer))] = formatStat(entry, entry.away);
   }
   return row;
+}
+
+/** Score columns of a vMix row, shared by /api/score and /api/stats. */
+export function toVmixScoreRow(score) {
+  return {
+    [vmixField('home-score')]: String(score.home ?? dash),
+    [vmixField('away-score')]: String(score.away ?? dash),
+  };
 }

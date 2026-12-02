@@ -13,7 +13,7 @@ export const inset = 22;
 
 /**
  * Rows follow the designer's GT title: one line each (home value, label, away value) with a divider
- * under it, a fixed row height, the stack centred in the panel. Values sit centred in their column.
+ * under it, a fixed row height, the stack centred in the panel. Home values sit flush left in their column, away values flush right.
  * Sizes are the PSD's (1920 px wide) divided by its scale to the artwork (1920 / 1670).
  */
 export const group = {

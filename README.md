@@ -89,7 +89,7 @@ Buka **Data Sources Manager → Add → JSON** dan tempel URL berikut pada PC vM
 http://127.0.0.1:3030/api/score?format=vmix
 ```
 
-Di **Title Editor → Data Source**, pilih kolom `home-score` untuk tim kandang dan `away-score` untuk tim tamu. Kedua kolom mengikuti skor aktif dari panel operator dalam mode otomatis maupun manual. URL lama `/api/sportapi?format=vmix` tetap berfungsi.
+Kolomnya `home-score.Text` dan `away-score.Text`, persis nama field GT title (nama layer + `.Text`), sehingga **Column: Auto** di **Title Editor → Data Source** langsung memasang tiap field berdasarkan nama. vMix hanya mencocokkan nama yang sama persis; tanpa `.Text` ia jatuh ke urutan kolom dan nilainya masuk ke field yang salah. Kedua kolom mengikuti skor aktif dari panel operator dalam mode otomatis maupun manual. URL lama `/api/sportapi?format=vmix` tetap berfungsi.
 
 ## Tampilkan halaman scoreboard lewat Web Browser
 
@@ -201,7 +201,7 @@ Nama layer sama di semua sumber, jadi satu title GT bisa dipakai lintas laga sel
 
 `Skorina-Statistik.psd` (1920×1080, 8-bit) berisi artwork sebagai satu layer gambar dan layer teks asli. Satu title bisa dipakai untuk semua laga karena nama layernya generik. Import teks sebagai field data memerlukan vMix edisi Advanced atau lebih tinggi. Font teks adalah Arial Bold dan Arial Black (skor), yang tersedia di Windows dan macOS.
 
-Tambahkan data source JSON berikut di vMix. Nama kolomnya sama dengan nama layer, huruf kecil dengan tanda hubung: `home-name`, `away-name`, `home-score`, `away-score`, lalu `home-<layer>` dan `away-<layer>` untuk setiap layer sumber statistik laga aktif (tabel di atas), misalnya `home-tembakan`, `away-umpan`, dan `home-kartu-kuning`. `/api/score?format=vmix` memakai `home-score` dan `away-score` yang sama. Laga ESPN mengirim 50 kolom, laga MilkLife 38, dan laga tanpa statistik hanya nama dan skor. `Umpan` kini angka saja, tanpa umpan sukses dalam kurung. Kolom GT untuk laga aktif juga tercantum di kartu **URL vMix** di `/config`.
+Tambahkan data source JSON berikut di vMix. Nama kolomnya sama dengan nama field GT, yaitu nama layer (huruf kecil dengan tanda hubung) ditambah `.Text`: `home-name.Text`, `away-name.Text`, `home-score.Text`, `away-score.Text`, lalu `home-<layer>.Text` dan `away-<layer>.Text` untuk setiap layer sumber statistik laga aktif (tabel di atas), misalnya `home-tembakan.Text`. Dengan begitu **Column: Auto** memasang semua field berdasarkan nama, apa pun urutan layer di PSD. Layer PSD tetap bernama tanpa `.Text` (`home-tembakan`), karena vMix menambahkannya sendiri. `/api/score?format=vmix` memakai `home-score.Text` dan `away-score.Text` yang sama. Laga ESPN mengirim 50 kolom, laga MilkLife 38, dan laga tanpa statistik hanya nama dan skor. `Umpan` kini angka saja, tanpa umpan sukses dalam kurung. Kolom GT untuk laga aktif juga tercantum di kartu **URL vMix** di `/config`.
 
 ```text
 https://skorina-tv.vercel.app/api/stats?format=vmix

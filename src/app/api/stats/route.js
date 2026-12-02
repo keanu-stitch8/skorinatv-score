@@ -6,7 +6,7 @@ import { getStats } from '../../../modules/stats/queries/stats-query';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-/** `?format=vmix` returns one row whose columns match the GT title's PSD layer names. */
+/** `?format=vmix` returns one row whose columns are the GT title's field names (PSD layer + ".Text"). */
 export async function GET(request) {
   const denied = requireReader(request);
   if (denied) return denied;

@@ -6,7 +6,7 @@ import { Button } from '@/components/shadcn/button';
 import { Input } from '@/components/shadcn/input';
 import { CardHeading, GlassCard } from '@/components/shell/glass-card';
 import { providerLabel } from '@/modules/config/lib/match';
-import { gtBaseColumns, gtColumn, layersFor } from '@/modules/stats/lib/catalog';
+import { gtBaseColumns, gtColumn, layersFor, vmixField } from '@/modules/stats/lib/catalog';
 
 const outputs = [
   { label: 'Videotron (Web Browser)', path: '/scoreboard' },
@@ -17,7 +17,7 @@ const outputs = [
 
 /** @param {{statsSource: 'espn' | 'milklife' | null}} props Stats source of the active match. */
 export function VmixCard({ statsSource }) {
-  const columns = [...gtBaseColumns, ...layersFor(statsSource).flatMap(({ layer }) => [gtColumn('home', layer), gtColumn('away', layer)])];
+  const columns = [...gtBaseColumns, ...layersFor(statsSource).flatMap(({ layer }) => [gtColumn('home', layer), gtColumn('away', layer)])].map(vmixField);
   const origin = useSyncExternalStore(() => () => {}, () => window.location.origin, () => '');
   const [copied, setCopied] = useState(null);
 

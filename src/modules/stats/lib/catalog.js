@@ -45,6 +45,16 @@ export function gtColumn(prefix, layer) {
   return `${prefix}-${layer.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()}`;
 }
 
+/**
+ * vMix data source column of a GT title field. vMix names a GT text field after its PSD layer plus ".Text",
+ * and Auto mapping matches a column only by that exact name; without the suffix it falls back to column
+ * order, which puts values into the wrong fields.
+ * vmixField('home-score') → "home-score.Text".
+ */
+export function vmixField(column) {
+  return `${column}.Text`;
+}
+
 /** Catalog entries a source can fill, in catalog order. */
 export function layersFor(source) {
   return catalog.filter((entry) => entry[source]);
