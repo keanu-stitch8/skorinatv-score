@@ -10,7 +10,7 @@ import { Switch } from '@/components/shadcn/switch';
 import { ScoreButton } from '@/components/shadcn-extend/operator-controls';
 import { CardHeading, GlassCard } from '@/components/shell/glass-card';
 import { defaultColors, providerLabel } from '../../config/lib/match';
-import { manualPeriods, periods, statusText } from '../lib/periods';
+import { liveClock, manualPeriods, periods } from '../lib/periods';
 import { QuotaCard } from './quota-card';
 import { useScore, useScoreControl } from './use-score';
 
@@ -55,8 +55,19 @@ function StatusPill({ score }) {
           <span className="relative inline-flex size-2 rounded-full bg-current" />
         </span>
       )}
-      {statusText(score)}
+      {periods[score.status] ?? score.status}
     </span>
+  );
+}
+
+function LiveClock({ score }) {
+  const clock = liveClock(score);
+  if (!clock) return null;
+  return (
+    <p className="m-0 flex items-baseline gap-2">
+      <span className="text-sm text-muted-foreground">{clock.half}</span>
+      <span className="text-xl font-semibold tabular-nums">{clock.minute}</span>
+    </p>
   );
 }
 
@@ -105,6 +116,7 @@ function ScoreboardCard({ snapshot, busy, send }) {
             <span>{score.away ?? '–'}</span>
           </div>
           <StatusPill score={score} />
+          <LiveClock score={score} />
         </div>
         <TeamSide side="away" plus="2" minus="4" align="right" busy={busy} locked={auto} send={send} {...teams.away} />
       </div>

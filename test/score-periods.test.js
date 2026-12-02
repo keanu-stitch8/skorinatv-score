@@ -1,19 +1,18 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { statusText } from '../src/modules/score/lib/periods.js';
+import { liveClock } from '../src/modules/score/lib/periods.js';
 
 test('a live score names the half from its minute', () => {
-  const live = (minute) => statusText({ status: 'LIVE', minute });
-  assert.equal(live('1'), "Babak 1 · 1'");
-  assert.equal(live('45+2'), "Babak 1 · 45+2'");
-  assert.equal(live('46'), "Babak 2 · 46'");
-  assert.equal(live('90+4'), "Babak 2 · 90+4'");
-  assert.equal(live('105'), "Perpanjangan waktu · 105'");
-  assert.equal(live(null), 'Live');
+  const live = (minute) => liveClock({ status: 'LIVE', minute });
+  assert.deepEqual(live('1'), { half: 'Babak 1', minute: "1'" });
+  assert.deepEqual(live('45+2'), { half: 'Babak 1', minute: "45+2'" });
+  assert.deepEqual(live('46'), { half: 'Babak 2', minute: "46'" });
+  assert.deepEqual(live('90+4'), { half: 'Babak 2', minute: "90+4'" });
+  assert.deepEqual(live('105'), { half: 'Perpanjangan waktu', minute: "105'" });
 });
 
-test('other statuses use their label', () => {
-  assert.equal(statusText({ status: 'HT', minute: 'HT' }), 'Babak pertama selesai');
-  assert.equal(statusText({ status: 'FT', minute: null }), 'Pertandingan selesai');
-  assert.equal(statusText({ status: 'Baru', minute: null }), 'Baru');
+test('there is no clock without a minute or outside play', () => {
+  assert.equal(liveClock({ status: 'LIVE', minute: null }), null);
+  assert.equal(liveClock({ status: 'HT', minute: 'HT' }), null);
+  assert.equal(liveClock({ status: 'FT', minute: '90' }), null);
 });

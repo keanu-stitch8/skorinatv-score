@@ -2,11 +2,11 @@
 
 import { cn } from 'cn';
 import { useEffect, useRef, useState } from 'react';
-import { periods } from '../lib/periods';
+import { liveClock, periods } from '../lib/periods';
 import { useScore } from './use-score';
 
 function screenPeriod(score, match) {
-  if (score.status === 'LIVE') return score.minute ? `LIVE · ${score.minute}` : 'LIVE';
+  if (score.status === 'LIVE') return 'LIVE';
   if (score.status === 'HT' || score.status === 'FT') return score.status;
   if (score.status === 'Scheduled') return match.kickoffLabel;
   return periods[score.status] ?? score.status;
@@ -20,6 +20,7 @@ export default function ScoreboardOutput({ initial }) {
   const previous = useRef(null);
   const { home, away } = score;
   const matchId = match?.id ?? null;
+  const clock = liveClock(score);
 
   useEffect(() => {
     const last = previous.current;
@@ -54,9 +55,13 @@ export default function ScoreboardOutput({ initial }) {
       <p className="m-0 min-h-[1.2em] text-[clamp(.85rem,1.65vw,4rem)] font-[750] tracking-[.18em] text-[#b5c9ef] uppercase">
         {match.competition}
       </p>
-      <p className="m-0 mt-[3vh] mb-[5vh] inline-block min-w-[10ch] rounded-[.25em] border border-[#b5c9ef65] px-[.85em] py-[.4em] text-[clamp(.9rem,1.9vw,4.5rem)] font-[720] tracking-[.04em] text-[#e5eeff] data-[live=true]:border-[#f3e27984] data-[live=true]:text-[#f3e279]" data-live={score.status === 'LIVE'}>
-        {screenPeriod(score, match)}
-      </p>
+      <div className="mt-[3vh] mb-[5vh] flex items-center justify-center gap-[1.2vw] text-[clamp(.9rem,1.9vw,4.5rem)] font-[720] tracking-[.04em] text-[#e5eeff]">
+        <p className="m-0 min-w-[10ch] rounded-[.25em] border border-[#b5c9ef65] px-[.85em] py-[.4em] data-[live=true]:border-[#f3e27984] data-[live=true]:text-[#f3e279]" data-live={score.status === 'LIVE'}>
+          {screenPeriod(score, match)}
+        </p>
+        {clock && <p className="m-0 uppercase">{clock.half}</p>}
+        {clock && <p className="m-0 tabular-nums">{clock.minute}</p>}
+      </div>
       <div className="grid min-h-[30vh] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center border-y-2 border-[#c6daff42] bg-[#050d20b3]" aria-live="polite">
         <h1 className={cn(teamName, 'border-l-[.8vw]')} style={{ borderLeftColor: match.homeColor }}>{match.homeName}</h1>
         <div className="flex items-center justify-center gap-[.15em] px-[.15em] text-[clamp(2.6rem,min(14vw,30vh),21rem)] leading-[.87] font-[850] text-[#fff4b9] tabular-nums" aria-label={`${home ?? 'Belum mulai'} – ${away ?? 'Belum mulai'}`}>

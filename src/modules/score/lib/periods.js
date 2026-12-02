@@ -17,10 +17,13 @@ function halfLabel(minute) {
   return base <= 90 ? 'Babak 2' : 'Perpanjangan waktu';
 }
 
-/** Status for operators. Live with a known minute: "Babak 2 · 67'". */
-export function statusText({ status, minute }) {
-  if (status === 'LIVE' && /^\d/.test(minute ?? '')) return `${halfLabel(minute)} · ${minute}'`;
-  return periods[status] ?? status;
+/**
+ * Half and minute of a live score, shown next to the "Live" status and never inside it. Null without a minute.
+ * @returns {{half: string, minute: string} | null}
+ */
+export function liveClock({ status, minute }) {
+  if (status !== 'LIVE' || !/^\d/.test(minute ?? '')) return null;
+  return { half: halfLabel(minute), minute: `${minute}'` };
 }
 
 export const manualPeriods = ['Scheduled', 'LIVE', 'HT', 'FT'];
