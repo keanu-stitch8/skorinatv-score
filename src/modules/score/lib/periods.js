@@ -1,10 +1,10 @@
 export const periods = {
   Scheduled: 'Pra-laga',
   LIVE: 'Live',
-  HT: 'Babak pertama selesai',
-  FT: 'Pertandingan selesai',
-  AET: 'Selesai setelah perpanjangan waktu',
-  PENS: 'Selesai setelah adu penalti',
+  HT: 'HT',
+  FT: 'FT',
+  AET: 'AET',
+  PENS: 'PENS',
   Postponed: 'Ditunda',
   Cancelled: 'Dibatalkan',
   Suspended: 'Dihentikan sementara',
@@ -12,10 +12,10 @@ export const periods = {
 
 /** Halves with the minute each one ends at. Later minutes are added time of that half. */
 const halves = [
-  { label: 'Babak 1', end: 45 },
-  { label: 'Babak 2', end: 90 },
-  { label: 'Perpanjangan waktu 1', end: 105 },
-  { label: 'Perpanjangan waktu 2', end: 120 },
+  { label: '1ST', end: 45 },
+  { label: '2ND', end: 90 },
+  { label: 'ET1', end: 105 },
+  { label: 'ET2', end: 120 },
 ];
 
 /** 5243 → "87:23". */

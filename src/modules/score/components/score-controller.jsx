@@ -43,7 +43,7 @@ function useShortcuts(send, enabled) {
 const idLabel = { sportapi: 'ID fixture', espn: 'ID event', milklife: 'ID laga' };
 const feedNote = {
   espn: 'Menit dari ESPN bisa kosong saat live.',
-  milklife: 'Menit dan detik dihitung dari jam mulai babak di MilkLife, bisa selisih sedikit dari jam wasit. Tekan Babak pertama selesai bila HT tidak terbaca.',
+  milklife: 'Menit dan detik dihitung dari jam mulai babak di MilkLife, bisa selisih sedikit dari jam wasit. Tekan HT bila HT tidak terbaca.',
 };
 
 function StatusPill({ score }) {

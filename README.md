@@ -43,7 +43,7 @@ Memilih laga mengisi nama tim, kompetisi, serta tanggal dan jam kickoff (WIB), l
 | --- | --- |
 | SportAPI | Ada menit. Memakai kuota harian. |
 | ESPN | Tanpa kuota. Menit kadang kosong saat live. |
-| MilkLife | Tanpa kuota. Menit dan detik dihitung dari jam mulai tiap babak, bisa selisih sedikit dari jam wasit. Jam PC yang membuka halaman harus tepat. Tekan **Babak pertama selesai** bila HT tidak terbaca. |
+| MilkLife | Tanpa kuota. Menit dan detik dihitung dari jam mulai tiap babak, bisa selisih sedikit dari jam wasit. Jam PC yang membuka halaman harus tepat. Tekan **HT** bila HT tidak terbaca. |
 | Manual | Operator mengisi skor sendiri. |
 
 **Langkah 3, Statistik.** ESPN (hingga 23 statistik), MilkLife (17 statistik, mulai kickoff), atau **Tanpa statistik** (grafik hanya nama tim dan skor). Statistik SportAPI tidak dipakai karena terbatas, tidak live, dan memakai kuota. Langkah ini juga menampilkan nama layer vMix yang tersedia dari sumber terpilih, dengan tombol salin.
