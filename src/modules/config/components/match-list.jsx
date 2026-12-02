@@ -30,8 +30,8 @@ export function MatchList({ matches, activeId, selectedId, onSelect, onActivate 
               )}
             >
               <span className="block truncate pr-14 text-sm font-semibold">{listKickoffLabel(match.kickoffAt)}</span>
-              {match.competition && <span className="mt-0.5 block truncate text-xs text-muted-foreground">{match.competition}</span>}
-              <span className="mt-0.5 block truncate text-sm">{matchTitle(match)}</span>
+              {match.competition && <span className="mt-0.5 block text-xs break-words text-pretty text-muted-foreground">{match.competition}</span>}
+              <span className="mt-0.5 block text-sm break-words text-pretty">{matchTitle(match)}</span>
               <span className="mt-0.5 grid text-xs text-muted-foreground">
                 <span>API Skor: {providerLabel[match.scoreSource] ?? 'Manual'}</span>
                 <span>API Statistik: {providerLabel[match.statsSource] ?? '–'}</span>
