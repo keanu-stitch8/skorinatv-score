@@ -1,5 +1,6 @@
 /**
- * @typedef {{home: number | null, away: number | null, status: string, minute: string | null}} Score
+ * @typedef {{home: number | null, away: number | null, status: string, minute: string | null, clockStart?: string | null}} Score
+ *   `clockStart`: ISO time the match clock read 00:00 (break taken out), only from MilkLife.
  * @typedef {Score & {id: number | string, homeTeam: string | null, awayTeam: string | null}} LiveFixture
  * @typedef {object} Quota
  * @property {number} limit Daily requests per API key.

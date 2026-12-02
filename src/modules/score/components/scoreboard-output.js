@@ -2,7 +2,8 @@
 
 import { cn } from 'cn';
 import { useEffect, useRef, useState } from 'react';
-import { liveClock, periods } from '../lib/periods';
+import { periods } from '../lib/periods';
+import { useLiveClock } from './use-live-clock';
 import { useScore } from './use-score';
 
 function screenPeriod(score, match) {
@@ -20,7 +21,7 @@ export default function ScoreboardOutput({ initial }) {
   const previous = useRef(null);
   const { home, away } = score;
   const matchId = match?.id ?? null;
-  const clock = liveClock(score);
+  const clock = useLiveClock(score);
 
   useEffect(() => {
     const last = previous.current;
@@ -60,7 +61,8 @@ export default function ScoreboardOutput({ initial }) {
           {screenPeriod(score, match)}
         </p>
         {clock && <p className="m-0 uppercase">{clock.half}</p>}
-        {clock && <p className="m-0 tabular-nums">{clock.minute}</p>}
+        {clock && <p className="m-0 tabular-nums">{clock.time}</p>}
+        {clock?.added && <p className="m-0 text-[#f3e279] tabular-nums">{clock.added}</p>}
       </div>
       <div className="grid min-h-[30vh] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center border-y-2 border-[#c6daff42] bg-[#050d20b3]" aria-live="polite">
         <h1 className={cn(teamName, 'border-l-[.8vw]')} style={{ borderLeftColor: match.homeColor }}>{match.homeName}</h1>

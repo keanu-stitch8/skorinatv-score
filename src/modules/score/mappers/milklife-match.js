@@ -20,24 +20,30 @@ const minuteMs = 60_000;
 /** Beyond this the feed most likely missed the end of the half, so no minute is better than "45+20". */
 const maxAddedMinutes = 15;
 
+const noClock = { minute: null, clockStart: null };
+
 /**
- * Match minute counted from the kickoff of the current half: `starttime` is the first-half kickoff and
+ * Match minute and clock start (the moment the match clock read 00:00, less the break) counted from the kickoff of the current half: `starttime` is the first-half kickoff and
  * `kickofTime` the second-half one (over an hour later in every match checked). A `kickofTime` close to
  * `starttime` is still the first half.
  */
-function minute(data, now) {
+function clock(data, now) {
   const first = Date.parse(data.starttime);
   const second = Date.parse(data.kickofTime);
   const secondHalf = second - first >= 40 * minuteMs;
-  const played = Math.floor((now - (secondHalf ? second : first)) / minuteMs) + 1;
-  if (!(played >= 1 && played <= 45 + maxAddedMinutes)) return null;
+  const kickoff = secondHalf ? second : first;
+  const played = Math.floor((now - kickoff) / minuteMs) + 1;
+  if (!(played >= 1 && played <= 45 + maxAddedMinutes)) return noClock;
   const start = secondHalf ? 45 : 0;
-  return played <= 45 ? String(start + played) : `${start + 45}+${played - 45}`;
+  return {
+    minute: played <= 45 ? String(start + played) : `${start + 45}+${played - 45}`,
+    clockStart: new Date(kickoff - start * minuteMs).toISOString(),
+  };
 }
 
 /**
  * Live score from `vpertandingan/{id}`. team1 is the home side. MilkLife never sends a running clock
- * (`minutes`/`seconds` stay 0), so `minute` is computed from the kickoff times.
+ * (`minutes`/`seconds` stay 0), so `minute` and `clockStart` are computed from the kickoff times.
  * @returns {import('../types/scoreboard.js').LiveFixture | null}
  */
 export function mapMilklifeMatch(payload, id, previous, now = Date.now()) {
@@ -50,7 +56,7 @@ export function mapMilklifeMatch(payload, id, previous, now = Date.now()) {
     home: score(data.team1score),
     away: score(data.team2score),
     status,
-    minute: status === 'LIVE' ? minute(data, now) : null,
+    ...(status === 'LIVE' ? clock(data, now) : noClock),
     homeTeam: titleCase(data.team1_player),
     awayTeam: titleCase(data.team2_player),
   };

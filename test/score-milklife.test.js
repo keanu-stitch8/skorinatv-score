@@ -9,7 +9,7 @@ const withData = (data) => ({ ...payload, data: { ...payload.data, ...data } });
 
 test('maps the scheduled Indonesia vs Bhutan match', () => {
   assert.deepEqual(mapMilklifeMatch(payload, id), {
-    id, home: 0, away: 0, status: 'Scheduled', minute: null, homeTeam: 'Indonesia', awayTeam: 'Bhutan',
+    id, home: 0, away: 0, status: 'Scheduled', minute: null, clockStart: null, homeTeam: 'Indonesia', awayTeam: 'Bhutan',
   });
 });
 
@@ -54,6 +54,15 @@ test('the minute counts from the kickoff of the current half', () => {
   assert.equal(minute({ status: 5 }, '09:00:00'), null);
   assert.equal(minute({ ...first, isBreak: 1 }, '09:20:00'), null);
   assert.equal(minute({ ...second, status: 6 }, '10:20:34'), null);
+});
+
+test('the clock start is the kickoff, moved back 45 minutes in the second half', () => {
+  const first = { status: 5, starttime: '2026-12-02T08:30:06.000Z', kickofTime: null };
+  const start = (data, now) => mapMilklifeMatch(withData(data), id, null, Date.parse(`2026-12-02T${now}Z`)).clockStart;
+  assert.equal(start(first, '08:40:00'), '2026-12-02T08:30:06.000Z');
+  assert.equal(start({ ...first, kickofTime: '2026-12-02T09:35:34.000Z' }, '10:00:00'), '2026-12-02T08:50:34.000Z');
+  assert.equal(start(first, '09:31:00'), null);
+  assert.equal(start({ ...first, isBreak: 1 }, '09:20:00'), null);
 });
 
 test('title-cases team names', () => {

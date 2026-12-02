@@ -10,8 +10,9 @@ import { Switch } from '@/components/shadcn/switch';
 import { ScoreButton } from '@/components/shadcn-extend/operator-controls';
 import { CardHeading, GlassCard } from '@/components/shell/glass-card';
 import { defaultColors, providerLabel } from '../../config/lib/match';
-import { liveClock, manualPeriods, periods } from '../lib/periods';
+import { manualPeriods, periods } from '../lib/periods';
 import { QuotaCard } from './quota-card';
+import { useLiveClock } from './use-live-clock';
 import { useScore, useScoreControl } from './use-score';
 
 const sides = [
@@ -42,7 +43,7 @@ function useShortcuts(send, enabled) {
 const idLabel = { sportapi: 'ID fixture', espn: 'ID event', milklife: 'ID laga' };
 const feedNote = {
   espn: 'Menit dari ESPN bisa kosong saat live.',
-  milklife: 'Menit dihitung dari jam mulai babak di MilkLife, bisa selisih sedikit dari jam wasit. Tekan Babak pertama selesai bila HT tidak terbaca.',
+  milklife: 'Menit dan detik dihitung dari jam mulai babak di MilkLife, bisa selisih sedikit dari jam wasit. Tekan Babak pertama selesai bila HT tidak terbaca.',
 };
 
 function StatusPill({ score }) {
@@ -61,12 +62,13 @@ function StatusPill({ score }) {
 }
 
 function LiveClock({ score }) {
-  const clock = liveClock(score);
+  const clock = useLiveClock(score);
   if (!clock) return null;
   return (
     <p className="m-0 flex items-baseline gap-2">
       <span className="text-sm text-muted-foreground">{clock.half}</span>
-      <span className="text-xl font-semibold tabular-nums">{clock.minute}</span>
+      <span className="text-xl font-semibold tabular-nums">{clock.time}</span>
+      {clock.added && <span className="text-base font-semibold text-primary tabular-nums">{clock.added}</span>}
     </p>
   );
 }
