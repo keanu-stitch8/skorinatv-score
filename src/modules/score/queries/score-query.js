@@ -3,7 +3,7 @@ import 'server-only';
 import { after } from 'next/server';
 import { getDb } from '../../../db/client';
 import { getActiveMatch } from '../../config/queries/config-query';
-import { matchFinished, noMatchSnapshot, pollableKey, pollFixture, toSnapshot } from '../services/score-service';
+import { matchFinished, noMatchSnapshot, pollableKey, pollFixture, recheckAfterFinish, toSnapshot } from '../services/score-service';
 import { createFileStore } from '../stores/file-store';
 import { createPostgresStore } from '../stores/postgres-store';
 
@@ -33,7 +33,7 @@ export async function getScore() {
 
   const store = storeFor(match.id);
   const key = pollableKey(match);
-  const claimed = key ? await store.claimPoll(key) : null;
+  const claimed = key ? await store.claimPoll(key, Date.now(), { recheckFinished: recheckAfterFinish(match) }) : null;
 
   if (claimed) {
     after(async () => {

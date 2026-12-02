@@ -43,8 +43,9 @@ export function createPostgresStore(db, matchId) {
     /**
      * Takes the poll lease atomically. Only one instance gets a row back per due check, none while polling is
      * stopped. A fixture that differs from the stored one is due at once, even if the old one had finished.
+     * A finished fixture is checked again only with `recheckFinished`.
      */
-    async claimPoll(fixtureId, now = Date.now()) {
+    async claimPoll(fixtureId, now = Date.now(), { recheckFinished = false } = {}) {
       if (!fixtureId) return null;
       await ensureRow();
       const switched = sql`${scoreboards.fixtureId} is distinct from ${fixtureId}`;
@@ -56,7 +57,7 @@ export function createPostgresStore(db, matchId) {
         })
         .where(and(where, eq(scoreboards.polling, true), or(
           switched,
-          and(eq(scoreboards.finished, false), lte(scoreboards.nextCheckAt, new Date(now))),
+          and(recheckFinished ? sql`true` : eq(scoreboards.finished, false), lte(scoreboards.nextCheckAt, new Date(now))),
         )))
         .returning();
       return row ? toState(row) : null;

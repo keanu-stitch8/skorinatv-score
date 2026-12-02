@@ -45,10 +45,10 @@ export function createFileStore(matchId, directory = join(process.cwd(), '.score
       return { ...state };
     },
 
-    async claimPoll(fixtureId, now = Date.now()) {
+    async claimPoll(fixtureId, now = Date.now(), { recheckFinished = false } = {}) {
       if (!fixtureId || !state.polling) return null;
       const switched = state.fixtureId !== fixtureId;
-      if (!switched && (state.finished || now < state.nextCheckAt)) return null;
+      if (!switched && ((state.finished && !recheckFinished) || now < state.nextCheckAt)) return null;
       if (switched) state.finished = false;
       state.fixtureId = fixtureId;
       state.nextCheckAt = now + pollLeaseMs;

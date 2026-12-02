@@ -49,6 +49,16 @@ export function sourceKey(match) {
   return source ? `${source.kind}:${source.id}` : null;
 }
 
+/**
+ * Whether a finished match is still checked (every 30 seconds). Keyless sources cost nothing, and a source can
+ * report a final status by mistake: MilkLife sent "finished" before kickoff on 2 Dec 2026, which froze the score
+ * and the stats for the whole match. SportAPI stops after the final result to save quota.
+ */
+export function recheckAfterFinish(match) {
+  const kind = scoreSource(match)?.kind;
+  return Boolean(kind) && kind !== 'sportapi';
+}
+
 /** A source that can poll now. SportAPI also needs an API key. */
 export function pollableKey(match) {
   const source = scoreSource(match);
