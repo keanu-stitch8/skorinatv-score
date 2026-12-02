@@ -18,7 +18,7 @@ const steps = ['Jadwal', 'Skor', 'Statistik'];
 const scoreOptions = [
   { value: 'sportapi', label: 'SportAPI', note: 'Ada menit. Memakai kuota harian.' },
   { value: 'espn', label: 'ESPN', note: 'Tanpa kuota. Menit kadang kosong.' },
-  { value: 'milklife', label: 'MilkLife', note: 'Tanpa kuota, tanpa menit. HT bisa perlu ditekan manual.' },
+  { value: 'milklife', label: 'MilkLife', note: 'Tanpa kuota. Menit dihitung dari jam mulai babak. HT bisa perlu ditekan manual.' },
   { value: 'manual', label: 'Manual', note: 'Operator mengisi skor sendiri.' },
 ];
 

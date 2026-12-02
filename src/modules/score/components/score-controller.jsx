@@ -10,7 +10,7 @@ import { Switch } from '@/components/shadcn/switch';
 import { ScoreButton } from '@/components/shadcn-extend/operator-controls';
 import { CardHeading, GlassCard } from '@/components/shell/glass-card';
 import { defaultColors, providerLabel } from '../../config/lib/match';
-import { manualPeriods, periods } from '../lib/periods';
+import { manualPeriods, periods, statusText } from '../lib/periods';
 import { QuotaCard } from './quota-card';
 import { useScore, useScoreControl } from './use-score';
 
@@ -39,15 +39,10 @@ function useShortcuts(send, enabled) {
   }, [send, enabled]);
 }
 
-function statusText(score) {
-  const label = periods[score.status] ?? score.status;
-  return score.status === 'LIVE' && score.minute ? `${label} · ${score.minute}'` : label;
-}
-
 const idLabel = { sportapi: 'ID fixture', espn: 'ID event', milklife: 'ID laga' };
 const feedNote = {
   espn: 'Menit dari ESPN bisa kosong saat live.',
-  milklife: 'MilkLife tidak mengirim menit. Tekan Babak pertama selesai bila HT tidak terbaca.',
+  milklife: 'Menit dihitung dari jam mulai babak di MilkLife, bisa selisih sedikit dari jam wasit. Tekan Babak pertama selesai bila HT tidak terbaca.',
 };
 
 function StatusPill({ score }) {

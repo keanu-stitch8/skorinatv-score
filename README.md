@@ -43,7 +43,7 @@ Memilih laga mengisi nama tim, kompetisi, serta tanggal dan jam kickoff (WIB), l
 | --- | --- |
 | SportAPI | Ada menit. Memakai kuota harian. |
 | ESPN | Tanpa kuota. Menit kadang kosong saat live. |
-| MilkLife | Tanpa kuota dan tanpa menit. Tekan **Babak pertama selesai** bila HT tidak terbaca. |
+| MilkLife | Tanpa kuota. Menit dihitung dari jam mulai tiap babak, bisa selisih sedikit dari jam wasit. Tekan **Babak pertama selesai** bila HT tidak terbaca. |
 | Manual | Operator mengisi skor sendiri. |
 
 **Langkah 3, Statistik.** ESPN (hingga 23 statistik), MilkLife (17 statistik, mulai kickoff), atau **Tanpa statistik** (grafik hanya nama tim dan skor). Statistik SportAPI tidak dipakai karena terbatas, tidak live, dan memakai kuota. Langkah ini juga menampilkan nama layer vMix yang tersedia dari sumber terpilih, dengan tombol salin.
@@ -236,7 +236,7 @@ curl.exe http://127.0.0.1:3030/api/score
 | `mode` | `auto` atau `manual`. Laga bersumber skor manual selalu `manual`. |
 | `source` | Sumber skor laga aktif: `sportapi`, `espn`, `milklife`, atau `null` untuk manual. |
 | `interval` | Jeda cek skor (detik) saat laga berjalan dan HT, dari `*_POLL_SECONDS` sumber itu. |
-| `score` | Skor yang ditampilkan. `home` untuk tim kandang, `away` untuk tim tamu, plus `status` dan `minute`. Angka bisa `null` sebelum tersedia. MilkLife tidak mengirim menit. |
+| `score` | Skor yang ditampilkan. `home` untuk tim kandang, `away` untuk tim tamu, plus `status` dan `minute`. Angka bisa `null` sebelum tersedia. Menit MilkLife dihitung dari jam mulai babak. |
 | `live` | Data terakhir dari sumber skor untuk laga aktif, termasuk `id`, `homeTeam`, dan `awayTeam`. Bisa `null` sebelum data masuk. |
 | `checkedAt` | Waktu pengecekan feed terakhir yang berhasil dalam format ISO 8601. |
 | `quota` | Sisa kuota SportAPI harian (dan bulanan pada paket Free) dari respons terakhir. `null` bila belum diketahui. |

@@ -34,6 +34,28 @@ test('a live score comes from team1 and team2', () => {
   assert.deepEqual([live.home, live.away, live.minute], [2, 1, null]);
 });
 
+test('the minute counts from the kickoff of the current half', () => {
+  // Bhutan vs Indonesia, 2 Dec 2026: `starttime` is the first-half kickoff, `kickofTime` the second.
+  const first = { status: 5, starttime: '2026-12-02T08:30:06.000Z', kickofTime: null };
+  const second = { ...first, kickofTime: '2026-12-02T09:35:34.000Z' };
+  const minute = (data, now) => mapMilklifeMatch(withData(data), id, null, Date.parse(`2026-12-02T${now}Z`)).minute;
+
+  assert.equal(minute(first, '08:30:06'), '1');
+  assert.equal(minute(first, '09:15:05'), '45');
+  assert.equal(minute(first, '09:17:10'), '45+3');
+  assert.equal(minute({ ...first, kickofTime: first.starttime }, '08:40:06'), '11');
+  assert.equal(minute(second, '09:35:34'), '46');
+  assert.equal(minute(second, '10:13:59'), '84');
+  assert.equal(minute(second, '10:20:34'), '90+1');
+
+  // A half that never ended in the feed, a kickoff in the future, no kickoff time, or a break: no minute.
+  assert.equal(minute(first, '09:31:00'), null);
+  assert.equal(minute(first, '08:29:00'), null);
+  assert.equal(minute({ status: 5 }, '09:00:00'), null);
+  assert.equal(minute({ ...first, isBreak: 1 }, '09:20:00'), null);
+  assert.equal(minute({ ...second, status: 6 }, '10:20:34'), null);
+});
+
 test('title-cases team names', () => {
   assert.equal(titleCase('INDONESIA'), 'Indonesia');
   assert.equal(titleCase('  PAPUA NEW GUINEA '), 'Papua New Guinea');
