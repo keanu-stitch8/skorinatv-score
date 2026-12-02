@@ -17,7 +17,8 @@ export default function RootLayout({ children }) {
   return (
     // The operator shell may switch data-theme before hydration (stored light theme).
     <html lang="id" data-theme="dark" style={{ colorScheme: 'dark' }} className={`${urbanist.variable} bg-background font-sans text-foreground`} suppressHydrationWarning>
-      <body className="m-0">
+      {/* Browser extensions (ColorZilla: cz-shortcut-listen) add attributes to body before hydration. */}
+      <body className="m-0" suppressHydrationWarning>
         <Script id="operator-theme" strategy="beforeInteractive">{themeScript}</Script>
         <QueryProvider>{children}</QueryProvider>
       </body>
