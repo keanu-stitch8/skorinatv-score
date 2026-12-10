@@ -3,8 +3,8 @@ import { buildLayers } from '../lib/catalog.js';
 /**
  * Maps a parsed aseanutdfc.com stats tab (`parseAseanStats`) to `{home, away}` keyed by catalog layer. A list
  * label is a sum (total shots = on target + off target + blocked) and is unknown while any part is missing.
- * Cards are left out: the site shows them as "unavailable", which would read as 0. Before kickoff the score is
- * "-" and there are no rows, so every value is "–".
+ * Shots, saves and cards come from the live timeline (`withAseanTimeline`); the stats tab alone writes rows it has
+ * no figure for as "unavailable". Before kickoff the score is "-" and there are no rows, so every value is "–".
  * @param {ReturnType<typeof import('../../score/mappers/asean-page.js').parseAseanStats>} page
  * @returns {{home: object, away: object} | null}
  */

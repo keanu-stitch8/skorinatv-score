@@ -3,7 +3,9 @@ import 'server-only';
 import { idField, providerLabel } from '../../config/lib/match';
 import { getActiveMatch } from '../../config/queries/config-query';
 import { fetchAseanPage } from '../../score/api/asean';
-import { parseAseanStats } from '../../score/mappers/asean-page';
+import {
+  parseAseanScores, parseAseanStats, parseAseanTimeline, withAseanTimeline,
+} from '../../score/mappers/asean-page';
 import { isMatchFinished } from '../../score/queries/score-query';
 import { fetchEspnSummary } from '../api/espn';
 import { fetchMilklifeStats } from '../api/milklife';
@@ -20,10 +22,22 @@ const json = (response) => response.json();
 const adapters = {
   espn: { request: fetchEspnSummary, read: json, map: mapEspnLayers },
   milklife: { request: fetchMilklifeStats, read: json, map: mapMilklifeStats },
-  // The stats tab is never cached by the site and is shared with the score poll, so it is read every 5 seconds.
+  // Every 5 seconds: the stats tab (past the site's cache), with shots, saves and cards from the live timeline and
+  // goals from the live scores JSON (shared with the score poll). Without those two the stats tab alone is used.
   asean: {
-    request: (id) => fetchAseanPage(id, 'stats'),
-    read: async (page) => parseAseanStats(page.html),
+    request: async (id) => {
+      const [stats, timeline, scores] = await Promise.all([
+        fetchAseanPage(id, 'stats'),
+        fetchAseanPage(id, 'live/timeline').catch(() => null),
+        fetchAseanPage(id, 'live/scores').catch(() => null),
+      ]);
+      return { ok: stats.ok, status: stats.status, stats, timeline, scores };
+    },
+    read: async ({ stats, timeline, scores }) => withAseanTimeline(
+      parseAseanStats(stats.html),
+      timeline?.ok ? parseAseanTimeline(timeline.html) : null,
+      scores?.ok ? parseAseanScores(scores.html) : null,
+    ),
     map: mapAseanStats,
     cacheMs: 5_000,
   },

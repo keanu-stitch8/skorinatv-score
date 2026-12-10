@@ -14,8 +14,9 @@ test('statsView keeps only the rows the source serves', () => {
 });
 
 test('statsView keeps the card rows with "–" when the source has no cards', () => {
-  const layers = toStatsLayers('asean', { home: { Tembakan: 9 }, away: { Tembakan: 4 } });
-  assert.equal(layers.some((entry) => entry.layer.startsWith('Kartu')), false);
+  // A source without card layers.
+  const layers = toStatsLayers('asean', { home: { Tembakan: 9 }, away: { Tembakan: 4 } })
+    .filter((entry) => !entry.layer.startsWith('Kartu'));
   const { stats, rows } = statsView({ source: 'asean', layers });
   assert.deepEqual(rows.slice(-2).map((row) => row.layer), ['KartuKuning', 'KartuMerah']);
   assert.equal(statText(rows.at(-2), stats.home), '–');

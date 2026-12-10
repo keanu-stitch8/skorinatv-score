@@ -26,7 +26,8 @@ export function aseanMatchId(input) {
 }
 
 /**
- * Page URL of one tab of a stored match: `details` or `stats`. The site caches both for 5 minutes at Cloudflare;
+ * URL of one tab of a stored match: `details`, `stats` or `live/scores` (the JSON the live tab polls, never cached).
+ * The site caches `details` and `stats` for 5 minutes at Cloudflare;
  * a `fresh` token (any number, e.g. the time) adds `?_=` so the read skips that cache and reaches the site itself.
  */
 export function aseanUrl(id, tab, fresh) {
@@ -105,6 +106,153 @@ function detailsStatus(block) {
   if (minute) return { status: 'LIVE', minute: minute[2] ? `${minute[1]}+${minute[2]}` : minute[1] };
   if (/^(LIVE|PLAYING|1ST HALF|2ND HALF|IN PLAY)$/.test(value)) return { status: 'LIVE', minute: null };
   return { status: 'Scheduled', minute: null };
+}
+
+/** Opta `periodId` of the halves (first, second, extra time 1 and 2) with the minute each ends at. */
+const halfEnds = { 1: 45, 2: 90, 3: 105, 4: 120 };
+/** Opta `periodId` of the breaks: half-time and extra-time half-time. */
+const breakPeriods = [10, 12];
+
+/** Whole goals from the JSON, which sends numbers or numeric strings. */
+function count(value) {
+  const parsed = typeof value === 'string' && /^\d{1,3}$/.test(value) ? Number(value) : value;
+  return Number.isSafeInteger(parsed) && parsed >= 0 ? parsed : null;
+}
+
+/**
+ * Minute of a live half from Opta's `matchTime`: "67", or "45+2" past the end of the half (whether the feed sends
+ * 47 or the half's end as the minute). Null outside a half or without a time.
+ */
+function liveMinute(matchTime, periodId) {
+  const time = count(matchTime);
+  const end = halfEnds[periodId];
+  if (time === null || !end || time === 0) return null;
+  return time > end ? `${end}+${time - end}` : String(time);
+}
+
+/**
+ * The `/live/scores` JSON the site's live tab polls (`no-store`, past Cloudflare): score, Opta `matchStatus`
+ * ("Fixture", "Playing", "Played", …), `periodId` and `matchTime` (the minute, null at the breaks). The score
+ * follows the site's own rule: the extra-time pair once extra time or penalties have goals, else the score.
+ * @returns {{home: number | null, away: number | null, status: string, minute: string | null} | null}
+ */
+export function parseAseanScores(body) {
+  let match;
+  try {
+    match = (typeof body === 'string' ? JSON.parse(body) : body)?.match;
+  } catch {
+    return null;
+  }
+  if (!match || typeof match.matchStatus !== 'string') return null;
+
+  const [etHome, etAway, penHome, penAway] = [match.et_home, match.et_away, match.pen_home, match.pen_away].map((value) => count(value) ?? 0);
+  const extraTime = etHome > 0 || etAway > 0;
+  const penalties = penHome > 0 || penAway > 0;
+  const pair = extraTime || penalties;
+  const home = pair ? etHome : count(match.home_score_fe) ?? count(match.home_score);
+  const away = pair ? etAway : count(match.away_score_fe) ?? count(match.away_score);
+  const periodId = Number(match.periodId);
+
+  let status;
+  let minute = null;
+  switch (match.matchStatus) {
+    case 'Fixture': status = 'Scheduled'; break;
+    case 'Playing':
+      status = breakPeriods.includes(periodId) ? 'HT' : periodId === 16 ? 'Scheduled' : 'LIVE';
+      if (status === 'LIVE') minute = liveMinute(match.matchTime, periodId);
+      break;
+    case 'Played':
+    case 'Awarded': status = penalties ? 'PENS' : extraTime ? 'AET' : 'FT'; break;
+    case 'Postponed': status = 'Postponed'; break;
+    case 'Suspended': status = 'Suspended'; break;
+    case 'Cancelled':
+    case 'Canceled':
+    case 'Abandoned': status = 'Cancelled'; break;
+    default: return null;
+  }
+  return { home, away, status, minute };
+}
+
+const squash = (name) => text(name).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+/**
+ * Which side a commentary team name is on. The commentary writes full names ("Persib Bandung") and the header the
+ * short ones ("Persib"), so the order of a score line ("Lion City Sailors 1, Persib Bandung 0") decides first,
+ * then a name that starts with (or is the start of) one header name only.
+ */
+function sideOf(name, order, header) {
+  const value = squash(name);
+  if (order) {
+    if (value === order.home) return 'home';
+    if (value === order.away) return 'away';
+  }
+  const matches = (short) => short && (value === short || value.startsWith(`${short} `) || short.startsWith(`${value} `));
+  const home = matches(header.home);
+  const away = matches(header.away);
+  return home && !away ? 'home' : away && !home ? 'away' : null;
+}
+
+/**
+ * The `/live/timeline` fragment (`no-store`, past Cloudflare): every commentary event with its team, counted per
+ * side. Shots missed, blocked and saved and the cards match the stats tab at full time (checked on Persib vs Shan
+ * United) and are current while live, when the stats tab leaves rows such as "Shots on target" out. Goals are
+ * not counted here: the fragment lists them apart, so they come from the score.
+ * @returns {{home: TimelineCounts, away: TimelineCounts} | null}
+ * @typedef {{missed: number, blocked: number, saved: number, yellow: number, red: number}} TimelineCounts
+ */
+export function parseAseanTimeline(html) {
+  const page = String(html ?? '');
+  const names = [...page.matchAll(/class="cntry-dtl[^"]*"[\s\S]*?<h3>([\s\S]*?)<\/h3>/g)].map((found) => squash(found[1]));
+  if (names.length < 2) return null;
+  const header = { home: names[0], away: names[1] };
+
+  const events = [...page.matchAll(/class="comm-part-001"[\s\S]*?<p>([\s\S]*?)<\/p>/g)].map((found) => text(found[1]));
+  const scoreLine = events.map((line) => /^(?:Goal!|[A-Za-z ]+ ends,|Second Half begins)\s*(.+?) \d+, (.+?) \d+\.?(?:\s|$)/.exec(line)).find(Boolean);
+  const order = scoreLine ? { home: squash(scoreLine[1]), away: squash(scoreLine[2]) } : null;
+
+  const blank = () => ({ missed: 0, blocked: 0, saved: 0, yellow: 0, red: 0 });
+  const counts = { home: blank(), away: blank() };
+  for (const line of events) {
+    const kind = /^(?:Attempt|Penalty) missed[.!]/.test(line) ? 'missed'
+      : /^Attempt blocked\./.test(line) ? 'blocked'
+        : /^(?:Attempt|Penalty) saved[.!]/.test(line) ? 'saved'
+          : /is shown the (?:second yellow|red) card/i.test(line) ? 'red'
+            : /is shown the yellow card/i.test(line) ? 'yellow'
+              : null;
+    const team = kind && /\(([^()]+)\)/.exec(line)?.[1];
+    const side = team ? sideOf(team, order, header) : null;
+    if (side) counts[side][kind] += 1;
+  }
+  return counts;
+}
+
+/**
+ * The stats tab with the shot, save and card rows taken from the timeline and the score: shots on target =
+ * saved attempts + goals, saves = the other side's saved attempts, shot accuracy = on target / all shots (the
+ * site's own figure at full time). Without a timeline the stats tab is returned as it is.
+ * @param {ReturnType<typeof parseAseanStats>} stats
+ * @param {ReturnType<typeof parseAseanTimeline>} timeline
+ * @param {{home: number | null, away: number | null} | null} score Goals, from the live scores JSON.
+ */
+export function withAseanTimeline(stats, timeline, score) {
+  if (!stats || !timeline) return stats;
+  const home = score?.home ?? stats.home;
+  const away = score?.away ?? stats.away;
+  if (home === null || away === null) return stats;
+
+  const { home: h, away: a } = timeline;
+  const onTarget = { home: h.saved + home, away: a.saved + away };
+  const shots = { home: onTarget.home + h.missed + h.blocked, away: onTarget.away + a.missed + a.blocked };
+  const accuracy = (side) => (shots[side] ? (onTarget[side] / shots[side]) * 100 : 0);
+  const rows = new Map(stats.rows);
+  rows.set('Shots on target', onTarget);
+  rows.set('Shots off target', { home: h.missed, away: a.missed });
+  rows.set('Blocked Shots', { home: h.blocked, away: a.blocked });
+  rows.set('Shot Accuracy (%)', { home: accuracy('home'), away: accuracy('away') });
+  rows.set('Saves', { home: a.saved, away: h.saved });
+  rows.set('Yellow Cards', { home: h.yellow, away: a.yellow });
+  rows.set('Red Cards', { home: h.red, away: a.red });
+  return { home, away, rows };
 }
 
 /** Longest competition the match form takes. */

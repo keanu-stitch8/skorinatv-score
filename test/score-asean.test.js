@@ -4,7 +4,8 @@ import { test } from 'node:test';
 import { toAseanResult } from '../src/modules/config/search/asean-search.js';
 import { mapAseanMatch } from '../src/modules/score/mappers/asean-match.js';
 import {
-  aseanMatchId, aseanUrl, isAseanMatchId, parseAseanDetails, parseAseanStats,
+  aseanMatchId, aseanUrl, isAseanMatchId, parseAseanDetails, parseAseanScores, parseAseanStats, parseAseanTimeline,
+  withAseanTimeline,
 } from '../src/modules/score/mappers/asean-page.js';
 import { layersFor } from '../src/modules/stats/lib/catalog.js';
 import { mapAseanStats } from '../src/modules/stats/mappers/asean-stats.js';
@@ -14,6 +15,11 @@ const preStats = fixture('asean-stats-lion-city-persib-pre.html');
 const ftStats = fixture('asean-stats-persib-shan-ft.html');
 const preDetails = fixture('asean-details-lion-city-persib-pre.html');
 const ftDetails = fixture('asean-details-persib-shan-ft.html');
+const htScores = fixture('asean-scores-lion-city-persib-ht.json');
+const ftScores = fixture('asean-scores-persib-shan-ft.json');
+const htStats = fixture('asean-stats-lion-city-persib-ht.html');
+const htTimeline = fixture('asean-timeline-lion-city-persib-ht.html');
+const ftTimeline = fixture('asean-timeline-persib-shan-ft.html');
 const id = 'asean-club-championship/d2cx60lkh9ghb52hcrm1ma2ok';
 
 test('reads the match ID from a pasted page URL', () => {
@@ -28,6 +34,7 @@ test('reads the match ID from a pasted page URL', () => {
   assert.equal(aseanMatchId(''), null);
   assert.equal(isAseanMatchId('../etc/passwd'), false);
   assert.equal(aseanUrl(id, 'stats'), 'https://aseanutdfc.com/asean-club-championship/match/d2cx60lkh9ghb52hcrm1ma2ok/stats');
+  assert.equal(aseanUrl(id, 'live/scores'), 'https://aseanutdfc.com/asean-club-championship/match/d2cx60lkh9ghb52hcrm1ma2ok/live/scores');
   assert.equal(aseanUrl(id, 'stats', 1796902683000), 'https://aseanutdfc.com/asean-club-championship/match/d2cx60lkh9ghb52hcrm1ma2ok/stats?_=1796902683000');
 });
 
@@ -77,29 +84,54 @@ test('parses the stats fragment', () => {
   assert.equal(parseAseanStats('<html>404</html>'), null);
 });
 
-test('maps the score: stats fragment for goals, details page for status', () => {
-  const pre = mapAseanMatch(parseAseanStats(preStats), parseAseanDetails(preDetails), id);
-  assert.deepEqual(pre, { id, home: null, away: null, status: 'Scheduled', minute: null, homeTeam: 'Lion City Sailors', awayTeam: 'Persib' });
+test('parses the live scores JSON: score, status and minute', () => {
+  assert.deepEqual(parseAseanScores(htScores), { home: 1, away: 0, status: 'HT', minute: null });
+  assert.deepEqual(parseAseanScores(ftScores), { home: 6, away: 0, status: 'FT', minute: null });
 
-  const ft = mapAseanMatch(parseAseanStats(ftStats), parseAseanDetails(ftDetails), id);
-  assert.deepEqual([ft.home, ft.away, ft.status], [6, 0, 'FT']);
+  const scores = (match) => parseAseanScores({ match: { ...JSON.parse(htScores).match, ...match } });
+  const read = (match) => {
+    const { status, minute } = scores(match);
+    return [status, minute];
+  };
+  assert.deepEqual(read({ periodId: 1, matchTime: 23 }), ['LIVE', '23']);
+  assert.deepEqual(read({ periodId: 1, matchTime: 47 }), ['LIVE', '45+2']);
+  assert.deepEqual(read({ periodId: 2, matchTime: '67' }), ['LIVE', '67']);
+  assert.deepEqual(read({ periodId: 2, matchTime: 94 }), ['LIVE', '90+4']);
+  assert.deepEqual(read({ periodId: 3, matchTime: 98 }), ['LIVE', '98']);
+  assert.deepEqual(read({ periodId: 2, matchTime: null }), ['LIVE', null]);
+  assert.deepEqual(read({ periodId: 5, matchTime: 120 }), ['LIVE', null]);
+  assert.deepEqual(read({ periodId: 12 }), ['HT', null]);
+  assert.deepEqual(read({ periodId: 16 }), ['Scheduled', null]);
+  assert.deepEqual(read({ matchStatus: 'Fixture', home_score: null, away_score: null, home_score_fe: null, away_score_fe: null }), ['Scheduled', null]);
+  assert.deepEqual(read({ matchStatus: 'Postponed' }), ['Postponed', null]);
+  assert.deepEqual(read({ matchStatus: 'Abandoned' }), ['Cancelled', null]);
 
-  // The details page is cached for 5 minutes, so it can still show the kickoff time once goals are on the fragment.
-  const started = mapAseanMatch({ home: 0, away: 1, rows: new Map() }, parseAseanDetails(preDetails), id);
-  assert.deepEqual([started.home, started.away, started.status, started.minute], [0, 1, 'LIVE', null]);
+  // The site's rule: the extra-time pair once extra time or penalties have goals, penalties shown apart.
+  const aet = scores({ matchStatus: 'Played', periodId: 14, home_score: 1, away_score: 1, et_home: 2, et_away: 1 });
+  assert.deepEqual([aet.home, aet.away, aet.status], [2, 1, 'AET']);
+  const pens = scores({ matchStatus: 'Played', periodId: 14, et_home: 1, et_away: 1, pen_home: 4, pen_away: 3 });
+  assert.deepEqual([pens.home, pens.away, pens.status], [1, 1, 'PENS']);
 
-  // Without a details page the last status and team names are kept.
-  const previous = { ...started, status: 'HT' };
-  const kept = mapAseanMatch({ home: 1, away: 1, rows: new Map() }, null, id, previous);
-  assert.deepEqual([kept.home, kept.status, kept.homeTeam], [1, 'HT', 'Lion City Sailors']);
+  assert.equal(parseAseanScores('<html>404</html>'), null);
+  assert.equal(parseAseanScores('{"match":{"matchStatus":"Unknown"}}'), null);
+  assert.equal(parseAseanScores('{}'), null);
+});
+
+test('maps the score from the live scores JSON, team names from the details page', () => {
+  const ht = mapAseanMatch(parseAseanScores(htScores), parseAseanDetails(preDetails), id);
+  assert.deepEqual(ht, { id, home: 1, away: 0, status: 'HT', minute: null, homeTeam: 'Lion City Sailors', awayTeam: 'Persib' });
+
+  // Without a details page the last team names are kept.
+  const kept = mapAseanMatch({ home: 1, away: 1, status: 'LIVE', minute: '67' }, null, id, ht);
+  assert.deepEqual([kept.home, kept.status, kept.minute, kept.homeTeam], [1, 'LIVE', '67', 'Lion City Sailors']);
 
   assert.equal(mapAseanMatch(null, null, id), null);
 });
 
 test('maps stats to catalog layers', () => {
   const names = layersFor('asean').map((entry) => entry.layer);
-  assert.equal(names.length, 12);
-  assert.ok(!names.includes('KartuKuning'));
+  assert.equal(names.length, 14);
+  assert.ok(names.includes('KartuKuning') && names.includes('KartuMerah'));
 
   const ft = mapAseanStats(parseAseanStats(ftStats));
   assert.deepEqual(Object.keys(ft.home), names);
@@ -112,6 +144,47 @@ test('maps stats to catalog layers', () => {
   const pre = mapAseanStats(parseAseanStats(preStats));
   assert.ok(Object.values(pre.home).every((value) => value === null));
   assert.equal(mapAseanStats(null), null);
+});
+
+test('counts shots and cards per side from the live timeline', () => {
+  assert.deepEqual(parseAseanTimeline(ftTimeline), {
+    home: { missed: 16, blocked: 5, saved: 2, yellow: 0, red: 0 },
+    away: { missed: 2, blocked: 3, saved: 1, yellow: 2, red: 0 },
+  });
+  // Half-time of Lion City Sailors vs Persib ("Persib" in the header, "Persib Bandung" in the commentary).
+  assert.deepEqual(parseAseanTimeline(htTimeline), {
+    home: { missed: 5, blocked: 1, saved: 1, yellow: 1, red: 0 },
+    away: { missed: 2, blocked: 2, saved: 0, yellow: 1, red: 0 },
+  });
+  // Before any score line the short header names decide the side.
+  const early = htTimeline.replace(/<p>First Half ends[^<]*<\/p>/, '<p>-</p>')
+    .replace('<p>Hami Syahin (Lion City Sailors) is shown the yellow card for a bad foul.</p>',
+      '<p>Hami Syahin (Lion City Sailors) is shown the second yellow card.</p>');
+  const counts = parseAseanTimeline(early);
+  assert.deepEqual([counts.home.yellow, counts.home.red, counts.away.yellow], [0, 1, 1]);
+  assert.equal(parseAseanTimeline('<html>404</html>'), null);
+});
+
+test('timeline and score replace the shot, save and card rows of the stats tab', () => {
+  // At full time the result equals the site's own stats tab.
+  const ft = mapAseanStats(withAseanTimeline(parseAseanStats(ftStats), parseAseanTimeline(ftTimeline), parseAseanScores(ftScores)));
+  const site = mapAseanStats(parseAseanStats(ftStats));
+  for (const layer of ['Tembakan', 'TepatSasaran', 'TembakanMeleset', 'TembakanDiblok', 'AkurasiTembakan', 'Penyelamatan']) {
+    assert.deepEqual([ft.home[layer], ft.away[layer]], [site.home[layer], site.away[layer]], layer);
+  }
+  assert.deepEqual([ft.home.KartuKuning, ft.away.KartuKuning, ft.away.KartuMerah], [0, 2, 0]);
+
+  // Live, the stats tab leaves "Shots on target" and "Saves" out, which read as 0.
+  const live = mapAseanStats(parseAseanStats(htStats));
+  assert.deepEqual([live.home.Tembakan, live.home.TepatSasaran], [0, 0]);
+  const ht = mapAseanStats(withAseanTimeline(parseAseanStats(htStats), parseAseanTimeline(htTimeline), parseAseanScores(htScores)));
+  assert.deepEqual([ht.home.Tembakan, ht.away.Tembakan, ht.home.TepatSasaran, ht.away.TepatSasaran], [8, 4, 2, 0]);
+  assert.deepEqual([ht.home.Penyelamatan, ht.away.Penyelamatan, ht.home.AkurasiTembakan], [0, 1, 25]);
+  assert.deepEqual([ht.home.KartuKuning, ht.away.KartuKuning], [1, 1]);
+
+  // Without the timeline the stats tab is used as it is.
+  const stats = parseAseanStats(htStats);
+  assert.equal(withAseanTimeline(stats, null, null), stats);
 });
 
 test('search result from the details page', () => {

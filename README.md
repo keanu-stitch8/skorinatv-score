@@ -292,7 +292,7 @@ Next.js mengirim API key dari `.env.local` sebagai header `X-Api-Key`. Polling m
 
 Feed SportAPI bisa tiba puluhan detik setelah gol. Pada jeda bawaan 6 detik, tiga jam polling live memakai paling banyak sekitar 1.800 request. Sebelum laga, app polling tiap 30 detik. Saat laga berjalan dan HT, app memakai jeda `*_POLL_SECONDS` sumbernya. Tab operator dan videotron berbagi polling upstream yang sama. Polling berhenti setelah sumber skor melaporkan hasil akhir.
 
-ESPN dibaca dari `site.api.espn.com/apis/site/v2/sports/soccer/all/summary?event=<id>`, MilkLife dari `https://milklifesoccer.com/competition/api/vpertandingan/<id>`. Keduanya publik dan tidak resmi. ASEAN United FC dibaca dari HTML `https://aseanutdfc.com/<turnamen>/match/<id>/stats` (skor) dan `/details` (status).
+ESPN dibaca dari `site.api.espn.com/apis/site/v2/sports/soccer/all/summary?event=<id>`, MilkLife dari `https://milklifesoccer.com/competition/api/vpertandingan/<id>`. Keduanya publik dan tidak resmi. ASEAN United FC dibaca dari `https://aseanutdfc.com/<turnamen>/match/<id>/live/scores` (JSON skor, status, dan menit), HTML `/live/timeline` (tembakan, penyelamatan, kartu), `/stats` (statistik lain), dan `/details` (nama tim).
 
 ## Mesin pencari
 

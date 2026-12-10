@@ -5,7 +5,7 @@ import { fetchMilklifeMatch } from '../api/milklife.js';
 import { fetchFixture } from '../api/sportapi.js';
 import { manualPeriods } from '../lib/periods.js';
 import { mapAseanMatch } from '../mappers/asean-match.js';
-import { parseAseanDetails, parseAseanStats } from '../mappers/asean-page.js';
+import { parseAseanDetails, parseAseanScores } from '../mappers/asean-page.js';
 import { mapEspnMatch } from '../mappers/espn-match.js';
 import { mapFixture } from '../mappers/fixture.js';
 import { mapMilklifeMatch } from '../mappers/milklife-match.js';
@@ -235,27 +235,27 @@ function keylessPoller(kind, label, request, map) {
 const aseanBackoffMs = 300_000;
 
 /**
- * aseanutdfc.com: the score from the uncached `stats` fragment, the status from the details page (read at most
- * once a minute, see `fetchAseanPage`). A refused request is not retried for 5 minutes.
+ * aseanutdfc.com: score, status and minute from the uncached `live/scores` JSON, team names from the details page
+ * (read at most once a minute, see `fetchAseanPage`). A refused request is not retried for 5 minutes.
  */
 async function pollAsean(poll, id) {
   try {
-    const [statsPage, detailsPage] = await Promise.all([
-      fetchAseanPage(id, 'stats'),
+    const [scoresPage, detailsPage] = await Promise.all([
+      fetchAseanPage(id, 'live/scores'),
       fetchAseanPage(id, 'details').catch(() => null),
     ]);
-    if (!statsPage.ok) {
-      const refused = statsPage.status === 403 || statsPage.status === 429;
+    if (!scoresPage.ok) {
+      const refused = scoresPage.status === 403 || scoresPage.status === 429;
       return {
         ...poll,
         nextCheckAt: Date.now() + (refused ? aseanBackoffMs : 30_000),
         error: refused
-          ? `ASEAN United FC menolak request (HTTP ${statsPage.status}). Dicoba lagi 5 menit lagi; pakai skor manual.`
-          : `ASEAN United FC mengembalikan HTTP ${statsPage.status}.`,
+          ? `ASEAN United FC menolak request (HTTP ${scoresPage.status}). Dicoba lagi 5 menit lagi; pakai skor manual.`
+          : `ASEAN United FC mengembalikan HTTP ${scoresPage.status}.`,
       };
     }
     const details = detailsPage?.ok ? parseAseanDetails(detailsPage.html) : null;
-    const live = mapAseanMatch(parseAseanStats(statsPage.html), details, id, poll.live);
+    const live = mapAseanMatch(parseAseanScores(scoresPage.html), details, id, poll.live);
     if (!live) return { ...poll, error: 'Halaman ASEAN United FC tidak berisi skor laga ini.' };
     return {
       ...poll,

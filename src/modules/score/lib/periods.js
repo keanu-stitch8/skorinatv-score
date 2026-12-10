@@ -53,7 +53,7 @@ const statusPeriods = {
 
 /**
  * Period, match clock ("67 : 12" or "67'") and additional time ("+2:15" or "+4") for /reaction and its vMix row.
- * A live score without a minute (manual, ASEAN) is only "live".
+ * A live score without a minute (manual, or ASEAN when the feed sends none) is only "live".
  * @returns {{period: string, clock: string, additionalTime: string}}
  */
 export function reactionClock(score, now = null) {
