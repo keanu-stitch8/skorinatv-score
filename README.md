@@ -53,7 +53,8 @@ Memilih laga mengisi nama tim, kompetisi, serta tanggal dan jam kickoff (WIB), l
 Di langkah 2 dan 3, sumber yang laganya belum dipilih menampilkan pencarian yang diurutkan menurut kemiripan nama tim dari langkah 1. Hanya ID dan label laga yang disimpan. Saat mengedit laga, langkah mana pun bisa langsung diklik.
 
 - **Artwork statistik**: PNG atau JPEG dengan rasio 1670×941 (misalnya 1670×941 atau 3340×1882), maksimal 4 MB. Pratinjau menandai kotak skor dan panel statistik dengan garis oranye. Tanpa artwork, `/stats` menggambar latar generik berisi nama tim, kompetisi, dan tanggal.
-- **Duplikat** menyalin nama, warna, kompetisi, dan kickoff untuk leg berikutnya. ID API, artwork, dan skor tidak ikut, jadi salinannya laga manual.
+- **Live reaction**: nama dan IG 3–4 host untuk overlay `/reaction`, plus logo kedua tim. Host 1–3 wajib bila ada yang diisi, host 4 opsional; kosongkan semua untuk laga tanpa live reaction. Nama maksimal 24 karakter. IG boleh ditulis dengan `@` atau ditempel sebagai link instagram.com; yang disimpan hanya username-nya. Logo per sisi berupa PNG atau JPEG maksimal 1 MB dengan rasio bebas (PNG berlatar transparan paling rapi).
+- **Duplikat** menyalin nama, warna, kompetisi, kickoff, dan host untuk leg berikutnya. ID API, artwork, logo, dan skor tidak ikut, jadi salinannya laga manual.
 - Tombol **Aktif** bergaris di daftar laga (atau **Jadikan aktif** di form) memindahkan output ke laga itu setelah konfirmasi. Laga aktif ditandai badge **Aktif** berwarna. Videotron dan grafik statistik pindah ke laga itu dalam siklus refresh 2 detik, tanpa reload input vMix.
 - Laga aktif tidak bisa dihapus. Aktifkan laga lain dulu.
 
@@ -69,7 +70,7 @@ Setiap laga punya alamat yang bisa dibaca dan dibagikan ke operator lain.
 
 Alamat dihitung dari tanggal kickoff WIB, kompetisi, dan nama tim: huruf kecil, aksen dibuang, karakter lain jadi `-`, dan kompetisi kosong jadi `tanpa-kompetisi`. Alamat tidak disimpan, jadi ikut berubah setelah laga diedit. Laga kembar mendapat akhiran `-2`, `-3` menurut urutan dibuat. Alamat yang tidak dikenal dialihkan ke `/config`, begitu juga tautan lama `?match=<id>` (ke alamat laganya) dan `?new=1` (ke `/config/baru`).
 
-Kartu **URL vMix** di bagian bawah `/config` berisi semua URL output dengan tombol salin, plus daftar kolom GT.
+Kartu **URL vMix** di bagian bawah `/config` berisi semua URL output (termasuk `/reaction` dan `/api/reaction?format=vmix`) dengan tombol salin, plus daftar kolom GT.
 
 ## Panel operator
 
@@ -106,6 +107,35 @@ Kolomnya `home-score.Text` dan `away-score.Text`, persis nama field GT title (na
 
 Videotron menampilkan kompetisi, kickoff atau status, nama tim dengan garis warna tim, skor, dan banner "Gol <tim>" selama 4 detik setelah gol.
 
+## Overlay live reaction
+
+Overlay "SKORINA TV LIVE REACTION" untuk episode dengan empat kamera host. Tambahkan **Add Input → Web Browser** di vMix dengan URL berikut, ukuran 3840×2160 (atau 1920×1080, overlay menyesuaikan), lalu letakkan input ini di atas empat input kamera. Kotak kamera di template transparan, jadi kamera terlihat di bawahnya.
+
+```text
+http://127.0.0.1:3030/reaction
+```
+
+Overlay menampilkan nama dan IG host laga aktif di bawah tiap kotak kamera, logo dan nama kedua tim, skor, jam pertandingan, dan babak. Jam berbentuk `67 : 12` untuk sumber yang mengirim detik (MilkLife) atau `67'` untuk sumber yang hanya mengirim menit (ESPN, SportAPI), dengan tambahan waktu di sebelahnya (`+2:15` atau `+4`). Babak memakai istilah FIFA dan tampil kapital: FIRST HALF, HALF-TIME, SECOND HALF, FULL-TIME, EXTRA TIME FIRST HALF, AFTER EXTRA TIME, PENALTIES, atau LIVE untuk laga manual. Nama yang terlalu panjang dirapatkan agar muat. Host 4 yang kosong membuat tab keempat tanpa teks. Pindah laga aktif mengganti isi overlay dalam siklus refresh 2 detik tanpa reload. Latarnya `public/reaction/background.png`, dengan font Nunito Sans (pengganti Avenir di PSD desainer), Bebas Neue, dan Arial Bold.
+
+Data yang sama tersedia untuk title GT lewat data source JSON. Nama kolomnya nama layer ditambah `.Text` untuk teks dan `.Source` untuk gambar, sehingga **Column: Auto** memasang tiap field berdasarkan nama:
+
+```text
+http://127.0.0.1:3030/api/reaction?format=vmix
+```
+
+| Kolom | Isi |
+| --- | --- |
+| `host1-name.Text` … `host4-name.Text` | Nama host, kapital, kosong bila tidak ada |
+| `host1-ig.Text` … `host4-ig.Text` | `@username`, kosong bila tidak ada |
+| `home-name.Text`, `away-name.Text` | Nama tim |
+| `home-score.Text`, `away-score.Text` | Skor, sama dengan `/api/score?format=vmix` |
+| `home-logo.Source`, `away-logo.Source` | URL lengkap logo, kosong bila tidak ada |
+| `match-clock.Text` | Jam pertandingan |
+| `match-additional-time.Text` | Tambahan waktu |
+| `match-period.Text` | Babak, kapital |
+
+Tanpa `?format=vmix`, `/api/reaction` mengembalikan `{match, score, hosts, period, clock, additionalTime}`. Belum ada PSD GT otomatis untuk template ini. Untuk membuatnya, ganti nama layer PSD desainer dengan nama kolom di atas (tanpa `.Text`/`.Source`).
+
 ## Deploy (Vercel + Neon)
 
 Versi online membuat vMix cukup membaca URL HTTPS. PC vMix tidak perlu Node.js atau Git. Pertandingan, artwork, skor, mode, dan jadwal polling disimpan di Neon Postgres, sehingga semua instance Vercel memakai state yang sama dan data tetap ada setelah redeploy.
@@ -140,14 +170,14 @@ Versi online membuat vMix cukup membaca URL HTTPS. PC vMix tidak perlu Node.js a
 
 | Akses | Lokal tanpa `OPERATOR_PASSWORD` | Vercel dengan `OPERATOR_PASSWORD` |
 | --- | --- | --- |
-| `GET /api/score`, `/api/stats`, artwork, `/scoreboard`, `/stats` | Hanya `127.0.0.1` | Publik, hanya baca |
+| `GET /api/score`, `/api/stats`, `/api/reaction`, artwork, logo, `/scoreboard`, `/stats`, `/reaction` | Hanya `127.0.0.1` | Publik, hanya baca |
 | Panel operator `/`, `/config`, `POST /api/score`, `/api/config/*` | Hanya `127.0.0.1` | Wajib login, sesi 12 jam |
 
 Polling skor, dari sumber mana pun, dikoordinasikan lewat kolom `next_check_at`. Request yang jatuh tempo mengambil lease 30 detik secara atomik di Postgres, lalu memanggil sumber skor setelah respons terkirim. Request lain di instance mana pun hanya membaca skor, sehingga vMix, videotron, dan beberapa tab operator tidak memanggil API untuk pengecekan yang sama. Mengganti sumber atau ID laga langsung memicu pengecekan baru, walaupun laga lama sudah selesai.
 
 Switch polling di kartu feed mengatur apakah app memanggil sumber skor untuk laga aktif. Statusnya tersimpan per laga, jadi tetap sama setelah reload, di perangkat lain, dan setelah redeploy. Default-nya aktif. Saat dihentikan, skor otomatis ditahan ke mode manual dan tidak ada request ke API. Untuk menghemat kuota SportAPI, hentikan polling sebelum laga dan mulai lagi sekitar 15 menit sebelum kickoff.
 
-Tanpa `DATABASE_URL`, app tetap berjalan di PC vMix dan menyimpan state ke `.scoreboard/` (`config.json`, `artwork/`, dan satu file skor per laga). Mode ini menjadi cadangan bila internet venue putus.
+Tanpa `DATABASE_URL`, app tetap berjalan di PC vMix dan menyimpan state ke `.scoreboard/` (`config.json`, `artwork/`, `logos/`, dan satu file skor per laga). Mode ini menjadi cadangan bila internet venue putus.
 
 ## Grafik statistik pertandingan
 
