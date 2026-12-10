@@ -27,8 +27,8 @@ Aset:
 | --- | --- | --- | --- | --- |
 | 0 | Spec + latar | ✅ | lihat log | Spec `2026-12-10-live-reaction-design.md`, `public/reaction/background.png`. |
 | P | Plan | ✅ | lihat log | `docs/superpowers/plans/2026-12-10-live-reaction.md`, 13 task. Baseline 123 test. |
-| 1 | `parseHosts` | ✅ | lihat log | 130 test. `config/lib/hosts.js`. |
-| 2 | `inspectLogo` | ⬜ | | |
+| 1 | `parseHosts` | ✅ | `10d738c` | 130 test. `config/lib/hosts.js`. |
+| 2 | `inspectLogo` | ✅ | lihat log | 131 test. `readImage` dipakai bersama artwork dan logo. |
 | 3 | Schema + migrasi 0007 | ⬜ | | |
 | 4 | Store host dan logo | ⬜ | | |
 | 5 | `publicMatch`, service, query | ⬜ | | |
@@ -41,7 +41,7 @@ Aset:
 | 12 | Verifikasi browser (port 3031) | ⬜ | | |
 | 13 | Docs (README, HANDOFF) | ⬜ | | |
 
-Langkah berikutnya: Task 2 (`inspectLogo`).
+Langkah berikutnya: Task 3 (schema + migrasi 0007).
 
 ## Tujuan
 

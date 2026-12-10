@@ -44,19 +44,37 @@ function jpegSize(bytes) {
 }
 
 /**
- * Checks an uploaded statistics artwork by its bytes, never by the declared type.
- * @param {Uint8Array} bytes
+ * Format and size of an uploaded image, read from its bytes and never from the declared type.
  * @returns {{contentType: string, width: number, height: number} | {error: string}}
  */
-export function inspectArtwork(bytes) {
-  if (!bytes?.length) return { error: 'File artwork kosong.' };
-  if (bytes.length > maxArtworkBytes) {
-    return { error: `File ${(bytes.length / 1024 / 1024).toFixed(1)} MB. Maksimal 4 MB.` };
+function readImage(bytes, { kind, maxBytes }) {
+  if (!bytes?.length) return { error: `File ${kind} kosong.` };
+  if (bytes.length > maxBytes) {
+    return { error: `File ${(bytes.length / 1024 / 1024).toFixed(1)} MB. Maksimal ${maxBytes / 1024 / 1024} MB.` };
   }
 
   const image = pngSize(bytes) ?? jpegSize(bytes);
   if (!image) return { error: 'Gunakan file PNG atau JPEG.' };
   if (!image.width || !image.height) return { error: 'Tidak bisa membaca ukuran gambar.' };
+  return image;
+}
+
+export const maxLogoBytes = 1024 * 1024;
+export const logoSides = ['home', 'away'];
+
+/** Team crest for /reaction: PNG or JPEG up to 1 MB, any ratio (the overlay fits it with object-fit: contain). */
+export function inspectLogo(bytes) {
+  return readImage(bytes, { kind: 'logo', maxBytes: maxLogoBytes });
+}
+
+/**
+ * Checks an uploaded statistics artwork by its bytes, never by the declared type.
+ * @param {Uint8Array} bytes
+ * @returns {{contentType: string, width: number, height: number} | {error: string}}
+ */
+export function inspectArtwork(bytes) {
+  const image = readImage(bytes, { kind: 'artwork', maxBytes: maxArtworkBytes });
+  if (image.error) return image;
 
   const expected = artwork.width / artwork.height;
   if (Math.abs(image.width / image.height - expected) / expected > ratioTolerance) {
