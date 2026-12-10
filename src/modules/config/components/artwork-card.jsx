@@ -5,7 +5,7 @@ import { eventName } from '@/components/output/event-name';
 import { Button } from '@/components/shadcn/button';
 import { CardHeading, GlassCard } from '@/components/shell/glass-card';
 import { digits, names, panel as scorePanel, status } from '@/modules/score/lib/score-layout';
-import { artwork, panel, scoreBoxes } from '@/modules/stats/lib/stats-layout';
+import { artwork, panel, scoreBoxes, status as statsStatus } from '@/modules/stats/lib/stats-layout';
 import { publicMatch } from '../lib/match';
 import { sendJson, useConfigAction } from './use-matches';
 
@@ -17,10 +17,14 @@ const rect = (left, top, width, height) => ({
   width: pct(width, artwork.width), height: pct(height, artwork.height),
 });
 
-/** Dashed outlines where /stats draws the scores and the statistics panel. */
+/** Box of one centred status line (`spec` from a layout), from a cap height above the baseline to the descender. */
+const line = (spec) => rect(960 - spec.maxWidth / 2, spec.baseline - spec.fontSize, spec.maxWidth, spec.fontSize * 1.3);
+
+/** Dashed outlines where /stats draws the scores, the match status and the statistics panel. */
 function StatsGuides() {
   return (
     <div aria-hidden="true">
+      <span className="absolute rounded-md border-2 border-dashed border-primary" style={line(statsStatus)} />
       {[scoreBoxes.left, scoreBoxes.right].map((x) => (
         <span key={x} className="absolute rounded-md border-2 border-dashed border-primary" style={rect(x - scoreBox.width / 2, scoreBoxes.y - scoreBox.height / 2, scoreBox.width, scoreBox.height)} />
       ))}
@@ -32,7 +36,6 @@ function StatsGuides() {
 /** Dashed outlines where /score draws the team names, the two digits and the status (the colon belongs to the artwork). */
 function ScoreGuides() {
   const digit = { width: 130, height: 210 };
-  const line = (spec) => rect(960 - spec.maxWidth / 2, spec.baseline - spec.fontSize, spec.maxWidth, spec.fontSize * 1.3);
   return (
     <div aria-hidden="true">
       <span className="absolute rounded-md border-2 border-dashed border-primary" style={line(status)} />
@@ -53,7 +56,7 @@ const kinds = {
     path: 'artwork',
     url: (match) => publicMatch(match).artworkUrl,
     empty: 'Belum ada artwork. Grafik /stats memakai latar generik.',
-    guides: 'Garis oranye menandai nama event, kotak skor, dan panel statistik.',
+    guides: 'Garis oranye menandai nama event, kotak skor, status laga, dan panel statistik.',
     Guides: StatsGuides,
   },
   score: {

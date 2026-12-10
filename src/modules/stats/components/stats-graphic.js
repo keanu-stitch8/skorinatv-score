@@ -1,16 +1,22 @@
 'use client';
 
 import EventName from '@/components/output/event-name';
+import FitLine from '@/components/output/fit-line';
 import { useCanvasScale } from '@/components/output/use-canvas-scale';
+import { useClockNow } from '../../score/components/use-live-clock';
 import { useScore } from '../../score/components/use-score';
+import { scoreStatus } from '../../score/lib/periods';
 import { statText as display, statsView } from '../lib/stats';
-import { arialBaseline, artwork as canvas, group, groupPositions, nunitoBaseline, scoreBoxes } from '../lib/stats-layout';
+import {
+  arialBaseline, artwork as canvas, group, groupPositions, nunitoBaseline, scoreBoxes, status,
+} from '../lib/stats-layout';
 import { GenericBackground } from './generic-background';
 import { useStats } from './use-stats';
 
 /**
  * Overlay on the active match's artwork (1920×1080 geometry, the designer's `Statistic Board.psd`). The artwork
- * has empty score boxes and an empty statistics panel; those and the event name are drawn here. Home is on the left.
+ * has empty score boxes and an empty statistics panel; those, the match status under the heading and the event name
+ * are drawn here. Home is on the left.
  * Every text layer of the mockup uses Photoshop's faux bold, matched with `faux` px of stroke and letter spacing.
  */
 const swatchColors = { yellow: '#fed11f', red: '#f00000' };
@@ -80,8 +86,10 @@ export default function StatsGraphic({ initial, initialStats }) {
   const { snapshot } = useScore(initial);
   const { stats, rows } = statsView(useStats(initialStats).stats);
   const scale = useCanvasScale(canvas);
-  const { match } = snapshot;
+  const { match, score } = snapshot;
   const positions = groupPositions(rows);
+  const now = useClockNow(score);
+  const statusText = match ? scoreStatus(score, match.kickoffLabel, now) : '';
 
   return (
     <div className="fixed inset-0 flex items-center justify-center overflow-hidden bg-black">
@@ -100,8 +108,9 @@ export default function StatsGraphic({ initial, initialStats }) {
             )
             : <GenericBackground match={match} />}
 
-          <ScoreDigit value={snapshot.score.home} centre={scoreBoxes.left} />
-          <ScoreDigit value={snapshot.score.away} centre={scoreBoxes.right} />
+          <ScoreDigit value={score.home} centre={scoreBoxes.left} />
+          <ScoreDigit value={score.away} centre={scoreBoxes.right} />
+          {statusText && <FitLine spec={status}><span role="status">{statusText}</span></FitLine>}
 
           <section className="absolute inset-0 font-[Arial,Helvetica,sans-serif]">
             {rows.map((row, index) => (

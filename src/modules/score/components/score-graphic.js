@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef, useState } from 'react';
 import EventName from '@/components/output/event-name';
+import FitLine from '@/components/output/fit-line';
 import { useCanvasScale } from '@/components/output/use-canvas-scale';
 import { scoreStatus } from '../lib/periods';
 import { artwork as canvas, bebasBaseline, digits, montserratBaseline, names, panel, status } from '../lib/score-layout';
@@ -26,42 +27,6 @@ function Digit({ value, side }) {
       }}
     >
       {value ?? '–'}
-    </span>
-  );
-}
-
-/**
- * One centred line of white Montserrat ExtraBold capitals standing on `spec.baseline`. Wider than `spec.maxWidth`
- * it is squeezed with scaleX (`offsetWidth` ignores transforms, so measuring stays stable).
- */
-function Line({ spec, children }) {
-  const ref = useRef(null);
-  const [scale, setScale] = useState(1);
-
-  useLayoutEffect(() => {
-    const fit = () => {
-      const width = ref.current?.offsetWidth ?? 0;
-      setScale(width > spec.maxWidth ? spec.maxWidth / width : 1);
-    };
-    fit();
-    // Web fonts change the width once they load.
-    document.fonts?.ready.then(fit);
-  }, [children, spec.maxWidth]);
-
-  return (
-    <span
-      ref={ref}
-      className="absolute left-[960px] font-display leading-none font-extrabold whitespace-nowrap uppercase"
-      style={{
-        top: spec.baseline - montserratBaseline * spec.fontSize,
-        fontSize: spec.fontSize,
-        letterSpacing: spec.faux,
-        WebkitTextStroke: `${spec.faux}px white`,
-        transform: `translateX(-50%) scaleX(${scale})`,
-        transformOrigin: 'center top',
-      }}
-    >
-      {children}
     </span>
   );
 }
@@ -159,7 +124,7 @@ export default function ScoreGraphic({ initial }) {
           <TeamName side="away">{match.awayName}</TeamName>
           <Digit value={score.home} side="home" />
           <Digit value={score.away} side="away" />
-          {statusText && <Line spec={status}><span role="status">{statusText}</span></Line>}
+          {statusText && <FitLine spec={status}><span role="status">{statusText}</span></FitLine>}
         </main>
       )}
     </div>

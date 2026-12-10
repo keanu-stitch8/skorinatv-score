@@ -12,6 +12,13 @@ export const artwork = { width: 1920, height: 1080 };
  */
 export const scoreBoxes = { y: 255, baseline: 297, left: 641, right: 1277, fontSize: 117, box: { width: 150, height: 112 } };
 
+/**
+ * Match status (kickoff, period and clock, half-time, full-time) between the artwork's "DATA STATISTIC / HASIL
+ * PERTANDINGAN" heading (glyphs end at y 291) and the panel (top 355), between the score boxes. Same type as
+ * the /score status, smaller.
+ */
+export const status = { baseline: 333, fontSize: 24, maxWidth: 480, faux: 1 };
+
 /** Nunito Sans' baseline in a `line-height: 1` box, in em (ascent 1.011, descent 0.353). */
 export const nunitoBaseline = 0.829;
 
