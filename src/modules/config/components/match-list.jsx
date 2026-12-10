@@ -47,7 +47,7 @@ export function MatchList({ matches, activeId, selectedId, onSelect, onActivate 
                   className="h-auto gap-1 border-border px-2 py-0.5 text-xs font-medium"
                   label={`Jadikan ${matchTitle(match)} aktif`}
                   title={`Jadikan ${matchTitle(match)} aktif?`}
-                  description="Videotron dan grafik statistik langsung pindah ke laga ini."
+                  description="Videotron, grafik statistik, dan overlay live reaction langsung pindah ke laga ini."
                   confirmLabel="Jadikan aktif"
                   onConfirm={() => onActivate(match.id)}
                 >

@@ -213,7 +213,7 @@ export function MatchWizard({ match, active, onSaved, onDeleted, onActivate }) {
           {match && !active && (
             <ConfirmButton
               title={`Jadikan ${matchTitle(match)} aktif?`}
-              description="Videotron dan grafik statistik langsung pindah ke laga ini."
+              description="Videotron, grafik statistik, dan overlay live reaction langsung pindah ke laga ini."
               confirmLabel="Jadikan aktif"
               onConfirm={() => onActivate(match.id)}
             >
