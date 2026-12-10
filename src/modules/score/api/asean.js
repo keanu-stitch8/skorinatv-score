@@ -4,11 +4,11 @@ import { aseanUrl } from '../mappers/asean-page.js';
 
 const cacheKey = Symbol.for('skorina-tv.asean.pages');
 /**
- * How long one read of a page is reused. The score poll reads `live/scores`, the stats query `stats`,
- * `live/timeline` and `live/scores`, each every 5 seconds, so `live/scores` is shared. `details` is cached
- * 5 minutes by the site, so reading it more than once a minute only repeats the same page.
+ * How long one read of a page is reused. The score poll reads `live/scores` every 5 seconds; the stats query reads
+ * `stats` and `live/timeline` every 15 seconds (to stay gentle with the site) and shares `live/scores`. `details`
+ * is cached 5 minutes by the site, so reading it more than once a minute only repeats the same page.
  */
-const reuseMs = { 'live/scores': 4_000, 'live/timeline': 4_000, stats: 4_000, details: 60_000 };
+const reuseMs = { 'live/scores': 4_000, 'live/timeline': 14_000, stats: 14_000, details: 60_000 };
 /**
  * Tabs read past the site's 5-minute Cloudflare cache. `stats` would otherwise be up to 5 minutes late (seen live
  * on 10 Dec 2026). `live/scores` and `live/timeline` are never cached (`no-store`) and `details` keeps the cache:

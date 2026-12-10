@@ -22,7 +22,7 @@ const json = (response) => response.json();
 const adapters = {
   espn: { request: fetchEspnSummary, read: json, map: mapEspnLayers },
   milklife: { request: fetchMilklifeStats, read: json, map: mapMilklifeStats },
-  // Every 5 seconds: the stats tab (past the site's cache), with shots, saves and cards from the live timeline and
+  // Every 15 seconds (gentle with the site): the stats tab (past the site's cache), with shots, saves and cards from the live timeline and
   // goals from the live scores JSON (shared with the score poll). Without those two the stats tab alone is used.
   asean: {
     request: async (id) => {
@@ -39,7 +39,7 @@ const adapters = {
       scores?.ok ? parseAseanScores(scores.html) : null,
     ),
     map: mapAseanStats,
-    cacheMs: 5_000,
+    cacheMs: 15_000,
   },
 };
 
@@ -48,7 +48,7 @@ function result(source, fields = {}) {
 }
 
 /**
- * Statistics of the active match from its stats source, cached for 20 seconds (ASEAN: 5) per source and ID and
+ * Statistics of the active match from its stats source, cached for 20 seconds (ASEAN: 15) per source and ID and
  * server instance. Concurrent requests share one fetch. Without a source there are no layers. Once the match
  * is over the source is read one last time and that result is kept, like the score stops polling after FT.
  * @returns {Promise<{source: 'espn' | 'milklife' | 'asean' | null, available: boolean, connected: boolean, error: string | null,
