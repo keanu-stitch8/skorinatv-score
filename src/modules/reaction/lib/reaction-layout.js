@@ -25,7 +25,7 @@ export const text = {
   teamName: {
     font: 'bebas', weight: 400, size: 74, y: 1844, maxWidth: 560, faux: 2,
     // Home is right-aligned to the score box and away is left-aligned.
-    x: { home: 1644, away: 2217 },
+    x: { home: 1668, away: 2169 },
     align: { home: 'right', away: 'left' },
     // The mockup sets the team names on a soft shadow.
     shadow: '0 5px 8px rgba(0, 0, 0, 0.5)',
