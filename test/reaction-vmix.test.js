@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { toVmixReactionRow } from '../src/modules/reaction/mappers/vmix-reaction.js';
+import { reactionColumns, toVmixReactionRow } from '../src/modules/reaction/mappers/vmix-reaction.js';
 
 const origin = 'https://skorina-tv.vercel.app';
 const hosts = [
@@ -16,7 +16,9 @@ const now = Date.parse('2026-12-02T10:17:57Z');
 
 test('a full row has every GT field in order', () => {
   const score = { home: 2, away: 1, status: 'LIVE', minute: '88', clockStart };
-  assert.deepEqual(Object.entries(toVmixReactionRow({ match, score }, origin, now)), [
+  const row = toVmixReactionRow({ match, score }, origin, now);
+  assert.deepEqual(Object.keys(row), reactionColumns);
+  assert.deepEqual(Object.entries(row), [
     ['host1-name.Text', 'NAP'], ['host1-ig.Text', '@nanatakgentar'],
     ['host2-name.Text', 'SALDY'], ['host2-ig.Text', '@saldy.soerianata'],
     ['host3-name.Text', 'EDKUR'], ['host3-ig.Text', '@edi.kurnia'],
