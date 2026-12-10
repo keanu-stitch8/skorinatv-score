@@ -82,3 +82,17 @@ test('adds empty hosts and team logos that go with their match', async () => {
   const left = (await db.execute(sql`select count(*)::int as n from match_logos`)).rows;
   assert.deepEqual(left, [{ n: 0 }]);
 });
+
+test('adds channel-wide site images to a live-reaction database', async () => {
+  const db = drizzle({ client: new PGlite(), casing: 'snake_case' });
+  await migrateUpTo(db, 8);
+  await migrate(db, { migrationsFolder: folder });
+
+  assert.deepEqual((await db.execute(sql`select key from site_images`)).rows, []);
+  const insert = sql`insert into site_images (key, content, content_type)
+    values ('saweria', decode('89', 'hex'), 'image/png') returning key, updated_at`;
+  const [image] = (await db.execute(insert)).rows;
+  assert.equal(image.key, 'saweria');
+  assert.ok(image.updated_at);
+  await assert.rejects(db.execute(insert));
+});

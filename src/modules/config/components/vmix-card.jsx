@@ -40,6 +40,7 @@ export function VmixCard({ statsSource }) {
       description: 'Overlay host di atas empat kamera, transparan.',
       outputs: [
         { label: 'Live reaction (Web Browser 3840×2160 atau 1920×1080)', path: '/reaction' },
+        { label: 'QR Saweria (Web Browser), taruh di atas running text', path: '/reaction/saweria' },
         { label: 'Live reaction GT (Data Source JSON)', path: '/api/reaction?format=vmix' },
       ],
       details: {
@@ -58,7 +59,7 @@ export function VmixCard({ statsSource }) {
   return (
     <GlassCard id="vmix" className="scroll-mt-6">
       <CardHeading icon={LinkIcon} title="URL vMix" />
-      <p className="m-0 mb-4 text-sm text-muted-foreground">Semua URL selalu mengikuti pertandingan aktif. Setup vMix cukup sekali.</p>
+      <p className="m-0 mb-4 text-sm text-muted-foreground">Skor, statistik, dan data live reaction mengikuti pertandingan aktif. Setup vMix cukup sekali.</p>
       <div className="divide-y divide-border">
         {groups.map(({ title, description, outputs, details }) => (
           <section key={title} className="py-4 first:pt-0 last:pb-0">

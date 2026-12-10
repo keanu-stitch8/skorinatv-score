@@ -42,8 +42,9 @@ Aset:
 | 11 | Kartu Live reaction di `/config` + URL vMix | ✅ | `019248a` | Dicek dengan headless Chrome lewat CDP (ekstensi Chrome memblokir tab: 'Cannot access a chrome-extension:// URL of different extension'): error per field host 2, 'Host tersimpan.', upload/hapus logo, error 1 MB, tema terang. IG tersimpan ditampilkan dengan '@'. |
 | 12 | Verifikasi browser (port 3031) | ✅ | `77b26bb` | Build `next start` di port 3032 (bukan 3031) dengan `.scoreboard` terpisah di scratchpad, headless Chrome via CDP: jam MilkLife berdetik (+8:18 → +8:19), pindah laga aktif mengganti overlay tanpa reload (1 navigasi), laga tanpa host/logo hanya nama tim dan skor, html/body transparan + color-scheme normal, kotak kamera alpha 0. 4 vs 3 host, nama 24 karakter, tim panjang, logo ada/tidak: lihat Task 10. |
 | 13 | Docs (README, HANDOFF) | ✅ | commit ini | README: kartu Live reaction, bagian "Overlay live reaction" (Browser input + kolom GT), tabel akses, `.scoreboard/logos/`. |
+| 14 | QR Saweria terpisah | ✅ | lihat log | Panel Saweria dihapus dari `background.png` (bagian merahnya diisi ulang pakai imagegen Codex, di luar area panel pikselnya tetap sama persis) supaya pita bawah kosong untuk running text donasi. Frame `public/reaction/saweria-frame.png` dibuat dengan masker dari piksel asli (versi imagegen mengubah proporsi). QR berlaku untuk semua laga: tabel `site_images` (migrasi 0008), `.scoreboard/images/`, `/api/config/saweria`, kartu Saweria di `/config`. Overlay `/reaction/saweria` (transparan, polling `/api/reaction/saweria` tiap 15 detik) dipasang di vMix di atas running text. 151 test. |
 
-Langkah berikutnya: Fase 3 selesai di branch. Sisa: belum di-push/deploy (migrasi 0007 jalan otomatis lewat `vercel-build`), cek di vMix asli (transparansi Browser input di atas kamera), PSD GT reaction bila dibutuhkan (di luar cakupan).
+Langkah berikutnya: Fase 3 selesai di branch. Sisa: belum di-push/deploy (migrasi 0007 dan 0008 jalan otomatis lewat `vercel-build`), cek di vMix asli (transparansi Browser input di atas kamera; urutan layer: `/reaction` → running text Saweria → `/reaction/saweria`), PSD GT reaction bila dibutuhkan (di luar cakupan).
 
 ## Tujuan
 
@@ -208,3 +209,4 @@ Event `fifa-match-day`, U-17, venue "Supersoccer Arena". Laga 29 Nov `hidden: 1`
 - **10 Des 2026**: tiap baris host di kartu Live reaction punya dropdown **Pilih host…** berisi semua host yang pernah disimpan di laga mana pun (unik per IG, `hostRoster` di `config/lib/hosts.js`); memilih mengisi nama dan IG, input tetap bisa diketik untuk host baru. Tanpa tabel baru. 146 test.
 - **10 Des 2026** (via Codex CLI): nama tim di `/reaction` rata kanan (home, tepi x 1644) dan rata kiri (away, tepi x 2217), `FitText` punya prop `align`. Logo tim maksimal 4 MB (sama dengan artwork).
 - **10 Des 2026**: jarak nama tim ke skor disamakan dan dirapatkan ±24 px: tepi nama home x 1668, away x 2169 (179 px dari pusat skor 1847/1990 di kedua sisi).
+- **10 Des 2026**: QR Saweria dipisah dari overlay live reaction (Task 14 Fase 3), dikerjakan Codex CLI dan direview Claude. Render dicek dengan headless Chrome lewat `next start` di port 3032 dengan store di scratchpad.

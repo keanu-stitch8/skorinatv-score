@@ -3,8 +3,11 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { maxLogoBytes } from '../src/modules/config/lib/artwork.js';
 import { seedMatch } from '../src/modules/config/lib/match.js';
-import { createMatch, duplicateMatch, saveArtwork, saveHosts, saveLogo, updateMatch } from '../src/modules/config/services/config-service.js';
+import {
+  createMatch, duplicateMatch, getSaweria, removeSaweria, saveArtwork, saveHosts, saveLogo, saveSaweria, saweriaInfo, updateMatch,
+} from '../src/modules/config/services/config-service.js';
 import { createFileConfigStore } from '../src/modules/config/stores/file-store.js';
 
 const store = () => createFileConfigStore(mkdtempSync(join(tmpdir(), 'skorina-service-')));
@@ -77,4 +80,27 @@ test('saves only valid artwork', async () => {
   const { match } = await saveArtwork(s, seedMatch.id, png(1670, 941));
   assert.ok(match.artworkUpdatedAt);
   assert.equal((await s.artwork(seedMatch.id)).contentType, 'image/png');
+});
+
+test('validates the global Saweria image and versions its public URL', async () => {
+  const s = store();
+  const empty = { url: null, updatedAt: null };
+  assert.deepEqual(await saweriaInfo(s), empty);
+  assert.equal(await getSaweria(s), null);
+
+  const bytes = png(255, 300);
+  const saved = await saveSaweria(s, bytes);
+  assert.equal(saved.url, `/api/config/saweria?v=${Date.parse(saved.updatedAt)}`);
+  assert.deepEqual(await saweriaInfo(s), saved);
+  assert.deepEqual(await getSaweria(s), { content: bytes, contentType: 'image/png', updatedAt: saved.updatedAt });
+
+  assert.match((await saveSaweria(s, new Uint8Array())).error, /kosong/);
+  assert.match((await saveSaweria(s, new TextEncoder().encode('<svg/>'))).error, /PNG atau JPEG/);
+  assert.match((await saveSaweria(s, new Uint8Array(maxLogoBytes + 1))).error, /Maksimal 4 MB/);
+  assert.deepEqual(await saweriaInfo(s), saved);
+  assert.notEqual((await saveSaweria(s, png(300, 255))).url, saved.url);
+
+  assert.deepEqual(await removeSaweria(s), empty);
+  assert.deepEqual(await saweriaInfo(s), empty);
+  assert.equal(await getSaweria(s), null);
 });

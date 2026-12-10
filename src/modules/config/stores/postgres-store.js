@@ -1,6 +1,6 @@
-import { and, asc, eq, getTableColumns } from 'drizzle-orm';
+import { and, asc, eq, getTableColumns, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
-import { activeMatch, matchArtwork, matchLogos, matches } from '../../../db/schema.js';
+import { activeMatch, matchArtwork, matchLogos, matches, siteImages } from '../../../db/schema.js';
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const isUuid = (id) => typeof id === 'string' && uuidPattern.test(id);
@@ -149,6 +149,39 @@ export function createPostgresConfigStore(db) {
       if (!isUuid(id)) return null;
       await db.delete(matchLogos).where(and(eq(matchLogos.matchId, id), eq(matchLogos.side, side)));
       return get(id);
+    },
+
+    async siteImageInfo(key) {
+      const [row] = await db.select({ updatedAt: siteImages.updatedAt }).from(siteImages).where(eq(siteImages.key, key));
+      return row ? { updatedAt: row.updatedAt.toISOString() } : null;
+    },
+
+    async siteImage(key) {
+      const [row] = await db.select().from(siteImages).where(eq(siteImages.key, key));
+      return row
+        ? { content: new Uint8Array(row.content), contentType: row.contentType, updatedAt: row.updatedAt.toISOString() }
+        : null;
+    },
+
+    async saveSiteImage(key, image) {
+      const content = Buffer.from(image.content);
+      const { contentType } = image;
+      const [row] = await db.insert(siteImages).values({ key, content, contentType })
+        .onConflictDoUpdate({
+          target: siteImages.key,
+          set: {
+            content,
+            contentType,
+            // Replacing an image twice in the same millisecond must still change its cache URL.
+            updatedAt: sql`greatest(excluded.updated_at, ${siteImages.updatedAt} + interval '1 millisecond')`,
+          },
+        })
+        .returning({ updatedAt: siteImages.updatedAt });
+      return { updatedAt: row.updatedAt.toISOString() };
+    },
+
+    async removeSiteImage(key) {
+      await db.delete(siteImages).where(eq(siteImages.key, key));
     },
   };
 }

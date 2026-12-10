@@ -29,18 +29,20 @@ function view(record) {
 
 /**
  * Config for the portable app on the vMix PC: `.scoreboard/config.json` plus one artwork file per match
- * and one logo file per match and side.
+ * and one logo file per match and side. Channel-wide images live in `images/`.
  * The first run seeds Persib vs FC Seoul and moves its old score file to the seed ID.
  */
 export function createFileConfigStore(directory = join(process.cwd(), '.scoreboard')) {
   const path = join(directory, 'config.json');
   const artworkDir = join(directory, 'artwork');
   const logoDir = join(directory, 'logos');
+  const imageDir = join(directory, 'images');
 
-  function persist() {
+  function persist(next = data) {
     mkdirSync(directory, { recursive: true });
-    writeFileSync(`${path}.tmp`, JSON.stringify(data, null, 2));
+    writeFileSync(`${path}.tmp`, JSON.stringify(next, null, 2));
     renameSync(`${path}.tmp`, path);
+    data = next;
   }
 
   let data = null;
@@ -65,6 +67,20 @@ export function createFileConfigStore(directory = join(process.cwd(), '.scoreboa
   const find = (id) => data.matches.find((match) => match.id === id);
   const artworkPath = (id) => join(artworkDir, id);
   const logoPath = (id, side) => join(logoDir, `${id}-${side}`);
+
+  function imagePath(key) {
+    if (!/^[\w-]+$/.test(key)) throw new Error('Invalid site image key');
+    return join(imageDir, key);
+  }
+
+  function imageMetadata(key) {
+    return Object.hasOwn(data.images ?? {}, key) ? data.images[key] : null;
+  }
+
+  function writeImage(file, content) {
+    writeFileSync(`${file}.tmp`, content);
+    renameSync(`${file}.tmp`, file);
+  }
 
   return {
     async list() {
@@ -194,6 +210,48 @@ export function createFileConfigStore(directory = join(process.cwd(), '.scoreboa
       record[`${side}LogoUpdatedAt`] = null;
       persist();
       return view(record);
+    },
+
+    async siteImageInfo(key) {
+      const metadata = imageMetadata(key);
+      return metadata ? { updatedAt: metadata.updatedAt } : null;
+    },
+
+    async siteImage(key) {
+      const metadata = imageMetadata(key);
+      if (!metadata) return null;
+      try {
+        return { content: new Uint8Array(readFileSync(imagePath(key))), ...metadata };
+      } catch {
+        return null;
+      }
+    },
+
+    async saveSiteImage(key, { content, contentType }) {
+      const file = imagePath(key);
+      const previous = imageMetadata(key);
+      const previousContent = previous && existsSync(file) ? readFileSync(file) : null;
+      const updatedAt = new Date(Math.max(Date.now(), previous ? Date.parse(previous.updatedAt) + 1 : 0)).toISOString();
+      mkdirSync(imageDir, { recursive: true });
+      writeImage(file, content);
+      try {
+        persist({ ...data, images: { ...data.images, [key]: { contentType, updatedAt } } });
+      } catch (error) {
+        if (previousContent) writeImage(file, previousContent);
+        else rmSync(file, { force: true });
+        throw error;
+      }
+      return { updatedAt };
+    },
+
+    async removeSiteImage(key) {
+      const file = imagePath(key);
+      if (imageMetadata(key)) {
+        const images = { ...data.images };
+        delete images[key];
+        persist({ ...data, images });
+      }
+      rmSync(file, { force: true });
     },
   };
 }

@@ -50,6 +50,14 @@ export const matchLogos = pgTable('match_logos', {
   updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 }, (table) => [primaryKey({ columns: [table.matchId, table.side] })]);
 
+/** Channel-wide images shared by all matches. */
+export const siteImages = pgTable('site_images', {
+  key: text().primaryKey(),
+  content: bytea().notNull(),
+  contentType: text().notNull(),
+  updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
+
 /** Single row (id = 1). RESTRICT keeps the active match from being deleted. */
 export const activeMatch = pgTable('active_match', {
   id: integer().primaryKey().default(1),

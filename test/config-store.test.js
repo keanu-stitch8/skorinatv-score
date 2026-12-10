@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { existsSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -139,6 +139,30 @@ for (const [name, create] of Object.entries(stores)) {
     assert.equal(await store.logo(match.id, 'away'), null);
   });
 
+  test(`${name}: stores site images independently of matches and versions replacements`, async () => {
+    const store = await create();
+    const match = await store.create(indonesia);
+    assert.equal(await store.siteImage('saweria'), null);
+    assert.equal(await store.siteImageInfo('saweria'), null);
+
+    const png = { content: new Uint8Array([1]), contentType: 'image/png' };
+    const jpeg = { content: new Uint8Array([2]), contentType: 'image/jpeg' };
+    const first = await store.saveSiteImage('saweria', png);
+    await store.setActive(match.id);
+    await store.remove(seedMatch.id);
+    assert.deepEqual(await store.siteImage('saweria'), { ...png, ...first });
+
+    const saved = await store.saveSiteImage('saweria', jpeg);
+    assert.ok(Date.parse(saved.updatedAt) > Date.parse(first.updatedAt));
+    assert.deepEqual(await store.siteImageInfo('saweria'), saved);
+    assert.deepEqual(await store.siteImage('saweria'), { ...jpeg, ...saved });
+
+    await store.removeSiteImage('saweria');
+    await store.removeSiteImage('saweria');
+    assert.equal(await store.siteImage('saweria'), null);
+    assert.equal(await store.siteImageInfo('saweria'), null);
+  });
+
   test(`${name}: unknown ids return null`, async () => {
     const store = await create();
     const unknown = randomUUID();
@@ -180,6 +204,23 @@ test('file: state survives a restart', async () => {
   const reopened = createFileConfigStore(directory);
   assert.equal(await reopened.activeId(), created.id);
   assert.equal((await reopened.list()).length, 2);
+});
+
+test('file: persists site image bytes and metadata separately and restores them if saving metadata fails', async () => {
+  const directory = mkdtempSync(join(tmpdir(), 'skorina-config-'));
+  const store = createFileConfigStore(directory);
+  const png = { content: new Uint8Array([1]), contentType: 'image/png' };
+  const saved = await store.saveSiteImage('saweria', png);
+  const file = join(directory, 'images', 'saweria');
+  assert.deepEqual([...readFileSync(file)], [1]);
+  assert.deepEqual(JSON.parse(readFileSync(join(directory, 'config.json'), 'utf8')).images, {
+    saweria: { contentType: 'image/png', ...saved },
+  });
+
+  mkdirSync(join(directory, 'config.json.tmp'));
+  await assert.rejects(store.saveSiteImage('saweria', { content: new Uint8Array([2]), contentType: 'image/jpeg' }));
+  const reopened = createFileConfigStore(directory);
+  assert.deepEqual(await reopened.siteImage('saweria'), { ...png, ...saved });
 });
 
 test('file: an old config without sources reads them from the provider IDs', async () => {

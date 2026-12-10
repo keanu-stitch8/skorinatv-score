@@ -6,7 +6,8 @@ import * as service from '../services/config-service';
 import { createFileConfigStore } from '../stores/file-store';
 import { createPostgresConfigStore } from '../stores/postgres-store';
 
-const storeKey = Symbol.for('skorina-tv.config-store');
+// The running dev server may still hold a store from before site-image methods existed.
+const storeKey = Symbol.for('skorina-tv.config-store.v2');
 const activeKey = Symbol.for('skorina-tv.active-match');
 /** Every score poll reads the active match. Other instances see a switch within this time. */
 const activeCacheMs = 2000;
@@ -65,3 +66,7 @@ export const saveHosts = (id, hosts) => changing(service.saveHosts(getConfigStor
 export const saveLogo = (id, side, bytes) => changing(service.saveLogo(getConfigStore(), id, side, bytes));
 export const removeLogo = async (id, side) => (logoSides.includes(side) ? changing(getConfigStore().removeLogo(id, side)) : null);
 export const getLogo = async (id, side) => (logoSides.includes(side) ? getConfigStore().logo(id, side) : null);
+export const saveSaweria = (bytes) => service.saveSaweria(getConfigStore(), bytes);
+export const removeSaweria = () => service.removeSaweria(getConfigStore());
+export const getSaweria = () => service.getSaweria(getConfigStore());
+export const saweriaInfo = () => service.saweriaInfo(getConfigStore());

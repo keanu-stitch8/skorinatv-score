@@ -5,7 +5,7 @@ import { operatorPassword } from '../../../../modules/auth/operator-auth';
 import { requireOperatorPage } from '../../../../modules/auth/page-guard';
 import { ConfigPage } from '../../../../modules/config/components/config-page';
 import { matchPath, resolveConfigPath } from '../../../../modules/config/lib/match';
-import { listMatches } from '../../../../modules/config/queries/config-query';
+import { listMatches, saweriaInfo } from '../../../../modules/config/queries/config-query';
 import { getScore } from '../../../../modules/score/queries/score-query';
 
 export const metadata = { title: 'Pertandingan | Skorina TV' };
@@ -14,8 +14,8 @@ export const metadata = { title: 'Pertandingan | Skorina TV' };
 export default async function ConfigRoute({ params, searchParams }) {
   await requireOperatorPage();
   await connection();
-  const [{ slug }, query, initialScore, initialMatches] = await Promise.all([
-    params, searchParams, getScore(), listMatches(),
+  const [{ slug }, query, initialScore, initialMatches, initialSaweria] = await Promise.all([
+    params, searchParams, getScore(), listMatches(), saweriaInfo(),
   ]);
   const { matches, activeId } = initialMatches;
 
@@ -30,7 +30,7 @@ export default async function ConfigRoute({ params, searchParams }) {
 
   return (
     <OperatorShell current="config" initialScore={initialScore} initialMatches={initialMatches} logout={Boolean(operatorPassword())}>
-      <ConfigPage initialMatches={initialMatches} selection={selection === 'new' ? 'new' : selection.id} />
+      <ConfigPage initialMatches={initialMatches} initialSaweria={initialSaweria} selection={selection === 'new' ? 'new' : selection.id} />
     </OperatorShell>
   );
 }

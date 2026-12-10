@@ -2,6 +2,8 @@ import { inspectArtwork, inspectLogo, logoSides } from '../lib/artwork.js';
 import { parseHosts } from '../lib/hosts.js';
 import { parseMatchInput } from '../lib/match.js';
 
+const saweriaKey = 'saweria';
+
 /** @returns {Promise<{match: object} | {errors: object}>} */
 export async function createMatch(store, input) {
   const { value, errors } = parseMatchInput(input);
@@ -65,4 +67,31 @@ export async function saveLogo(store, id, side, bytes) {
   if (image.error) return { error: image.error };
   const match = await store.saveLogo(id, side, { content: bytes, contentType: image.contentType });
   return match ? { match } : null;
+}
+
+/** @typedef {{url: string | null, updatedAt: string | null}} SaweriaInfo */
+
+/** @returns {SaweriaInfo} */
+function toSaweriaInfo(metadata) {
+  const updatedAt = metadata?.updatedAt ?? null;
+  return { url: updatedAt ? `/api/config/saweria?v=${Date.parse(updatedAt)}` : null, updatedAt };
+}
+
+/** @param {Uint8Array} bytes @returns {Promise<SaweriaInfo | {error: string}>} */
+export async function saveSaweria(store, bytes) {
+  const image = inspectLogo(bytes);
+  if (image.error) return { error: image.error };
+  return toSaweriaInfo(await store.saveSiteImage(saweriaKey, { content: bytes, contentType: image.contentType }));
+}
+
+export async function removeSaweria(store) {
+  await store.removeSiteImage(saweriaKey);
+  return toSaweriaInfo();
+}
+
+export const getSaweria = (store) => store.siteImage(saweriaKey);
+
+/** Reads metadata without loading the image bytes. */
+export async function saweriaInfo(store) {
+  return toSaweriaInfo(await store.siteImageInfo(saweriaKey));
 }

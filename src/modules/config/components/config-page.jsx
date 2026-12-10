@@ -5,11 +5,12 @@ import { useState } from 'react';
 import { matchPath } from '../lib/match';
 import { MatchList } from './match-list';
 import { MatchWizard } from './match-wizard';
+import { SaweriaCard } from './saweria-card';
 import { sendJson, useConfigAction, useMatches } from './use-matches';
 import { VmixCard } from './vmix-card';
 
 /** `selection` is the match ID the URL opens, or 'new'. The server resolves it from the path. */
-export function ConfigPage({ initialMatches, selection }) {
+export function ConfigPage({ initialMatches, initialSaweria, selection }) {
   const { data } = useMatches(initialMatches);
   const router = useRouter();
   const activate = useConfigAction((id) => sendJson('/api/config/active', 'PUT', { matchId: id }));
@@ -53,6 +54,7 @@ export function ConfigPage({ initialMatches, selection }) {
           }}
           onActivate={(id) => activate.mutateAsync(id)}
         />
+        <SaweriaCard initial={initialSaweria} />
         <VmixCard statsSource={data.matches.find((match) => match.id === data.activeId)?.statsSource ?? null} />
       </div>
     </div>
