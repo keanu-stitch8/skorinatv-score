@@ -102,6 +102,23 @@ for (const [name, create] of Object.entries(stores)) {
     assert.equal(await store.artwork(seedMatch.id), null);
   });
 
+  test(`${name}: keeps the score artwork apart from the stats artwork`, async () => {
+    const store = await create();
+    await store.saveArtwork(seedMatch.id, art);
+    const saved = await store.saveArtwork(seedMatch.id, { ...art, content: new Uint8Array([7]), contentType: 'image/jpeg' }, 'score');
+    assert.ok(saved.scoreArtworkUpdatedAt);
+    assert.ok(saved.artworkUpdatedAt);
+    assert.deepEqual([...(await store.artwork(seedMatch.id, 'score')).content], [7]);
+    assert.deepEqual([...(await store.artwork(seedMatch.id)).content], [1, 2, 3, 4]);
+    assert.equal((await store.list()).find((match) => match.id === seedMatch.id).scoreArtworkUpdatedAt, saved.scoreArtworkUpdatedAt);
+
+    const removed = await store.removeArtwork(seedMatch.id, 'score');
+    assert.equal(removed.scoreArtworkUpdatedAt, null);
+    assert.ok(removed.artworkUpdatedAt);
+    assert.equal(await store.artwork(seedMatch.id, 'score'), null);
+    assert.deepEqual([...(await store.artwork(seedMatch.id)).content], [1, 2, 3, 4]);
+  });
+
   test(`${name}: keeps hosts apart from the match form`, async () => {
     const store = await create();
     const fresh = await store.create(indonesia);

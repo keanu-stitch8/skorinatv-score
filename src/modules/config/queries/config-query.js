@@ -59,9 +59,10 @@ export const updateMatch = (id, input) => changing(service.updateMatch(getConfig
 export const duplicateMatch = (id) => changing(service.duplicateMatch(getConfigStore(), id));
 export const deleteMatch = (id) => changing(getConfigStore().remove(id));
 export const setActiveMatch = (id) => changing(getConfigStore().setActive(id));
-export const saveArtwork = (id, bytes) => changing(service.saveArtwork(getConfigStore(), id, bytes));
-export const removeArtwork = (id) => changing(getConfigStore().removeArtwork(id));
-export const getArtwork = (id) => getConfigStore().artwork(id);
+/** `kind` is stats (/stats) or score (/score). */
+export const saveArtwork = (id, bytes, kind = 'stats') => changing(service.saveArtwork(getConfigStore(), id, bytes, kind));
+export const removeArtwork = (id, kind = 'stats') => changing(getConfigStore().removeArtwork(id, kind));
+export const getArtwork = (id, kind = 'stats') => getConfigStore().artwork(id, kind);
 export const saveHosts = (id, hosts) => changing(service.saveHosts(getConfigStore(), id, hosts));
 export const saveLogo = (id, side, bytes) => changing(service.saveLogo(getConfigStore(), id, side, bytes));
 export const removeLogo = async (id, side) => (logoSides.includes(side) ? changing(getConfigStore().removeLogo(id, side)) : null);

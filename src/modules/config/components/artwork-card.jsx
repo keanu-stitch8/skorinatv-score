@@ -3,6 +3,7 @@
 import { ImageIcon, UploadIcon } from 'lucide-react';
 import { Button } from '@/components/shadcn/button';
 import { CardHeading, GlassCard } from '@/components/shell/glass-card';
+import { digits, panel as scorePanel } from '@/modules/score/lib/score-layout';
 import { artwork, panel, scoreBoxes } from '@/modules/stats/lib/stats-layout';
 import { publicMatch } from '../lib/match';
 import { sendJson, useConfigAction } from './use-matches';
@@ -15,7 +16,7 @@ const rect = (left, top, width, height) => ({
 });
 
 /** Dashed outlines where /stats draws the scores and the statistics panel. */
-function Guides() {
+function StatsGuides() {
   return (
     <div aria-hidden="true">
       {[scoreBoxes.left, scoreBoxes.right].map((x) => (
@@ -26,9 +27,43 @@ function Guides() {
   );
 }
 
-export function ArtworkCard({ match }) {
+/** Dashed outlines where /score draws the two digits (the colon and team names belong to the artwork). */
+function ScoreGuides() {
+  const digit = { width: 130, height: 210 };
+  return (
+    <div aria-hidden="true">
+      {[digits.x.home, digits.x.away].map((x) => (
+        <span key={x} className="absolute rounded-md border-2 border-dashed border-primary" style={rect(x - digit.width / 2, digits.baseline + 4 - digit.height, digit.width, digit.height)} />
+      ))}
+      <span className="absolute rounded-xl border-2 border-dashed border-primary/50" style={rect(scorePanel.left, scorePanel.top, scorePanel.width, scorePanel.height)} />
+    </div>
+  );
+}
+
+const kinds = {
+  stats: {
+    title: 'Artwork statistik',
+    path: 'artwork',
+    url: (match) => publicMatch(match).artworkUrl,
+    empty: 'Belum ada artwork. Grafik /stats memakai latar generik.',
+    guides: 'Garis oranye menandai kotak skor dan panel statistik.',
+    Guides: StatsGuides,
+  },
+  score: {
+    title: 'Artwork skor',
+    path: 'score-artwork',
+    url: (match) => publicMatch(match).scoreArtworkUrl,
+    empty: 'Belum ada artwork. Grafik /score memakai latar generik.',
+    guides: 'Garis oranye menandai angka skor. Nama tim dan titik dua ikut di artwork.',
+    Guides: ScoreGuides,
+  },
+};
+
+/** Upload, preview and removal of one artwork of the match: `stats` for /stats, `score` for /score. */
+export function ArtworkCard({ match, kind = 'stats' }) {
+  const spec = kinds[kind];
   const upload = useConfigAction(async (file) => {
-    const response = await fetch(`/api/config/matches/${match.id}/artwork`, {
+    const response = await fetch(`/api/config/matches/${match.id}/${spec.path}`, {
       method: 'PUT',
       headers: { 'Content-Type': file.type || 'application/octet-stream' },
       body: file,
@@ -37,22 +72,22 @@ export function ArtworkCard({ match }) {
     if (!response.ok) throw new Error(body?.error || 'Upload gagal.');
     return body;
   });
-  const remove = useConfigAction(() => sendJson(`/api/config/matches/${match.id}/artwork`, 'DELETE'));
-  const url = publicMatch(match).artworkUrl;
+  const remove = useConfigAction(() => sendJson(`/api/config/matches/${match.id}/${spec.path}`, 'DELETE'));
+  const url = spec.url(match);
   const error = upload.error || remove.error;
 
   return (
     <GlassCard>
-      <CardHeading icon={ImageIcon} title="Artwork statistik" />
+      <CardHeading icon={ImageIcon} title={spec.title} />
       <div className="relative overflow-hidden rounded-2xl border border-border bg-black/40" style={{ aspectRatio: `${artwork.width} / ${artwork.height}` }}>
         {url
-          ? <img src={url} alt={`Artwork statistik ${match.homeName} vs ${match.awayName}`} className="absolute inset-0 size-full" />
-          : <p className="absolute inset-0 m-0 grid place-items-center p-4 text-center text-sm text-muted-foreground">Belum ada artwork. Grafik /stats memakai latar generik.</p>}
-        <Guides />
+          ? <img src={url} alt={`${spec.title} ${match.homeName} vs ${match.awayName}`} className="absolute inset-0 size-full" />
+          : <p className="absolute inset-0 m-0 grid place-items-center p-4 text-center text-sm text-muted-foreground">{spec.empty}</p>}
+        <spec.Guides />
       </div>
       <p className="m-0 mt-3 text-xs text-muted-foreground">
         PNG atau JPEG dengan rasio {artwork.width}×{artwork.height} (misalnya {artwork.width}×{artwork.height} atau {artwork.width * 2}×{artwork.height * 2}), maksimal 4 MB.
-        Garis oranye menandai kotak skor dan panel statistik.
+        {spec.guides}
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
         <Button asChild variant="outline" size="sm" className="rounded-full">

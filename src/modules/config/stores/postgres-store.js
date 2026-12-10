@@ -6,9 +6,12 @@ const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 const isUuid = (id) => typeof id === 'string' && uuidPattern.test(id);
 const homeLogo = alias(matchLogos, 'home_logo');
 const awayLogo = alias(matchLogos, 'away_logo');
+const statsArtwork = alias(matchArtwork, 'stats_artwork');
+const scoreArtwork = alias(matchArtwork, 'score_artwork');
 const columns = {
   ...getTableColumns(matches),
-  artworkUpdatedAt: matchArtwork.updatedAt,
+  artworkUpdatedAt: statsArtwork.updatedAt,
+  scoreArtworkUpdatedAt: scoreArtwork.updatedAt,
   homeLogoUpdatedAt: homeLogo.updatedAt,
   awayLogoUpdatedAt: awayLogo.updatedAt,
 };
@@ -34,6 +37,7 @@ function toMatch(row) {
     statsSource: row.statsSource,
     hosts: row.hosts,
     artworkUpdatedAt: row.artworkUpdatedAt?.toISOString() ?? null,
+    scoreArtworkUpdatedAt: row.scoreArtworkUpdatedAt?.toISOString() ?? null,
     homeLogoUpdatedAt: row.homeLogoUpdatedAt?.toISOString() ?? null,
     awayLogoUpdatedAt: row.awayLogoUpdatedAt?.toISOString() ?? null,
   };
@@ -46,7 +50,8 @@ function toRow(value) {
 /** Matches, the active match, artwork and team logos in Postgres. `db` is a Drizzle handle (node-postgres or PGlite). */
 export function createPostgresConfigStore(db) {
   const select = () => db.select(columns).from(matches)
-    .leftJoin(matchArtwork, eq(matchArtwork.matchId, matches.id))
+    .leftJoin(statsArtwork, and(eq(statsArtwork.matchId, matches.id), eq(statsArtwork.kind, 'stats')))
+    .leftJoin(scoreArtwork, and(eq(scoreArtwork.matchId, matches.id), eq(scoreArtwork.kind, 'score')))
     .leftJoin(homeLogo, and(eq(homeLogo.matchId, matches.id), eq(homeLogo.side, 'home')))
     .leftJoin(awayLogo, and(eq(awayLogo.matchId, matches.id), eq(awayLogo.side, 'away')));
 
@@ -98,27 +103,28 @@ export function createPostgresConfigStore(db) {
       return { ok: true };
     },
 
-    async artwork(id) {
+    async artwork(id, kind = 'stats') {
       if (!isUuid(id)) return null;
-      const [row] = await db.select().from(matchArtwork).where(eq(matchArtwork.matchId, id));
+      const [row] = await db.select().from(matchArtwork).where(and(eq(matchArtwork.matchId, id), eq(matchArtwork.kind, kind)));
       return row
         ? { content: new Uint8Array(row.content), contentType: row.contentType, updatedAt: row.updatedAt.toISOString() }
         : null;
     },
 
-    async saveArtwork(id, art) {
+    async saveArtwork(id, art, kind = 'stats') {
       if (!(await get(id))) return null;
       const values = {
-        matchId: id, content: Buffer.from(art.content), contentType: art.contentType,
+        matchId: id, kind, content: Buffer.from(art.content), contentType: art.contentType,
         width: art.width, height: art.height, updatedAt: new Date(),
       };
-      await db.insert(matchArtwork).values(values).onConflictDoUpdate({ target: matchArtwork.matchId, set: values });
+      await db.insert(matchArtwork).values(values)
+        .onConflictDoUpdate({ target: [matchArtwork.matchId, matchArtwork.kind], set: values });
       return get(id);
     },
 
-    async removeArtwork(id) {
+    async removeArtwork(id, kind = 'stats') {
       if (!isUuid(id)) return null;
-      await db.delete(matchArtwork).where(eq(matchArtwork.matchId, id));
+      await db.delete(matchArtwork).where(and(eq(matchArtwork.matchId, id), eq(matchArtwork.kind, kind)));
       return get(id);
     },
 

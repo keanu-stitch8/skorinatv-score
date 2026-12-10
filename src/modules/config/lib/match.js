@@ -208,6 +208,9 @@ export function publicMatch(match) {
     artworkUrl: match.artworkUpdatedAt
       ? `/api/config/matches/${match.id}/artwork?v=${Date.parse(match.artworkUpdatedAt)}`
       : null,
+    scoreArtworkUrl: match.scoreArtworkUpdatedAt
+      ? `/api/config/matches/${match.id}/score-artwork?v=${Date.parse(match.scoreArtworkUpdatedAt)}`
+      : null,
     hosts: match.hosts ?? [],
     homeLogoUrl: logoUrl('home'),
     awayLogoUrl: logoUrl('away'),

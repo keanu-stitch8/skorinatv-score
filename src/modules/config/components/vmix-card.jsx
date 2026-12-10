@@ -17,8 +17,9 @@ export function VmixCard({ statsSource }) {
   const groups = [
     {
       title: 'Skor',
-      description: 'Videotron LED dan skor untuk title vMix.',
+      description: 'Grafik skor, videotron LED, dan skor untuk title vMix.',
       outputs: [
+        { label: 'Grafik skor (Web Browser)', path: '/score' },
         { label: 'Videotron (Web Browser)', path: '/scoreboard' },
         { label: 'Skor (Data Source JSON)', path: '/api/score?format=vmix' },
       ],

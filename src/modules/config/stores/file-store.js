@@ -7,9 +7,14 @@ const publicFields = [
   'id', 'homeName', 'awayName', 'homeColor', 'awayColor', 'competition', 'kickoffAt',
   'sportapiFixtureId', 'sportapiLabel', 'espnEventId', 'espnLabel', 'milklifeMatchId', 'milklifeLabel',
   'aseanMatchId', 'aseanLabel',
-  'scoreSource', 'statsSource', 'hosts', 'artworkUpdatedAt', 'homeLogoUpdatedAt', 'awayLogoUpdatedAt',
+  'scoreSource', 'statsSource', 'hosts', 'artworkUpdatedAt', 'scoreArtworkUpdatedAt', 'homeLogoUpdatedAt', 'awayLogoUpdatedAt',
 ];
 const logoFields = { homeLogoType: null, homeLogoUpdatedAt: null, awayLogoType: null, awayLogoUpdatedAt: null };
+/** Record fields of each artwork: the /stats one keeps its original names. */
+const artworkFields = {
+  stats: { type: 'artworkType', updatedAt: 'artworkUpdatedAt', suffix: '' },
+  score: { type: 'scoreArtworkType', updatedAt: 'scoreArtworkUpdatedAt', suffix: '-score' },
+};
 
 /** Configs written before sources (or hosts) existed get them the way migrations 0005 and 0007 backfill Postgres. */
 function withSources(record) {
@@ -65,7 +70,7 @@ export function createFileConfigStore(directory = join(process.cwd(), '.scoreboa
   }
 
   const find = (id) => data.matches.find((match) => match.id === id);
-  const artworkPath = (id) => join(artworkDir, id);
+  const artworkPath = (id, kind = 'stats') => join(artworkDir, `${id}${artworkFields[kind].suffix}`);
   const logoPath = (id, side) => join(logoDir, `${id}-${side}`);
 
   function imagePath(key) {
@@ -100,7 +105,7 @@ export function createFileConfigStore(directory = join(process.cwd(), '.scoreboa
     async create(value) {
       const now = new Date().toISOString();
       const record = {
-        ...value, hosts: value.hosts ?? [], id: randomUUID(), artworkUpdatedAt: null, artworkType: null, ...logoFields,
+        ...value, hosts: value.hosts ?? [], id: randomUUID(), artworkUpdatedAt: null, artworkType: null, scoreArtworkUpdatedAt: null, scoreArtworkType: null, ...logoFields,
         createdAt: now, updatedAt: now,
       };
       data.matches.push(record);
@@ -122,6 +127,7 @@ export function createFileConfigStore(directory = join(process.cwd(), '.scoreboa
       data.matches = data.matches.filter((match) => match.id !== id);
       persist();
       rmSync(artworkPath(id), { force: true });
+      rmSync(artworkPath(id, 'score'), { force: true });
       rmSync(logoPath(id, 'home'), { force: true });
       rmSync(logoPath(id, 'away'), { force: true });
       rmSync(join(directory, `${id}.json`), { force: true });
@@ -135,34 +141,36 @@ export function createFileConfigStore(directory = join(process.cwd(), '.scoreboa
       return { ok: true };
     },
 
-    async artwork(id) {
+    async artwork(id, kind = 'stats') {
+      const field = artworkFields[kind];
       const record = find(id);
-      if (!record?.artworkUpdatedAt) return null;
+      if (!record?.[field.updatedAt]) return null;
       try {
-        return { content: new Uint8Array(readFileSync(artworkPath(id))), contentType: record.artworkType, updatedAt: record.artworkUpdatedAt };
+        return { content: new Uint8Array(readFileSync(artworkPath(id, kind))), contentType: record[field.type], updatedAt: record[field.updatedAt] };
       } catch {
         return null;
       }
     },
 
-    async saveArtwork(id, art) {
+    async saveArtwork(id, art, kind = 'stats') {
+      const field = artworkFields[kind];
       const record = find(id);
       if (!record) return null;
       mkdirSync(artworkDir, { recursive: true });
-      writeFileSync(`${artworkPath(id)}.tmp`, art.content);
-      renameSync(`${artworkPath(id)}.tmp`, artworkPath(id));
-      record.artworkType = art.contentType;
-      record.artworkUpdatedAt = new Date().toISOString();
+      writeImage(artworkPath(id, kind), art.content);
+      record[field.type] = art.contentType;
+      record[field.updatedAt] = new Date().toISOString();
       persist();
       return view(record);
     },
 
-    async removeArtwork(id) {
+    async removeArtwork(id, kind = 'stats') {
+      const field = artworkFields[kind];
       const record = find(id);
       if (!record) return null;
-      rmSync(artworkPath(id), { force: true });
-      record.artworkType = null;
-      record.artworkUpdatedAt = null;
+      rmSync(artworkPath(id, kind), { force: true });
+      record[field.type] = null;
+      record[field.updatedAt] = null;
       persist();
       return view(record);
     },

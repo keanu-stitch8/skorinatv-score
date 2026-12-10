@@ -252,11 +252,12 @@ export function MatchWizard({ match, active, onSaved, onDeleted, onActivate }) {
       {match
         ? (
           <>
+            <ArtworkCard match={match} kind="score" />
             <ArtworkCard match={match} />
             <ReactionCard key={match.id} match={match} />
           </>
         )
-        : <GlassCard><p className="m-0 text-sm text-muted-foreground">Simpan pertandingan dulu untuk meng-upload artwork statistik dan mengisi host live reaction.</p></GlassCard>}
+        : <GlassCard><p className="m-0 text-sm text-muted-foreground">Simpan pertandingan dulu untuk meng-upload artwork skor dan statistik, serta mengisi host live reaction.</p></GlassCard>}
     </div>
   );
 }

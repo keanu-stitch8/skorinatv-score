@@ -1,10 +1,11 @@
 import { cn } from 'cn';
-import { ChartColumnIcon, ListIcon, MonitorIcon, TrophyIcon, VideoIcon } from 'lucide-react';
+import { ChartColumnIcon, GoalIcon, ListIcon, MonitorIcon, TrophyIcon, VideoIcon } from 'lucide-react';
 import Link from 'next/link';
 
 const items = [
   { key: 'score', href: '/', label: 'Skor', icon: TrophyIcon },
   { key: 'config', href: '/config', label: 'Pertandingan', icon: ListIcon },
+  { key: 'score-graphic', href: '/score', label: 'Grafik skor (tab baru)', icon: GoalIcon, external: true },
   { key: 'stats', href: '/stats', label: 'Grafik statistik (tab baru)', icon: ChartColumnIcon, external: true },
   { key: 'scoreboard', href: '/scoreboard', label: 'Videotron (tab baru)', icon: MonitorIcon, external: true },
   { key: 'reaction', href: '/reaction', label: 'Live reaction (tab baru)', icon: VideoIcon, external: true },
