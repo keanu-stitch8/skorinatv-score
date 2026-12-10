@@ -7,7 +7,7 @@ import { artwork, panel, scoreBoxes } from '@/modules/stats/lib/stats-layout';
 import { publicMatch } from '../lib/match';
 import { sendJson, useConfigAction } from './use-matches';
 
-const scoreBox = { width: 120, height: 92 };
+const scoreBox = scoreBoxes.box;
 const pct = (value, total) => `${(value / total) * 100}%`;
 const rect = (left, top, width, height) => ({
   left: pct(left, artwork.width), top: pct(top, artwork.height),

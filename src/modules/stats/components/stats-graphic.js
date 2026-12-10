@@ -3,52 +3,70 @@
 import { useCanvasScale } from '@/components/output/use-canvas-scale';
 import { useScore } from '../../score/components/use-score';
 import { statText as display, statsView } from '../lib/stats';
-import { artwork as canvas, group, inset, panel, scoreBoxes } from '../lib/stats-layout';
+import { arialBaseline, artwork as canvas, group, groupPositions, nunitoBaseline, scoreBoxes } from '../lib/stats-layout';
 import { GenericBackground } from './generic-background';
 import { useStats } from './use-stats';
 
 /**
- * Overlay on the active match's artwork (1670×941 geometry). The artwork has empty score boxes and an
- * empty statistics panel; only those are drawn here. Home is on the left. The rows follow the designer's
- * GT title: uppercase Arial, home values flush left, away values flush right, a divider under each row, card swatches.
+ * Overlay on the active match's artwork (1920×1080 geometry, the designer's `Statistic Board.psd`). The artwork
+ * has empty score boxes and an empty statistics panel; only those are drawn here. Home is on the left.
+ * Every text layer of the mockup uses Photoshop's faux bold, matched with `faux` px of stroke and letter spacing.
  */
-const swatchColors = { yellow: '#ffd21f', red: '#ff1f2d' };
+const swatchColors = { yellow: '#fed11f', red: '#f00000' };
+const faux = (px) => ({ letterSpacing: px, WebkitTextStroke: `${px}px white` });
 
-/** One line: home value, label (or card swatch), away value. */
-function StatRow({ row, left, right }) {
-  const cell = { width: group.valueColumn };
+/** Fades to transparent at both ends, as the mockup's dividers do (sampled every ~24 px). */
+const dividerFade = 'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.34) 11%, rgba(255,255,255,.55) 19%, rgba(255,255,255,.81) 30%, rgba(255,255,255,.97) 42%, #fff 50%, rgba(255,255,255,.97) 58%, rgba(255,255,255,.8) 70%, rgba(255,255,255,.52) 81%, rgba(255,255,255,.3) 90%, rgba(255,255,255,0) 100%)';
+
+/** One Arial line centred on `x`, sitting on `baseline`. */
+function Text({ x, baseline, children }) {
   return (
-    <div style={{ paddingInline: inset }} aria-label={`${row.label}: ${display(row, left)} lawan ${display(row, right)}`}>
-      <div
-        className="flex items-center border-b border-white/25 uppercase"
-        style={{ height: group.rowHeight, fontSize: group.textSize, lineHeight: `${group.textHeight}px` }}
-        aria-hidden="true"
-      >
-        <span className="text-left" style={cell}>{display(row, left)}</span>
-        <span className="flex min-w-0 flex-1 justify-center whitespace-nowrap">
-          {row.icon
-            ? <span style={{ ...group.swatch, background: swatchColors[row.icon] }} />
-            : row.label}
-        </span>
-        <span className="text-right" style={cell}>{display(row, right)}</span>
+    <span
+      className="absolute -translate-x-1/2 whitespace-nowrap uppercase"
+      style={{ left: x, top: baseline - arialBaseline * group.textSize, fontSize: group.textSize, lineHeight: 1, ...faux(1) }}
+    >
+      {children}
+    </span>
+  );
+}
+
+/** One line: home value, label (or card swatch), away value, then the divider. */
+function StatRow({ row, position, left, right }) {
+  const { baseline } = position;
+  return (
+    <div aria-label={`${row.label}: ${display(row, left)} lawan ${display(row, right)}`}>
+      <div aria-hidden="true">
+        <Text x={group.x.home} baseline={baseline}>{display(row, left)}</Text>
+        {row.icon
+          ? (
+            <span
+              className="absolute -translate-x-1/2"
+              style={{ left: group.x.label, top: baseline + 4 - group.swatch.height, ...group.swatch, background: swatchColors[row.icon] }}
+            />
+          )
+          : <Text x={group.x.label} baseline={baseline}>{row.label}</Text>}
+        <Text x={group.x.away} baseline={baseline}>{display(row, right)}</Text>
+        <span
+          className="absolute h-px"
+          style={{ left: group.divider.left, width: group.divider.right - group.divider.left, top: baseline + 11, background: dividerFade }}
+        />
       </div>
     </div>
   );
 }
 
+/** Solid white Nunito Sans Black, centred in its score box. */
 function ScoreDigit({ value, centre }) {
   return (
     <span
-      className="absolute -translate-x-1/2 -translate-y-1/2 font-display leading-none font-black tabular-nums"
+      className="absolute -translate-x-1/2 leading-none tabular-nums"
       style={{
         left: centre,
-        top: scoreBoxes.y,
+        top: scoreBoxes.baseline - nunitoBaseline * scoreBoxes.fontSize,
+        fontFamily: 'var(--font-nunito)',
+        fontWeight: 900,
         fontSize: scoreBoxes.fontSize,
-        backgroundImage: 'linear-gradient(180deg,#ffffff 0%,#f1f1f1 48%,#9c9c9c 52%,#e6e6e6 100%)',
-        WebkitBackgroundClip: 'text',
-        backgroundClip: 'text',
-        color: 'transparent',
-        filter: 'drop-shadow(0 3px 2px rgba(0,0,0,.7))',
+        ...faux(2),
       }}
     >
       {value ?? '–'}
@@ -62,6 +80,7 @@ export default function StatsGraphic({ initial, initialStats }) {
   const { stats, rows } = statsView(useStats(initialStats).stats);
   const scale = useCanvasScale(canvas);
   const { match } = snapshot;
+  const positions = groupPositions(rows);
 
   return (
     <div className="fixed inset-0 flex items-center justify-center overflow-hidden bg-black">
@@ -78,8 +97,10 @@ export default function StatsGraphic({ initial, initialStats }) {
           <ScoreDigit value={snapshot.score.home} centre={scoreBoxes.left} />
           <ScoreDigit value={snapshot.score.away} centre={scoreBoxes.right} />
 
-          <section className="absolute flex flex-col justify-center font-[Arial,Helvetica,sans-serif]" style={panel}>
-            {rows.map((row) => <StatRow key={row.layer} row={row} left={stats.home} right={stats.away} />)}
+          <section className="absolute inset-0 font-[Arial,Helvetica,sans-serif]">
+            {rows.map((row, index) => (
+              <StatRow key={row.layer} row={row} position={positions[index]} left={stats.home} right={stats.away} />
+            ))}
           </section>
         </main>
       )}

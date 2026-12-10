@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { writePsdBuffer } from 'ag-psd';
 import { gtColumn } from '../../src/modules/stats/lib/catalog.js';
 import { statRows } from '../../src/modules/stats/lib/stats.js';
-import { artwork, group, inset, panel, scoreBoxes, groupPositions } from '../../src/modules/stats/lib/stats-layout.js';
+import { artwork, group, scoreBoxes, groupPositions } from '../../src/modules/stats/lib/stats-layout.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const args = process.argv.slice(2);
@@ -39,11 +39,13 @@ const W = 1920, H = 1080;
 const work = mkdtempSync(join(tmpdir(), 'gt-psd-'));
 
 try {
-  const { scale, offsetX, offsetY } = JSON.parse(execFileSync(python, [
+  const fitted = JSON.parse(execFileSync(python, [
     renderer, 'artwork', artworkFile, join(work, 'artwork.rgba'), String(W), String(H),
   ]).toString());
-  const X = (v) => Math.round(v * scale - offsetX);
-  const Y = (v) => Math.round(v * scale - offsetY);
+  // Geometry is in artwork units (stats-layout.js); the image is scaled to cover 1080p whatever its pixel size.
+  const scale = fitted.width / artwork.width;
+  const X = (v) => Math.round(v * scale - fitted.offsetX);
+  const Y = (v) => Math.round(v * scale - fitted.offsetY);
   const size = (v) => Math.round(v * scale);
 
   const white = { r: 255, g: 255, b: 255 };
@@ -81,29 +83,26 @@ try {
 
   // ---- Geometry (artwork pixels → 1080p) ----
   const positions = new Map(groupPositions(statRows).map((p) => [p.layer, p]));
-  const innerL = panel.left + inset;
-  const innerR = panel.left + panel.width - inset;
-  const centreX = panel.left + panel.width / 2;
-  const textCentre = (row) => Y(positions.get(row.layer).textTop + group.textHeight / 2);
+  const textCentre = (row) => Y(positions.get(row.layer).textTop + group.textSize / 2);
   const body = size(group.textSize);
-  const fieldHeight = size(group.textHeight) + 2;
-  const valueWidth = size(group.valueColumn);
+  const fieldHeight = size(group.textSize) + 4;
+  const valueWidth = size(2 * (group.x.home - group.divider.left));
 
   // Widest expected value, so GT sizes each field wide enough.
   const placeholder = (row) => (row.kind === 'split' || row.percent ? '100%' : row.detail ? '000(000)' : '00');
   const labelLayers = statRows.map((row) => text(gtColumn('label', row.layer), row.label, {
-    box: boxAt(X(centreX), textCentre(row), 360, fieldHeight, 'center'), fontSize: body, justify: 'center',
+    box: boxAt(X(group.x.label), textCentre(row), 410, fieldHeight, 'center'), fontSize: body, justify: 'center',
   }));
 
-  /** Value fields for one side: the value column from the panel edge inwards, text flush with that edge. */
-  function sideLayers(team, anchor, edgeX) {
+  /** Value fields for one side, centred on the side's value column as in the mockup. */
+  function sideLayers(team, centreX) {
     return statRows.map((row) => text(gtColumn(team, row.layer), placeholder(row), {
-      box: boxAt(edgeX, textCentre(row), valueWidth, fieldHeight, anchor), fontSize: body, justify: anchor,
+      box: boxAt(centreX, textCentre(row), valueWidth, fieldHeight, 'center'), fontSize: body, justify: 'center',
     }));
   }
 
   const scoreSize = size(scoreBoxes.fontSize);
-  const scoreBox = (x) => boxAt(X(x), Y(scoreBoxes.y), 130, Math.round(scoreSize * 1.1), 'center');
+  const scoreBox = (x) => boxAt(X(x), Y(scoreBoxes.y), size(scoreBoxes.box.width), Math.round(scoreSize * 1.1), 'center');
   const scoreLayers = [
     text('home-score', '0', { box: scoreBox(scoreBoxes.left), fontSize: scoreSize, justify: 'center', font: fonts.score }),
     text('away-score', '0', { box: scoreBox(scoreBoxes.right), fontSize: scoreSize, justify: 'center', font: fonts.score }),
@@ -118,8 +117,8 @@ try {
     children: [
       { name: 'Latar', children: [{ name: 'Artwork', left: 0, top: 0, imageData: { width: W, height: H, data: artworkPixels } }] },
       { name: 'Label', children: labelLayers },
-      { name: 'Statistik Home', children: sideLayers('home', 'left', X(innerL)) },
-      { name: 'Statistik Away', children: sideLayers('away', 'right', X(innerR)) },
+      { name: 'Statistik Home', children: sideLayers('home', X(group.x.home)) },
+      { name: 'Statistik Away', children: sideLayers('away', X(group.x.away)) },
       { name: 'Skor', children: scoreLayers },
     ],
   };

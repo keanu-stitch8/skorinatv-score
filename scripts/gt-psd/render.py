@@ -35,7 +35,7 @@ def artwork(src, out, width, height):
     image = image.crop((left, top, left + width, top + height))
     with open(out, 'wb') as f:
         f.write(np.asarray(image).tobytes())
-    print(json.dumps({'scale': scale, 'offsetX': left, 'offsetY': top}))
+    print(json.dumps({'scale': scale, 'offsetX': left, 'offsetY': top, 'width': size[0], 'height': size[1]}))
 
 
 def text(spec_path, out_dir):

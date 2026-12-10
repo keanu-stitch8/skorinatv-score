@@ -52,7 +52,7 @@ Memilih laga mengisi nama tim, kompetisi, serta tanggal dan jam kickoff (WIB), l
 
 Di langkah 2 dan 3, sumber yang laganya belum dipilih menampilkan pencarian yang diurutkan menurut kemiripan nama tim dari langkah 1. Hanya ID dan label laga yang disimpan. Saat mengedit laga, langkah mana pun bisa langsung diklik.
 
-- **Artwork statistik**: PNG atau JPEG dengan rasio 1670×941 (misalnya 1670×941 atau 3340×1882), maksimal 4 MB. Pratinjau menandai kotak skor dan panel statistik dengan garis oranye. Tanpa artwork, `/stats` menggambar latar generik berisi nama tim, kompetisi, dan tanggal.
+- **Artwork statistik**: PNG atau JPEG dengan rasio 16:9 (1920×1080 atau 3840×2160), maksimal 4 MB. Pratinjau menandai kotak skor dan panel statistik dengan garis oranye. Tanpa artwork, `/stats` menggambar latar generik berisi nama tim, kompetisi, dan tanggal.
 - **Live reaction**: nama dan IG 3–4 host untuk overlay `/reaction`, plus logo kedua tim. Host 1–3 wajib bila ada yang diisi, host 4 opsional; kosongkan semua untuk laga tanpa live reaction. Nama maksimal 24 karakter. IG boleh ditulis dengan `@` atau ditempel sebagai link instagram.com; yang disimpan hanya username-nya. Logo per sisi berupa PNG atau JPEG maksimal 4 MB dengan rasio bebas (PNG berlatar transparan paling rapi).
 - **Duplikat** menyalin nama, warna, kompetisi, kickoff, dan host untuk leg berikutnya. ID API, artwork, logo, dan skor tidak ikut, jadi salinannya laga manual.
 - Tombol **Aktif** bergaris di daftar laga (atau **Jadikan aktif** di form) memindahkan output ke laga itu setelah konfirmasi. Laga aktif ditandai badge **Aktif** berwarna. Videotron dan grafik statistik pindah ke laga itu dalam siklus refresh 2 detik, tanpa reload input vMix.

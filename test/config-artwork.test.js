@@ -28,7 +28,7 @@ test('accepts PNG and JPEG with the artwork ratio, including 2x exports', () => 
 });
 
 test('rejects other ratios, other formats, empty and oversized files', () => {
-  assert.match(inspectArtwork(png(1080, 1080)).error, /1080×1080.*1670×941/);
+  assert.match(inspectArtwork(png(1080, 1080)).error, /1080×1080.*1920×1080/);
   assert.match(inspectArtwork(new TextEncoder().encode('<svg></svg>')).error, /PNG atau JPEG/);
   assert.match(inspectArtwork(new Uint8Array()).error, /kosong/);
   assert.match(inspectArtwork(png(1670, 941, maxArtworkBytes)).error, /4 MB/);
