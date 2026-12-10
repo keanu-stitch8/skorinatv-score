@@ -1,8 +1,8 @@
 /**
- * Live score of an aseanutdfc.com match. The score comes from the `/stats` fragment, which the site never
- * caches; the status comes from the details page, which the site caches for 5 minutes, so HT and FT can show up
- * to 5 minutes late. A score on the fragment while the details page still shows the kickoff time means the
- * match has started. The details minute is just as stale, so no minute is sent: the scoreboard shows "Live".
+ * Live score of an aseanutdfc.com match. The score comes from the `/stats` fragment, read past the site's cache;
+ * the status comes from the details page, which the site caches for 5 minutes, so HT and FT can show up to
+ * 5 minutes late. A score on the fragment while the details page still shows the kickoff time means the match
+ * has started. The site sends no minute while live (only "Playing"), so the scoreboard shows "Live".
  * @param {ReturnType<typeof import('./asean-page.js').parseAseanStats>} stats
  * @param {ReturnType<typeof import('./asean-page.js').parseAseanDetails>} details Last details page read, or null.
  * @returns {import('../types/scoreboard.js').LiveFixture | null}

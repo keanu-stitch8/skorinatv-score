@@ -25,10 +25,14 @@ export function aseanMatchId(input) {
   return found ? `${found[1].toLowerCase()}/${found[2].toLowerCase()}` : null;
 }
 
-/** Page URL of one tab of a stored match: `details` (cached 5 minutes by the site) or `stats` (never cached). */
-export function aseanUrl(id, tab) {
+/**
+ * Page URL of one tab of a stored match: `details` or `stats`. The site caches both for 5 minutes at Cloudflare;
+ * a `fresh` token (any number, e.g. the time) adds `?_=` so the read skips that cache and reaches the site itself.
+ */
+export function aseanUrl(id, tab, fresh) {
   const [, tournament, match] = matchKey.exec(id);
-  return `${aseanBase}/${tournament}/match/${match}/${tab}`;
+  const url = `${aseanBase}/${tournament}/match/${match}/${tab}`;
+  return fresh === undefined ? url : `${url}?_=${fresh}`;
 }
 
 const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
@@ -85,8 +89,8 @@ export function parseAseanStats(html) {
 
 /**
  * Status text under the score on the details page: "FT", "HT", a minute such as "67'" or "45+2'", or a kickoff
- * `<time>` before the match. Only FT and the kickoff time have been seen on the site; the rest follows how
- * scoreboards write them.
+ * `<time>` before the match. Seen on the site: the kickoff time, "Playing" (no minute, 10 Dec 2026) and FT; the
+ * rest follows how scoreboards write them.
  * @returns {{status: string, minute: string | null}}
  */
 function detailsStatus(block) {
@@ -99,7 +103,7 @@ function detailsStatus(block) {
   if (/^(POSTPONED|CANCELL?ED|ABANDONED)$/.test(value)) return { status: 'Cancelled', minute: null };
   const minute = /^(\d{1,3})'?\s*(?:\+\s*(\d{1,2})'?)?$/.exec(value);
   if (minute) return { status: 'LIVE', minute: minute[2] ? `${minute[1]}+${minute[2]}` : minute[1] };
-  if (/^(LIVE|1ST HALF|2ND HALF|IN PLAY)$/.test(value)) return { status: 'LIVE', minute: null };
+  if (/^(LIVE|PLAYING|1ST HALF|2ND HALF|IN PLAY)$/.test(value)) return { status: 'LIVE', minute: null };
   return { status: 'Scheduled', minute: null };
 }
 

@@ -28,6 +28,7 @@ test('reads the match ID from a pasted page URL', () => {
   assert.equal(aseanMatchId(''), null);
   assert.equal(isAseanMatchId('../etc/passwd'), false);
   assert.equal(aseanUrl(id, 'stats'), 'https://aseanutdfc.com/asean-club-championship/match/d2cx60lkh9ghb52hcrm1ma2ok/stats');
+  assert.equal(aseanUrl(id, 'stats', 1796902683000), 'https://aseanutdfc.com/asean-club-championship/match/d2cx60lkh9ghb52hcrm1ma2ok/stats?_=1796902683000');
 });
 
 test('parses the details page before kickoff and after full time', () => {
@@ -57,6 +58,7 @@ test('reads live statuses the details page may show', () => {
   assert.deepEqual(read('HT'), ['HT', null]);
   assert.deepEqual(read('Half Time'), ['HT', null]);
   assert.deepEqual(read('LIVE'), ['LIVE', null]);
+  assert.deepEqual(read('Playing'), ['LIVE', null]);
   assert.deepEqual(read('Postponed'), ['Cancelled', null]);
 });
 

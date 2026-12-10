@@ -45,7 +45,7 @@ Memilih laga mengisi nama tim, kompetisi, serta tanggal dan jam kickoff (WIB), l
 | SportAPI | Ada menit. Memakai kuota harian. |
 | ESPN | Tanpa kuota. Menit kadang kosong saat live. |
 | MilkLife | Tanpa kuota. Menit dan detik dihitung dari jam mulai tiap babak, bisa selisih sedikit dari jam wasit. Jam PC yang membuka halaman harus tepat. Tekan **HT** bila HT tidak terbaca. |
-| ASEAN United FC | Tanpa kuota. Skor dicek tiap 5 detik dari tab statistik aseanutdfc.com, yang tidak di-cache situsnya. Status diambil dari halaman laga yang di-cache situsnya 5 menit, jadi HT dan FT bisa telat sampai 5 menit; tekan **HT**/**FT** sendiri bila perlu. Tanpa menit. Bila situs menolak (HTTP 403/429), app berhenti mencoba selama 5 menit. |
+| ASEAN United FC | Tanpa kuota. Skor dicek tiap 5 detik dari tab statistik aseanutdfc.com. Situsnya meng-cache tab itu 5 menit, jadi app menambahkan query acak (`?_=`) agar tiap cek langsung ke server situs. Status diambil dari halaman laga yang di-cache situsnya 5 menit, jadi HT dan FT bisa telat sampai 5 menit; tekan **HT**/**FT** sendiri bila perlu. Tanpa menit (saat live situsnya hanya menulis "Playing"). Bila situs menolak (HTTP 403/429), app berhenti mencoba selama 5 menit. |
 | Manual | Operator mengisi skor sendiri. |
 
 **Langkah 3, Statistik.** ESPN (hingga 23 statistik), MilkLife (17 statistik, mulai kickoff), ASEAN United FC (12 statistik dari Opta, tiap 5 detik; kartu tidak dipakai karena situsnya menulis "unavailable"), atau **Tanpa statistik** (grafik hanya nama tim dan skor). Statistik SportAPI tidak dipakai karena terbatas, tidak live, dan memakai kuota. Langkah ini juga menampilkan nama layer vMix yang tersedia dari sumber terpilih, dengan tombol salin.
