@@ -1,7 +1,10 @@
 'use client';
 
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useCanvasScale } from '@/components/output/use-canvas-scale';
-import { artwork as canvas, bebasBaseline, digits, namesY, panel } from '../lib/score-layout';
+import { scoreStatus } from '../lib/periods';
+import { artwork as canvas, bebasBaseline, digits, montserratBaseline, names, panel, status } from '../lib/score-layout';
+import { useClockNow } from './use-live-clock';
 import { useScore } from './use-score';
 
 /** Solid white Bebas Neue digit; Photoshop's faux bold is matched with stroke and letter spacing. */
@@ -23,7 +26,43 @@ function Digit({ value, x }) {
   );
 }
 
-/** Stand-in for a match without an uploaded artwork: same panel, names line and colon. */
+/**
+ * One centred line of white Montserrat ExtraBold capitals standing on `spec.baseline`. Wider than `spec.maxWidth`
+ * it is squeezed with scaleX (`offsetWidth` ignores transforms, so measuring stays stable).
+ */
+function Line({ spec, children }) {
+  const ref = useRef(null);
+  const [scale, setScale] = useState(1);
+
+  useLayoutEffect(() => {
+    const fit = () => {
+      const width = ref.current?.offsetWidth ?? 0;
+      setScale(width > spec.maxWidth ? spec.maxWidth / width : 1);
+    };
+    fit();
+    // Web fonts change the width once they load.
+    document.fonts?.ready.then(fit);
+  }, [children, spec.maxWidth]);
+
+  return (
+    <span
+      ref={ref}
+      className="absolute left-[960px] font-display leading-none font-extrabold whitespace-nowrap uppercase"
+      style={{
+        top: spec.baseline - montserratBaseline * spec.fontSize,
+        fontSize: spec.fontSize,
+        letterSpacing: spec.faux,
+        WebkitTextStroke: `${spec.faux}px white`,
+        transform: `translateX(-50%) scaleX(${scale})`,
+        transformOrigin: 'center top',
+      }}
+    >
+      {children}
+    </span>
+  );
+}
+
+/** Stand-in for a match without an uploaded artwork: same panel and colon. */
 function GenericBackground({ match }) {
   return (
     <div
@@ -37,9 +76,6 @@ function GenericBackground({ match }) {
     >
       <p className="absolute inset-x-0 top-[96px] m-0 text-center text-[28px] font-semibold tracking-[.2em] text-white/70 uppercase">{match.competition}</p>
       <span className="absolute rounded-[36px] border-[3px] border-white/80 bg-white/10" style={panel} />
-      <p className="absolute inset-x-0 m-0 -translate-y-1/2 text-center font-display text-[34px] font-black text-white uppercase" style={{ top: namesY }}>
-        {match.homeName} <span className="text-[24px]">vs</span> {match.awayName}
-      </p>
       {[495, 601].map((y) => (
         <span key={y} className="absolute -translate-1/2 rounded-[8px] bg-white" style={{ left: 960, top: y, width: 52, height: 52 }} />
       ))}
@@ -52,6 +88,8 @@ export default function ScoreGraphic({ initial }) {
   const { snapshot } = useScore(initial);
   const scale = useCanvasScale(canvas);
   const { match, score } = snapshot;
+  const now = useClockNow(score);
+  const statusText = match ? scoreStatus(score, match.kickoffLabel, now) : '';
 
   return (
     <div className="fixed inset-0 flex items-center justify-center overflow-hidden bg-black">
@@ -64,8 +102,14 @@ export default function ScoreGraphic({ initial }) {
           {match.scoreArtworkUrl
             ? <img src={match.scoreArtworkUrl} alt="" className="absolute inset-0 h-full w-full" />
             : <GenericBackground match={match} />}
+          <Line spec={names}>
+            {match.homeName}
+            <span className="mx-[.55em] lowercase" style={{ fontSize: names.vsSize }}>vs</span>
+            {match.awayName}
+          </Line>
           <Digit value={score.home} x={digits.x.home} />
           <Digit value={score.away} x={digits.x.away} />
+          {statusText && <Line spec={status}><span role="status">{statusText}</span></Line>}
         </main>
       )}
     </div>

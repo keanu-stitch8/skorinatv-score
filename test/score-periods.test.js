@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { liveClock, reactionClock } from '../src/modules/score/lib/periods.js';
+import { liveClock, reactionClock, scoreStatus } from '../src/modules/score/lib/periods.js';
 
 test('a live score names the half from its minute and splits off added time', () => {
   const live = (minute) => liveClock({ status: 'LIVE', minute });
@@ -60,4 +60,15 @@ test('the reaction clock shows seconds as "mm : ss" when the clock start is know
   assert.deepEqual(clock('88', '10:17:57'), { period: 'second half', clock: '87 : 23', additionalTime: '' });
   assert.deepEqual(clock('90+4', '10:23:39'), { period: 'second half', clock: '90 : 00', additionalTime: '+3:05' });
   assert.equal(clock('1', '08:50:43').clock, '00 : 09');
+});
+
+test('scoreStatus shows the kickoff, the running period and the final status', () => {
+  assert.equal(scoreStatus({ status: 'Scheduled' }, '10 Desember 2026 · 18.30 WIB'), '10 Desember 2026 · 18.30 WIB');
+  assert.equal(scoreStatus({ status: 'LIVE', minute: "67'" }, 'x'), "second half · 67'");
+  assert.equal(scoreStatus({ status: 'LIVE', minute: '45+2' }, 'x'), "first half · 45' +2");
+  const clockStart = '2026-12-10T11:00:00.000Z';
+  assert.equal(scoreStatus({ status: 'LIVE', minute: '46', clockStart }, 'x', Date.parse(clockStart) + 47 * 60_000), 'second half · 47 : 00');
+  assert.equal(scoreStatus({ status: 'LIVE', minute: null }, 'x'), 'live');
+  assert.equal(scoreStatus({ status: 'HT' }, 'x'), 'half-time');
+  assert.equal(scoreStatus({ status: 'FT' }, 'x'), 'full-time');
 });

@@ -52,7 +52,7 @@ Memilih laga mengisi nama tim, kompetisi, serta tanggal dan jam kickoff (WIB), l
 
 Di langkah 2 dan 3, sumber yang laganya belum dipilih menampilkan pencarian yang diurutkan menurut kemiripan nama tim dari langkah 1. Hanya ID dan label laga yang disimpan. Saat mengedit laga, langkah mana pun bisa langsung diklik.
 
-- **Artwork skor**: PNG atau JPEG 16:9 (1920×1080 atau 3840×2160), maksimal 4 MB, berisi semua elemen grafik skor kecuali dua angka skornya (panel, nama tim, titik dua, logo). Contoh template: PSD desainer `021226 - SCORE 1920x1080.psd` dengan layer `home-score` dan `away-score` disembunyikan. Pratinjau menandai posisi angka dengan garis oranye. Tanpa artwork, `/score` menggambar latar generik berisi panel, nama tim, dan titik dua.
+- **Artwork skor**: PNG atau JPEG 16:9 (1920×1080 atau 3840×2160), maksimal 4 MB, berisi elemen grafik skor yang tetap (panel, titik dua, logo) tanpa nama tim dan angka skor. Contoh template: PSD desainer `021226 - SCORE 1920x1080.psd` dengan layer nama tim, `home-score`, dan `away-score` disembunyikan. Pratinjau menandai posisi nama tim, angka, dan status dengan garis oranye. Tanpa artwork, `/score` menggambar latar generik berisi panel dan titik dua.
 - **Artwork statistik**: PNG atau JPEG dengan rasio 16:9 (1920×1080 atau 3840×2160), maksimal 4 MB. Pratinjau menandai kotak skor dan panel statistik dengan garis oranye. Tanpa artwork, `/stats` menggambar latar generik berisi nama tim, kompetisi, dan tanggal.
 - **Live reaction**: nama dan IG 3–4 host untuk overlay `/reaction`, plus logo kedua tim. Host 1–3 wajib bila ada yang diisi, host 4 opsional; kosongkan semua untuk laga tanpa live reaction. Nama maksimal 24 karakter. IG boleh ditulis dengan `@` atau ditempel sebagai link instagram.com; yang disimpan hanya username-nya. Logo per sisi berupa PNG atau JPEG maksimal 4 MB dengan rasio bebas (PNG berlatar transparan paling rapi).
 - **Duplikat** menyalin nama, warna, kompetisi, kickoff, dan host untuk leg berikutnya. ID API, artwork, logo, dan skor tidak ikut, jadi salinannya laga manual.
@@ -110,7 +110,7 @@ Videotron menampilkan kompetisi, kickoff atau status, nama tim dengan garis warn
 
 ### Grafik skor
 
-`/score` menggambar skor laga aktif di atas artwork skor laga itu (1920×1080, bisa diperbesar ke ukuran input berapa pun). Angkanya Bebas Neue putih, posisinya mengikuti layer `home-score` dan `away-score` di PSD desainer (`src/modules/score/lib/score-layout.js`). Sebelum kickoff skor tampil "–". Pasang di vMix sebagai Web Browser input:
+`/score` menggambar nama tim, skor, dan status laga aktif di atas artwork skor laga itu (1920×1080, bisa diperbesar ke ukuran input berapa pun). Nama tim ("LION CITY SAILORS vs PERSIB") ada di atas skor di posisi layer nama di PSD desainer. Angkanya Bebas Neue putih di posisi layer `home-score` dan `away-score`. Status di bawah skor berisi jadwal kickoff sebelum laga, lalu babak dan jam ("SECOND HALF · 67 : 12 +2:15"), "HALF-TIME", atau "FULL-TIME", dengan istilah yang sama seperti overlay live reaction. Nama dan status memakai Montserrat ExtraBold sebagai pengganti Proxima Nova, dan teks yang terlalu panjang dipadatkan. Geometrinya ada di `src/modules/score/lib/score-layout.js`. Sebelum kickoff skor tampil "–". Pasang di vMix sebagai Web Browser input:
 
 ```text
 http://127.0.0.1:3030/score

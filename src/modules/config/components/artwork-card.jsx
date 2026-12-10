@@ -3,7 +3,7 @@
 import { ImageIcon, UploadIcon } from 'lucide-react';
 import { Button } from '@/components/shadcn/button';
 import { CardHeading, GlassCard } from '@/components/shell/glass-card';
-import { digits, panel as scorePanel } from '@/modules/score/lib/score-layout';
+import { digits, names, panel as scorePanel, status } from '@/modules/score/lib/score-layout';
 import { artwork, panel, scoreBoxes } from '@/modules/stats/lib/stats-layout';
 import { publicMatch } from '../lib/match';
 import { sendJson, useConfigAction } from './use-matches';
@@ -27,11 +27,13 @@ function StatsGuides() {
   );
 }
 
-/** Dashed outlines where /score draws the two digits (the colon and team names belong to the artwork). */
+/** Dashed outlines where /score draws the team names, the two digits and the status (the colon belongs to the artwork). */
 function ScoreGuides() {
   const digit = { width: 130, height: 210 };
+  const line = (spec) => rect(960 - spec.maxWidth / 2, spec.baseline - spec.fontSize, spec.maxWidth, spec.fontSize * 1.3);
   return (
     <div aria-hidden="true">
+      {[names, status].map((spec) => <span key={spec.baseline} className="absolute rounded-md border-2 border-dashed border-primary" style={line(spec)} />)}
       {[digits.x.home, digits.x.away].map((x) => (
         <span key={x} className="absolute rounded-md border-2 border-dashed border-primary" style={rect(x - digit.width / 2, digits.baseline + 4 - digit.height, digit.width, digit.height)} />
       ))}
@@ -54,7 +56,7 @@ const kinds = {
     path: 'score-artwork',
     url: (match) => publicMatch(match).scoreArtworkUrl,
     empty: 'Belum ada artwork. Grafik /score memakai latar generik.',
-    guides: 'Garis oranye menandai angka skor. Nama tim dan titik dua ikut di artwork.',
+    guides: 'Garis oranye menandai nama tim, angka skor, dan status laga yang digambar /score. Titik dua ikut di artwork.',
     Guides: ScoreGuides,
   },
 };
