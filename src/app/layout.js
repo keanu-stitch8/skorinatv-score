@@ -1,5 +1,5 @@
 import { Urbanist } from 'next/font/google';
-import Script from 'next/script';
+import { InlineScript } from '@/components/shell/inline-script';
 import { themeScript } from '@/components/shell/theme';
 import './globals.css';
 import QueryProvider from './query-provider';
@@ -19,7 +19,7 @@ export default function RootLayout({ children }) {
     <html lang="id" data-theme="dark" style={{ colorScheme: 'dark' }} className={`${urbanist.variable} bg-background font-sans text-foreground`} suppressHydrationWarning>
       {/* Browser extensions (ColorZilla: cz-shortcut-listen) add attributes to body before hydration. */}
       <body className="m-0" suppressHydrationWarning>
-        <Script id="operator-theme" strategy="beforeInteractive">{themeScript}</Script>
+        <InlineScript html={themeScript} />
         <QueryProvider>{children}</QueryProvider>
       </body>
     </html>
