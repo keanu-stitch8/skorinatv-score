@@ -7,17 +7,20 @@ import { artwork as canvas, bebasBaseline, digits, montserratBaseline, names, pa
 import { useClockNow } from './use-live-clock';
 import { useScore } from './use-score';
 
-/** Solid white Bebas Neue digit; Photoshop's faux bold is matched with stroke and letter spacing. */
-function Digit({ value, x }) {
+/**
+ * Solid white Bebas Neue score hugging the colon: `side` home is right-aligned, away left-aligned.
+ * Photoshop's faux bold is matched with stroke; no letter spacing, so the trailing edge stays on the glyph.
+ */
+function Digit({ value, side }) {
+  const edge = digits.edge[side];
   return (
     <span
-      className="absolute -translate-x-1/2 leading-none tabular-nums"
+      className="absolute leading-none tabular-nums"
       style={{
-        left: x,
+        ...(side === 'home' ? { right: canvas.width - edge } : { left: edge }),
         top: digits.baseline - bebasBaseline * digits.fontSize,
         fontFamily: 'var(--font-bebas)',
         fontSize: digits.fontSize,
-        letterSpacing: digits.faux,
         WebkitTextStroke: `${digits.faux}px white`,
       }}
     >
@@ -55,6 +58,44 @@ function Line({ spec, children }) {
         WebkitTextStroke: `${spec.faux}px white`,
         transform: `translateX(-50%) scaleX(${scale})`,
         transformOrigin: 'center top',
+      }}
+    >
+      {children}
+    </span>
+  );
+}
+
+/**
+ * One team name hugging "vs": home right-aligned to its edge, away left-aligned. Wider than `names.maxWidth`
+ * it is squeezed with scaleX towards that edge (`offsetWidth` ignores transforms, so measuring stays stable).
+ */
+function TeamName({ side, children }) {
+  const ref = useRef(null);
+  const [scale, setScale] = useState(1);
+
+  useLayoutEffect(() => {
+    const fit = () => {
+      const width = ref.current?.offsetWidth ?? 0;
+      setScale(width > names.maxWidth ? names.maxWidth / width : 1);
+    };
+    fit();
+    // Web fonts change the width once they load.
+    document.fonts?.ready.then(fit);
+  }, [children]);
+
+  const edge = names.edge[side];
+  const home = side === 'home';
+  return (
+    <span
+      ref={ref}
+      className="absolute font-display leading-none font-extrabold whitespace-nowrap uppercase"
+      style={{
+        ...(home ? { right: canvas.width - edge } : { left: edge }),
+        top: names.baseline - montserratBaseline * names.fontSize,
+        fontSize: names.fontSize,
+        WebkitTextStroke: `${names.faux}px white`,
+        transform: `scaleX(${scale})`,
+        transformOrigin: `${home ? 'right' : 'left'} top`,
       }}
     >
       {children}
@@ -102,13 +143,16 @@ export default function ScoreGraphic({ initial }) {
           {match.scoreArtworkUrl
             ? <img src={match.scoreArtworkUrl} alt="" className="absolute inset-0 h-full w-full" />
             : <GenericBackground match={match} />}
-          <Line spec={names}>
-            {match.homeName}
-            <span className="mx-[.55em] lowercase" style={{ fontSize: names.vsSize }}>vs</span>
-            {match.awayName}
-          </Line>
-          <Digit value={score.home} x={digits.x.home} />
-          <Digit value={score.away} x={digits.x.away} />
+          <TeamName side="home">{match.homeName}</TeamName>
+          <span
+            className="absolute -translate-x-1/2 font-display leading-none font-extrabold"
+            style={{ left: 960, top: names.baseline - montserratBaseline * names.vsSize, fontSize: names.vsSize, WebkitTextStroke: `${names.faux}px white` }}
+          >
+            vs
+          </span>
+          <TeamName side="away">{match.awayName}</TeamName>
+          <Digit value={score.home} side="home" />
+          <Digit value={score.away} side="away" />
           {statusText && <Line spec={status}><span role="status">{statusText}</span></Line>}
         </main>
       )}

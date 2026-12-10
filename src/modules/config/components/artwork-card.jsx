@@ -33,9 +33,12 @@ function ScoreGuides() {
   const line = (spec) => rect(960 - spec.maxWidth / 2, spec.baseline - spec.fontSize, spec.maxWidth, spec.fontSize * 1.3);
   return (
     <div aria-hidden="true">
-      {[names, status].map((spec) => <span key={spec.baseline} className="absolute rounded-md border-2 border-dashed border-primary" style={line(spec)} />)}
-      {[digits.x.home, digits.x.away].map((x) => (
-        <span key={x} className="absolute rounded-md border-2 border-dashed border-primary" style={rect(x - digit.width / 2, digits.baseline + 4 - digit.height, digit.width, digit.height)} />
+      <span className="absolute rounded-md border-2 border-dashed border-primary" style={line(status)} />
+      {[names.edge.home - names.maxWidth, names.edge.away].map((left) => (
+        <span key={left} className="absolute rounded-md border-2 border-dashed border-primary" style={rect(left, names.baseline - names.fontSize, names.maxWidth, names.fontSize * 1.3)} />
+      ))}
+      {[digits.edge.home - digit.width, digits.edge.away].map((left) => (
+        <span key={left} className="absolute rounded-md border-2 border-dashed border-primary" style={rect(left, digits.baseline + 4 - digit.height, digit.width, digit.height)} />
       ))}
       <span className="absolute rounded-xl border-2 border-dashed border-primary/50" style={rect(scorePanel.left, scorePanel.top, scorePanel.width, scorePanel.height)} />
     </div>
