@@ -3,8 +3,11 @@
 import { useEffect, useState } from 'react';
 import { liveClock } from '../lib/periods';
 
-/** `liveClock` that ticks. The first render has no `now`, so server and browser HTML match. */
-export function useLiveClock(score) {
+/**
+ * Current time for a live clock, ticking only while a live score has a clock start. The first render has no
+ * `now`, so server and browser HTML match.
+ */
+export function useClockNow(score) {
   const [now, setNow] = useState(null);
   const ticking = score.status === 'LIVE' && Boolean(score.clockStart);
 
@@ -17,5 +20,10 @@ export function useLiveClock(score) {
     return () => clearInterval(timer);
   }, [ticking]);
 
-  return liveClock(score, now);
+  return now;
+}
+
+/** `liveClock` that ticks. */
+export function useLiveClock(score) {
+  return liveClock(score, useClockNow(score));
 }

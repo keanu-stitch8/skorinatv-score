@@ -44,4 +44,23 @@ export function liveClock({ status, minute, clockStart }, now = null) {
   };
 }
 
+/** FIFA Laws of the Game wording. Outputs show it in capitals. */
+const halfPeriods = { '1ST': 'first half', '2ND': 'second half', ET1: 'extra time first half', ET2: 'extra time second half' };
+const statusPeriods = {
+  HT: 'half-time', FT: 'full-time', AET: 'after extra time', PENS: 'penalties',
+  Postponed: 'postponed', Cancelled: 'cancelled', Suspended: 'suspended',
+};
+
+/**
+ * Period, match clock ("67 : 12" or "67'") and additional time ("+2:15" or "+4") for /reaction and its vMix row.
+ * A live score without a minute (manual, ASEAN) is only "live".
+ * @returns {{period: string, clock: string, additionalTime: string}}
+ */
+export function reactionClock(score, now = null) {
+  if (score.status !== 'LIVE') return { period: statusPeriods[score.status] ?? '', clock: '', additionalTime: '' };
+  const live = liveClock(score, now);
+  if (!live) return { period: 'live', clock: '', additionalTime: '' };
+  return { period: halfPeriods[live.half], clock: live.time.replace(':', ' : '), additionalTime: live.added ?? '' };
+}
+
 export const manualPeriods = ['Scheduled', 'LIVE', 'HT', 'FT'];

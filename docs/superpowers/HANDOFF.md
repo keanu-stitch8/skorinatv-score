@@ -32,8 +32,8 @@ Aset:
 | 3 | Schema + migrasi 0007 | ✅ | `b5b5686` | 132 test. `0007_live_reaction.sql` hasil drizzle-kit tanpa edit manual. |
 | 4 | Store host dan logo | ✅ | `1b45dbc` | 137 test. Postgres memakai dua alias `match_logos` (home_logo/away_logo) di satu query; file store menyimpan logo di `.scoreboard/logos/{id}-{side}`. |
 | 5 | `publicMatch`, service, query | ✅ | `7dd89ea` | 140 test. Duplikat menyalin host, tidak menyalin logo. |
-| 6 | API host dan logo | ✅ | lihat log | Smoke test 422/200/413/404/401 lewat `next start` port 3032 dengan `.scoreboard` terpisah (dev server 3030 milik user dibiarkan). |
-| 7 | `reactionClock` + `useClockNow` | ⬜ | | |
+| 6 | API host dan logo | ✅ | `a23e474` | Smoke test 422/200/413/404/401 lewat `next start` port 3032 dengan `.scoreboard` terpisah (dev server 3030 milik user dibiarkan). |
+| 7 | `reactionClock` + `useClockNow` | ✅ | lihat log | 142 test. `useLiveClock` kini memakai `useClockNow`. |
 | 8 | `toVmixReactionRow` + `/api/reaction` | ⬜ | | |
 | 9 | Halaman `/reaction` | ⬜ | | |
 | 10 | Kalibrasi terhadap mockup | ⬜ | | |
@@ -41,7 +41,7 @@ Aset:
 | 12 | Verifikasi browser (port 3031) | ⬜ | | |
 | 13 | Docs (README, HANDOFF) | ⬜ | | |
 
-Langkah berikutnya: Task 7 (`reactionClock` + `useClockNow`).
+Langkah berikutnya: Task 8 (`toVmixReactionRow` + `/api/reaction`).
 
 ## Tujuan
 
