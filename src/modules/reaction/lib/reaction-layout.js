@@ -44,10 +44,10 @@ export const saweria = {
 };
 
 /**
- * The red band starts at y=2040. Text scrolls out at the straight right edge of the SAWERIA tab (x=624),
- * and keeps 40 px before the right canvas edge.
+ * The red band starts at y=2040. Text scrolls in from the right canvas edge and out at the straight right
+ * edge of the SAWERIA tab (x=624).
  */
 export const donations = {
-  x: 624, y: 2046, width: 3176, height: 120,
+  x: 624, y: 2046, width: 3216, height: 120,
   font: 'bebas', weight: 400, size: 52, faux: 1, gap: 36, speed: 200,
 };
