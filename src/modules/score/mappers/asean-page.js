@@ -103,13 +103,32 @@ function detailsStatus(block) {
   return { status: 'Scheduled', minute: null };
 }
 
-/** "SHOPEE CUP™ 2026: Lion City Sailors FC vs … - Group B" → "Shopee Cup · Group B". */
-function competition(title) {
-  const found = /^(.+?)\s+\d{4}(?:\/\d{2,4})?:.*\s-\s(.+)$/.exec(title);
+/** Longest competition the match form takes. */
+const competitionMax = 60;
+
+const capitalize = (word) => word.charAt(0).toUpperCase() + word.slice(1);
+/** Abbreviations the site uses in tournament names, kept in capitals. */
+const abbreviation = /^(asean|aff|msig|u-?\d+)$/i;
+const nameWord = (word) => (abbreviation.test(word) ? word.toUpperCase() : capitalize(word.toLowerCase()));
+
+/** "asean-club-championship" → "ASEAN Club Championship". Abbreviations such as "asean" or "u23" are written in capitals. */
+function tournamentName(slug) {
+  return slug.split('-').map(nameWord).join(' ');
+}
+
+/**
+ * Official tournament name (from the URL) with the sponsor name, year and stage (from the page title):
+ * "asean-club-championship" + "SHOPEE CUP™ 2026: … - Group B" → "ASEAN Club Championship Shopee Cup 2026 · Group B".
+ * A name longer than the form takes drops the official part: "Shopee Cup 2026 · Group B".
+ */
+function competition(title, slug) {
+  const found = /^(.+?)\s+(\d{4}(?:\/\d{2,4})?):.*\s-\s(.+)$/.exec(title);
   if (!found) return '';
-  const tournament = found[1].replace(/[™®]/g, '').trim().toLowerCase()
-    .replace(/(^|\s)(\p{L})/gu, (_, gap, letter) => gap + letter.toUpperCase());
-  return `${tournament} · ${found[2].trim()}`;
+  const brand = found[1].replace(/[™®]/g, '').trim().split(/\s+/).map(nameWord).join(' ');
+  const short = `${brand} ${found[2]} · ${found[3].trim()}`;
+  if (!slug) return short;
+  const full = `${tournamentName(slug)} ${short}`;
+  return full.length <= competitionMax ? full : short;
 }
 
 /**
@@ -125,11 +144,12 @@ export function parseAseanDetails(html) {
   const [, home, homeScore, status, awayScore, away] = middle;
   const kickoff = /data-match-kickoff="([^"]+)"/.exec(page)?.[1];
   const title = text(/<title>([\s\S]*?)<\/title>/i.exec(page)?.[1]);
+  const slug = /property="og:url" content="https?:\/\/[^/"]+\/([a-z0-9-]+)\/match\//.exec(page)?.[1];
   return {
     home: text(home),
     away: text(away),
     kickoffAt: kickoff && !Number.isNaN(Date.parse(kickoff)) ? new Date(kickoff).toISOString() : null,
-    competition: competition(title),
+    competition: competition(title, slug),
     homeScore: goals(text(homeScore)),
     awayScore: goals(text(awayScore)),
     ...detailsStatus(status),

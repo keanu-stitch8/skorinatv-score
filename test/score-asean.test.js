@@ -35,7 +35,7 @@ test('parses the details page before kickoff and after full time', () => {
     home: 'Lion City Sailors',
     away: 'Persib',
     kickoffAt: '2026-12-10T11:30:00.000Z',
-    competition: 'Shopee Cup · Group B',
+    competition: 'ASEAN Club Championship Shopee Cup 2026 · Group B',
     homeScore: null,
     awayScore: null,
     status: 'Scheduled',
@@ -118,8 +118,28 @@ test('search result from the details page', () => {
     home: 'Lion City Sailors',
     away: 'Persib',
     kickoffAt: '2026-12-10T11:30:00.000Z',
-    competition: 'Shopee Cup · Group B',
+    competition: 'ASEAN Club Championship Shopee Cup 2026 · Group B',
     status: 'Scheduled',
   });
   assert.equal(toAseanResult('<html></html>', id), null);
+});
+
+test('competition: official name from the URL, sponsor, year and stage from the title', () => {
+  const page = (slug, title) => preDetails
+    .replace(/<title>[\s\S]*?<\/title>/, `<title>${title}</title>`)
+    .replace('/asean-club-championship/match/', `/${slug}/match/`);
+  const read = (slug, title) => parseAseanDetails(page(slug, title)).competition;
+  assert.equal(read('asean-championship', 'HYUNDAI CUP™ 2026: Vietnam vs Thailand - Final'), 'ASEAN Championship Hyundai Cup 2026 · Final');
+  assert.equal(read('asean-u23-championship', 'U-23 CUP 2026: Vietnam vs Thailand - Final'), 'ASEAN U23 Championship U-23 Cup 2026 · Final');
+  assert.equal(
+    read('asean-club-championship', 'SHOPEE CUP™ 2026: 1st Group A vs 4th Group B - Quarter-finals'),
+    'ASEAN Club Championship Shopee Cup 2026 · Quarter-finals',
+  );
+  // Over the 60 characters the form takes: the official part is dropped.
+  assert.equal(
+    read('asean-womens-club-championship-series', 'MSIG CUP™ 2026: A vs B - Group Stage Matchday 3'),
+    'MSIG Cup 2026 · Group Stage Matchday 3',
+  );
+  const withoutUrl = preDetails.replace(/<meta property="og:url"[^>]*>/, '');
+  assert.equal(parseAseanDetails(withoutUrl).competition, 'Shopee Cup 2026 · Group B');
 });
