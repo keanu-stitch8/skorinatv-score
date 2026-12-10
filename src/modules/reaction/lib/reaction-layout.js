@@ -27,7 +27,7 @@ export const text = {
     // The mockup sets the team names on a soft shadow.
     shadow: '0 5px 8px rgba(0, 0, 0, 0.5)',
   },
-  score: { font: 'bebas', weight: 400, size: 138, y: 1811, maxWidth: 120, x: { home: 1847, away: 1990 }, faux: 2 },
+  score: { font: 'bebas', weight: 400, size: 138, y: 1813, maxWidth: 120, x: { home: 1847, away: 1990 }, faux: 2 },
   clock: { font: 'nunito', weight: 900, size: 32, y: 1746, maxWidth: 220, x: 1921 },
   period: { font: 'arial', weight: 700, size: 26, y: 1953, maxWidth: 250, x: 1921 },
 };
