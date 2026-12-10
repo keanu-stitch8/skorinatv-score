@@ -4,7 +4,7 @@ import StatsGraphic from '../../modules/stats/components/stats-graphic';
 import { getScore } from '../../modules/score/queries/score-query';
 import { getStats } from '../../modules/stats/queries/stats-query';
 
-const montserrat = Montserrat({ subsets: ['latin'], weight: ['900'], variable: '--font-montserrat' });
+const montserrat = Montserrat({ subsets: ['latin'], weight: ['600', '900'], style: ['normal', 'italic'], variable: '--font-montserrat' });
 const nunito = Nunito_Sans({ subsets: ['latin'], weight: ['900'], variable: '--font-nunito' });
 const inter = Inter({ subsets: ['latin'], weight: ['500', '600'] });
 

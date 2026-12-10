@@ -1,6 +1,7 @@
 'use client';
 
 import { ImageIcon, UploadIcon } from 'lucide-react';
+import { eventName } from '@/components/output/event-name';
 import { Button } from '@/components/shadcn/button';
 import { CardHeading, GlassCard } from '@/components/shell/glass-card';
 import { digits, names, panel as scorePanel, status } from '@/modules/score/lib/score-layout';
@@ -9,6 +10,7 @@ import { publicMatch } from '../lib/match';
 import { sendJson, useConfigAction } from './use-matches';
 
 const scoreBox = scoreBoxes.box;
+const eventGuideHeight = 52;
 const pct = (value, total) => `${(value / total) * 100}%`;
 const rect = (left, top, width, height) => ({
   left: pct(left, artwork.width), top: pct(top, artwork.height),
@@ -51,7 +53,7 @@ const kinds = {
     path: 'artwork',
     url: (match) => publicMatch(match).artworkUrl,
     empty: 'Belum ada artwork. Grafik /stats memakai latar generik.',
-    guides: 'Garis oranye menandai kotak skor dan panel statistik.',
+    guides: 'Garis oranye menandai nama event, kotak skor, dan panel statistik.',
     Guides: StatsGuides,
   },
   score: {
@@ -59,7 +61,7 @@ const kinds = {
     path: 'score-artwork',
     url: (match) => publicMatch(match).scoreArtworkUrl,
     empty: 'Belum ada artwork. Grafik /score memakai latar generik.',
-    guides: 'Garis oranye menandai nama tim, angka skor, dan status laga yang digambar /score. Titik dua ikut di artwork.',
+    guides: 'Garis oranye menandai nama event, nama tim, angka skor, dan status laga yang digambar /score. Titik dua ikut di artwork.',
     Guides: ScoreGuides,
   },
 };
@@ -88,6 +90,12 @@ export function ArtworkCard({ match, kind = 'stats' }) {
         {url
           ? <img src={url} alt={`${spec.title} ${match.homeName} vs ${match.awayName}`} className="absolute inset-0 size-full" />
           : <p className="absolute inset-0 m-0 grid place-items-center p-4 text-center text-sm text-muted-foreground">{spec.empty}</p>}
+        <span
+          aria-hidden="true"
+          title="Nama event"
+          className="absolute rounded-md border-2 border-dashed border-primary"
+          style={rect(eventName.left, eventName.centerY - eventGuideHeight / 2, eventName.width, eventGuideHeight)}
+        />
         <spec.Guides />
       </div>
       <p className="m-0 mt-3 text-xs text-muted-foreground">

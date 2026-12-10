@@ -1,5 +1,6 @@
 'use client';
 
+import EventName from '@/components/output/event-name';
 import { useCanvasScale } from '@/components/output/use-canvas-scale';
 import { useScore } from '../../score/components/use-score';
 import { statText as display, statsView } from '../lib/stats';
@@ -9,7 +10,7 @@ import { useStats } from './use-stats';
 
 /**
  * Overlay on the active match's artwork (1920×1080 geometry, the designer's `Statistic Board.psd`). The artwork
- * has empty score boxes and an empty statistics panel; only those are drawn here. Home is on the left.
+ * has empty score boxes and an empty statistics panel; those and the event name are drawn here. Home is on the left.
  * Every text layer of the mockup uses Photoshop's faux bold, matched with `faux` px of stroke and letter spacing.
  */
 const swatchColors = { yellow: '#fed11f', red: '#f00000' };
@@ -91,7 +92,12 @@ export default function StatsGraphic({ initial, initialStats }) {
           aria-label={`Statistik ${match.homeName} vs ${match.awayName}`}
         >
           {match.artworkUrl
-            ? <img src={match.artworkUrl} alt="" className="absolute inset-0 h-full w-full" />
+            ? (
+              <>
+                <img src={match.artworkUrl} alt="" className="absolute inset-0 h-full w-full" />
+                <EventName text={match.competition} />
+              </>
+            )
             : <GenericBackground match={match} />}
 
           <ScoreDigit value={snapshot.score.home} centre={scoreBoxes.left} />

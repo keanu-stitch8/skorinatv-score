@@ -4,7 +4,7 @@ import ScoreGraphic from '../../modules/score/components/score-graphic';
 import { getScore } from '../../modules/score/queries/score-query';
 
 const bebas = Bebas_Neue({ subsets: ['latin'], weight: '400', variable: '--font-bebas' });
-const montserrat = Montserrat({ subsets: ['latin'], weight: ['800', '900'], variable: '--font-montserrat' });
+const montserrat = Montserrat({ subsets: ['latin'], weight: ['600', '800', '900'], style: ['normal', 'italic'], variable: '--font-montserrat' });
 
 export const metadata = { title: 'Skor | Skorina TV' };
 

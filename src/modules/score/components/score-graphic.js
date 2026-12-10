@@ -1,6 +1,7 @@
 'use client';
 
 import { useLayoutEffect, useRef, useState } from 'react';
+import EventName from '@/components/output/event-name';
 import { useCanvasScale } from '@/components/output/use-canvas-scale';
 import { scoreStatus } from '../lib/periods';
 import { artwork as canvas, bebasBaseline, digits, montserratBaseline, names, panel, status } from '../lib/score-layout';
@@ -141,7 +142,12 @@ export default function ScoreGraphic({ initial }) {
           aria-label={`Skor ${match.homeName} ${score.home ?? '–'}, ${match.awayName} ${score.away ?? '–'}`}
         >
           {match.scoreArtworkUrl
-            ? <img src={match.scoreArtworkUrl} alt="" className="absolute inset-0 h-full w-full" />
+            ? (
+              <>
+                <img src={match.scoreArtworkUrl} alt="" className="absolute inset-0 h-full w-full" />
+                <EventName text={match.competition} />
+              </>
+            )
             : <GenericBackground match={match} />}
           <TeamName side="home">{match.homeName}</TeamName>
           <span
