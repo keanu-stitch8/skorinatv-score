@@ -153,7 +153,7 @@ export function ReactionCard({ match }) {
         <LogoSlot match={match} side="home" />
         <LogoSlot match={match} side="away" />
       </div>
-      <p className="m-0 mt-3 text-xs text-muted-foreground">PNG atau JPEG, maksimal 1 MB. PNG berlatar transparan paling rapi.</p>
+      <p className="m-0 mt-3 text-xs text-muted-foreground">PNG atau JPEG, maksimal 4 MB. PNG berlatar transparan paling rapi.</p>
     </GlassCard>
   );
 }

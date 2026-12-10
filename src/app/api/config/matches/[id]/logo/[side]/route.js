@@ -24,7 +24,7 @@ export async function PUT(request, { params }) {
   const denied = await requireOperator(request, { write: true });
   if (denied) return denied;
   if (Number(request.headers.get('content-length') ?? 0) > maxLogoBytes) {
-    return json({ error: 'File lebih dari 1 MB.' }, 413);
+    return json({ error: 'File lebih dari 4 MB.' }, 413);
   }
   const { id, side } = await params;
   const result = await saveLogo(id, side, new Uint8Array(await request.arrayBuffer()));

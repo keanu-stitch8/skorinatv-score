@@ -35,11 +35,11 @@ test('rejects other ratios, other formats, empty and oversized files', () => {
   assert.match(inspectArtwork(new Uint8Array([0xff, 0xd8, 0xff, 0xd9])).error, /ukuran/);
 });
 
-test('accepts team logos of any ratio up to 1 MB', () => {
+test('accepts team logos of any ratio up to 4 MB', () => {
   assert.deepEqual(inspectLogo(png(124, 124)), { contentType: 'image/png', width: 124, height: 124 });
   assert.deepEqual(inspectLogo(jpeg(210, 270)), { contentType: 'image/jpeg', width: 210, height: 270 });
   assert.match(inspectLogo(new Uint8Array()).error, /logo kosong/);
-  assert.match(inspectLogo(png(10, 10, maxLogoBytes)).error, /1 MB/);
+  assert.match(inspectLogo(png(10, 10, maxLogoBytes)).error, /4 MB/);
   assert.match(inspectLogo(new TextEncoder().encode('<svg></svg>')).error, /PNG atau JPEG/);
   assert.match(inspectLogo(new Uint8Array([0xff, 0xd8, 0xff, 0xd9])).error, /ukuran/);
 });

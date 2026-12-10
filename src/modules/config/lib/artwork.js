@@ -59,10 +59,10 @@ function readImage(bytes, { kind, maxBytes }) {
   return image;
 }
 
-export const maxLogoBytes = 1024 * 1024;
+export const maxLogoBytes = maxArtworkBytes;
 export const logoSides = ['home', 'away'];
 
-/** Team crest for /reaction: PNG or JPEG up to 1 MB, any ratio (the overlay fits it with object-fit: contain). */
+/** Team crest for /reaction: PNG or JPEG up to 4 MB, any ratio (the overlay fits it with object-fit: contain). */
 export function inspectLogo(bytes) {
   return readImage(bytes, { kind: 'logo', maxBytes: maxLogoBytes });
 }
