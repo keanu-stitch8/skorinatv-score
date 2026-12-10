@@ -2,7 +2,7 @@
 
 Dokumen ini untuk melanjutkan pekerjaan di chat baru. **Perbarui setiap kali satu task selesai**: status di tabel, commit, catatan, dan "Langkah berikutnya".
 
-Terakhir diperbarui: 10 Des 2026. **Fase 3 Live Reaction selesai di branch** (Task 1–15, 163 test, belum di-push/deploy). Sumber ASEAN United FC selesai hari yang sama (lihat Log). Fase 2 masih menyisakan Task 13 (template PSD per sumber) dan Task 15 (animasi, boleh ditunda). Semua dikerjakan dengan executing-plans tanpa subagent (user menilai subagent boros). Dev server yang sudah jalan perlu di-restart setiap kali store berubah.
+Terakhir diperbarui: 10 Des 2026. **Fase 3 Live Reaction selesai dan sudah di-deploy** (Task 1–15, 163 test, `vercel --prod` 10 Des). Sumber ASEAN United FC selesai hari yang sama (lihat Log). Fase 2 masih menyisakan Task 13 (template PSD per sumber) dan Task 15 (animasi, boleh ditunda). Semua dikerjakan dengan executing-plans tanpa subagent (user menilai subagent boros). Dev server yang sudah jalan perlu di-restart setiap kali store berubah.
 
 ## Cara melanjutkan di chat baru
 
@@ -45,7 +45,7 @@ Aset:
 | 14 | Kartu QR Saweria terpisah | ✅ | lihat log | Tab merah berlabel SAWERIA tetap menyatu dengan pita merah bawah di `background.png`. Kartu QR putih tampil di posisi aslinya pada overlay transparan `/reaction/saweria`, yang dipasang di vMix di atas running text. QR diunggah dari kartu Saweria di `/config` dan berlaku untuk semua laga (tabel `site_images`, migrasi 0008, penyimpanan `.scoreboard/images/`, dan `/api/config/saweria`). Overlay mengecek `/api/reaction/saweria` tiap 15 detik dan kosong jika belum ada QR. 151 test. |
 | 15 | Running text donasi Saweria | ✅ | perubahan ini | `/reaction` menampilkan hingga 20 donasi terbaru di pita bawah, termasuk tanpa laga aktif. Teks tambahan dari widget Running Text di dashboard Saweria (`text1`, dipisahkan dengan `\|`) tampil setelah donasi. Opsi `no_amount` menyembunyikan nominal. Perubahan di Saweria tampil dalam sekitar 30 detik. `/api/reaction/donations` mempertahankan data terakhir dari masing-masing endpoint saat endpoint tersebut gagal. Atur `SAWERIA_STREAM_KEY` di lingkungan server. |
 
-Langkah berikutnya: Fase 3 selesai di branch. Sisa: belum di-push/deploy (migrasi 0007 dan 0008 jalan otomatis lewat `vercel-build`), cek di vMix asli (transparansi Browser input di atas kamera, dengan urutan `/reaction` beserta running text lalu `/reaction/saweria` di atasnya), PSD GT reaction bila dibutuhkan (di luar cakupan).
+Langkah berikutnya: Fase 3 sudah di-push ke `feat/configurable-matches` dan di-deploy (`skorina-gl7h75d6n`, migrasi 0006–0008 jalan di Neon produksi). Sisa: upload QR Saweria di `/config` produksi, cek di vMix asli (transparansi Browser input di atas kamera, dengan urutan `/reaction` beserta running text lalu `/reaction/saweria` di atasnya), PSD GT reaction bila dibutuhkan (di luar cakupan).
 
 ## Tujuan
 
@@ -211,3 +211,4 @@ Event `fifa-match-day`, U-17, venue "Supersoccer Arena". Laga 29 Nov `hidden: 1`
 - **10 Des 2026** (via Codex CLI): nama tim di `/reaction` rata kanan (home, tepi x 1644) dan rata kiri (away, tepi x 2217), `FitText` punya prop `align`. Logo tim maksimal 4 MB (sama dengan artwork).
 - **10 Des 2026**: jarak nama tim ke skor disamakan dan dirapatkan ±24 px: tepi nama home x 1668, away x 2169 (179 px dari pusat skor 1847/1990 di kedua sisi).
 - **10 Des 2026**: QR Saweria dipisah dari overlay live reaction (Task 14 Fase 3), dikerjakan Codex CLI dan direview Claude. Render dicek dengan headless Chrome lewat `next start` di port 3032 dengan store di scratchpad.
+- **10 Des 2026**: Fase 3 (live reaction, QR Saweria, running text donasi + teks tambahan Saweria `text1`, perbaikan warning `<script>` di root layout lewat `InlineScript`) di-push ke `feat/configurable-matches` (`8b6a448`) dan di-deploy `vercel --prod` (`skorina-gl7h75d6n`). `SAWERIA_STREAM_KEY` sudah ada di env Production. Produksi: `/reaction`, `/reaction/saweria`, `/api/reaction/donations` (2 donasi, 6 teks), `/api/reaction?format=vmix`, `/api/score`, `/login` 200. QR Saweria produksi belum diupload. `main` belum diperbarui.
