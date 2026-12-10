@@ -1,4 +1,4 @@
-import { boolean, customType, integer, jsonb, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { boolean, customType, integer, jsonb, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 
 const bytea = customType({ dataType: () => 'bytea' });
 
@@ -24,6 +24,8 @@ export const matches = pgTable('matches', {
   scoreSource: text().notNull().default('manual'),
   /** espn | milklife | asean, or null for no stats */
   statsSource: text(),
+  /** Live reaction hosts in order, `[{name, ig}]`, at most 4. IG without "@". */
+  hosts: jsonb().notNull().default([]),
   createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });
@@ -37,6 +39,16 @@ export const matchArtwork = pgTable('match_artwork', {
   height: integer().notNull(),
   updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });
+
+/** Team crests for /reaction, one per side. Kept apart from `matches` like the artwork. */
+export const matchLogos = pgTable('match_logos', {
+  matchId: uuid().notNull().references(() => matches.id, { onDelete: 'cascade' }),
+  /** home | away */
+  side: text().notNull(),
+  content: bytea().notNull(),
+  contentType: text().notNull(),
+  updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+}, (table) => [primaryKey({ columns: [table.matchId, table.side] })]);
 
 /** Single row (id = 1). RESTRICT keeps the active match from being deleted. */
 export const activeMatch = pgTable('active_match', {

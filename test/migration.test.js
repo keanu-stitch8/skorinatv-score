@@ -60,3 +60,25 @@ test('backfills score and stats sources from the provider IDs', async () => {
     { home_name: 'Persib Bandung', score_source: 'sportapi', stats_source: 'espn', milklife_match_id: null },
   ]);
 });
+
+test('adds empty hosts and team logos that go with their match', async () => {
+  const db = drizzle({ client: new PGlite(), casing: 'snake_case' });
+  await migrateUpTo(db, 7);
+  await db.execute(sql`insert into matches (home_name, away_name, kickoff_at) values ('Lion City Sailors', 'Persib', now())`);
+
+  await migrate(db, { migrationsFolder: folder });
+
+  const hosts = (await db.execute(sql`select hosts from matches`)).rows;
+  assert.deepEqual(hosts, [{ hosts: [] }, { hosts: [] }]);
+
+  const [lion] = (await db.execute(sql`select id from matches where home_name = 'Lion City Sailors'`)).rows;
+  const logo = (side) => sql`insert into match_logos (match_id, side, content, content_type)
+    values (${lion.id}, ${side}, '\\x89'::bytea, 'image/png')`;
+  await db.execute(logo('home'));
+  await db.execute(logo('away'));
+  await assert.rejects(db.execute(logo('home')));
+
+  await db.execute(sql`delete from matches where id = ${lion.id}`);
+  const left = (await db.execute(sql`select count(*)::int as n from match_logos`)).rows;
+  assert.deepEqual(left, [{ n: 0 }]);
+});
