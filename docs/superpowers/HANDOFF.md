@@ -2,7 +2,7 @@
 
 Dokumen ini untuk melanjutkan pekerjaan di chat baru. **Perbarui setiap kali satu task selesai**: status di tabel, commit, catatan, dan "Langkah berikutnya".
 
-Terakhir diperbarui: 10 Des 2026. **Fase 3 Live Reaction selesai di branch** (Task 1–15, 158 test, belum di-push/deploy). Sumber ASEAN United FC selesai hari yang sama (lihat Log). Fase 2 masih menyisakan Task 13 (template PSD per sumber) dan Task 15 (animasi, boleh ditunda). Semua dikerjakan dengan executing-plans tanpa subagent (user menilai subagent boros). Dev server yang sudah jalan perlu di-restart setiap kali store berubah.
+Terakhir diperbarui: 10 Des 2026. **Fase 3 Live Reaction selesai di branch** (Task 1–15, 163 test, belum di-push/deploy). Sumber ASEAN United FC selesai hari yang sama (lihat Log). Fase 2 masih menyisakan Task 13 (template PSD per sumber) dan Task 15 (animasi, boleh ditunda). Semua dikerjakan dengan executing-plans tanpa subagent (user menilai subagent boros). Dev server yang sudah jalan perlu di-restart setiap kali store berubah.
 
 ## Cara melanjutkan di chat baru
 
@@ -43,7 +43,7 @@ Aset:
 | 12 | Verifikasi browser (port 3031) | ✅ | `77b26bb` | Build `next start` di port 3032 (bukan 3031) dengan `.scoreboard` terpisah di scratchpad, headless Chrome via CDP: jam MilkLife berdetik (+8:18 → +8:19), pindah laga aktif mengganti overlay tanpa reload (1 navigasi), laga tanpa host/logo hanya nama tim dan skor, html/body transparan + color-scheme normal, kotak kamera alpha 0. 4 vs 3 host, nama 24 karakter, tim panjang, logo ada/tidak: lihat Task 10. |
 | 13 | Docs (README, HANDOFF) | ✅ | commit ini | README: kartu Live reaction, bagian "Overlay live reaction" (Browser input + kolom GT), tabel akses, `.scoreboard/logos/`. |
 | 14 | Kartu QR Saweria terpisah | ✅ | lihat log | Tab merah berlabel SAWERIA tetap menyatu dengan pita merah bawah di `background.png`. Kartu QR putih tampil di posisi aslinya pada overlay transparan `/reaction/saweria`, yang dipasang di vMix di atas running text. QR diunggah dari kartu Saweria di `/config` dan berlaku untuk semua laga (tabel `site_images`, migrasi 0008, penyimpanan `.scoreboard/images/`, dan `/api/config/saweria`). Overlay mengecek `/api/reaction/saweria` tiap 15 detik dan kosong jika belum ada QR. 151 test. |
-| 15 | Running text donasi Saweria | ✅ | perubahan ini | `/reaction` menampilkan hingga 20 donasi terbaru di pita bawah, termasuk tanpa laga aktif. `/api/reaction/donations` menyegarkan daftar tiap 30 detik dan mempertahankan daftar terakhir saat Saweria gagal. Atur `SAWERIA_STREAM_KEY` di lingkungan server. |
+| 15 | Running text donasi Saweria | ✅ | perubahan ini | `/reaction` menampilkan hingga 20 donasi terbaru di pita bawah, termasuk tanpa laga aktif. Teks tambahan dari widget Running Text di dashboard Saweria (`text1`, dipisahkan dengan `\|`) tampil setelah donasi. Opsi `no_amount` menyembunyikan nominal. Perubahan di Saweria tampil dalam sekitar 30 detik. `/api/reaction/donations` mempertahankan data terakhir dari masing-masing endpoint saat endpoint tersebut gagal. Atur `SAWERIA_STREAM_KEY` di lingkungan server. |
 
 Langkah berikutnya: Fase 3 selesai di branch. Sisa: belum di-push/deploy (migrasi 0007 dan 0008 jalan otomatis lewat `vercel-build`), cek di vMix asli (transparansi Browser input di atas kamera, dengan urutan `/reaction` beserta running text lalu `/reaction/saweria` di atasnya), PSD GT reaction bila dibutuhkan (di luar cakupan).
 

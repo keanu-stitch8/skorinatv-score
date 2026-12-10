@@ -6,7 +6,7 @@ import { donations as layout, fonts } from '../lib/reaction-layout';
 
 const scroll = '@keyframes reaction-donations-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}';
 
-function DonationTrack({ donations }) {
+function DonationTrack({ entries }) {
   const sequence = useRef(null);
   const [width, setWidth] = useState(0);
 
@@ -20,9 +20,9 @@ function DonationTrack({ donations }) {
 
   const repeats = width ? Math.ceil(layout.width / width) : 1;
   const duration = width * repeats / layout.speed;
-  const items = donations.map((donation, index) => (
-    <Fragment key={`${donation.id}-${index}`}>
-      <span>{formatDonation(donation)}</span>
+  const items = entries.map((entry, index) => (
+    <Fragment key={index}>
+      <span>{entry}</span>
       <span aria-hidden="true">•</span>
     </Fragment>
   ));
@@ -64,9 +64,9 @@ function DonationTrack({ donations }) {
   );
 }
 
-/** @param {{initial: import('../lib/donations.js').Donation[]}} props */
+/** @param {{initial: import('../lib/donations.js').DonationFeed}} props */
 export default function DonationTicker({ initial }) {
-  const [donations, setDonations] = useState(initial);
+  const [feed, setFeed] = useState(initial);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -78,7 +78,10 @@ export default function DonationTicker({ initial }) {
         const response = await fetch('/api/reaction/donations', { cache: 'no-store', signal: controller.signal });
         if (response.ok) {
           const info = await response.json();
-          if (!controller.signal.aborted && Array.isArray(info?.donations)) setDonations(info.donations);
+          if (!controller.signal.aborted && Array.isArray(info?.donations) &&
+              Array.isArray(info.texts) && typeof info.noAmount === 'boolean') {
+            setFeed(info);
+          }
         }
       } catch {
         // Keep the current ticker during a connection failure.
@@ -92,6 +95,8 @@ export default function DonationTicker({ initial }) {
     };
   }, []);
 
-  if (!donations.length) return null;
-  return <DonationTrack key={JSON.stringify(donations)} donations={donations} />;
+  const { donations, texts, noAmount } = feed;
+  if (!donations.length && !texts.length) return null;
+  const entries = [...donations.map((donation) => formatDonation(donation, { noAmount })), ...texts];
+  return <DonationTrack key={JSON.stringify([donations, texts, noAmount])} entries={entries} />;
 }

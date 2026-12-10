@@ -30,10 +30,10 @@ function Crest({ url, x }) {
 /**
  * @param {{
  *   initial: import('../../score/types/scoreboard.js').ScoreboardSnapshot,
- *   initialDonations: import('../lib/donations.js').Donation[],
+ *   initialDonationFeed: import('../lib/donations.js').DonationFeed,
  * }} props
  */
-export default function ReactionGraphic({ initial, initialDonations }) {
+export default function ReactionGraphic({ initial, initialDonationFeed }) {
   const { snapshot } = useScore(initial);
   const { match, score } = snapshot;
   const scale = useCanvasScale(canvas);
@@ -71,7 +71,7 @@ export default function ReactionGraphic({ initial, initialDonations }) {
             <FitText x={text.period.x} spec={text.period}>{period.toUpperCase()}</FitText>
           </>
         )}
-        <DonationTicker initial={initialDonations} />
+        <DonationTicker initial={initialDonationFeed} />
       </main>
     </div>
   );

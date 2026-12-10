@@ -1,7 +1,11 @@
 const maxDonations = 20;
+const maxTexts = 20;
+const maxTextLength = 200;
 const rupiah = new Intl.NumberFormat('id-ID');
 
 /** @typedef {{id: string, donator: string, amount: number, currency: string}} Donation */
+/** @typedef {{texts: string[], noAmount: boolean}} TickerSettings */
+/** @typedef {{configured: boolean, donations: Donation[]} & TickerSettings} DonationFeed */
 
 /** @returns {Donation[]} */
 export function toDonations(json) {
@@ -22,9 +26,29 @@ export function toDonations(json) {
   return donations;
 }
 
+/** @returns {TickerSettings} */
+export function toTickerSettings(json) {
+  const texts = [];
+  const data = json?.data;
+  if (typeof data?.text1 !== 'string') return { texts, noAmount: false };
+
+  for (const item of data.text1.split('|')) {
+    const text = item.trim().slice(0, maxTextLength).trimEnd();
+    if (!text) continue;
+
+    texts.push(text);
+    if (texts.length === maxTexts) break;
+  }
+
+  return { texts, noAmount: data.no_amount === true };
+}
+
 /** @param {Donation} donation */
-export function formatDonation({ donator, amount, currency }) {
+export function formatDonation({ donator, amount, currency }, { noAmount = false } = {}) {
+  const name = donator.trim().replace(/\s+/g, ' ').toUpperCase();
+  if (noAmount) return name;
+
   const code = currency.toUpperCase();
   const value = code === 'IDR' ? `Rp${rupiah.format(amount)}` : `${code} ${amount}`;
-  return `${donator.trim().replace(/\s+/g, ' ').toUpperCase()}  ${value}`;
+  return `${name}  ${value}`;
 }

@@ -1,17 +1,19 @@
 import 'server-only';
 
-import { toDonations } from '../lib/donations.js';
+import { toDonations, toTickerSettings } from '../lib/donations.js';
 
-const endpoint = 'https://backend.saweria.co/widgets/recent';
+const donationsEndpoint = 'https://backend.saweria.co/widgets/recent';
+const settingsEndpoint = 'https://backend.saweria.co/template/running_text';
 const cacheKey = Symbol.for('skorina-tv.saweria-donations');
 const refreshMs = 30_000;
 
 export function createDonationsSource({ fetch, key, now = Date.now }) {
   let donations = [];
+  let settings = { texts: [], noAmount: false };
   let nextRefresh = -Infinity;
   let pending;
 
-  async function refresh() {
+  async function fetchJson(endpoint) {
     try {
       const url = new URL(endpoint);
       url.searchParams.set('stream_key', key);
@@ -20,24 +22,33 @@ export function createDonationsSource({ fetch, key, now = Date.now }) {
         redirect: 'error',
         signal: AbortSignal.timeout(5_000),
       });
-      if (response.ok) {
-        const body = await response.json();
-        if (Array.isArray(body?.data)) {
-          donations = toDonations(body).filter((row) =>
-            ![row.id, row.donator, row.currency, String(row.amount)].some((field) => field.includes(key)));
-        }
-      }
+      if (response.ok) return await response.json();
     } catch {
-      // Keep the last good list. Fetch errors can contain the secret URL.
+      // Keep the last good value. Fetch errors can contain the secret URL.
     }
-    return { configured: true, donations };
+  }
+
+  async function refresh() {
+    const [donationsBody, settingsBody] = await Promise.all([
+      fetchJson(donationsEndpoint),
+      fetchJson(settingsEndpoint),
+    ]);
+    if (Array.isArray(donationsBody?.data)) {
+      donations = toDonations(donationsBody).filter((row) =>
+        ![row.id, row.donator, row.currency, String(row.amount)].some((field) => field.includes(key)));
+    }
+    if (typeof settingsBody?.data?.text1 === 'string') {
+      const { texts, noAmount } = toTickerSettings(settingsBody);
+      settings = { texts: texts.filter((text) => !text.includes(key)), noAmount };
+    }
+    return { configured: true, donations, ...settings };
   }
 
   return async function getDonations() {
-    if (!key) return { configured: false, donations: [] };
+    if (!key) return { configured: false, donations: [], texts: [], noAmount: false };
     if (pending) return pending;
     const time = now();
-    if (time < nextRefresh) return { configured: true, donations };
+    if (time < nextRefresh) return { configured: true, donations, ...settings };
 
     nextRefresh = time + refreshMs;
     pending = refresh().finally(() => { pending = undefined; });
@@ -54,7 +65,7 @@ function fetchFromSaweria(url, options) {
 
 export async function getDonations() {
   const key = process.env.SAWERIA_STREAM_KEY?.trim();
-  if (!key) return { configured: false, donations: [] };
+  if (!key) return { configured: false, donations: [], texts: [], noAmount: false };
   if (globalThis[cacheKey]?.key !== key) {
     globalThis[cacheKey] = { key, read: createDonationsSource({ fetch: fetchFromSaweria, key }) };
   }

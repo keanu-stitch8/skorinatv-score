@@ -14,7 +14,7 @@ export default async function ReactionPage() {
   const [initial, donationFeed] = await Promise.all([getScore(), getDonations()]);
   return (
     <div className={`${nunito.variable} ${bebas.variable}`}>
-      <ReactionGraphic initial={initial} initialDonations={donationFeed.donations} />
+      <ReactionGraphic initial={initial} initialDonationFeed={donationFeed} />
     </div>
   );
 }
