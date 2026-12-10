@@ -43,8 +43,11 @@ export const saweria = {
   card: { x: 285, y: 1796, width: 293, height: 337, radius: 20, padding: 19 },
 };
 
-/** The red band starts at y=2040. Leave 40 px beyond the tab and before the right edge. */
+/**
+ * The red band starts at y=2040. Text scrolls out at the straight right edge of the SAWERIA tab (x=624),
+ * and keeps 40 px before the right canvas edge.
+ */
 export const donations = {
-  x: 700, y: 2046, width: 3100, height: 120,
+  x: 624, y: 2046, width: 3176, height: 120,
   font: 'bebas', weight: 400, size: 52, faux: 1, gap: 36, speed: 200,
 };
