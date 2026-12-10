@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCanvasScale } from '@/components/output/use-canvas-scale';
 import { useScore } from '../../score/components/use-score';
 import { statText as display, statsView } from '../lib/stats';
 import { artwork as canvas, group, inset, panel, scoreBoxes } from '../lib/stats-layout';
@@ -13,17 +13,6 @@ import { useStats } from './use-stats';
  * GT title: uppercase Arial, home values flush left, away values flush right, a divider under each row, card swatches.
  */
 const swatchColors = { yellow: '#ffd21f', red: '#ff1f2d' };
-
-function useCanvasScale() {
-  const [scale, setScale] = useState(1);
-  useEffect(() => {
-    const fit = () => setScale(Math.min(window.innerWidth / canvas.width, window.innerHeight / canvas.height));
-    fit();
-    window.addEventListener('resize', fit);
-    return () => window.removeEventListener('resize', fit);
-  }, []);
-  return scale;
-}
 
 /** One line: home value, label (or card swatch), away value. */
 function StatRow({ row, left, right }) {
@@ -71,7 +60,7 @@ function ScoreDigit({ value, centre }) {
 export default function StatsGraphic({ initial, initialStats }) {
   const { snapshot } = useScore(initial);
   const { stats, rows } = statsView(useStats(initialStats).stats);
-  const scale = useCanvasScale();
+  const scale = useCanvasScale(canvas);
   const { match } = snapshot;
 
   return (
