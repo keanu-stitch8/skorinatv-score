@@ -41,7 +41,7 @@ export function SaweriaCard({ initial }) {
   return (
     <GlassCard>
       <CardHeading icon={QrCodeIcon} title="Saweria" />
-      <p className="m-0 mb-4 text-sm text-muted-foreground">Berlaku untuk semua laga. QR Saweria, tampil di <code>/reaction/saweria</code>.</p>
+      <p className="m-0 mb-4 text-sm text-muted-foreground">Gambar ini tampil di kartu QR pada <code>/reaction/saweria</code> dan berlaku untuk semua laga.</p>
       <div className="grid max-w-xs gap-2">
         <div className="flex h-44 items-center justify-center overflow-hidden rounded-2xl border border-border bg-black/40 p-3">
           {url

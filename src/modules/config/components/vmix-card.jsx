@@ -40,7 +40,7 @@ export function VmixCard({ statsSource }) {
       description: 'Overlay host di atas empat kamera, transparan.',
       outputs: [
         { label: 'Live reaction (Web Browser 3840×2160 atau 1920×1080)', path: '/reaction' },
-        { label: 'QR Saweria (Web Browser), taruh di atas running text', path: '/reaction/saweria' },
+        { label: 'Kartu QR Saweria (Web Browser), taruh di atas running text', path: '/reaction/saweria' },
         { label: 'Live reaction GT (Data Source JSON)', path: '/api/reaction?format=vmix' },
       ],
       details: {

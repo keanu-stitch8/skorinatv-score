@@ -35,19 +35,24 @@ export default function SaweriaGraphic({ initial }) {
     };
   }, []);
 
-  const { frame, card } = saweria;
+  const { card } = saweria;
   return (
     <>
       <style>{transparentPage}</style>
       {url && (
         <div className="fixed inset-0 flex items-center justify-center overflow-hidden">
           <main className="relative shrink-0 overflow-hidden" style={{ ...canvas, transform: `scale(${scale})` }} aria-label="Saweria">
-            <img src="/reaction/saweria-frame.png" alt="" className="absolute" style={{
-              left: frame.x, top: frame.y, width: frame.width, height: frame.height,
-            }} />
-            <img src={url} alt="QR Saweria" className="absolute object-contain" style={{
-              left: card.x, top: card.y, width: card.width, height: card.height, borderRadius: card.radius, padding: card.padding,
-            }} />
+            <div className="absolute overflow-hidden" style={{
+              left: card.x,
+              top: card.y,
+              width: card.width,
+              height: card.height,
+              backgroundColor: '#fff',
+              borderRadius: card.radius,
+              padding: card.padding,
+            }}>
+              <img src={url} alt="QR Saweria" className="size-full object-contain" />
+            </div>
           </main>
         </div>
       )}
