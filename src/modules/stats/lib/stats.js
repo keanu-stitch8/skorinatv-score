@@ -1,6 +1,7 @@
 /**
  * Rows of the /stats preview graphic, in screen order, by catalog layer, as in the designer's GT title
- * (DATA STATISTIC 1920x1080 GT.psd). A row whose layer the stats source does not serve is left out.
+ * (DATA STATISTIC 1920x1080 GT.psd). A row whose layer the stats source does not serve is left out, except
+ * `always` rows (the cards), which show "–" instead: ASEAN United FC lists cards as "unavailable".
  * Broadcasts use the GT title, which can bind any layer.
  */
 export const statRows = [
@@ -12,13 +13,14 @@ export const statRows = [
   { layer: 'Pelanggaran', label: 'Pelanggaran' },
   { layer: 'AkurasiUmpan', label: 'Akurasi Umpan', percent: true },
   { layer: 'Offside', label: 'Offside' },
-  { layer: 'KartuKuning', label: 'Kartu Kuning', icon: 'yellow' },
-  { layer: 'KartuMerah', label: 'Kartu Merah', icon: 'red' },
+  { layer: 'KartuKuning', label: 'Kartu Kuning', icon: 'yellow', always: true },
+  { layer: 'KartuMerah', label: 'Kartu Merah', icon: 'red', always: true },
 ];
 
 /**
  * `{home, away}` values keyed by layer plus the rows to draw, from a stats result (`getStats()`).
- * Rows whose layer the source does not serve are left out; without a stats source every row stays and shows "–".
+ * Rows whose layer the source does not serve are left out unless marked `always`; without a stats source every
+ * row stays. Missing values show "–".
  * @param {{source: string | null, layers: Array<{layer: string, home: number | null, away: number | null}>}} result
  */
 export function statsView({ source, layers }) {
@@ -27,7 +29,7 @@ export function statsView({ source, layers }) {
     stats.home[entry.layer] = entry.home;
     stats.away[entry.layer] = entry.away;
   }
-  const rows = source ? statRows.filter((row) => Object.hasOwn(stats.home, row.layer)) : statRows;
+  const rows = source ? statRows.filter((row) => row.always || Object.hasOwn(stats.home, row.layer)) : statRows;
   return { stats, rows };
 }
 
