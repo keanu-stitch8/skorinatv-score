@@ -2,15 +2,32 @@
 
 Dokumen ini untuk melanjutkan pekerjaan di chat baru. **Perbarui setiap kali satu task selesai**: status di tabel, commit, catatan, dan "Langkah berikutnya".
 
-Terakhir diperbarui: 10 Des 2026 (sumber ASEAN United FC, lihat Log). Sebelumnya 27 Nov 2026: Fase 2 Task 1–12 dan 14 selesai. Tersisa Task 13 (template PSD per sumber) dan Task 15 (animasi, boleh ditunda). Dikerjakan dengan executing-plans tanpa subagent (user menilai subagent boros). Dev server 3030 yang sudah jalan sejak sebelum Task 1 perlu di-restart agar memuat store baru.
+Terakhir diperbarui: 10 Des 2026. **Pekerjaan aktif: Fase 3 Live Reaction** (spec selesai, plan belum ditulis). Sumber ASEAN United FC selesai hari yang sama (lihat Log). Fase 2 masih menyisakan Task 13 (template PSD per sumber) dan Task 15 (animasi, boleh ditunda). Semua dikerjakan dengan executing-plans tanpa subagent (user menilai subagent boros). Dev server yang sudah jalan perlu di-restart setiap kali store berubah.
 
 ## Cara melanjutkan di chat baru
 
-1. Baca dokumen ini, lalu spec `docs/superpowers/specs/2026-11-27-milklife-source-design.md` dan plan `docs/superpowers/plans/2026-11-27-milklife-source.md`.
-2. Pastikan di branch `feat/configurable-matches` (`git status` bersih).
-3. Kerjakan plan mulai **Task 1** (skill `superpowers:subagent-driven-development` atau `superpowers:executing-plans`; tanya user pilih yang mana). **Tenggat: Task 1–10 sebelum 29 Nov 19.30 WIB.**
+1. Baca dokumen ini, lalu spec Fase 3 `docs/superpowers/specs/2026-12-10-live-reaction-design.md` (sudah disetujui user).
+2. Pastikan di branch `feat/configurable-matches` (`git status` bersih). Ada sesi lain yang ikut commit di branch ini (sumber ASEAN, migrasi 0006), jadi cek `git log` dan nomor migrasi terakhir sebelum membuat 0007.
+3. Tulis plan dengan skill `superpowers:writing-plans` ke `docs/superpowers/plans/2026-12-10-live-reaction.md`, lalu kerjakan dengan `superpowers:executing-plans` (inline, tanpa subagent).
 4. Sebelum menulis route atau page Next.js, cek `node_modules/next/dist/docs/` (aturan `AGENTS.md`). Next 16: `params` dan `searchParams` berupa Promise.
-5. Setelah task selesai: test, commit, perbarui tabel Fase 2 di bawah, commit bersama task-nya.
+5. Setelah task selesai: test, commit, perbarui tabel Fase 3 di bawah, lalu commit bersama task-nya.
+
+## Fase 3: template Live Reaction (spec selesai, plan belum ada)
+
+Overlay "SKORINA TV LIVE REACTION" 3840×2160 untuk Browser input vMix: 3–4 host (nama + IG) di bawah kotak kamera transparan, nama dan logo kedua tim, skor, `match-clock`, `match-additional-time`, dan `match-period`. Halaman `/reaction` + API `/api/reaction` (`?format=vmix` untuk GT). Rinciannya ada di spec.
+
+Ringkasan keputusan user (10 Des): host per laga di kartu "Live reaction" di `/config`, logo diupload per laga (tanpa logo ESPN), kolom berbahasa Inggris (`host1-name`, `host1-ig`), Nunito Sans menggantikan Avenir, jam "67 : 12" dengan tambahan waktu terpisah, babak memakai istilah FIFA ("first half", "half-time", …) yang ditampilkan kapital.
+
+Aset:
+- PSD desainer: `~/Downloads/Template_VMix_Transparant.psd` (layer teks `Talent/*`, `Scoring Board/*`, `Logo Club/*`; geometri dan font sudah dicatat di spec bagian 4). Mockup: `~/Downloads/Template_VMix_Transparant.png`.
+- Latar bersih dari layer PSD `Rectangle 1 copy` sudah ada di `public/reaction/background.png` (commit spec). Hasil imagegen Codex sempat dibuat tapi tidak dipakai karena layer PSD lebih bersih.
+- Membaca PSD dengan `ag-psd` butuh stub `initializeCanvas` (lihat spec).
+
+| # | Task | Status | Commit | Catatan |
+| --- | --- | --- | --- | --- |
+| 0 | Spec + latar | ✅ | lihat log | Spec `2026-12-10-live-reaction-design.md`, `public/reaction/background.png`. |
+
+Langkah berikutnya: tulis plan (lihat "Cara melanjutkan").
 
 ## Tujuan
 
@@ -168,3 +185,4 @@ Event `fifa-match-day`, U-17, venue "Supersoccer Arena". Laga 29 Nov `hidden: 1`
 - **2 Des 2026**: rekaman akhir laga MilkLife (Bhutan vs Indonesia, 0–0). `durasi` berubah 49 → 96 pada 17.26.32 WIB (50:58 setelah `kickofTime`, cocok dengan menit 96) sementara `status` tetap 5; `status` 6 baru menyusul 17.28.48 WIB dengan `endtime` terisi. App lokal pindah ke FT sendiri (file state 17.29). `durasi` mungkin dipakai untuk menghentikan jam lebih awal, tapi baru satu pengamatan di akhir babak 2; perilakunya di akhir babak 1 belum direkam. Belum ada perubahan kode.
 - **3 Des 2026**: menit/detik, label babak `1ST`/`2ND`/`FT`, dan perbaikan warning hydration di-push ke `feat/configurable-matches` (`1978586`) dan di-deploy `vercel --prod` (`skorina-60idegjb0`). 114 test lulus, build OK, tanpa migrasi baru. `main` belum diperbarui. Jam berjalan belum dicek di produksi karena tidak ada laga live. Input tambahan waktu +1 sampai +10 tidak dibuat (user: "ga usah").
 - **10 Des 2026**: sumber baru **ASEAN United FC** (aseanutdfc.com, situs resmi Shopee Cup/Hyundai Cup, data Opta) untuk skor dan statistik, karena Lion City Sailors vs Persib (Shopee Cup Grup B, 10 Des 18.30 WIB) tidak ada di ESPN maupun SportAPI. SofaScore (403) dan FotMob (`matchDetails` 401 tanpa token situs) sengaja memblokir skrip, jadi tidak dipakai dan tidak diakali. Situsnya tanpa API JSON, jadi HTML yang diparse (`score/mappers/asean-page.js`). ID disimpan sebagai `{turnamen}/{match}` (kolom `asean_match_id`, `asean_label`, **migrasi 0006**). Skor dari tab `/match/{id}/stats` (`no-store`, dibaca tiap 5 detik dan dipakai bersama skor dan statistik lewat `fetchAseanPage`); status dari `/details` (Cloudflare `s-maxage=300`, dibaca paling sering sekali semenit), jadi HT/FT bisa telat sampai 5 menit dan menit tidak dikirim. Skor di fragmen saat details masih menunjukkan jam kickoff dibaca LIVE. HTTP 403/429 → berhenti 5 menit. Statistik 12 layer; total tembakan = on + off + blocked (cocok dengan Shot Accuracy situs), kartu tidak dipakai (situs menulis "unavailable"). Format status live (menit, HT) di `/details` belum pernah terlihat; parser menebak "67'", "45+2'", "HT". Form: tab **ASEAN United FC** (tempel URL laga) di langkah 1 dan pilihan sumber di langkah 2–3. Kompetisi otomatis = nama resmi dari slug URL + sponsor, tahun, dan fase dari judul halaman ("ASEAN Club Championship Shopee Cup 2026 · Group B", pilihan user); lebih dari 60 karakter → tanpa nama resmi. Nama tim tetap versi pendek dari header laga ("Persib"); nama resmi ("Persatuan Sepakbola Indonesia Bandung") ada di judul halaman bila nanti diminta. 122 test lulus, build OK, dicek di build 3031 dengan URL asli (pilih → simpan → aktif → `/api/score` source `asean` Scheduled, `/api/stats` 12 layer "–", controller kartu Feed ASEAN United FC). State `.scoreboard` lokal dikembalikan setelah uji. Belum di-deploy saat dicatat.
+- **10 Des 2026**: brainstorming Fase 3 **Live Reaction** selesai. Spec ditulis di `docs/superpowers/specs/2026-12-10-live-reaction-design.md`. Latar 3840×2160 diambil dari layer PSD desainer ke `public/reaction/background.png`. Plan ditulis di chat baru.
