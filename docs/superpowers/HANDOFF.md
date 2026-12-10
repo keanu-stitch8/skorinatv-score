@@ -36,12 +36,12 @@ Aset:
 | 7 | `reactionClock` + `useClockNow` | ✅ | `f22c641` | 142 test. `useLiveClock` kini memakai `useClockNow`. |
 | 8 | `toVmixReactionRow` + `/api/reaction` | ⚠️ | `49d8c75` | 145 test. Menyimpang dari plan: origin logo dari header Host (`requestOrigin` di `operator-auth.js`), karena `request.url` di Next menulis `localhost` walau server di 127.0.0.1. `toVmixScoreRow` pindah ke `score/mappers/vmix-score.js`. |
 | 9 | Halaman `/reaction` | ✅ | `6391be9` | Build OK. Render headless Chrome 1:1 identik dengan `background.png` di luar teks; kotak kamera alpha 0. `useCanvasScale` pindah ke `src/components/output/`. Kalibrasi awal (faux bold, y host) ikut commit ini. |
-| 10 | Kalibrasi terhadap mockup | ✅ | lihat log | Dibandingkan per glyph dengan mockup (selisih ≤3 px): PSD memakai faux bold di semua teks → `faux` (stroke + letter-spacing) 1 px untuk IG, 2 px untuk Bebas; bayangan lembut nama tim dari mockup (PSD tanpa efek). Nama home x 1427 (mockup), skor y 1813, host y 1571/1632. capTop tetap. Nama panjang 24 karakter dan tim panjang mengecil di dalam kotak. |
-| 11 | Kartu Live reaction di `/config` + URL vMix | ⬜ | | |
+| 10 | Kalibrasi terhadap mockup | ✅ | `45c8fc6` | Dibandingkan per glyph dengan mockup (selisih ≤3 px): PSD memakai faux bold di semua teks → `faux` (stroke + letter-spacing) 1 px untuk IG, 2 px untuk Bebas; bayangan lembut nama tim dari mockup (PSD tanpa efek). Nama home x 1427 (mockup), skor y 1813, host y 1571/1632. capTop tetap. Nama panjang 24 karakter dan tim panjang mengecil di dalam kotak. |
+| 11 | Kartu Live reaction di `/config` + URL vMix | ✅ | lihat log | Dicek dengan headless Chrome lewat CDP (ekstensi Chrome memblokir tab: 'Cannot access a chrome-extension:// URL of different extension'): error per field host 2, 'Host tersimpan.', upload/hapus logo, error 1 MB, tema terang. IG tersimpan ditampilkan dengan '@'. |
 | 12 | Verifikasi browser (port 3031) | ⬜ | | |
 | 13 | Docs (README, HANDOFF) | ⬜ | | |
 
-Langkah berikutnya: Task 11 (kartu Live reaction di `/config`).
+Langkah berikutnya: Task 12 (verifikasi browser lengkap).
 
 ## Tujuan
 

@@ -13,6 +13,8 @@ const outputs = [
   { label: 'Grafik statistik (Web Browser)', path: '/stats' },
   { label: 'Skor (Data Source JSON)', path: '/api/score?format=vmix' },
   { label: 'Statistik GT (Data Source JSON)', path: '/api/stats?format=vmix' },
+  { label: 'Live reaction (Web Browser 3840×2160 atau 1920×1080)', path: '/reaction' },
+  { label: 'Live reaction GT (Data Source JSON)', path: '/api/reaction?format=vmix' },
 ];
 
 /** @param {{statsSource: 'espn' | 'milklife' | 'asean' | null}} props Stats source of the active match. */
