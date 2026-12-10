@@ -186,6 +186,10 @@ export function scheduleFromResult(kind, result) {
 /** The part of a match that every score snapshot carries to the outputs. */
 export function publicMatch(match) {
   if (!match) return null;
+  const logoUrl = (side) => {
+    const updatedAt = match[`${side}LogoUpdatedAt`];
+    return updatedAt ? `/api/config/matches/${match.id}/logo/${side}?v=${Date.parse(updatedAt)}` : null;
+  };
   return {
     id: match.id,
     homeName: match.homeName,
@@ -204,6 +208,9 @@ export function publicMatch(match) {
     artworkUrl: match.artworkUpdatedAt
       ? `/api/config/matches/${match.id}/artwork?v=${Date.parse(match.artworkUpdatedAt)}`
       : null,
+    hosts: match.hosts ?? [],
+    homeLogoUrl: logoUrl('home'),
+    awayLogoUrl: logoUrl('away'),
   };
 }
 

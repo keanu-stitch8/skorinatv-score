@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { getDb } from '../../../db/client';
+import { logoSides } from '../lib/artwork';
 import * as service from '../services/config-service';
 import { createFileConfigStore } from '../stores/file-store';
 import { createPostgresConfigStore } from '../stores/postgres-store';
@@ -60,3 +61,7 @@ export const setActiveMatch = (id) => changing(getConfigStore().setActive(id));
 export const saveArtwork = (id, bytes) => changing(service.saveArtwork(getConfigStore(), id, bytes));
 export const removeArtwork = (id) => changing(getConfigStore().removeArtwork(id));
 export const getArtwork = (id) => getConfigStore().artwork(id);
+export const saveHosts = (id, hosts) => changing(service.saveHosts(getConfigStore(), id, hosts));
+export const saveLogo = (id, side, bytes) => changing(service.saveLogo(getConfigStore(), id, side, bytes));
+export const removeLogo = async (id, side) => (logoSides.includes(side) ? changing(getConfigStore().removeLogo(id, side)) : null);
+export const getLogo = async (id, side) => (logoSides.includes(side) ? getConfigStore().logo(id, side) : null);

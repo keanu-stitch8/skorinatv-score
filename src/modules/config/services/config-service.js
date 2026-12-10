@@ -1,4 +1,5 @@
-import { inspectArtwork } from '../lib/artwork.js';
+import { inspectArtwork, inspectLogo, logoSides } from '../lib/artwork.js';
+import { parseHosts } from '../lib/hosts.js';
 import { parseMatchInput } from '../lib/match.js';
 
 /** @returns {Promise<{match: object} | {errors: object}>} */
@@ -15,7 +16,7 @@ export async function updateMatch(store, id, input) {
   return match ? { match } : null;
 }
 
-/** Copy for the next leg: same teams, colours, competition and kickoff. API ids, artwork and score start empty. */
+/** Copy for the next leg: same teams, colours, competition, kickoff and hosts. API ids, artwork, logos and score start empty. */
 export async function duplicateMatch(store, id) {
   const source = await store.get(id);
   if (!source) return null;
@@ -36,6 +37,7 @@ export async function duplicateMatch(store, id) {
     aseanLabel: null,
     scoreSource: 'manual',
     statsSource: null,
+    hosts: source.hosts ?? [],
   });
   return { match };
 }
@@ -45,5 +47,22 @@ export async function saveArtwork(store, id, bytes) {
   const image = inspectArtwork(bytes);
   if (image.error) return { error: image.error };
   const match = await store.saveArtwork(id, { content: bytes, ...image });
+  return match ? { match } : null;
+}
+
+/** @returns {Promise<{match: object} | {errors: object} | null>} */
+export async function saveHosts(store, id, input) {
+  const { value, errors } = parseHosts(input);
+  if (errors) return { errors };
+  const match = await store.saveHosts(id, value);
+  return match ? { match } : null;
+}
+
+/** @returns {Promise<{match: object} | {error: string} | null>} null for an unknown match or side */
+export async function saveLogo(store, id, side, bytes) {
+  if (!logoSides.includes(side)) return null;
+  const image = inspectLogo(bytes);
+  if (image.error) return { error: image.error };
+  const match = await store.saveLogo(id, side, { content: bytes, contentType: image.contentType });
   return match ? { match } : null;
 }

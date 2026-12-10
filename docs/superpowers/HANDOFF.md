@@ -30,8 +30,8 @@ Aset:
 | 1 | `parseHosts` | ✅ | `10d738c` | 130 test. `config/lib/hosts.js`. |
 | 2 | `inspectLogo` | ✅ | `0933ac9` | 131 test. `readImage` dipakai bersama artwork dan logo. |
 | 3 | Schema + migrasi 0007 | ✅ | `b5b5686` | 132 test. `0007_live_reaction.sql` hasil drizzle-kit tanpa edit manual. |
-| 4 | Store host dan logo | ✅ | lihat log | 137 test. Postgres memakai dua alias `match_logos` (home_logo/away_logo) di satu query; file store menyimpan logo di `.scoreboard/logos/{id}-{side}`. |
-| 5 | `publicMatch`, service, query | ⬜ | | |
+| 4 | Store host dan logo | ✅ | `1b45dbc` | 137 test. Postgres memakai dua alias `match_logos` (home_logo/away_logo) di satu query; file store menyimpan logo di `.scoreboard/logos/{id}-{side}`. |
+| 5 | `publicMatch`, service, query | ✅ | lihat log | 140 test. Duplikat menyalin host, tidak menyalin logo. |
 | 6 | API host dan logo | ⬜ | | |
 | 7 | `reactionClock` + `useClockNow` | ⬜ | | |
 | 8 | `toVmixReactionRow` + `/api/reaction` | ⬜ | | |
@@ -41,7 +41,7 @@ Aset:
 | 12 | Verifikasi browser (port 3031) | ⬜ | | |
 | 13 | Docs (README, HANDOFF) | ⬜ | | |
 
-Langkah berikutnya: Task 5 (`publicMatch`, service, query).
+Langkah berikutnya: Task 6 (API host dan logo).
 
 ## Tujuan
 
