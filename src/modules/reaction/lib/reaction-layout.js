@@ -1,6 +1,6 @@
 /**
  * Geometry of the designer's "SKORINA TV LIVE REACTION" PSD (Template_VMix_Transparant.psd), in its 3840×2160
- * pixels. `x` is the horizontal centre of a text, `y` the top of its glyphs.
+ * pixels. `x` is the horizontal text anchor (centre by default), `y` the top of its glyphs.
  */
 export const canvas = { width: 3840, height: 2160 };
 
@@ -23,7 +23,10 @@ export const text = {
   hostName: { font: 'nunito', weight: 900, size: 53, y: 1571, maxWidth: 400 },
   hostIg: { font: 'nunito', weight: 500, size: 32, y: 1632, maxWidth: 400, faux: 1 },
   teamName: {
-    font: 'bebas', weight: 400, size: 74, y: 1844, maxWidth: 560, x: { home: 1427, away: 2421 }, faux: 2,
+    font: 'bebas', weight: 400, size: 74, y: 1844, maxWidth: 560, faux: 2,
+    // Home is right-aligned to the score box and away is left-aligned.
+    x: { home: 1644, away: 2217 },
+    align: { home: 'right', away: 'left' },
     // The mockup sets the team names on a soft shadow.
     shadow: '0 5px 8px rgba(0, 0, 0, 0.5)',
   },

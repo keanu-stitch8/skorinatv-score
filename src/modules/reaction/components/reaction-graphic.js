@@ -53,8 +53,12 @@ export default function ReactionGraphic({ initial }) {
             ))}
             <Crest url={match.homeLogoUrl} x={logo.x.home} />
             <Crest url={match.awayLogoUrl} x={logo.x.away} />
-            <FitText x={text.teamName.x.home} spec={text.teamName}>{match.homeName.toUpperCase()}</FitText>
-            <FitText x={text.teamName.x.away} spec={text.teamName}>{match.awayName.toUpperCase()}</FitText>
+            <FitText x={text.teamName.x.home} spec={text.teamName} align={text.teamName.align.home}>
+              {match.homeName.toUpperCase()}
+            </FitText>
+            <FitText x={text.teamName.x.away} spec={text.teamName} align={text.teamName.align.away}>
+              {match.awayName.toUpperCase()}
+            </FitText>
             <FitText x={text.score.x.home} spec={text.score}>{String(score.home ?? '–')}</FitText>
             <FitText x={text.score.x.away} spec={text.score}>{String(score.away ?? '–')}</FitText>
             <FitText x={text.clock.x} spec={text.clock}>{[clock, additionalTime].filter(Boolean).join('  ')}</FitText>
