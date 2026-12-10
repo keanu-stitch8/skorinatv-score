@@ -2,17 +2,17 @@
 
 Dokumen ini untuk melanjutkan pekerjaan di chat baru. **Perbarui setiap kali satu task selesai**: status di tabel, commit, catatan, dan "Langkah berikutnya".
 
-Terakhir diperbarui: 10 Des 2026. **Pekerjaan aktif: Fase 3 Live Reaction** (spec selesai, plan belum ditulis). Sumber ASEAN United FC selesai hari yang sama (lihat Log). Fase 2 masih menyisakan Task 13 (template PSD per sumber) dan Task 15 (animasi, boleh ditunda). Semua dikerjakan dengan executing-plans tanpa subagent (user menilai subagent boros). Dev server yang sudah jalan perlu di-restart setiap kali store berubah.
+Terakhir diperbarui: 10 Des 2026. **Pekerjaan aktif: Fase 3 Live Reaction** (spec dan plan selesai, eksekusi mulai Task 1). Sumber ASEAN United FC selesai hari yang sama (lihat Log). Fase 2 masih menyisakan Task 13 (template PSD per sumber) dan Task 15 (animasi, boleh ditunda). Semua dikerjakan dengan executing-plans tanpa subagent (user menilai subagent boros). Dev server yang sudah jalan perlu di-restart setiap kali store berubah.
 
 ## Cara melanjutkan di chat baru
 
 1. Baca dokumen ini, lalu spec Fase 3 `docs/superpowers/specs/2026-12-10-live-reaction-design.md` (sudah disetujui user).
 2. Pastikan di branch `feat/configurable-matches` (`git status` bersih). Ada sesi lain yang ikut commit di branch ini (sumber ASEAN, migrasi 0006), jadi cek `git log` dan nomor migrasi terakhir sebelum membuat 0007.
-3. Tulis plan dengan skill `superpowers:writing-plans` ke `docs/superpowers/plans/2026-12-10-live-reaction.md`, lalu kerjakan dengan `superpowers:executing-plans` (inline, tanpa subagent).
+3. Kerjakan plan `docs/superpowers/plans/2026-12-10-live-reaction.md` dengan `superpowers:executing-plans` (inline, tanpa subagent), mulai dari task pertama yang belum ✅ di tabel Fase 3.
 4. Sebelum menulis route atau page Next.js, cek `node_modules/next/dist/docs/` (aturan `AGENTS.md`). Next 16: `params` dan `searchParams` berupa Promise.
 5. Setelah task selesai: test, commit, perbarui tabel Fase 3 di bawah, lalu commit bersama task-nya.
 
-## Fase 3: template Live Reaction (spec selesai, plan belum ada)
+## Fase 3: template Live Reaction (plan selesai, eksekusi berjalan)
 
 Overlay "SKORINA TV LIVE REACTION" 3840×2160 untuk Browser input vMix: 3–4 host (nama + IG) di bawah kotak kamera transparan, nama dan logo kedua tim, skor, `match-clock`, `match-additional-time`, dan `match-period`. Halaman `/reaction` + API `/api/reaction` (`?format=vmix` untuk GT). Rinciannya ada di spec.
 
@@ -26,8 +26,22 @@ Aset:
 | # | Task | Status | Commit | Catatan |
 | --- | --- | --- | --- | --- |
 | 0 | Spec + latar | ✅ | lihat log | Spec `2026-12-10-live-reaction-design.md`, `public/reaction/background.png`. |
+| P | Plan | ✅ | lihat log | `docs/superpowers/plans/2026-12-10-live-reaction.md`, 13 task. Baseline 123 test. |
+| 1 | `parseHosts` | ⬜ | | |
+| 2 | `inspectLogo` | ⬜ | | |
+| 3 | Schema + migrasi 0007 | ⬜ | | |
+| 4 | Store host dan logo | ⬜ | | |
+| 5 | `publicMatch`, service, query | ⬜ | | |
+| 6 | API host dan logo | ⬜ | | |
+| 7 | `reactionClock` + `useClockNow` | ⬜ | | |
+| 8 | `toVmixReactionRow` + `/api/reaction` | ⬜ | | |
+| 9 | Halaman `/reaction` | ⬜ | | |
+| 10 | Kalibrasi terhadap mockup | ⬜ | | |
+| 11 | Kartu Live reaction di `/config` + URL vMix | ⬜ | | |
+| 12 | Verifikasi browser (port 3031) | ⬜ | | |
+| 13 | Docs (README, HANDOFF) | ⬜ | | |
 
-Langkah berikutnya: tulis plan (lihat "Cara melanjutkan").
+Langkah berikutnya: Task 1 (`parseHosts`).
 
 ## Tujuan
 
