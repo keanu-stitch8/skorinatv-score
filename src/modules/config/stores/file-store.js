@@ -7,13 +7,15 @@ const publicFields = [
   'id', 'homeName', 'awayName', 'homeColor', 'awayColor', 'competition', 'kickoffAt',
   'sportapiFixtureId', 'sportapiLabel', 'espnEventId', 'espnLabel', 'milklifeMatchId', 'milklifeLabel',
   'aseanMatchId', 'aseanLabel',
-  'scoreSource', 'statsSource', 'artworkUpdatedAt',
+  'scoreSource', 'statsSource', 'hosts', 'artworkUpdatedAt', 'homeLogoUpdatedAt', 'awayLogoUpdatedAt',
 ];
+const logoFields = { homeLogoType: null, homeLogoUpdatedAt: null, awayLogoType: null, awayLogoUpdatedAt: null };
 
-/** Configs written before sources existed get them the way migration 0005 backfills Postgres. */
+/** Configs written before sources (or hosts) existed get them the way migrations 0005 and 0007 backfill Postgres. */
 function withSources(record) {
   return {
     ...record,
+    hosts: record.hosts ?? [],
     scoreSource: record.scoreSource ?? (record.sportapiFixtureId ? 'sportapi' : 'manual'),
     statsSource: record.statsSource !== undefined ? record.statsSource : (record.espnEventId ? 'espn' : null),
   };
@@ -26,12 +28,14 @@ function view(record) {
 }
 
 /**
- * Config for the portable app on the vMix PC: `.scoreboard/config.json` plus one artwork file per match.
+ * Config for the portable app on the vMix PC: `.scoreboard/config.json` plus one artwork file per match
+ * and one logo file per match and side.
  * The first run seeds Persib vs FC Seoul and moves its old score file to the seed ID.
  */
 export function createFileConfigStore(directory = join(process.cwd(), '.scoreboard')) {
   const path = join(directory, 'config.json');
   const artworkDir = join(directory, 'artwork');
+  const logoDir = join(directory, 'logos');
 
   function persist() {
     mkdirSync(directory, { recursive: true });
@@ -60,6 +64,7 @@ export function createFileConfigStore(directory = join(process.cwd(), '.scoreboa
 
   const find = (id) => data.matches.find((match) => match.id === id);
   const artworkPath = (id) => join(artworkDir, id);
+  const logoPath = (id, side) => join(logoDir, `${id}-${side}`);
 
   return {
     async list() {
@@ -78,7 +83,10 @@ export function createFileConfigStore(directory = join(process.cwd(), '.scoreboa
 
     async create(value) {
       const now = new Date().toISOString();
-      const record = { ...value, id: randomUUID(), artworkUpdatedAt: null, artworkType: null, createdAt: now, updatedAt: now };
+      const record = {
+        ...value, hosts: value.hosts ?? [], id: randomUUID(), artworkUpdatedAt: null, artworkType: null, ...logoFields,
+        createdAt: now, updatedAt: now,
+      };
       data.matches.push(record);
       persist();
       return view(record);
@@ -98,6 +106,8 @@ export function createFileConfigStore(directory = join(process.cwd(), '.scoreboa
       data.matches = data.matches.filter((match) => match.id !== id);
       persist();
       rmSync(artworkPath(id), { force: true });
+      rmSync(logoPath(id, 'home'), { force: true });
+      rmSync(logoPath(id, 'away'), { force: true });
       rmSync(join(directory, `${id}.json`), { force: true });
       return { ok: true };
     },
@@ -137,6 +147,51 @@ export function createFileConfigStore(directory = join(process.cwd(), '.scoreboa
       rmSync(artworkPath(id), { force: true });
       record.artworkType = null;
       record.artworkUpdatedAt = null;
+      persist();
+      return view(record);
+    },
+
+    async saveHosts(id, hosts) {
+      const record = find(id);
+      if (!record) return null;
+      record.hosts = hosts;
+      record.updatedAt = new Date().toISOString();
+      persist();
+      return view(record);
+    },
+
+    async logo(id, side) {
+      const record = find(id);
+      if (!record?.[`${side}LogoUpdatedAt`]) return null;
+      try {
+        return {
+          content: new Uint8Array(readFileSync(logoPath(id, side))),
+          contentType: record[`${side}LogoType`],
+          updatedAt: record[`${side}LogoUpdatedAt`],
+        };
+      } catch {
+        return null;
+      }
+    },
+
+    async saveLogo(id, side, image) {
+      const record = find(id);
+      if (!record) return null;
+      mkdirSync(logoDir, { recursive: true });
+      writeFileSync(`${logoPath(id, side)}.tmp`, image.content);
+      renameSync(`${logoPath(id, side)}.tmp`, logoPath(id, side));
+      record[`${side}LogoType`] = image.contentType;
+      record[`${side}LogoUpdatedAt`] = new Date().toISOString();
+      persist();
+      return view(record);
+    },
+
+    async removeLogo(id, side) {
+      const record = find(id);
+      if (!record) return null;
+      rmSync(logoPath(id, side), { force: true });
+      record[`${side}LogoType`] = null;
+      record[`${side}LogoUpdatedAt`] = null;
       persist();
       return view(record);
     },

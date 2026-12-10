@@ -32,6 +32,11 @@ const indonesia = {
   milklifeMatchId: null, milklifeLabel: null, scoreSource: 'manual', statsSource: null,
 };
 
+const hosts = [
+  { name: 'NAP', ig: 'nanatakgentar' }, { name: 'Saldy', ig: 'saldy.soerianata' },
+  { name: 'Edkur', ig: 'edi.kurnia' }, { name: 'Gilbran', ig: 'gibonrs' },
+];
+
 const art = { content: new Uint8Array([1, 2, 3, 4]), contentType: 'image/png', width: 1670, height: 941 };
 
 for (const [name, create] of Object.entries(stores)) {
@@ -97,6 +102,43 @@ for (const [name, create] of Object.entries(stores)) {
     assert.equal(await store.artwork(seedMatch.id), null);
   });
 
+  test(`${name}: keeps hosts apart from the match form`, async () => {
+    const store = await create();
+    const fresh = await store.create(indonesia);
+    assert.deepEqual(fresh.hosts, []);
+    assert.equal(fresh.homeLogoUpdatedAt, null);
+    assert.equal(fresh.awayLogoUpdatedAt, null);
+    assert.deepEqual((await store.get(seedMatch.id)).hosts, []);
+
+    const saved = await store.saveHosts(fresh.id, hosts);
+    assert.deepEqual(saved.hosts, hosts);
+    assert.deepEqual((await store.get(fresh.id)).hosts, hosts);
+    assert.deepEqual((await store.update(fresh.id, { ...indonesia, competition: 'Friendly' })).hosts, hosts);
+  });
+
+  test(`${name}: stores, replaces and removes a logo per side`, async () => {
+    const store = await create();
+    const match = await store.create(indonesia);
+    await store.saveLogo(match.id, 'home', { content: new Uint8Array([1]), contentType: 'image/png' });
+    const both = await store.saveLogo(match.id, 'away', { content: new Uint8Array([2]), contentType: 'image/jpeg' });
+    assert.ok(both.homeLogoUpdatedAt);
+    assert.ok(both.awayLogoUpdatedAt);
+    assert.deepEqual([...(await store.logo(match.id, 'home')).content], [1]);
+    assert.equal((await store.logo(match.id, 'away')).contentType, 'image/jpeg');
+
+    await store.saveLogo(match.id, 'home', { content: new Uint8Array([3]), contentType: 'image/png' });
+    assert.deepEqual([...(await store.logo(match.id, 'home')).content], [3]);
+    assert.deepEqual([...(await store.logo(match.id, 'away')).content], [2]);
+
+    const removed = await store.removeLogo(match.id, 'home');
+    assert.equal(removed.homeLogoUpdatedAt, null);
+    assert.ok(removed.awayLogoUpdatedAt);
+    assert.equal(await store.logo(match.id, 'home'), null);
+
+    assert.deepEqual(await store.remove(match.id), { ok: true });
+    assert.equal(await store.logo(match.id, 'away'), null);
+  });
+
   test(`${name}: unknown ids return null`, async () => {
     const store = await create();
     const unknown = randomUUID();
@@ -106,6 +148,10 @@ for (const [name, create] of Object.entries(stores)) {
     assert.equal(await store.setActive(unknown), null);
     assert.equal(await store.saveArtwork(unknown, art), null);
     assert.equal(await store.artwork(unknown), null);
+    assert.equal(await store.saveHosts(unknown, hosts), null);
+    assert.equal(await store.saveLogo(unknown, 'home', { content: new Uint8Array([1]), contentType: 'image/png' }), null);
+    assert.equal(await store.logo(unknown, 'home'), null);
+    assert.equal(await store.removeLogo(unknown, 'home'), null);
   });
 }
 
@@ -152,4 +198,19 @@ test('file: an old config without sources reads them from the provider IDs', asy
   const manual = await store.get(plain.id);
   assert.equal(manual.scoreSource, 'manual');
   assert.equal(manual.statsSource, null);
+});
+
+test('file: an old config without hosts reads none, and deleting a match deletes its logo files', async () => {
+  const directory = mkdtempSync(join(tmpdir(), 'skorina-config-'));
+  writeFileSync(join(directory, 'config.json'), JSON.stringify({
+    matches: [{ ...seedMatch, createdAt: '2026-11-26T00:00:00.000Z' }], activeId: seedMatch.id,
+  }));
+  const store = createFileConfigStore(directory);
+  assert.deepEqual((await store.get(seedMatch.id)).hosts, []);
+
+  const match = await store.create(indonesia);
+  await store.saveLogo(match.id, 'home', { content: new Uint8Array([1]), contentType: 'image/png' });
+  assert.equal(existsSync(join(directory, 'logos', `${match.id}-home`)), true);
+  await store.remove(match.id);
+  assert.equal(existsSync(join(directory, 'logos', `${match.id}-home`)), false);
 });

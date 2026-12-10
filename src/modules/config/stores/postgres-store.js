@@ -1,9 +1,17 @@
-import { asc, eq, getTableColumns } from 'drizzle-orm';
-import { activeMatch, matchArtwork, matches } from '../../../db/schema.js';
+import { and, asc, eq, getTableColumns } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
+import { activeMatch, matchArtwork, matchLogos, matches } from '../../../db/schema.js';
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const isUuid = (id) => typeof id === 'string' && uuidPattern.test(id);
-const columns = { ...getTableColumns(matches), artworkUpdatedAt: matchArtwork.updatedAt };
+const homeLogo = alias(matchLogos, 'home_logo');
+const awayLogo = alias(matchLogos, 'away_logo');
+const columns = {
+  ...getTableColumns(matches),
+  artworkUpdatedAt: matchArtwork.updatedAt,
+  homeLogoUpdatedAt: homeLogo.updatedAt,
+  awayLogoUpdatedAt: awayLogo.updatedAt,
+};
 
 function toMatch(row) {
   return {
@@ -24,7 +32,10 @@ function toMatch(row) {
     aseanLabel: row.aseanLabel,
     scoreSource: row.scoreSource,
     statsSource: row.statsSource,
+    hosts: row.hosts,
     artworkUpdatedAt: row.artworkUpdatedAt?.toISOString() ?? null,
+    homeLogoUpdatedAt: row.homeLogoUpdatedAt?.toISOString() ?? null,
+    awayLogoUpdatedAt: row.awayLogoUpdatedAt?.toISOString() ?? null,
   };
 }
 
@@ -32,9 +43,12 @@ function toRow(value) {
   return { ...value, kickoffAt: new Date(value.kickoffAt) };
 }
 
-/** Matches, the active match and artwork in Postgres. `db` is a Drizzle handle (node-postgres or PGlite). */
+/** Matches, the active match, artwork and team logos in Postgres. `db` is a Drizzle handle (node-postgres or PGlite). */
 export function createPostgresConfigStore(db) {
-  const select = () => db.select(columns).from(matches).leftJoin(matchArtwork, eq(matchArtwork.matchId, matches.id));
+  const select = () => db.select(columns).from(matches)
+    .leftJoin(matchArtwork, eq(matchArtwork.matchId, matches.id))
+    .leftJoin(homeLogo, and(eq(homeLogo.matchId, matches.id), eq(homeLogo.side, 'home')))
+    .leftJoin(awayLogo, and(eq(awayLogo.matchId, matches.id), eq(awayLogo.side, 'away')));
 
   async function get(id) {
     if (!isUuid(id)) return null;
@@ -105,6 +119,35 @@ export function createPostgresConfigStore(db) {
     async removeArtwork(id) {
       if (!isUuid(id)) return null;
       await db.delete(matchArtwork).where(eq(matchArtwork.matchId, id));
+      return get(id);
+    },
+
+    async saveHosts(id, hosts) {
+      if (!isUuid(id)) return null;
+      const rows = await db.update(matches).set({ hosts, updatedAt: new Date() })
+        .where(eq(matches.id, id)).returning({ id: matches.id });
+      return rows.length ? get(id) : null;
+    },
+
+    async logo(id, side) {
+      if (!isUuid(id)) return null;
+      const [row] = await db.select().from(matchLogos).where(and(eq(matchLogos.matchId, id), eq(matchLogos.side, side)));
+      return row
+        ? { content: new Uint8Array(row.content), contentType: row.contentType, updatedAt: row.updatedAt.toISOString() }
+        : null;
+    },
+
+    async saveLogo(id, side, image) {
+      if (!(await get(id))) return null;
+      const values = { matchId: id, side, content: Buffer.from(image.content), contentType: image.contentType, updatedAt: new Date() };
+      await db.insert(matchLogos).values(values)
+        .onConflictDoUpdate({ target: [matchLogos.matchId, matchLogos.side], set: values });
+      return get(id);
+    },
+
+    async removeLogo(id, side) {
+      if (!isUuid(id)) return null;
+      await db.delete(matchLogos).where(and(eq(matchLogos.matchId, id), eq(matchLogos.side, side)));
       return get(id);
     },
   };
