@@ -19,12 +19,14 @@ const scoreOptions = [
   { value: 'sportapi', label: 'SportAPI', note: 'Ada menit. Memakai kuota harian.' },
   { value: 'espn', label: 'ESPN', note: 'Tanpa kuota. Menit kadang kosong.' },
   { value: 'milklife', label: 'MilkLife', note: 'Tanpa kuota. Menit dihitung dari jam mulai babak. HT bisa perlu ditekan manual.' },
+  { value: 'asean', label: 'ASEAN United FC', note: 'Tanpa kuota, cek tiap 5 detik. Tanpa menit; HT/FT bisa telat hingga 5 menit.' },
   { value: 'manual', label: 'Manual', note: 'Operator mengisi skor sendiri.' },
 ];
 
 const statsOptions = [
   { value: 'espn', label: 'ESPN', note: 'Hingga 23 statistik.' },
   { value: 'milklife', label: 'MilkLife', note: '17 statistik, mulai kickoff.' },
+  { value: 'asean', label: 'ASEAN United FC', note: '12 statistik (Opta), tiap 5 detik.' },
   { value: '', label: 'Tanpa statistik', note: 'Grafik hanya nama tim dan skor.' },
 ];
 
@@ -44,6 +46,8 @@ function initialForm(match) {
     espnLabel: match?.espnLabel ?? '',
     milklifeMatchId: match?.milklifeMatchId ?? '',
     milklifeLabel: match?.milklifeLabel ?? '',
+    aseanMatchId: match?.aseanMatchId ?? '',
+    aseanLabel: match?.aseanLabel ?? '',
     scoreSource: match?.scoreSource ?? 'manual',
     statsSource: match?.statsSource ?? '',
   };
@@ -148,7 +152,7 @@ export function MatchWizard({ match, active, onSaved, onDeleted, onActivate }) {
   function selectScore(value) {
     set({ scoreSource: value });
     // Stats follow the score provider until the operator picks them, like the schedule step does.
-    if (!editing && visited < 2 && ['espn', 'milklife'].includes(value)) set({ statsSource: value });
+    if (!editing && visited < 2 && ['espn', 'milklife', 'asean'].includes(value)) set({ statsSource: value });
     setLocalError(null);
   }
 

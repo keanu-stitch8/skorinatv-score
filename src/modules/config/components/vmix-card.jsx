@@ -15,7 +15,7 @@ const outputs = [
   { label: 'Statistik GT (Data Source JSON)', path: '/api/stats?format=vmix' },
 ];
 
-/** @param {{statsSource: 'espn' | 'milklife' | null}} props Stats source of the active match. */
+/** @param {{statsSource: 'espn' | 'milklife' | 'asean' | null}} props Stats source of the active match. */
 export function VmixCard({ statsSource }) {
   const columns = [...gtBaseColumns, ...layersFor(statsSource).flatMap(({ layer }) => [gtColumn('home', layer), gtColumn('away', layer)])].map(vmixField);
   const origin = useSyncExternalStore(() => () => {}, () => window.location.origin, () => '');

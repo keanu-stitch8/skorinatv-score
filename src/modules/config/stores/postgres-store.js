@@ -20,6 +20,8 @@ function toMatch(row) {
     espnLabel: row.espnLabel,
     milklifeMatchId: row.milklifeMatchId,
     milklifeLabel: row.milklifeLabel,
+    aseanMatchId: row.aseanMatchId,
+    aseanLabel: row.aseanLabel,
     scoreSource: row.scoreSource,
     statsSource: row.statsSource,
     artworkUpdatedAt: row.artworkUpdatedAt?.toISOString() ?? null,

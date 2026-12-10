@@ -2,9 +2,12 @@ import 'server-only';
 
 import { idField, providerLabel } from '../../config/lib/match';
 import { getActiveMatch } from '../../config/queries/config-query';
+import { fetchAseanPage } from '../../score/api/asean';
+import { parseAseanStats } from '../../score/mappers/asean-page';
 import { isMatchFinished } from '../../score/queries/score-query';
 import { fetchEspnSummary } from '../api/espn';
 import { fetchMilklifeStats } from '../api/milklife';
+import { mapAseanStats } from '../mappers/asean-stats';
 import { mapEspnLayers } from '../mappers/espn-stats';
 import { mapMilklifeStats } from '../mappers/milklife-stats';
 import { toStatsLayers } from '../mappers/vmix-stats';
@@ -12,9 +15,18 @@ import { toStatsLayers } from '../mappers/vmix-stats';
 const cacheKey = Symbol.for('skorina-tv.stats');
 const cacheMs = 20_000;
 
+/** `read` turns a fetch Response into the mapper's input. `cacheMs` overrides the 20 seconds. */
+const json = (response) => response.json();
 const adapters = {
-  espn: { request: fetchEspnSummary, map: mapEspnLayers },
-  milklife: { request: fetchMilklifeStats, map: mapMilklifeStats },
+  espn: { request: fetchEspnSummary, read: json, map: mapEspnLayers },
+  milklife: { request: fetchMilklifeStats, read: json, map: mapMilklifeStats },
+  // The stats tab is never cached by the site and is shared with the score poll, so it is read every 5 seconds.
+  asean: {
+    request: (id) => fetchAseanPage(id, 'stats'),
+    read: async (page) => parseAseanStats(page.html),
+    map: mapAseanStats,
+    cacheMs: 5_000,
+  },
 };
 
 function result(source, fields = {}) {
@@ -22,10 +34,10 @@ function result(source, fields = {}) {
 }
 
 /**
- * Statistics of the active match from its stats source, cached for 20 seconds per source and ID and
+ * Statistics of the active match from its stats source, cached for 20 seconds (ASEAN: 5) per source and ID and
  * server instance. Concurrent requests share one fetch. Without a source there are no layers. Once the match
  * is over the source is read one last time and that result is kept, like the score stops polling after FT.
- * @returns {Promise<{source: 'espn' | 'milklife' | null, available: boolean, connected: boolean, error: string | null,
+ * @returns {Promise<{source: 'espn' | 'milklife' | 'asean' | null, available: boolean, connected: boolean, error: string | null,
  *   layers: Array<{layer: string, label: string, percent: boolean, home: number | null, away: number | null}>}>}
  */
 export async function getStats() {
@@ -37,7 +49,7 @@ export async function getStats() {
   const key = `${source}:${id}`;
   const cache = (globalThis[cacheKey] ??= new Map());
   const cached = cache.get(key);
-  if (cached && Date.now() - cached.at < cacheMs) return cached.result;
+  if (cached && Date.now() - cached.at < (adapters[source].cacheMs ?? cacheMs)) return cached.result;
 
   // Checked only when the cache is stale, so a finished match costs one score read per 20 seconds.
   const finished = await isMatchFinished(match).catch(() => false);
@@ -57,12 +69,12 @@ export async function getStats() {
 
 async function loadStats(source, id) {
   const label = providerLabel[source];
-  const { request, map } = adapters[source];
+  const { request, read, map } = adapters[source];
   try {
     const response = await request(id);
     if (!response.ok) return result(source, { connected: true, error: `${label} mengembalikan HTTP ${response.status}.` });
 
-    const stats = map(await response.json());
+    const stats = map(await read(response));
     if (!stats) return result(source, { connected: true, error: `Respons ${label} tidak berisi statistik laga ini.` });
 
     const layers = toStatsLayers(source, stats);

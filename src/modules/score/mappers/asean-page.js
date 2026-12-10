@@ -1,0 +1,137 @@
+/**
+ * Parsers for aseanutdfc.com match pages (official ASEAN United FC site, data by Opta). The site has no JSON API:
+ * everything is server-rendered HTML, so these read the markup and return null for a page that is not a match.
+ * A match is stored as `{tournament}/{id}`, e.g. "asean-club-championship/d2cx60lkh9ghb52hcrm1ma2ok", because
+ * its URLs need both.
+ */
+
+export const aseanBase = 'https://aseanutdfc.com';
+
+const matchKey = /^([a-z0-9]+(?:-[a-z0-9]+)*)\/([a-z0-9]{10,40})$/;
+
+/** Whether a stored ASEAN match ID has the `{tournament}/{id}` shape. */
+export function isAseanMatchId(value) {
+  return typeof value === 'string' && matchKey.test(value);
+}
+
+/**
+ * "https://aseanutdfc.com/asean-club-championship/match/d2cx…/details" (any tab, with or without host) →
+ * "asean-club-championship/d2cx…". An ID already in that shape is returned as is. Anything else is null.
+ */
+export function aseanMatchId(input) {
+  const text = String(input ?? '').trim();
+  if (isAseanMatchId(text)) return text;
+  const found = /^(?:https?:\/\/(?:www\.)?aseanutdfc\.com)?\/?([a-z0-9]+(?:-[a-z0-9]+)*)\/match\/([a-z0-9]{10,40})(?:\/[a-z]*)?\/?(?:[?#].*)?$/i.exec(text);
+  return found ? `${found[1].toLowerCase()}/${found[2].toLowerCase()}` : null;
+}
+
+/** Page URL of one tab of a stored match: `details` (cached 5 minutes by the site) or `stats` (never cached). */
+export function aseanUrl(id, tab) {
+  const [, tournament, match] = matchKey.exec(id);
+  return `${aseanBase}/${tournament}/match/${match}/${tab}`;
+}
+
+const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+
+/** Tag-free, entity-decoded, whitespace-collapsed text. */
+function text(html) {
+  return String(html ?? '')
+    .replace(/<(script|style|noscript)[^>]*>[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (whole, name) => {
+      if (name[0] === '#') {
+        const code = name[1] === 'x' || name[1] === 'X' ? parseInt(name.slice(2), 16) : Number(name.slice(1));
+        return Number.isFinite(code) ? String.fromCodePoint(code) : whole;
+      }
+      return entities[name.toLowerCase()] ?? whole;
+    })
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function goals(value) {
+  return /^\d{1,2}$/.test(value) ? Number(value) : null;
+}
+
+function number(value) {
+  const parsed = Number(value);
+  return value !== undefined && value !== '' && Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+}
+
+/**
+ * The `/stats` fragment: score and every stat row, keyed by the site's label ("Possession (%)", "Corners").
+ * Percent rows are progress bars (`aria-valuenow`), counts are segments (`data-value`). A row the site marks
+ * "— unavailable" is left out. Before kickoff the score is "-" and there are no rows.
+ * @returns {{home: number | null, away: number | null, rows: Map<string, {home: number, away: number}>} | null}
+ */
+export function parseAseanStats(html) {
+  const score = (side) => new RegExp(`id="stats-${side}-score"[^>]*>([^<]*)<`).exec(html ?? '');
+  const homeScore = score('home');
+  const awayScore = score('away');
+  if (!homeScore || !awayScore) return null;
+
+  const rows = new Map();
+  const bars = /class="innr-btm-stts-dv"[^>]*>[\s\S]*?aria-valuenow="([^"]*)"[\s\S]*?<p>([^<]+)<\/p>[\s\S]*?aria-valuenow="([^"]*)"/g;
+  for (const [, home, label, away] of html.matchAll(bars)) {
+    if (number(home) !== null && number(away) !== null) rows.set(text(label), { home: number(home), away: number(away) });
+  }
+  const segments = /class="segment player1"[^>]*data-value="([^"]*)"[\s\S]*?<p class="segment-data">([^<]+)<\/p>[\s\S]*?class="segment player2"[^>]*data-value="([^"]*)"/g;
+  for (const [, home, label, away] of html.matchAll(segments)) {
+    if (number(home) !== null && number(away) !== null) rows.set(text(label), { home: number(home), away: number(away) });
+  }
+
+  return { home: goals(text(homeScore[1])), away: goals(text(awayScore[1])), rows };
+}
+
+/**
+ * Status text under the score on the details page: "FT", "HT", a minute such as "67'" or "45+2'", or a kickoff
+ * `<time>` before the match. Only FT and the kickoff time have been seen on the site; the rest follows how
+ * scoreboards write them.
+ * @returns {{status: string, minute: string | null}}
+ */
+function detailsStatus(block) {
+  if (/<time\b/i.test(block)) return { status: 'Scheduled', minute: null };
+  const value = text(block).toUpperCase();
+  if (/^(FT|FULL[ -]?TIME|ENDED|FINISHED)$/.test(value)) return { status: 'FT', minute: null };
+  if (/^(AET|AFTER EXTRA TIME)$/.test(value)) return { status: 'AET', minute: null };
+  if (/^(PEN|PENS|AP|AFTER PENALTIES)$/.test(value)) return { status: 'PENS', minute: null };
+  if (/^(HT|HALF[ -]?TIME)$/.test(value)) return { status: 'HT', minute: null };
+  if (/^(POSTPONED|CANCELL?ED|ABANDONED)$/.test(value)) return { status: 'Cancelled', minute: null };
+  const minute = /^(\d{1,3})'?\s*(?:\+\s*(\d{1,2})'?)?$/.exec(value);
+  if (minute) return { status: 'LIVE', minute: minute[2] ? `${minute[1]}+${minute[2]}` : minute[1] };
+  if (/^(LIVE|1ST HALF|2ND HALF|IN PLAY)$/.test(value)) return { status: 'LIVE', minute: null };
+  return { status: 'Scheduled', minute: null };
+}
+
+/** "SHOPEE CUP™ 2026: Lion City Sailors FC vs … - Group B" → "Shopee Cup · Group B". */
+function competition(title) {
+  const found = /^(.+?)\s+\d{4}(?:\/\d{2,4})?:.*\s-\s(.+)$/.exec(title);
+  if (!found) return '';
+  const tournament = found[1].replace(/[™®]/g, '').trim().toLowerCase()
+    .replace(/(^|\s)(\p{L})/gu, (_, gap, letter) => gap + letter.toUpperCase());
+  return `${tournament} · ${found[2].trim()}`;
+}
+
+/**
+ * The details page: teams (short names), kickoff, competition, score and status. The site caches this page for
+ * 5 minutes, so its status can be that late.
+ * @returns {{home: string, away: string, kickoffAt: string | null, competition: string,
+ *   homeScore: number | null, awayScore: number | null, status: string, minute: string | null} | null}
+ */
+export function parseAseanDetails(html) {
+  const page = String(html ?? '');
+  const middle = /class="mid-part"[\s\S]*?class="team-fp"[^>]*>\s*<h4>([\s\S]*?)<\/h4>[\s\S]*?class="score-inside-mid-part"[^>]*>\s*<p>([^<]*)<\/p>\s*<div class="scr-dtl-insd"[^>]*>\s*<h3>([\s\S]*?)<\/h3>[\s\S]*?<\/div>\s*<p>([^<]*)<\/p>[\s\S]*?class="team-fp team-fp-rvrs"[^>]*>\s*<h4>([\s\S]*?)<\/h4>/.exec(page);
+  if (!middle) return null;
+  const [, home, homeScore, status, awayScore, away] = middle;
+  const kickoff = /data-match-kickoff="([^"]+)"/.exec(page)?.[1];
+  const title = text(/<title>([\s\S]*?)<\/title>/i.exec(page)?.[1]);
+  return {
+    home: text(home),
+    away: text(away),
+    kickoffAt: kickoff && !Number.isNaN(Date.parse(kickoff)) ? new Date(kickoff).toISOString() : null,
+    competition: competition(title),
+    homeScore: goals(text(homeScore)),
+    awayScore: goals(text(awayScore)),
+    ...detailsStatus(status),
+  };
+}

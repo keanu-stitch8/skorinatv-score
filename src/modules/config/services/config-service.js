@@ -32,6 +32,8 @@ export async function duplicateMatch(store, id) {
     espnLabel: null,
     milklifeMatchId: null,
     milklifeLabel: null,
+    aseanMatchId: null,
+    aseanLabel: null,
     scoreSource: 'manual',
     statsSource: null,
   });

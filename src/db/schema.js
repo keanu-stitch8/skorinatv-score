@@ -17,9 +17,12 @@ export const matches = pgTable('matches', {
   espnLabel: text(),
   milklifeMatchId: text(),
   milklifeLabel: text(),
-  /** manual | sportapi | espn | milklife */
+  /** `{tournament}/{match}` of an aseanutdfc.com match page */
+  aseanMatchId: text(),
+  aseanLabel: text(),
+  /** manual | sportapi | espn | milklife | asean */
   scoreSource: text().notNull().default('manual'),
-  /** espn | milklife, or null for no stats */
+  /** espn | milklife | asean, or null for no stats */
   statsSource: text(),
   createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),

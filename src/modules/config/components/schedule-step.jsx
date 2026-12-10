@@ -7,6 +7,7 @@ import { Label } from '@/components/shadcn/label';
 import { CardHeading, GlassCard } from '@/components/shell/glass-card';
 import { cn } from 'cn';
 import { idField, providerLabel, scheduleFromResult } from '../lib/match';
+import { AseanLookup } from './asean-lookup';
 import { MatchSearch } from './match-search';
 import { MilklifeLookup } from './milklife-lookup';
 
@@ -14,6 +15,7 @@ const tabs = [
   { value: 'espn', label: 'ESPN' },
   { value: 'sportapi', label: 'SportAPI' },
   { value: 'milklife', label: 'MilkLife' },
+  { value: 'asean', label: 'ASEAN United FC' },
   { value: 'manual', label: 'Isi manual' },
 ];
 
@@ -79,6 +81,7 @@ export function ScheduleStep({ form, errors, set, picked, onPicked, initialTab =
             <MatchSearch key={tab} kind={tab} initialDate={searchDate ?? form.date} onDateChange={setSearchDate} onPick={(result) => pick(tab, result)} />
           )}
           {tab === 'milklife' && <MilklifeLookup initialId={form.milklifeMatchId} onPick={(result) => pick('milklife', result)} />}
+          {tab === 'asean' && <AseanLookup initialId={form.aseanMatchId} onPick={(result) => pick('asean', result)} />}
           {tab === 'manual' && (
             <p className="m-0 text-sm text-muted-foreground">Isi tim, kompetisi, dan jadwal langsung di Detail laga di bawah.</p>
           )}
@@ -89,7 +92,7 @@ export function ScheduleStep({ form, errors, set, picked, onPicked, initialTab =
         <CardHeading icon={UsersIcon} title="Detail laga">
           {picked && form[idField[picked]] && (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1 text-xs text-emerald-600 dark:text-emerald-300">
-              <CheckIcon className="size-3.5" aria-hidden="true" />Dari {providerLabel[picked]} · #{form[idField[picked]].slice(0, 12)}
+              <CheckIcon className="size-3.5" aria-hidden="true" />Dari {providerLabel[picked]} · #{form[idField[picked]].split('/').pop().slice(0, 12)}
             </span>
           )}
         </CardHeading>

@@ -1,3 +1,5 @@
+import { isAseanMatchId } from '../../score/mappers/asean-page.js';
+
 const zone = 'Asia/Jakarta';
 export const defaultColors = { home: '#2F6BFF', away: '#E5364D' };
 
@@ -16,6 +18,8 @@ export const seedMatch = {
   espnLabel: 'Persib Bandung vs FC Seoul',
   milklifeMatchId: null,
   milklifeLabel: null,
+  aseanMatchId: null,
+  aseanLabel: null,
   scoreSource: 'sportapi',
   statsSource: 'espn',
 };
@@ -24,16 +28,17 @@ const hexColor = /^#[0-9a-f]{6}$/i;
 const numericId = /^\d{1,15}$/;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export const scoreSources = ['manual', 'sportapi', 'espn', 'milklife'];
-export const statsSources = ['espn', 'milklife'];
-export const providerLabel = { sportapi: 'SportAPI', espn: 'ESPN', milklife: 'MilkLife' };
-export const idField = { sportapi: 'sportapiFixtureId', espn: 'espnEventId', milklife: 'milklifeMatchId' };
-export const labelField = { sportapi: 'sportapiLabel', espn: 'espnLabel', milklife: 'milklifeLabel' };
-const idPattern = { sportapi: numericId, espn: numericId, milklife: uuid };
+export const scoreSources = ['manual', 'sportapi', 'espn', 'milklife', 'asean'];
+export const statsSources = ['espn', 'milklife', 'asean'];
+export const providerLabel = { sportapi: 'SportAPI', espn: 'ESPN', milklife: 'MilkLife', asean: 'ASEAN United FC' };
+export const idField = { sportapi: 'sportapiFixtureId', espn: 'espnEventId', milklife: 'milklifeMatchId', asean: 'aseanMatchId' };
+export const labelField = { sportapi: 'sportapiLabel', espn: 'espnLabel', milklife: 'milklifeLabel', asean: 'aseanLabel' };
+const idPattern = { sportapi: numericId, espn: numericId, milklife: uuid, asean: { test: (id) => isAseanMatchId(id.toLowerCase()) } };
 const idError = {
   sportapi: 'Fixture ID SportAPI harus angka.',
   espn: 'Event ID ESPN harus angka.',
   milklife: 'ID laga MilkLife harus UUID.',
+  asean: 'Tempel URL halaman laga aseanutdfc.com.',
 };
 const partsFormat = new Intl.DateTimeFormat('en-CA', {
   timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
@@ -131,7 +136,7 @@ export function parseMatchInput(input) {
   for (const kind of Object.keys(idField)) {
     const id = used(kind) ? rawId(kind) : null;
     if (id && !idPattern[kind].test(id)) errors[idField[kind]] = idError[kind];
-    ids[kind] = kind === 'milklife' ? id?.toLowerCase() ?? null : id;
+    ids[kind] = kind === 'milklife' || kind === 'asean' ? id?.toLowerCase() ?? null : id;
   }
   const label = (kind) => (ids[kind] ? clean(source[labelField[kind]]).slice(0, 120) || null : null);
 
@@ -142,6 +147,7 @@ export function parseMatchInput(input) {
       sportapiFixtureId: ids.sportapi, sportapiLabel: label('sportapi'),
       espnEventId: ids.espn, espnLabel: label('espn'),
       milklifeMatchId: ids.milklife, milklifeLabel: label('milklife'),
+      aseanMatchId: ids.asean, aseanLabel: label('asean'),
       scoreSource, statsSource,
     },
   };
@@ -169,7 +175,7 @@ export function scheduleFromResult(kind, result) {
   return {
     homeName: result.home,
     awayName: result.away,
-    competition: (kind === 'milklife' ? result.competition : leagueName(kind, result.league)).slice(0, 60),
+    competition: (result.competition ?? leagueName(kind, result.league)).slice(0, 60),
     ...(kickoff && !Number.isNaN(Date.parse(kickoff)) ? kickoffParts(kickoff) : {}),
     ...sourceFromResult(kind, result),
     scoreSource: kind,
@@ -194,6 +200,7 @@ export function publicMatch(match) {
     sportapi: match.scoreSource === 'sportapi',
     espn: match.statsSource === 'espn',
     milklife: match.scoreSource === 'milklife' || match.statsSource === 'milklife',
+    asean: match.scoreSource === 'asean' || match.statsSource === 'asean',
     artworkUrl: match.artworkUpdatedAt
       ? `/api/config/matches/${match.id}/artwork?v=${Date.parse(match.artworkUpdatedAt)}`
       : null,

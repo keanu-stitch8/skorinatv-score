@@ -107,7 +107,7 @@ export function StatsPreview({ initialScore, initialStats, className }) {
 
       {!source ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-secondary px-4 py-3">
-          <p className="m-0 text-sm text-muted-foreground">Laga ini belum punya sumber statistik. Pilih ESPN atau MilkLife di pengaturan laga.</p>
+          <p className="m-0 text-sm text-muted-foreground">Laga ini belum punya sumber statistik. Pilih ESPN, MilkLife, atau ASEAN United FC di pengaturan laga.</p>
           <Button asChild variant="outline" size="sm" className="rounded-full"><Link href="/config">Atur sumber</Link></Button>
         </div>
       ) : (

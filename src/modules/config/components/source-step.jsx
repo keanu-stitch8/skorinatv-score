@@ -6,6 +6,7 @@ import { Button } from '@/components/shadcn/button';
 import { CardHeading, GlassCard } from '@/components/shell/glass-card';
 import { cn } from 'cn';
 import { idField, labelField, providerLabel, sourceFromResult } from '../lib/match';
+import { AseanLookup } from './asean-lookup';
 import { MatchSearch } from './match-search';
 import { MilklifeLookup } from './milklife-lookup';
 
@@ -70,9 +71,9 @@ export function SourceStep({ title, icon, options, value, onSelect, form, set, e
       {provider && (!linked || searching) && (
         <div className="grid gap-2">
           <p className="m-0 text-sm">Pilih laga di {providerLabel[provider]}:</p>
-          {provider === 'milklife'
-            ? <MilklifeLookup initialId={form.milklifeMatchId} onPick={pick} />
-            : <MatchSearch key={provider} kind={provider} initialDate={searchDate ?? form.date} onDateChange={setSearchDate} home={form.homeName} away={form.awayName} onPick={pick} />}
+          {provider === 'milklife' && <MilklifeLookup initialId={form.milklifeMatchId} onPick={pick} />}
+          {provider === 'asean' && <AseanLookup initialId={form.aseanMatchId} onPick={pick} />}
+          {(provider === 'espn' || provider === 'sportapi') && <MatchSearch key={provider} kind={provider} initialDate={searchDate ?? form.date} onDateChange={setSearchDate} home={form.homeName} away={form.awayName} onPick={pick} />}
         </div>
       )}
       {error && <p className="m-0 text-sm text-destructive" role="alert">{error}</p>}

@@ -1,8 +1,11 @@
 import { idField, providerLabel, publicMatch } from '../../config/lib/match.js';
 import { fetchEspnSummary } from '../../stats/api/espn.js';
+import { fetchAseanPage } from '../api/asean.js';
 import { fetchMilklifeMatch } from '../api/milklife.js';
 import { fetchFixture } from '../api/sportapi.js';
 import { manualPeriods } from '../lib/periods.js';
+import { mapAseanMatch } from '../mappers/asean-match.js';
+import { parseAseanDetails, parseAseanStats } from '../mappers/asean-page.js';
 import { mapEspnMatch } from '../mappers/espn-match.js';
 import { mapFixture } from '../mappers/fixture.js';
 import { mapMilklifeMatch } from '../mappers/milklife-match.js';
@@ -35,7 +38,7 @@ export function sportApiKey() {
 
 /**
  * The provider the score is polled from, or null for a manual match.
- * @returns {{kind: 'sportapi' | 'espn' | 'milklife', id: string} | null}
+ * @returns {{kind: 'sportapi' | 'espn' | 'milklife' | 'asean', id: string} | null}
  */
 export function scoreSource(match) {
   const kind = match?.scoreSource;
@@ -90,6 +93,7 @@ const intervalSettings = {
   sportapi: ['SPORTAPI_POLL_SECONDS', 6],
   espn: ['ESPN_POLL_SECONDS', 10],
   milklife: ['MILKLIFE_POLL_SECONDS', 5],
+  asean: ['ASEAN_POLL_SECONDS', 5],
 };
 
 /** Seconds between checks while the match is live or at half-time. */
@@ -227,7 +231,47 @@ function keylessPoller(kind, label, request, map) {
   };
 }
 
+/** Five minutes: how long to stay away after aseanutdfc.com refuses a request (403 or 429). */
+const aseanBackoffMs = 300_000;
+
+/**
+ * aseanutdfc.com: the score from the uncached `stats` fragment, the status from the details page (read at most
+ * once a minute, see `fetchAseanPage`). A refused request is not retried for 5 minutes.
+ */
+async function pollAsean(poll, id) {
+  try {
+    const [statsPage, detailsPage] = await Promise.all([
+      fetchAseanPage(id, 'stats'),
+      fetchAseanPage(id, 'details').catch(() => null),
+    ]);
+    if (!statsPage.ok) {
+      const refused = statsPage.status === 403 || statsPage.status === 429;
+      return {
+        ...poll,
+        nextCheckAt: Date.now() + (refused ? aseanBackoffMs : 30_000),
+        error: refused
+          ? `ASEAN United FC menolak request (HTTP ${statsPage.status}). Dicoba lagi 5 menit lagi; pakai skor manual.`
+          : `ASEAN United FC mengembalikan HTTP ${statsPage.status}.`,
+      };
+    }
+    const details = detailsPage?.ok ? parseAseanDetails(detailsPage.html) : null;
+    const live = mapAseanMatch(parseAseanStats(statsPage.html), details, id, poll.live);
+    if (!live) return { ...poll, error: 'Halaman ASEAN United FC tidak berisi skor laga ini.' };
+    return {
+      ...poll,
+      live,
+      checkedAt: new Date().toISOString(),
+      finished: isFinished(live),
+      error: null,
+      nextCheckAt: nextCheck('asean', live.status),
+    };
+  } catch {
+    return { ...poll, error: 'ASEAN United FC belum bisa dihubungi. Skor terakhir tetap tampil.' };
+  }
+}
+
 const pollers = {
+  asean: pollAsean,
   sportapi: pollSportApi,
   espn: keylessPoller('espn', 'ESPN', fetchEspnSummary, mapEspnMatch),
   milklife: keylessPoller('milklife', 'MilkLife', fetchMilklifeMatch, mapMilklifeMatch),

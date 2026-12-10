@@ -1,26 +1,26 @@
 /**
  * Every stats layer the vMix GT can bind to, in screen order. A layer keeps one name across sources;
- * `espn` is the boxscore `name`, `milklife` the statistik `keterangan`. A source serves only the layers
- * it has a key for. `percent` values are 0–100 and shown with "%".
+ * `espn` is the boxscore `name`, `milklife` the statistik `keterangan`, `asean` the row label on the
+ * aseanutdfc.com stats tab (a list is summed). A source serves only the layers it has a key for. `percent` values are 0–100 and shown with "%".
  * No `server-only`: the match form imports this to list the available layers.
  */
 export const catalog = [
-  { layer: 'PenguasaanBola', label: 'Penguasaan Bola', percent: true, espn: 'possessionPct', milklife: 'POSSESSION' },
-  { layer: 'Tembakan', label: 'Tembakan', espn: 'totalShots', milklife: 'TOTAL SHOOTS' },
-  { layer: 'TepatSasaran', label: 'Tembakan Tepat Sasaran', espn: 'shotsOnTarget', milklife: 'SHOTS ON TARGET' },
-  { layer: 'TembakanMeleset', label: 'Tembakan Meleset', milklife: 'SHOTS OFF TARGET' },
-  { layer: 'TembakanDiblok', label: 'Tembakan Diblok', espn: 'blockedShots', milklife: 'SHOTS BLOCK' },
-  { layer: 'AkurasiTembakan', label: 'Akurasi Tembakan', percent: true, espn: 'shotPct' },
-  { layer: 'Penyelamatan', label: 'Penyelamatan', espn: 'saves', milklife: 'KEEPER SAVES' },
-  { layer: 'SepakPojok', label: 'Sepak Pojok', espn: 'wonCorners', milklife: 'CORNERS' },
-  { layer: 'Offside', label: 'Offside', espn: 'offsides', milklife: 'OFFSIDES' },
-  { layer: 'Pelanggaran', label: 'Pelanggaran', espn: 'foulsCommitted', milklife: 'FOULS' },
+  { layer: 'PenguasaanBola', label: 'Penguasaan Bola', percent: true, espn: 'possessionPct', milklife: 'POSSESSION', asean: 'Possession (%)' },
+  { layer: 'Tembakan', label: 'Tembakan', espn: 'totalShots', milklife: 'TOTAL SHOOTS', asean: ['Shots on target', 'Shots off target', 'Blocked Shots'] },
+  { layer: 'TepatSasaran', label: 'Tembakan Tepat Sasaran', espn: 'shotsOnTarget', milklife: 'SHOTS ON TARGET', asean: 'Shots on target' },
+  { layer: 'TembakanMeleset', label: 'Tembakan Meleset', milklife: 'SHOTS OFF TARGET', asean: 'Shots off target' },
+  { layer: 'TembakanDiblok', label: 'Tembakan Diblok', espn: 'blockedShots', milklife: 'SHOTS BLOCK', asean: 'Blocked Shots' },
+  { layer: 'AkurasiTembakan', label: 'Akurasi Tembakan', percent: true, espn: 'shotPct', asean: 'Shot Accuracy (%)' },
+  { layer: 'Penyelamatan', label: 'Penyelamatan', espn: 'saves', milklife: 'KEEPER SAVES', asean: 'Saves' },
+  { layer: 'SepakPojok', label: 'Sepak Pojok', espn: 'wonCorners', milklife: 'CORNERS', asean: 'Corners' },
+  { layer: 'Offside', label: 'Offside', espn: 'offsides', milklife: 'OFFSIDES', asean: 'Offsides' },
+  { layer: 'Pelanggaran', label: 'Pelanggaran', espn: 'foulsCommitted', milklife: 'FOULS', asean: 'Fouls' },
   { layer: 'KartuKuning', label: 'Kartu Kuning', espn: 'yellowCards', milklife: 'YELLOWCARD' },
   { layer: 'KartuMerah', label: 'Kartu Merah', espn: 'redCards', milklife: 'REDCARD' },
   { layer: 'Umpan', label: 'Umpan', espn: 'totalPasses', milklife: 'TOTAL PASSES' },
-  { layer: 'UmpanSukses', label: 'Umpan Sukses', espn: 'accuratePasses', milklife: 'ACCURATE PASSES' },
+  { layer: 'UmpanSukses', label: 'Umpan Sukses', espn: 'accuratePasses', milklife: 'ACCURATE PASSES', asean: 'Accurate Passes' },
   { layer: 'UmpanGagal', label: 'Umpan Gagal', milklife: 'INACCURATE PASSES' },
-  { layer: 'AkurasiUmpan', label: 'Akurasi Umpan', percent: true, espn: 'passPct', milklife: 'PASS ACCURACY' },
+  { layer: 'AkurasiUmpan', label: 'Akurasi Umpan', percent: true, espn: 'passPct', milklife: 'PASS ACCURACY', asean: 'Pass Accuracy (%)' },
   { layer: 'AkurasiUmpanSilang', label: 'Akurasi Umpan Silang', percent: true, espn: 'crossPct' },
   { layer: 'AkurasiUmpanPanjang', label: 'Akurasi Umpan Panjang', percent: true, espn: 'longballPct' },
   { layer: 'Tekel', label: 'Tekel', espn: 'totalTackles' },

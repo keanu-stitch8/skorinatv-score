@@ -18,7 +18,7 @@
  * @property {LiveFixture | null} live
  * @property {string | null} checkedAt
  * @property {Quota | null} quota SportAPI quota of the API key, from the last response.
- * @property {'sportapi' | 'espn' | 'milklife' | null} source Score provider of the match, null when manual.
+ * @property {'sportapi' | 'espn' | 'milklife' | 'asean' | null} source Score provider of the match, null when manual.
  * @property {number} interval Seconds between checks while live.
  * @property {string | null} error
  * @property {string | null} storageError
