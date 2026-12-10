@@ -117,7 +117,11 @@ http://127.0.0.1:3030/reaction
 
 Overlay menampilkan nama dan IG host laga aktif di bawah tiap kotak kamera, logo dan nama kedua tim, skor, jam pertandingan, dan babak. Jam berbentuk `67 : 12` untuk sumber yang mengirim detik (MilkLife) atau `67'` untuk sumber yang hanya mengirim menit (ESPN, SportAPI), dengan tambahan waktu di sebelahnya (`+2:15` atau `+4`). Babak memakai istilah FIFA dan tampil kapital: FIRST HALF, HALF-TIME, SECOND HALF, FULL-TIME, EXTRA TIME FIRST HALF, AFTER EXTRA TIME, PENALTIES, atau LIVE untuk laga manual. Nama yang terlalu panjang dirapatkan agar muat. Host 4 yang kosong membuat tab keempat tanpa teks. Pindah laga aktif mengganti isi overlay dalam siklus refresh 2 detik tanpa reload. Latarnya `public/reaction/background.png`, dengan font Nunito Sans (pengganti Avenir di PSD desainer), Bebas Neue, dan Arial Bold.
 
-Data yang sama tersedia untuk title GT lewat data source JSON. Nama kolomnya nama layer ditambah `.Text` untuk teks dan `.Source` untuk gambar, sehingga **Column: Auto** memasang tiap field berdasarkan nama:
+Running text di pita merah bawah menampilkan nama dan nominal hingga 20 donasi Saweria terbaru, termasuk saat belum ada laga aktif. Salin nilai parameter `streamKey=` dari URL widget di dashboard Saweria, lalu simpan sebagai `SAWERIA_STREAM_KEY` di `.env.local` dan di Environment Variables Vercel untuk deployment. Overlay menyegarkan daftar tiap 30 detik. Pita tetap kosong jika belum ada donasi atau key belum diatur.
+
+Urutan layer vMix dari bawah ke atas adalah empat kamera, `/reaction` (dengan running text), lalu `/reaction/saweria` sebagai Web Browser input transparan untuk kartu QR. Unggah gambar QR dari kartu Saweria di `/config`.
+
+Data laga dan host juga tersedia untuk title GT lewat data source JSON. Nama kolomnya nama layer ditambah `.Text` untuk teks dan `.Source` untuk gambar, sehingga **Column: Auto** memasang tiap field berdasarkan nama:
 
 ```text
 http://127.0.0.1:3030/api/reaction?format=vmix
@@ -156,6 +160,7 @@ Versi online membuat vMix cukup membaca URL HTTPS. PC vMix tidak perlu Node.js a
    | `DATABASE_URL_UNPOOLED` | URL direct Neon. Dipakai migrasi saat build. |
    | `OPERATOR_PASSWORD` | Password panel operator. Buat dengan `openssl rand -base64 24`. |
    | `SPORTAPI_KEY` | API key SportAPI.ai. |
+   | `SAWERIA_STREAM_KEY` | Opsional. Stream key dari URL widget di dashboard Saweria. |
    | `SPORTAPI_POLL_SECONDS` | `6` |
    | `ESPN_POLL_SECONDS`, `MILKLIFE_POLL_SECONDS`, `ASEAN_POLL_SECONDS` | Opsional. Bawaan `10`, `5`, dan `5`. |
 

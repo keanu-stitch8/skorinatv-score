@@ -42,3 +42,9 @@ export const logo = { width: 220, height: 270, y: 1842, x: { home: 928, away: 29
 export const saweria = {
   card: { x: 285, y: 1796, width: 293, height: 337, radius: 20, padding: 19 },
 };
+
+/** The red band starts at y=2040. Leave 40 px beyond the tab and before the right edge. */
+export const donations = {
+  x: 700, y: 2040, width: 3100, height: 120,
+  font: 'bebas', weight: 400, size: 70, faux: 2, gap: 36, speed: 200,
+};

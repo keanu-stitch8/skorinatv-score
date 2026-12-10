@@ -5,6 +5,7 @@ import { useClockNow } from '../../score/components/use-live-clock';
 import { useScore } from '../../score/components/use-score';
 import { reactionClock } from '../../score/lib/periods';
 import { canvas, hostX, logo, text } from '../lib/reaction-layout';
+import DonationTicker from './donation-ticker';
 import { FitText } from './fit-text';
 
 /**
@@ -26,8 +27,13 @@ function Crest({ url, x }) {
   );
 }
 
-/** @param {{initial: import('../../score/types/scoreboard.js').ScoreboardSnapshot}} props */
-export default function ReactionGraphic({ initial }) {
+/**
+ * @param {{
+ *   initial: import('../../score/types/scoreboard.js').ScoreboardSnapshot,
+ *   initialDonations: import('../lib/donations.js').Donation[],
+ * }} props
+ */
+export default function ReactionGraphic({ initial, initialDonations }) {
   const { snapshot } = useScore(initial);
   const { match, score } = snapshot;
   const scale = useCanvasScale(canvas);
@@ -65,6 +71,7 @@ export default function ReactionGraphic({ initial }) {
             <FitText x={text.period.x} spec={text.period}>{period.toUpperCase()}</FitText>
           </>
         )}
+        <DonationTicker initial={initialDonations} />
       </main>
     </div>
   );
