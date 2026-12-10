@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { parseHosts } from '../src/modules/config/lib/hosts.js';
+import { hostRoster, parseHosts } from '../src/modules/config/lib/hosts.js';
 
 const four = [
   { name: ' NAP ', ig: '@nanatakgentar' },
@@ -56,4 +56,19 @@ test('rejects bad IG handles and long names', () => {
 test('rejects more than four rows and non-arrays', () => {
   assert.deepEqual(parseHosts([...four, four[0]]).errors, { hosts: 'Maksimal 4 host.' });
   assert.deepEqual(parseHosts('x').errors, { hosts: 'Data host tidak valid.' });
+});
+
+test('the host roster lists every saved host once, by IG, sorted by name', () => {
+  const matches = [
+    { hosts: [{ name: 'Saldy', ig: 'saldy.soerianata' }, { name: 'NAP', ig: 'nanatakgentar' }] },
+    { hosts: [{ name: 'Nap', ig: 'NanaTakGentar' }, { name: 'Edkur', ig: 'edi.kurnia' }] },
+    { hosts: [] },
+    {},
+  ];
+  assert.deepEqual(hostRoster(matches), [
+    { name: 'Edkur', ig: 'edi.kurnia' },
+    { name: 'Nap', ig: 'NanaTakGentar' },
+    { name: 'Saldy', ig: 'saldy.soerianata' },
+  ]);
+  assert.deepEqual(hostRoster(undefined), []);
 });

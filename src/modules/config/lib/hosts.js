@@ -39,3 +39,16 @@ export function parseHosts(input) {
   if (Object.keys(errors).length) return { errors };
   return { value: hosts.filter((host) => host.name) };
 }
+
+/**
+ * Every host saved on any match, once per IG (case ignored), for the host picker. A later match in the list
+ * (the stores list by kickoff) wins, so a corrected name replaces the old one. Sorted by name.
+ * @returns {Array<{name: string, ig: string}>}
+ */
+export function hostRoster(matches) {
+  const byIg = new Map();
+  for (const match of matches ?? []) {
+    for (const host of match.hosts ?? []) byIg.set(host.ig.toLowerCase(), host);
+  }
+  return [...byIg.values()].sort((a, b) => a.name.localeCompare(b.name, 'id'));
+}
