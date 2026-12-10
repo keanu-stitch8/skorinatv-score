@@ -1,6 +1,6 @@
 import { json, readJson, requireOperator, requireReader } from '../../../modules/auth/route-guard';
 import { getScore, updateScore } from '../../../modules/score/queries/score-query';
-import { toVmixScoreRow } from '../../../modules/stats/mappers/vmix-stats';
+import { toVmixScoreRow } from '../../../modules/score/mappers/vmix-score';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';

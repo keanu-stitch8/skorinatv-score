@@ -70,3 +70,8 @@ export function secureRequest(request) {
   const proto = request.headers.get('x-forwarded-proto') ?? new URL(request.url).protocol.replace(':', '');
   return proto === 'https';
 }
+
+/** Origin the client used. Next rewrites `request.url` to "localhost" when the server listens on 127.0.0.1. */
+export function requestOrigin(request) {
+  return `${secureRequest(request) ? 'https' : 'http'}://${request.headers.get('host')}`;
+}

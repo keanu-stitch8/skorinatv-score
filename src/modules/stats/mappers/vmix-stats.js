@@ -1,3 +1,4 @@
+import { toVmixScoreRow } from '../../score/mappers/vmix-score.js';
 import { gtColumn, layersFor, vmixField } from '../lib/catalog.js';
 
 const dash = '–';
@@ -36,12 +37,4 @@ export function toVmixStatsRow(score, { layers }, match) {
     row[vmixField(gtColumn('away', entry.layer))] = formatStat(entry, entry.away);
   }
   return row;
-}
-
-/** Score columns of a vMix row, shared by /api/score and /api/stats. */
-export function toVmixScoreRow(score) {
-  return {
-    [vmixField('home-score')]: String(score.home ?? dash),
-    [vmixField('away-score')]: String(score.away ?? dash),
-  };
 }

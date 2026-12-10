@@ -33,15 +33,15 @@ Aset:
 | 4 | Store host dan logo | ✅ | `1b45dbc` | 137 test. Postgres memakai dua alias `match_logos` (home_logo/away_logo) di satu query; file store menyimpan logo di `.scoreboard/logos/{id}-{side}`. |
 | 5 | `publicMatch`, service, query | ✅ | `7dd89ea` | 140 test. Duplikat menyalin host, tidak menyalin logo. |
 | 6 | API host dan logo | ✅ | `a23e474` | Smoke test 422/200/413/404/401 lewat `next start` port 3032 dengan `.scoreboard` terpisah (dev server 3030 milik user dibiarkan). |
-| 7 | `reactionClock` + `useClockNow` | ✅ | lihat log | 142 test. `useLiveClock` kini memakai `useClockNow`. |
-| 8 | `toVmixReactionRow` + `/api/reaction` | ⬜ | | |
+| 7 | `reactionClock` + `useClockNow` | ✅ | `f22c641` | 142 test. `useLiveClock` kini memakai `useClockNow`. |
+| 8 | `toVmixReactionRow` + `/api/reaction` | ⚠️ | lihat log | 145 test. Menyimpang dari plan: origin logo dari header Host (`requestOrigin` di `operator-auth.js`), karena `request.url` di Next menulis `localhost` walau server di 127.0.0.1. `toVmixScoreRow` pindah ke `score/mappers/vmix-score.js`. |
 | 9 | Halaman `/reaction` | ⬜ | | |
 | 10 | Kalibrasi terhadap mockup | ⬜ | | |
 | 11 | Kartu Live reaction di `/config` + URL vMix | ⬜ | | |
 | 12 | Verifikasi browser (port 3031) | ⬜ | | |
 | 13 | Docs (README, HANDOFF) | ⬜ | | |
 
-Langkah berikutnya: Task 8 (`toVmixReactionRow` + `/api/reaction`).
+Langkah berikutnya: Task 9 (halaman `/reaction`).
 
 ## Tujuan
 
