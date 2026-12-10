@@ -45,6 +45,6 @@ export const saweria = {
 
 /** The red band starts at y=2040. Leave 40 px beyond the tab and before the right edge. */
 export const donations = {
-  x: 700, y: 2040, width: 3100, height: 120,
-  font: 'bebas', weight: 400, size: 70, faux: 2, gap: 36, speed: 200,
+  x: 700, y: 2046, width: 3100, height: 120,
+  font: 'bebas', weight: 400, size: 52, faux: 1, gap: 36, speed: 200,
 };
