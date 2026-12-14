@@ -1,22 +1,23 @@
 /**
  * Every stats layer the vMix GT can bind to, in screen order. A layer keeps one name across sources;
  * `espn` is the boxscore `name`, `milklife` the statistik `keterangan`, `asean` the row label on the
- * aseanutdfc.com stats tab (a list is summed). A source serves only the layers it has a key for. `percent` values are 0–100 and shown with "%".
+ * aseanutdfc.com stats tab, and `betsapi` the event stats key. Lists are summed.
+ * A source serves only the layers it has a key for. `percent` values are 0–100 and shown with "%".
  * No `server-only`: the match form imports this to list the available layers.
  */
 export const catalog = [
-  { layer: 'PenguasaanBola', label: 'Penguasaan Bola', percent: true, espn: 'possessionPct', milklife: 'POSSESSION', asean: 'Possession (%)' },
-  { layer: 'Tembakan', label: 'Tembakan', espn: 'totalShots', milklife: 'TOTAL SHOOTS', asean: ['Shots on target', 'Shots off target', 'Blocked Shots'] },
-  { layer: 'TepatSasaran', label: 'Tembakan Tepat Sasaran', espn: 'shotsOnTarget', milklife: 'SHOTS ON TARGET', asean: 'Shots on target' },
-  { layer: 'TembakanMeleset', label: 'Tembakan Meleset', milklife: 'SHOTS OFF TARGET', asean: 'Shots off target' },
-  { layer: 'TembakanDiblok', label: 'Tembakan Diblok', espn: 'blockedShots', milklife: 'SHOTS BLOCK', asean: 'Blocked Shots' },
+  { layer: 'PenguasaanBola', label: 'Penguasaan Bola', percent: true, espn: 'possessionPct', milklife: 'POSSESSION', asean: 'Possession (%)', betsapi: 'possession_rt' },
+  { layer: 'Tembakan', label: 'Tembakan', espn: 'totalShots', milklife: 'TOTAL SHOOTS', asean: ['Shots on target', 'Shots off target', 'Blocked Shots'], betsapi: ['on_target', 'off_target', 'shots_blocked'] },
+  { layer: 'TepatSasaran', label: 'Tembakan Tepat Sasaran', espn: 'shotsOnTarget', milklife: 'SHOTS ON TARGET', asean: 'Shots on target', betsapi: 'on_target' },
+  { layer: 'TembakanMeleset', label: 'Tembakan Meleset', milklife: 'SHOTS OFF TARGET', asean: 'Shots off target', betsapi: 'off_target' },
+  { layer: 'TembakanDiblok', label: 'Tembakan Diblok', espn: 'blockedShots', milklife: 'SHOTS BLOCK', asean: 'Blocked Shots', betsapi: 'shots_blocked' },
   { layer: 'AkurasiTembakan', label: 'Akurasi Tembakan', percent: true, espn: 'shotPct', asean: 'Shot Accuracy (%)' },
-  { layer: 'Penyelamatan', label: 'Penyelamatan', espn: 'saves', milklife: 'KEEPER SAVES', asean: 'Saves' },
-  { layer: 'SepakPojok', label: 'Sepak Pojok', espn: 'wonCorners', milklife: 'CORNERS', asean: 'Corners' },
-  { layer: 'Offside', label: 'Offside', espn: 'offsides', milklife: 'OFFSIDES', asean: 'Offsides' },
-  { layer: 'Pelanggaran', label: 'Pelanggaran', espn: 'foulsCommitted', milklife: 'FOULS', asean: 'Fouls' },
-  { layer: 'KartuKuning', label: 'Kartu Kuning', espn: 'yellowCards', milklife: 'YELLOWCARD', asean: 'Yellow Cards' },
-  { layer: 'KartuMerah', label: 'Kartu Merah', espn: 'redCards', milklife: 'REDCARD', asean: 'Red Cards' },
+  { layer: 'Penyelamatan', label: 'Penyelamatan', espn: 'saves', milklife: 'KEEPER SAVES', asean: 'Saves', betsapi: 'saves' },
+  { layer: 'SepakPojok', label: 'Sepak Pojok', espn: 'wonCorners', milklife: 'CORNERS', asean: 'Corners', betsapi: 'corners' },
+  { layer: 'Offside', label: 'Offside', espn: 'offsides', milklife: 'OFFSIDES', asean: 'Offsides', betsapi: 'offsides' },
+  { layer: 'Pelanggaran', label: 'Pelanggaran', espn: 'foulsCommitted', milklife: 'FOULS', asean: 'Fouls', betsapi: 'fouls' },
+  { layer: 'KartuKuning', label: 'Kartu Kuning', espn: 'yellowCards', milklife: 'YELLOWCARD', asean: 'Yellow Cards', betsapi: 'yellowcards' },
+  { layer: 'KartuMerah', label: 'Kartu Merah', espn: 'redCards', milklife: 'REDCARD', asean: 'Red Cards', betsapi: 'redcards' },
   { layer: 'Umpan', label: 'Umpan', espn: 'totalPasses', milklife: 'TOTAL PASSES' },
   { layer: 'UmpanSukses', label: 'Umpan Sukses', espn: 'accuratePasses', milklife: 'ACCURATE PASSES', asean: 'Accurate Passes' },
   { layer: 'UmpanGagal', label: 'Umpan Gagal', milklife: 'INACCURATE PASSES' },
@@ -62,16 +63,17 @@ export function layersFor(source) {
 
 /**
  * Builds `{home, away}` keyed by layer from a per-side lookup. Before kickoff every value is null ("–").
- * After kickoff a count the source has not sent is 0; other percentages stay null until sent. Possession is
- * rounded so both sides add up to 100; after kickoff, unsent or 0 vs 0 possession shows 50 vs 50.
+ * After kickoff, missing counts default to 0 and possession to 50/50. BetsAPI omits unsupported stats
+ * per match, so missing values there stay null. Round possession so both sides add up to 100.
  * @param {(entry: object, side: 'home' | 'away') => number | null} read
  */
 export function buildLayers(source, read, started) {
+  const fillMissing = started && source !== 'betsapi';
   const stats = { home: {}, away: {} };
   for (const entry of layersFor(source)) {
     for (const side of ['home', 'away']) {
       const value = started ? read(entry, side) : null;
-      const missing = started && !entry.percent ? 0 : null;
+      const missing = fillMissing && !entry.percent ? 0 : null;
       // Possession is rounded below, together with the other side.
       stats[side][entry.layer] = value == null ? missing : entry.layer === 'PenguasaanBola' ? value : Math.round(value);
     }
@@ -79,6 +81,7 @@ export function buildLayers(source, read, started) {
 
   const { home, away } = stats;
   if (Object.hasOwn(home, 'PenguasaanBola')) {
+    if (!fillMissing && (home.PenguasaanBola == null || away.PenguasaanBola == null)) return stats;
     const known = home.PenguasaanBola + away.PenguasaanBola > 0;
     home.PenguasaanBola = known ? Math.round(home.PenguasaanBola) : started ? 50 : null;
     away.PenguasaanBola = home.PenguasaanBola == null ? null : 100 - home.PenguasaanBola;

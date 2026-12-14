@@ -71,6 +71,13 @@
       "when": 1796895217635,
       "tag": "0009_score_artwork",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797240108409,
+      "tag": "0010_betsapi_source",
+      "breakpoints": true
     }
   ]
 }

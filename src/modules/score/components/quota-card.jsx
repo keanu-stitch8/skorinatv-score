@@ -34,7 +34,11 @@ function UsageRing({ share, known }) {
   );
 }
 
-function note({ polling, quota }) {
+function note({ polling, quota, source }) {
+  if (source === 'betsapi') {
+    const reset = quota?.resetAt && timeFormat.format(new Date(quota.resetAt)).replace(':', '.');
+    return [polling ? null : 'Polling skor berhenti.', reset && `Kuota reset pukul ${reset} WIB.`].filter(Boolean).join(' ');
+  }
   const parts = [polling ? null : 'Polling berhenti, kuota tidak terpakai.', 'Kuota harian reset 07.00 WIB.'];
   if (quota?.monthLimit != null && quota.monthResetAt) {
     const reset = new Date(quota.monthResetAt);
@@ -43,9 +47,10 @@ function note({ polling, quota }) {
   return parts.filter(Boolean).join(' ');
 }
 
-/** Daily SportAPI quota of the API key, plus the Free plan's monthly cap when SportAPI reports one. */
+/** Hourly BetsAPI quota or daily SportAPI quota with an optional monthly cap. */
 export function QuotaCard({ snapshot, className }) {
-  const quota = snapshot.match.sportapi ? snapshot.quota : null;
+  const hourly = snapshot.source === 'betsapi';
+  const quota = snapshot.quota;
   const known = quota != null;
   const share = known ? usedShare(quota.limit, quota.remaining) : 0;
   const month = quota?.monthLimit != null && quota.monthRemaining != null
@@ -54,13 +59,13 @@ export function QuotaCard({ snapshot, className }) {
 
   const rows = [
     ['Terpakai', known ? quota.limit - quota.remaining : null],
-    ['Batas per key', quota?.limit],
+    [hourly ? 'Batas per jam' : 'Batas per key', quota?.limit],
     ['Sisa', quota?.remaining],
   ];
 
   return (
     <GlassCard className={className}>
-      <CardHeading icon={GaugeIcon} title="Kuota harian SportAPI">
+      <CardHeading icon={GaugeIcon} title={hourly ? 'Kuota BetsAPI per jam' : 'Kuota harian SportAPI'}>
         {month && (
           <span className="rounded-full border border-primary bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">Paket Free</span>
         )}

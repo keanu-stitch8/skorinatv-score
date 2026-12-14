@@ -63,6 +63,14 @@ for (const [name, create] of Object.entries(stores)) {
     for (const key of ['milklifeMatchId', 'milklifeLabel', 'scoreSource', 'statsSource']) assert.equal(stored[key], milklife[key]);
   });
 
+  test(`${name}: keeps the BetsAPI event ID and label for both sources`, async () => {
+    const store = await create();
+    const fields = { betsapiEventId: '13575567', betsapiLabel: 'Lion City vs Persib', scoreSource: 'betsapi', statsSource: 'betsapi' };
+    const created = await store.create({ ...indonesia, ...fields });
+    const stored = await store.get(created.id);
+    for (const [field, value] of Object.entries(fields)) assert.equal(stored[field], value);
+  });
+
   test(`${name}: creates, updates and lists matches by kickoff`, async () => {
     const store = await create();
     const second = await store.create({ ...indonesia, kickoffAt: '2026-12-02T12:00:00.000Z' });

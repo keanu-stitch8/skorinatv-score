@@ -6,7 +6,7 @@ import { seedMatch } from '../lib/match.js';
 const publicFields = [
   'id', 'homeName', 'awayName', 'homeColor', 'awayColor', 'competition', 'kickoffAt',
   'sportapiFixtureId', 'sportapiLabel', 'espnEventId', 'espnLabel', 'milklifeMatchId', 'milklifeLabel',
-  'aseanMatchId', 'aseanLabel',
+  'aseanMatchId', 'aseanLabel', 'betsapiEventId', 'betsapiLabel',
   'scoreSource', 'statsSource', 'hosts', 'artworkUpdatedAt', 'scoreArtworkUpdatedAt', 'homeLogoUpdatedAt', 'awayLogoUpdatedAt',
 ];
 const logoFields = { homeLogoType: null, homeLogoUpdatedAt: null, awayLogoType: null, awayLogoUpdatedAt: null };

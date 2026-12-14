@@ -1,0 +1,42 @@
+const statuses = {
+  0: 'Scheduled', 3: 'FT', 4: 'Postponed', 5: 'Cancelled', 7: 'Suspended', 8: 'Cancelled', 10: 'Suspended', 99: 'Cancelled',
+};
+
+/** BetsAPI already switches to md=1 at half-time. A stopped clock near FT is still live. */
+function period({ time_status, timer }, last) {
+  if (time_status === '1') {
+    return timer?.tt === '0' && timer.md === 1 && Number.isInteger(timer.tm) && timer.tm <= 45 ? 'HT' : 'LIVE';
+  }
+  return Object.hasOwn(statuses, time_status) ? statuses[time_status] : last?.status ?? 'Scheduled';
+}
+
+const boundaries = [0, 45, 90, 105, 120];
+const noClock = { minute: null, clockStart: null };
+
+/** liveClock selects the half from the base minute, but counts seconds from the actual elapsed time. */
+function clock(timer, now) {
+  const { md, tm, ts, tt } = timer ?? {};
+  if (!Number.isInteger(md) || md < 0 || md > 3 || !Number.isInteger(tm) || tm < 0) return noClock;
+  const start = boundaries[md];
+  const end = boundaries[md + 1];
+  return {
+    minute: tm > end ? `${end}+${tm - end}` : String(Math.max(start + 1, tm)),
+    clockStart: tt === '1' && Number.isInteger(ts) ? new Date(now - (tm * 60 + ts) * 1000).toISOString() : null,
+  };
+}
+
+/** @returns {import('../types/scoreboard.js').LiveFixture | null} */
+export function mapBetsapiMatch(event, id, previous, now = Date.now()) {
+  if (!event || typeof id !== 'string' || event.id !== id) return null;
+  const status = period(event, previous?.id === id ? previous : null);
+  const score = /^(\d+)-(\d+)$/.exec(event.ss ?? '');
+  return {
+    id,
+    home: score ? Number(score[1]) : null,
+    away: score ? Number(score[2]) : null,
+    status,
+    ...(status === 'LIVE' ? clock(event.timer, now) : noClock),
+    homeTeam: event.home?.name ?? null,
+    awayTeam: event.away?.name ?? null,
+  };
+}

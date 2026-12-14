@@ -1,0 +1,154 @@
+{
+  "success": 1,
+  "results": [
+    {
+      "id": "12391806",
+      "sport_id": "1",
+      "time": "1797237000",
+      "time_status": "1",
+      "league": {
+        "id": "41729",
+        "name": "Indonesia Super League",
+        "cc": "id"
+      },
+      "home": {
+        "id": "53968",
+        "name": "PSIM Yogyakarta",
+        "image_id": "75653",
+        "cc": "id"
+      },
+      "away": {
+        "id": "81871",
+        "name": "Arema FC",
+        "image_id": "47465",
+        "cc": "id"
+      },
+      "ss": "1-0",
+      "timer": {
+        "tm": 47,
+        "ts": 19,
+        "tt": "1",
+        "ta": 4,
+        "md": 0
+      },
+      "scores": {
+        "2": {
+          "home": "1",
+          "away": "0"
+        }
+      },
+      "stats": {
+        "attacks": [
+          "58",
+          "36"
+        ],
+        "corners": [
+          "2",
+          "1"
+        ],
+        "dangerous_attacks": [
+          "24",
+          "27"
+        ],
+        "goals": [
+          "1",
+          "0"
+        ],
+        "off_target": [
+          "6",
+          "4"
+        ],
+        "on_target": [
+          "1",
+          "1"
+        ],
+        "penalties": [
+          "0",
+          "0"
+        ],
+        "possession_rt": [
+          "57",
+          "43"
+        ],
+        "redcards": [
+          "0",
+          "0"
+        ],
+        "substitutions": [
+          "1",
+          "0"
+        ],
+        "yellowcards": [
+          "1",
+          "2"
+        ]
+      },
+      "extra": {
+        "length": 90,
+        "home_pos": "16",
+        "away_pos": "10",
+        "away_manager": {
+          "id": "2391229",
+          "name": "Andre Caldas Costa",
+          "cc": "br"
+        },
+        "home_manager": {
+          "id": "141509",
+          "name": "Risto Vidakovic",
+          "cc": "rs"
+        },
+        "numberofperiods": "2",
+        "periodlength": "45",
+        "referee": {
+          "id": "2956141",
+          "name": "Rio Permana Putra",
+          "cc": "id"
+        },
+        "stadium_data": {
+          "id": "52079",
+          "name": "Mandala Krida Stadium",
+          "city": "Yogyakarta",
+          "country": "Indonesia",
+          "capacity": "22000",
+          "googlecoords": "-7.795939, 110.384221"
+        },
+        "round": "14"
+      },
+      "events": [
+        {
+          "id": "332490847",
+          "text": "4' - 1st Corner - PSIM Yogyakarta"
+        },
+        {
+          "id": "332491704",
+          "text": "10' ~ 1st Yellow Card ~  ~(Arema FC)"
+        },
+        {
+          "id": "332491883",
+          "text": "12' - 2nd Corner - PSIM Yogyakarta"
+        },
+        {
+          "id": "332492739",
+          "text": "19' - 3rd Corner - Arema FC"
+        },
+        {
+          "id": "332493492",
+          "text": "27' ~ 2nd Yellow Card ~  ~(Arema FC)"
+        },
+        {
+          "id": "332493600",
+          "text": "28' - 1st Goal -   (PSIM Yogyakarta) -"
+        },
+        {
+          "id": "332494656",
+          "text": "37' ~ 3rd Yellow Card ~  ~(PSIM Yogyakarta)"
+        }
+      ],
+      "has_lineup": 1,
+      "inplay_created_at": "1797236708",
+      "inplay_updated_at": "1797239844",
+      "confirmed_at": "1797238602",
+      "bet365_id": "206111785"
+    }
+  ]
+}

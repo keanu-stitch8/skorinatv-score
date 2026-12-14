@@ -20,9 +20,11 @@ export const matches = pgTable('matches', {
   /** `{tournament}/{match}` of an aseanutdfc.com match page */
   aseanMatchId: text(),
   aseanLabel: text(),
-  /** manual | sportapi | espn | milklife | asean */
+  betsapiEventId: text(),
+  betsapiLabel: text(),
+  /** manual | sportapi | espn | milklife | asean | betsapi */
   scoreSource: text().notNull().default('manual'),
-  /** espn | milklife | asean, or null for no stats */
+  /** espn | milklife | asean | betsapi, or null for no stats */
   statsSource: text(),
   /** Live reaction hosts in order, `[{name, ig}]`, at most 4. IG without "@". */
   hosts: jsonb().notNull().default([]),

@@ -20,6 +20,8 @@ export const seedMatch = {
   milklifeLabel: null,
   aseanMatchId: null,
   aseanLabel: null,
+  betsapiEventId: null,
+  betsapiLabel: null,
   scoreSource: 'sportapi',
   statsSource: 'espn',
 };
@@ -28,17 +30,18 @@ const hexColor = /^#[0-9a-f]{6}$/i;
 const numericId = /^\d{1,15}$/;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export const scoreSources = ['manual', 'sportapi', 'espn', 'milklife', 'asean'];
-export const statsSources = ['espn', 'milklife', 'asean'];
-export const providerLabel = { sportapi: 'SportAPI', espn: 'ESPN', milklife: 'MilkLife', asean: 'ASEAN United FC' };
-export const idField = { sportapi: 'sportapiFixtureId', espn: 'espnEventId', milklife: 'milklifeMatchId', asean: 'aseanMatchId' };
-export const labelField = { sportapi: 'sportapiLabel', espn: 'espnLabel', milklife: 'milklifeLabel', asean: 'aseanLabel' };
-const idPattern = { sportapi: numericId, espn: numericId, milklife: uuid, asean: { test: (id) => isAseanMatchId(id.toLowerCase()) } };
+export const scoreSources = ['manual', 'sportapi', 'espn', 'milklife', 'asean', 'betsapi'];
+export const statsSources = ['espn', 'milklife', 'asean', 'betsapi'];
+export const providerLabel = { sportapi: 'SportAPI', espn: 'ESPN', milklife: 'MilkLife', asean: 'ASEAN United FC', betsapi: 'BetsAPI' };
+export const idField = { sportapi: 'sportapiFixtureId', espn: 'espnEventId', milklife: 'milklifeMatchId', asean: 'aseanMatchId', betsapi: 'betsapiEventId' };
+export const labelField = { sportapi: 'sportapiLabel', espn: 'espnLabel', milklife: 'milklifeLabel', asean: 'aseanLabel', betsapi: 'betsapiLabel' };
+const idPattern = { sportapi: numericId, espn: numericId, milklife: uuid, asean: { test: (id) => isAseanMatchId(id.toLowerCase()) }, betsapi: /^\d+$/ };
 const idError = {
   sportapi: 'Fixture ID SportAPI harus angka.',
   espn: 'Event ID ESPN harus angka.',
   milklife: 'ID laga MilkLife harus UUID.',
   asean: 'Tempel URL halaman laga aseanutdfc.com.',
+  betsapi: 'Event ID BetsAPI harus angka.',
 };
 const partsFormat = new Intl.DateTimeFormat('en-CA', {
   timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
@@ -48,6 +51,13 @@ const timeLabel = new Intl.DateTimeFormat('id-ID', { timeZone: zone, hour: '2-di
 
 function clean(value) {
   return typeof value === 'string' ? value.trim() : '';
+}
+
+/** A pasted event ID or the numeric part of a betsapi.com/r/{id}/… URL. */
+export function betsapiEventId(input) {
+  const text = clean(input);
+  if (idPattern.betsapi.test(text)) return text;
+  return /^(?:https?:\/\/)?(?:www\.)?betsapi\.com\/r\/(\d+)(?:[/?#]|$)/i.exec(text)?.[1] ?? null;
 }
 
 /** WIB date and time of a kickoff, as the form shows them. */
@@ -148,6 +158,7 @@ export function parseMatchInput(input) {
       espnEventId: ids.espn, espnLabel: label('espn'),
       milklifeMatchId: ids.milklife, milklifeLabel: label('milklife'),
       aseanMatchId: ids.asean, aseanLabel: label('asean'),
+      betsapiEventId: ids.betsapi, betsapiLabel: label('betsapi'),
       scoreSource, statsSource,
     },
   };
@@ -205,6 +216,7 @@ export function publicMatch(match) {
     espn: match.statsSource === 'espn',
     milklife: match.scoreSource === 'milklife' || match.statsSource === 'milklife',
     asean: match.scoreSource === 'asean' || match.statsSource === 'asean',
+    betsapi: match.scoreSource === 'betsapi' || match.statsSource === 'betsapi',
     artworkUrl: match.artworkUpdatedAt
       ? `/api/config/matches/${match.id}/artwork?v=${Date.parse(match.artworkUpdatedAt)}`
       : null,

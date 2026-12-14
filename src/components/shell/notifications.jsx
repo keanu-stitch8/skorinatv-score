@@ -13,8 +13,8 @@ function warningsOf(snapshot, connectionError, stats) {
   const source = snapshot.source;
   if (source && snapshot.polling && snapshot.error) warnings.push(`${providerLabel[source]}: ${snapshot.error}`);
   const remaining = snapshot.quota?.remaining;
-  if (source === 'sportapi' && remaining != null && remaining < lowQuota) {
-    warnings.push(`Kuota SportAPI tinggal ${remaining} request.`);
+  if ((source === 'sportapi' || source === 'betsapi') && remaining != null && remaining < lowQuota) {
+    warnings.push(`Kuota ${providerLabel[source]} tinggal ${remaining} request.`);
   }
   if (snapshot.storageError) warnings.push(snapshot.storageError);
   const statsSource = snapshot.match?.statsSource;

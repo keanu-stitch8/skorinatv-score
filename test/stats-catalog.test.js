@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { catalog, layersFor } from '../src/modules/stats/lib/catalog.js';
+import { mapBetsapiStats } from '../src/modules/stats/mappers/betsapi-stats.js';
+import { formatStat, toStatsLayers } from '../src/modules/stats/mappers/vmix-stats.js';
 import { mapEspnLayers } from '../src/modules/stats/mappers/espn-stats.js';
 import { mapMilklifeStats } from '../src/modules/stats/mappers/milklife-stats.js';
 
@@ -78,4 +80,30 @@ test('MilkLife before kickoff is all dashes, after kickoff missing counts are ze
   assert.deepEqual([started.home.PenguasaanBola, started.away.PenguasaanBola], [50, 50]);
   assert.equal(started.home.AkurasiUmpan, null);
   assert.equal(mapMilklifeStats({ status: 'error' }), null);
+});
+
+test('BetsAPI maps the eleven available layers and sums all three shot counts', () => {
+  const event = JSON.parse(readFileSync('test/fixtures/betsapi-view-lion-city-persib-ft.json', 'utf8')).results[0];
+  const stats = mapBetsapiStats(event);
+  assert.deepEqual(stats.home, {
+    PenguasaanBola: 50, Tembakan: 14, TepatSasaran: 4, TembakanMeleset: 8, TembakanDiblok: 2,
+    Penyelamatan: 1, SepakPojok: 5, Offside: 3, Pelanggaran: 14, KartuKuning: 2, KartuMerah: 0,
+  });
+  assert.deepEqual([stats.away.PenguasaanBola, stats.away.Tembakan, stats.away.KartuKuning], [50, 14, 3]);
+  assert.ok(Object.values(mapBetsapiStats({ ...event, time_status: '0' }).home).every((value) => value === null));
+});
+
+test('missing BetsAPI counts, partial totals and absent possession stay dashes, reported zero stays zero', () => {
+  const event = JSON.parse(readFileSync('test/fixtures/betsapi-view-psim-arema-1h.json', 'utf8')).results[0];
+  const stats = mapBetsapiStats(event);
+  const layers = toStatsLayers('betsapi', stats);
+  const text = (name) => formatStat(layers.find(({ layer }) => layer === name), stats.home[name]);
+  assert.equal(text('PenguasaanBola'), '61%');
+  assert.equal(text('TembakanDiblok'), '–');
+  assert.equal(text('Tembakan'), '–');
+  assert.equal(text('Penyelamatan'), '–');
+  assert.equal(text('KartuMerah'), '0');
+  assert.equal(text('TepatSasaran'), '1');
+  const empty = mapBetsapiStats({ ...event, stats: {} });
+  assert.deepEqual([empty.home.PenguasaanBola, empty.away.PenguasaanBola], [null, null]);
 });

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  kickoffLabel, kickoffParts, listKickoffLabel, matchPath, matchTitle, parseMatchInput, publicMatch, resolveConfigPath, scheduleFromResult,
+  betsapiEventId, kickoffLabel, kickoffParts, listKickoffLabel, matchPath, matchTitle, parseMatchInput, publicMatch, resolveConfigPath, scheduleFromResult,
   seedMatch, slugify,
 } from '../src/modules/config/lib/match.js';
 
@@ -17,7 +17,8 @@ test('parses a manual match and stores kickoff as WIB', () => {
     homeName: 'Indonesia Putri', awayName: 'Bhutan Putri', homeColor: '#E11D2E', awayColor: '#E5364D',
     competition: 'FIFA Matchday', kickoffAt: '2026-11-29T12:00:00.000Z',
     sportapiFixtureId: null, sportapiLabel: null, espnEventId: null, espnLabel: null,
-    milklifeMatchId: null, milklifeLabel: null, aseanMatchId: null, aseanLabel: null, scoreSource: 'manual', statsSource: null,
+    milklifeMatchId: null, milklifeLabel: null, aseanMatchId: null, aseanLabel: null,
+    betsapiEventId: null, betsapiLabel: null, scoreSource: 'manual', statsSource: null,
   });
 });
 
@@ -108,7 +109,7 @@ test('public match carries what the outputs need', () => {
   assert.deepEqual(publicMatch(match), {
     id: 'm1', homeName: 'A', awayName: 'B', homeColor: '#111111', awayColor: '#222222', competition: 'C',
     kickoffAt: match.kickoffAt, kickoffLabel: '29 November 2026 · 19.00 WIB',
-    scoreSource: 'sportapi', statsSource: null, sportapi: true, espn: false, milklife: false, asean: false,
+    scoreSource: 'sportapi', statsSource: null, sportapi: true, espn: false, milklife: false, asean: false, betsapi: false,
     artworkUrl: `/api/config/matches/m1/artwork?v=${Date.parse(match.artworkUpdatedAt)}`,
     scoreArtworkUrl: null,
     hosts: [], homeLogoUrl: null, awayLogoUrl: null,
@@ -219,4 +220,26 @@ test('an ASEAN United FC match keeps its {tournament}/{match} ID', () => {
     ['2026-12-10', '18:30', 'Shopee Cup · Group B', aseanId, 'asean', 'asean'],
   );
   assert.equal(publicMatch({ ...seedMatch, scoreSource: 'manual', statsSource: 'asean', aseanMatchId: aseanId }).asean, true);
+});
+
+test('BetsAPI accepts event IDs and match URLs in the wizard, and only digits in storage', () => {
+  const id = '13575567';
+  assert.equal(betsapiEventId(' 13575567 '), id);
+  assert.equal(betsapiEventId('https://betsapi.com/r/13575567/Lion-City-v-Persib'), id);
+  assert.equal(betsapiEventId('https://www.betsapi.com/r/13575567?tab=stats'), id);
+  for (const bad of ['123x', 'https://example.org/r/123/', 'betsapi.com/r/123abc', 'betsapi.com/team/123']) {
+    assert.equal(betsapiEventId(bad), null);
+    assert.ok(parseMatchInput({ ...valid, scoreSource: 'betsapi', betsapiEventId: bad }).errors.betsapiEventId);
+  }
+  const picked = scheduleFromResult('betsapi', {
+    id, home: 'Lion City', away: 'Persib', kickoffAt: '2026-12-10T11:30:00.000Z', competition: 'ASEAN Club Championship',
+  });
+  assert.deepEqual([picked.date, picked.time, picked.scoreSource, picked.statsSource], ['2026-12-10', '18:30', 'betsapi', 'betsapi']);
+  const { value } = parseMatchInput({ ...valid, ...picked });
+  assert.equal(value.betsapiEventId, id);
+  assert.equal(value.betsapiLabel, 'Lion City vs Persib');
+  assert.equal(publicMatch({ ...value, scoreSource: 'manual' }).betsapi, true);
+  assert.ok(parseMatchInput({ ...valid, statsSource: 'betsapi' }).errors.statsSource);
+  const unused = parseMatchInput({ ...picked, scoreSource: 'manual', statsSource: '' }).value;
+  assert.deepEqual([unused.betsapiEventId, unused.betsapiLabel], [null, null]);
 });

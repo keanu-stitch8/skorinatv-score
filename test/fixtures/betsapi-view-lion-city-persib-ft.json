@@ -1,0 +1,224 @@
+{
+  "success": 1,
+  "results": [
+    {
+      "id": "13575567",
+      "sport_id": "1",
+      "time": "1796902200",
+      "time_status": "3",
+      "league": {
+        "id": "38026",
+        "name": "ASEAN Club Championship",
+        "cc": null
+      },
+      "home": {
+        "id": "327423",
+        "name": "Lion City Sailors FC",
+        "image_id": "3041",
+        "cc": "sg"
+      },
+      "away": {
+        "id": "12629",
+        "name": "Persib Bandung",
+        "image_id": "64289",
+        "cc": "id"
+      },
+      "ss": "3-0",
+      "scores": {
+        "2": {
+          "home": "3",
+          "away": "0"
+        },
+        "1": {
+          "home": "1",
+          "away": "0"
+        }
+      },
+      "stats": {
+        "attacks": [
+          "95",
+          "77"
+        ],
+        "ball_safe": [
+          "69",
+          "81"
+        ],
+        "corners": [
+          "5",
+          "3"
+        ],
+        "corner_h": [
+          "3",
+          "1"
+        ],
+        "dangerous_attacks": [
+          "55",
+          "39"
+        ],
+        "fouls": [
+          "14",
+          "10"
+        ],
+        "goalattempts": [
+          "13",
+          "8"
+        ],
+        "goals": [
+          "3",
+          "0"
+        ],
+        "injuries": [
+          "0",
+          "0"
+        ],
+        "offsides": [
+          "3",
+          "6"
+        ],
+        "off_target": [
+          "8",
+          "7"
+        ],
+        "on_target": [
+          "4",
+          "3"
+        ],
+        "penalties": [
+          "0",
+          "0"
+        ],
+        "possession_rt": [
+          "50",
+          "50"
+        ],
+        "redcards": [
+          "0",
+          "0"
+        ],
+        "saves": [
+          "1",
+          "1"
+        ],
+        "shots_blocked": [
+          "2",
+          "4"
+        ],
+        "substitutions": [
+          "4",
+          "4"
+        ],
+        "yellowcards": [
+          "2",
+          "3"
+        ],
+        "yellowred_cards": [
+          "0",
+          "0"
+        ]
+      },
+      "extra": {
+        "home_pos": "5",
+        "away_pos": "1",
+        "numberofperiods": "2",
+        "periodlength": "45",
+        "stadium_data": {
+          "id": "4468",
+          "name": "Jalan Besar Stadium",
+          "city": "Kallang",
+          "country": "Singapore",
+          "capacity": "6000",
+          "googlecoords": "1.310016,103.860347"
+        },
+        "length": 90,
+        "round": "3"
+      },
+      "events": [
+        {
+          "id": "331870743",
+          "text": "10' - 1st Corner - Lion City Sailors FC"
+        },
+        {
+          "id": "331872324",
+          "text": "21' - 2nd Corner - Lion City Sailors FC"
+        },
+        {
+          "id": "331872966",
+          "text": "28' ~ 1st Yellow Card ~  ~(Lion City Sailors FC)"
+        },
+        {
+          "id": "331873055",
+          "text": "29' - 3rd Corner - Persib Bandung"
+        },
+        {
+          "id": "331874057",
+          "text": "36' ~ 2nd Yellow Card ~  ~(Persib Bandung)"
+        },
+        {
+          "id": "331874518",
+          "text": "40' - 4th Corner - Lion City Sailors FC"
+        },
+        {
+          "id": "331874519",
+          "text": "40' - Race to 4 Corners - Lion City Sailors FC"
+        },
+        {
+          "id": "331874709",
+          "text": "40' - 1st Goal -   (Lion City Sailors FC) -"
+        },
+        {
+          "id": "331876096",
+          "text": "Score After First Half - 1-0"
+        },
+        {
+          "id": "331878207",
+          "text": "48' ~ 3rd Yellow Card ~  ~(Persib Bandung)"
+        },
+        {
+          "id": "331878996",
+          "text": "55' - 2nd Goal -   (Lion City Sailors FC) -"
+        },
+        {
+          "id": "331880358",
+          "text": "67' - 5th Corner - Lion City Sailors FC"
+        },
+        {
+          "id": "331881240",
+          "text": "74' ~ 4th Yellow Card ~  ~(Persib Bandung)"
+        },
+        {
+          "id": "331882309",
+          "text": "80' - 6th Corner - Persib Bandung"
+        },
+        {
+          "id": "331882430",
+          "text": "81' ~ 5th Yellow Card ~  ~(Lion City Sailors FC)"
+        },
+        {
+          "id": "331883428",
+          "text": "87' - 3rd Goal -   (Lion City Sailors FC) -"
+        },
+        {
+          "id": "331884389",
+          "text": "90+5' - 7th Corner - Lion City Sailors FC"
+        },
+        {
+          "id": "331884390",
+          "text": "90+5' - Race to 7 Corners - Lion City Sailors FC"
+        },
+        {
+          "id": "331884636",
+          "text": "90+6' - 8th Corner - Persib Bandung"
+        },
+        {
+          "id": "331885010",
+          "text": "Score After Full Time - 3-0"
+        }
+      ],
+      "has_lineup": 0,
+      "inplay_created_at": "1796901908",
+      "inplay_updated_at": "1796909491",
+      "confirmed_at": "1797182043",
+      "bet365_id": "205887822"
+    }
+  ]
+}

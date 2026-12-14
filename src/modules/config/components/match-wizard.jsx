@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Button } from '@/components/shadcn/button';
 import { GlassCard } from '@/components/shell/glass-card';
 import { cn } from 'cn';
-import { defaultColors, idField, kickoffParts, matchTitle, providerLabel } from '../lib/match';
+import { defaultColors, idField, kickoffParts, matchTitle, providerLabel, statsSources } from '../lib/match';
 import { ArtworkCard } from './artwork-card';
 import { ConfirmButton } from './confirm-button';
 import { ReactionCard } from './reaction-card';
@@ -21,6 +21,7 @@ const scoreOptions = [
   { value: 'espn', label: 'ESPN', note: 'Tanpa kuota. Menit kadang kosong.' },
   { value: 'milklife', label: 'MilkLife', note: 'Tanpa kuota. Menit dihitung dari jam mulai babak. HT bisa perlu ditekan manual.' },
   { value: 'asean', label: 'ASEAN United FC', note: 'Tanpa kuota, cek tiap 5 detik. Tanpa menit; HT/FT bisa telat hingga 5 menit.' },
+  { value: 'betsapi', label: 'BetsAPI', note: 'Menit dan detik saat jam berjalan. Memakai kuota per jam.' },
   { value: 'manual', label: 'Manual', note: 'Operator mengisi skor sendiri.' },
 ];
 
@@ -28,6 +29,7 @@ const statsOptions = [
   { value: 'espn', label: 'ESPN', note: 'Hingga 23 statistik.' },
   { value: 'milklife', label: 'MilkLife', note: '17 statistik, mulai kickoff.' },
   { value: 'asean', label: 'ASEAN United FC', note: '12 statistik (Opta), tiap 5 detik.' },
+  { value: 'betsapi', label: 'BetsAPI', note: 'Hingga 11 statistik. Berbagi kuota per jam dengan skor.' },
   { value: '', label: 'Tanpa statistik', note: 'Grafik hanya nama tim dan skor.' },
 ];
 
@@ -49,6 +51,8 @@ function initialForm(match) {
     milklifeLabel: match?.milklifeLabel ?? '',
     aseanMatchId: match?.aseanMatchId ?? '',
     aseanLabel: match?.aseanLabel ?? '',
+    betsapiEventId: match?.betsapiEventId ?? '',
+    betsapiLabel: match?.betsapiLabel ?? '',
     scoreSource: match?.scoreSource ?? 'manual',
     statsSource: match?.statsSource ?? '',
   };
@@ -153,7 +157,7 @@ export function MatchWizard({ match, active, onSaved, onDeleted, onActivate }) {
   function selectScore(value) {
     set({ scoreSource: value });
     // Stats follow the score provider until the operator picks them, like the schedule step does.
-    if (!editing && visited < 2 && ['espn', 'milklife', 'asean'].includes(value)) set({ statsSource: value });
+    if (!editing && visited < 2 && statsSources.includes(value)) set({ statsSource: value });
     setLocalError(null);
   }
 

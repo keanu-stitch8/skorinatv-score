@@ -33,6 +33,8 @@ function toMatch(row) {
     milklifeLabel: row.milklifeLabel,
     aseanMatchId: row.aseanMatchId,
     aseanLabel: row.aseanLabel,
+    betsapiEventId: row.betsapiEventId,
+    betsapiLabel: row.betsapiLabel,
     scoreSource: row.scoreSource,
     statsSource: row.statsSource,
     hosts: row.hosts,

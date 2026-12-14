@@ -9,7 +9,7 @@ import { providerLabel } from '@/modules/config/lib/match';
 import { reactionColumns } from '@/modules/reaction/mappers/vmix-reaction';
 import { gtBaseColumns, gtColumn, layersFor, vmixField } from '@/modules/stats/lib/catalog';
 
-/** @param {{statsSource: 'espn' | 'milklife' | 'asean' | null}} props Stats source of the active match. */
+/** @param {{statsSource: 'espn' | 'milklife' | 'asean' | 'betsapi' | null}} props Stats source of the active match. */
 export function VmixCard({ statsSource }) {
   const statsColumns = [...gtBaseColumns, ...layersFor(statsSource).flatMap(({ layer }) => [gtColumn('home', layer), gtColumn('away', layer)])].map(vmixField);
   const origin = useSyncExternalStore(() => () => {}, () => window.location.origin, () => '');

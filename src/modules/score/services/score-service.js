@@ -1,11 +1,13 @@
 import { idField, providerLabel, publicMatch } from '../../config/lib/match.js';
 import { fetchEspnSummary } from '../../stats/api/espn.js';
 import { fetchAseanPage } from '../api/asean.js';
+import { fetchBetsEvent, hasBetsToken } from '../api/betsapi.js';
 import { fetchMilklifeMatch } from '../api/milklife.js';
 import { fetchFixture } from '../api/sportapi.js';
 import { manualPeriods } from '../lib/periods.js';
 import { mapAseanMatch } from '../mappers/asean-match.js';
 import { parseAseanDetails, parseAseanScores } from '../mappers/asean-page.js';
+import { mapBetsapiMatch } from '../mappers/betsapi-match.js';
 import { mapEspnMatch } from '../mappers/espn-match.js';
 import { mapFixture } from '../mappers/fixture.js';
 import { mapMilklifeMatch } from '../mappers/milklife-match.js';
@@ -38,7 +40,7 @@ export function sportApiKey() {
 
 /**
  * The provider the score is polled from, or null for a manual match.
- * @returns {{kind: 'sportapi' | 'espn' | 'milklife' | 'asean', id: string} | null}
+ * @returns {{kind: 'sportapi' | 'espn' | 'milklife' | 'asean' | 'betsapi', id: string} | null}
  */
 export function scoreSource(match) {
   const kind = match?.scoreSource;
@@ -53,7 +55,7 @@ export function sourceKey(match) {
 }
 
 /**
- * Whether a finished match is still checked (every 30 seconds). Keyless sources cost nothing, and a source can
+ * Whether a finished match is still checked (every 30 seconds). BetsAPI and the keyless sources can
  * report a final status by mistake: MilkLife sent "finished" before kickoff on 2 Dec 2026, which froze the score
  * and the stats for the whole match. SportAPI stops after the final result to save quota.
  */
@@ -62,10 +64,16 @@ export function recheckAfterFinish(match) {
   return Boolean(kind) && kind !== 'sportapi';
 }
 
-/** A source that can poll now. SportAPI also needs an API key. */
+function missingCredential(kind) {
+  if (kind === 'sportapi' && !sportApiKey()) return 'SPORTAPI_KEY';
+  if (kind === 'betsapi' && !hasBetsToken()) return 'BETSAPI_TOKEN';
+  return null;
+}
+
+/** A source that can poll now. */
 export function pollableKey(match) {
   const source = scoreSource(match);
-  if (!source || (source.kind === 'sportapi' && !sportApiKey())) return null;
+  if (!source || missingCredential(source.kind)) return null;
   return sourceKey(match);
 }
 
@@ -94,6 +102,7 @@ const intervalSettings = {
   espn: ['ESPN_POLL_SECONDS', 10],
   milklife: ['MILKLIFE_POLL_SECONDS', 5],
   asean: ['ASEAN_POLL_SECONDS', 5],
+  betsapi: ['BETSAPI_POLL_SECONDS', 5],
 };
 
 /** Seconds between checks while the match is live or at half-time. */
@@ -145,6 +154,12 @@ function retryTime(response) {
   return Math.max(Date.now() + 30_000, time || Date.now() + 60_000);
 }
 
+// A source switch can leave the previous provider's quota in storage until the first poll completes.
+function sourceQuota(quota, match) {
+  if (!quota) return null;
+  return match?.scoreSource === (quota.period === 'hour' ? 'betsapi' : 'sportapi') ? quota : null;
+}
+
 /**
  * Checks the match's score source once and returns the new feed fields. Mode and manual score are never
  * touched, so a store can save the result without overwriting an operator change made during the request.
@@ -158,7 +173,7 @@ export async function pollFixture(state, match, key = sportApiKey()) {
     finished: state.finished,
     nextCheckAt: Date.now() + pollLeaseMs,
     error: state.error,
-    quota: state.quota,
+    quota: sourceQuota(state.quota, match),
   };
 
   if (!source) return { ...poll, error: null };
@@ -270,7 +285,28 @@ async function pollAsean(poll, id) {
   }
 }
 
+async function pollBetsapi(poll, id) {
+  try {
+    const result = await fetchBetsEvent(id);
+    poll.quota = result.quota ?? poll.quota;
+    if (!result.ok) return { ...poll, nextCheckAt: result.retryAt ?? poll.nextCheckAt, error: result.error };
+
+    const live = mapBetsapiMatch(result.event, id, poll.live, result.receivedAt);
+    return {
+      ...poll,
+      live,
+      checkedAt: new Date(result.receivedAt).toISOString(),
+      finished: isFinished(live),
+      error: null,
+      nextCheckAt: nextCheck('betsapi', live.status),
+    };
+  } catch {
+    return { ...poll, error: 'BetsAPI belum bisa dihubungi. Skor terakhir tetap tampil.' };
+  }
+}
+
 const pollers = {
+  betsapi: pollBetsapi,
   asean: pollAsean,
   sportapi: pollSportApi,
   espn: keylessPoller('espn', 'ESPN', fetchEspnSummary, mapEspnMatch),
@@ -280,7 +316,7 @@ const pollers = {
 function autoAvailable(state, match) {
   const live = currentLive(state, match);
   const source = scoreSource(match);
-  return Boolean(source && (source.kind !== 'sportapi' || sportApiKey()) && state.polling && !state.error && state.checkedAt &&
+  return Boolean(source && !missingCredential(source.kind) && state.polling && !state.error && state.checkedAt &&
     live && (live.status === 'Scheduled' || live.status === 'Cancelled' ||
       (live.home !== null && live.away !== null)));
 }
@@ -290,9 +326,8 @@ const blankScore = () => ({ home: null, away: null, status: 'Scheduled', minute:
 function feedError(state, match) {
   const source = scoreSource(match);
   if (!source) return null;
-  if (source.kind === 'sportapi' && !sportApiKey()) {
-    return 'Isi SPORTAPI_KEY di environment server untuk mengaktifkan skor otomatis.';
-  }
+  const missing = missingCredential(source.kind);
+  if (missing) return `Isi ${missing} di environment server untuk mengaktifkan skor otomatis.`;
   return state.error;
 }
 
@@ -308,7 +343,7 @@ export function toSnapshot(state, match, storageError = null) {
     score: (mode === 'manual' ? state.manual : live) ?? blankScore(),
     live,
     checkedAt: state.checkedAt,
-    quota: state.quota,
+    quota: sourceQuota(state.quota, match),
     source: scoreSource(match)?.kind ?? null,
     interval: liveInterval(scoreSource(match)?.kind),
     error: feedError(state, match),

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { searchBetsapi, toBetsapiResults } from '../src/modules/config/search/betsapi-search.js';
 import { searchEspn, toEspnResults } from '../src/modules/config/search/espn-search.js';
 import { searchSportApi, toSportApiResults } from '../src/modules/config/search/sportapi-search.js';
 
@@ -115,4 +116,34 @@ test('ranks search results by team names', async () => {
   assert.equal(results[2].best, undefined);
   assert.deepEqual(rankByTeams(results, '', '').map((result) => result.id), ['1', '2', '3', '4']);
   assert.equal(rankByTeams(results, 'Real Madrid', 'Barcelona').some((result) => result.best), false);
+});
+
+test('BetsAPI searches both teams on a required date, or reads a pasted ID directly', async (t) => {
+  const payload = JSON.parse(readFileSync('test/fixtures/betsapi-search-lion-city-persib.json', 'utf8'));
+  const detail = JSON.parse(readFileSync('test/fixtures/betsapi-view-lion-city-persib-ft.json', 'utf8'));
+  const results = [{
+    id: '13575567', home: 'Lion City Sailors FC', away: 'Persib Bandung',
+    kickoffAt: '2026-12-10T11:30:00.000Z', competition: 'ASEAN Club Championship',
+  }];
+  assert.deepEqual(toBetsapiResults(payload), results);
+  assert.equal(toBetsapiResults({ success: 0 }), null);
+  const query = { home: 'Lion City', away: 'Persib', date: '2026-12-10' };
+  const urls = [];
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    urls.push(new URL(url));
+    return Response.json(urls.length === 1 ? payload : detail);
+  });
+  delete process.env.BETSAPI_TOKEN;
+  assert.deepEqual(await searchBetsapi(query), { error: 'Isi BETSAPI_TOKEN di environment server.' });
+  assert.equal(urls.length, 0);
+  process.env.BETSAPI_TOKEN = 'test-only';
+  assert.deepEqual(await searchBetsapi(query), { results });
+  assert.equal(urls[0].pathname, '/v1/events/search');
+  assert.deepEqual(Object.fromEntries(urls[0].searchParams), {
+    home: 'Lion City', away: 'Persib', sport_id: '1', time: '20261210', token: 'test-only',
+  });
+  assert.deepEqual(await searchBetsapi({ id: '13575567' }), { results });
+  assert.equal(urls.length, 2);
+  assert.equal(urls[1].pathname, '/v1/event/view');
+  assert.equal(urls[1].searchParams.get('event_id'), '13575567');
 });

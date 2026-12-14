@@ -40,8 +40,9 @@ function useShortcuts(send, enabled) {
   }, [send, enabled]);
 }
 
-const idLabel = { sportapi: 'ID fixture', espn: 'ID event', milklife: 'ID laga', asean: 'ID laga' };
+const idLabel = { sportapi: 'ID fixture', espn: 'ID event', milklife: 'ID laga', asean: 'ID laga', betsapi: 'ID event' };
 const feedNote = {
+  betsapi: 'Detik mengikuti jam BetsAPI. Saat jam berhenti, hanya menit yang tampil.',
   espn: 'Menit dari ESPN bisa kosong saat live.',
   milklife: 'Menit dan detik dihitung dari jam mulai babak di MilkLife, bisa selisih sedikit dari jam wasit. Tekan HT bila HT tidak terbaca.',
   asean: 'Skor dicek tiap 5 detik. Tanpa menit, dan HT/FT dari situs bisa telat hingga 5 menit: tekan HT/FT sendiri bila perlu.',
@@ -247,7 +248,7 @@ export function ScoreController({ initial, stats }) {
       </div>
       {snapshot.source && (
         <div className="flex min-w-0 flex-col gap-4 lg:col-span-4">
-          {snapshot.source === 'sportapi' && <QuotaCard snapshot={snapshot} />}
+          {(snapshot.source === 'sportapi' || snapshot.source === 'betsapi') && <QuotaCard snapshot={snapshot} />}
           <FeedCard snapshot={snapshot} connectionError={connectionError} busy={busy} send={send} />
         </div>
       )}

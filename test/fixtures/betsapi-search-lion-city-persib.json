@@ -1,0 +1,137 @@
+{
+  "success": 1,
+  "results": [
+    {
+      "id": "13575567",
+      "sport_id": "1",
+      "time": "1796902200",
+      "time_status": "3",
+      "league": {
+        "id": "38026",
+        "name": "ASEAN Club Championship",
+        "cc": null
+      },
+      "home": {
+        "id": "327423",
+        "name": "Lion City Sailors FC",
+        "image_id": "3041",
+        "cc": "sg"
+      },
+      "away": {
+        "id": "12629",
+        "name": "Persib Bandung",
+        "image_id": "64289",
+        "cc": "id"
+      },
+      "ss": "3-0",
+      "scores": {
+        "2": {
+          "home": "3",
+          "away": "0"
+        },
+        "1": {
+          "home": "1",
+          "away": "0"
+        }
+      },
+      "stats": {
+        "attacks": [
+          "95",
+          "77"
+        ],
+        "ball_safe": [
+          "69",
+          "81"
+        ],
+        "corners": [
+          "5",
+          "3"
+        ],
+        "corner_h": [
+          "3",
+          "1"
+        ],
+        "dangerous_attacks": [
+          "55",
+          "39"
+        ],
+        "fouls": [
+          "14",
+          "10"
+        ],
+        "goalattempts": [
+          "13",
+          "8"
+        ],
+        "goals": [
+          "3",
+          "0"
+        ],
+        "injuries": [
+          "0",
+          "0"
+        ],
+        "offsides": [
+          "3",
+          "6"
+        ],
+        "off_target": [
+          "8",
+          "7"
+        ],
+        "on_target": [
+          "4",
+          "3"
+        ],
+        "penalties": [
+          "0",
+          "0"
+        ],
+        "possession_rt": [
+          "50",
+          "50"
+        ],
+        "redcards": [
+          "0",
+          "0"
+        ],
+        "saves": [
+          "1",
+          "1"
+        ],
+        "shots_blocked": [
+          "2",
+          "4"
+        ],
+        "substitutions": [
+          "4",
+          "4"
+        ],
+        "yellowcards": [
+          "2",
+          "3"
+        ],
+        "yellowred_cards": [
+          "0",
+          "0"
+        ]
+      },
+      "extra": {
+        "home_pos": "5",
+        "away_pos": "1",
+        "numberofperiods": "2",
+        "periodlength": "45",
+        "stadium_data": {
+          "id": "4468",
+          "name": "Jalan Besar Stadium",
+          "city": "Kallang",
+          "country": "Singapore",
+          "capacity": "6000",
+          "googlecoords": "1.310016,103.860347"
+        },
+        "length": 90,
+        "round": "3"
+      }
+    }
+  ]
+}

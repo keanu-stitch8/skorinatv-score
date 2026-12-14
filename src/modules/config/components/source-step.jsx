@@ -7,6 +7,7 @@ import { CardHeading, GlassCard } from '@/components/shell/glass-card';
 import { cn } from 'cn';
 import { idField, labelField, providerLabel, sourceFromResult } from '../lib/match';
 import { AseanLookup } from './asean-lookup';
+import { BetsapiLookup } from './betsapi-lookup';
 import { MatchSearch } from './match-search';
 import { MilklifeLookup } from './milklife-lookup';
 
@@ -48,7 +49,7 @@ export function SourceStep({ title, icon, options, value, onSelect, form, set, e
   return (
     <GlassCard className="grid gap-4">
       <CardHeading icon={icon} title={title} />
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4" role="radiogroup" aria-label={title}>
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3" role="radiogroup" aria-label={title}>
         {options.map((option) => (
           <button
             key={option.value}
@@ -73,6 +74,7 @@ export function SourceStep({ title, icon, options, value, onSelect, form, set, e
           <p className="m-0 text-sm">Pilih laga di {providerLabel[provider]}:</p>
           {provider === 'milklife' && <MilklifeLookup initialId={form.milklifeMatchId} onPick={pick} />}
           {provider === 'asean' && <AseanLookup initialId={form.aseanMatchId} onPick={pick} />}
+          {provider === 'betsapi' && <BetsapiLookup form={form} initialDate={searchDate ?? form.date} onDateChange={setSearchDate} onPick={pick} />}
           {(provider === 'espn' || provider === 'sportapi') && <MatchSearch key={provider} kind={provider} initialDate={searchDate ?? form.date} onDateChange={setSearchDate} home={form.homeName} away={form.awayName} onPick={pick} />}
         </div>
       )}

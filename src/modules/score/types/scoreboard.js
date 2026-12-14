@@ -1,13 +1,15 @@
 /**
  * @typedef {{home: number | null, away: number | null, status: string, minute: string | null, clockStart?: string | null}} Score
- *   `clockStart`: ISO time the match clock read 00:00 (break taken out), only from MilkLife.
+ *   `clockStart`: ISO time the match clock read 00:00 (break taken out), from MilkLife or BetsAPI.
  * @typedef {Score & {id: number | string, homeTeam: string | null, awayTeam: string | null}} LiveFixture
  * @typedef {object} Quota
- * @property {number} limit Daily requests per API key.
- * @property {number} remaining Requests left today. Resets at 00:00 UTC.
- * @property {number | null} monthLimit Monthly cap, Free plan only.
- * @property {number | null} monthRemaining
- * @property {string | null} monthResetAt ISO time of the monthly reset.
+ * @property {number} limit Requests per quota window.
+ * @property {number} remaining Requests left in the current window.
+ * @property {'hour'} [period] BetsAPI only. SportAPI resets daily at 00:00 UTC.
+ * @property {string | null} [resetAt] ISO time of the hourly reset.
+ * @property {number | null} [monthLimit] Monthly cap, Free plan only.
+ * @property {number | null} [monthRemaining]
+ * @property {string | null} [monthResetAt] ISO time of the monthly reset.
  * @typedef {object} ScoreboardSnapshot
  * @property {string} instance
  * @property {number} revision
@@ -17,8 +19,8 @@
  * @property {Score} score
  * @property {LiveFixture | null} live
  * @property {string | null} checkedAt
- * @property {Quota | null} quota SportAPI quota of the API key, from the last response.
- * @property {'sportapi' | 'espn' | 'milklife' | 'asean' | null} source Score provider of the match, null when manual.
+ * @property {Quota | null} quota Score provider quota, from the last response.
+ * @property {'sportapi' | 'espn' | 'milklife' | 'asean' | 'betsapi' | null} source Score provider of the match, null when manual.
  * @property {number} interval Seconds between checks while live.
  * @property {string | null} error
  * @property {string | null} storageError

@@ -3,6 +3,7 @@ import 'server-only';
 import { idField, providerLabel } from '../../config/lib/match';
 import { getActiveMatch } from '../../config/queries/config-query';
 import { fetchAseanPage } from '../../score/api/asean';
+import { fetchBetsEvent } from '../../score/api/betsapi';
 import {
   parseAseanScores, parseAseanStats, parseAseanTimeline, withAseanTimeline,
 } from '../../score/mappers/asean-page';
@@ -10,6 +11,7 @@ import { isMatchFinished } from '../../score/queries/score-query';
 import { fetchEspnSummary } from '../api/espn';
 import { fetchMilklifeStats } from '../api/milklife';
 import { mapAseanStats } from '../mappers/asean-stats';
+import { mapBetsapiStats } from '../mappers/betsapi-stats';
 import { mapEspnLayers } from '../mappers/espn-stats';
 import { mapMilklifeStats } from '../mappers/milklife-stats';
 import { toStatsLayers } from '../mappers/vmix-stats';
@@ -20,6 +22,7 @@ const cacheMs = 20_000;
 /** `read` turns a fetch Response into the mapper's input. `cacheMs` overrides the 20 seconds. */
 const json = (response) => response.json();
 const adapters = {
+  betsapi: { request: fetchBetsEvent, read: ({ event }) => event, map: mapBetsapiStats },
   espn: { request: fetchEspnSummary, read: json, map: mapEspnLayers },
   milklife: { request: fetchMilklifeStats, read: json, map: mapMilklifeStats },
   // Every 15 seconds (gentle with the site): the stats tab (past the site's cache), with shots, saves and cards from the live timeline and
@@ -51,7 +54,7 @@ function result(source, fields = {}) {
  * Statistics of the active match from its stats source, cached for 20 seconds (ASEAN: 15) per source and ID and
  * server instance. Concurrent requests share one fetch. Without a source there are no layers. Once the match
  * is over the source is read one last time and that result is kept, like the score stops polling after FT.
- * @returns {Promise<{source: 'espn' | 'milklife' | 'asean' | null, available: boolean, connected: boolean, error: string | null,
+ * @returns {Promise<{source: 'espn' | 'milklife' | 'asean' | 'betsapi' | null, available: boolean, connected: boolean, error: string | null,
  *   layers: Array<{layer: string, label: string, percent: boolean, home: number | null, away: number | null}>}>}
  */
 export async function getStats() {
@@ -86,7 +89,7 @@ async function loadStats(source, id) {
   const { request, read, map } = adapters[source];
   try {
     const response = await request(id);
-    if (!response.ok) return result(source, { connected: true, error: `${label} mengembalikan HTTP ${response.status}.` });
+    if (!response.ok) return result(source, { connected: true, error: response.error ?? `${label} mengembalikan HTTP ${response.status}.` });
 
     const stats = map(await read(response));
     if (!stats) return result(source, { connected: true, error: `Respons ${label} tidak berisi statistik laga ini.` });

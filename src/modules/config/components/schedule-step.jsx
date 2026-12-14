@@ -8,6 +8,7 @@ import { CardHeading, GlassCard } from '@/components/shell/glass-card';
 import { cn } from 'cn';
 import { idField, providerLabel, scheduleFromResult } from '../lib/match';
 import { AseanLookup } from './asean-lookup';
+import { BetsapiLookup } from './betsapi-lookup';
 import { MatchSearch } from './match-search';
 import { MilklifeLookup } from './milklife-lookup';
 
@@ -16,6 +17,7 @@ const tabs = [
   { value: 'sportapi', label: 'SportAPI' },
   { value: 'milklife', label: 'MilkLife' },
   { value: 'asean', label: 'ASEAN United FC' },
+  { value: 'betsapi', label: 'BetsAPI' },
   { value: 'manual', label: 'Isi manual' },
 ];
 
@@ -82,6 +84,9 @@ export function ScheduleStep({ form, errors, set, picked, onPicked, initialTab =
           )}
           {tab === 'milklife' && <MilklifeLookup initialId={form.milklifeMatchId} onPick={(result) => pick('milklife', result)} />}
           {tab === 'asean' && <AseanLookup initialId={form.aseanMatchId} onPick={(result) => pick('asean', result)} />}
+          {tab === 'betsapi' && (
+            <BetsapiLookup form={form} initialDate={searchDate ?? form.date} onDateChange={setSearchDate} onPick={(result) => pick('betsapi', result)} />
+          )}
           {tab === 'manual' && (
             <p className="m-0 text-sm text-muted-foreground">Isi tim, kompetisi, dan jadwal langsung di Detail laga di bawah.</p>
           )}

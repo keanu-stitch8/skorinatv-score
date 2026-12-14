@@ -188,8 +188,9 @@ for (const [name, create] of Object.entries(scoreStores)) {
     assert.equal(await store.claimPoll(null, now + 1000), null);
   });
 
-  test(`${name}: only keyless sources are checked again after the final result`, () => {
+  test(`${name}: BetsAPI and keyless sources keep checking after the final result`, () => {
     assert.equal(recheckAfterFinish(seedMatch), false);
+    assert.equal(recheckAfterFinish({ ...seedMatch, scoreSource: 'betsapi', betsapiEventId: '13575567' }), true);
     assert.equal(recheckAfterFinish({ ...seedMatch, scoreSource: 'milklife', milklifeMatchId: '85041da9-3b71-4bb9-aa85-e44b376a390c' }), true);
     assert.equal(recheckAfterFinish({ ...seedMatch, scoreSource: 'manual', sportapiFixtureId: null }), false);
   });
