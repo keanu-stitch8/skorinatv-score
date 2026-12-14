@@ -37,10 +37,12 @@ Halaman `/config` berisi daftar pertandingan di kiri dan form 3 langkah di kanan
 - **SportAPI**: pilih tanggal lalu tekan **Cari**. Satu pencarian memakai satu request kuota dan hasilnya disimpan 60 detik.
 - **MilkLife**: tempel ID laga dari milklifesoccer.com (UUID, misalnya `4bbc36d4-78ac-4e26-9638-b2d87c5cb625`). Laga yang disembunyikan dari jadwal MilkLife tetap bisa dibaca.
 - **ASEAN United FC**: tempel URL halaman laga dari aseanutdfc.com, situs resmi Shopee Cup, Hyundai Cup, dan turnamen ASEAN lain (misalnya `https://aseanutdfc.com/asean-club-championship/match/d2cx60lkh9ghb52hcrm1ma2ok/details`). Laga Shopee Cup tidak ada di ESPN maupun SportAPI.
-- **BetsAPI** — Isi **Home**, **Away**, dan **Tanggal** (bawaan hari ini di WIB), lalu tekan **Cari**. Nama pendek seperti “Persib” bisa dipakai. Jika sudah tahu ID, tempel angka seperti `13575567` atau URL `https://betsapi.com/r/13575567/…` dan tekan **Cek** untuk mengambil detail langsung. Tekan **Pilih** pada laga yang sesuai.
+- **BetsAPI** — Pilih tanggal WIB lalu tekan **Cari**. Satu pencarian memakai beberapa request kuota BetsAPI (3.600 per jam). Hasil disimpan 60 detik.
 - **Isi manual**: untuk laga yang tidak ada di API mana pun.
 
-Memilih laga mengisi nama tim, kompetisi, serta tanggal dan jam kickoff (WIB), lalu menjadikan API itu sumber skor dan statistiknya. Semua isian tetap bisa diubah. Tim kandang di kiri, tamu di kanan, masing-masing dengan warna untuk garis aksen videotron dan sorotan angka statistik. Tombol ‹ › pindah satu hari untuk laga yang tanggal UTC-nya berbeda.
+Di ESPN, SportAPI, dan BetsAPI, gunakan tombol ‹ › untuk pindah satu hari dan **Filter tim atau liga** untuk menyaring daftar. Jika nama tim sudah diisi di **Detail laga**, laga yang paling mirip muncul di atas dengan tanda **Paling cocok**. Klik baris laga untuk memilihnya.
+
+Memilih laga mengisi nama tim, kompetisi, serta tanggal dan jam kickoff (WIB), lalu menjadikan API itu sumber skor dan statistiknya jika tersedia. Semua isian tetap bisa diubah. Tim kandang di kiri, tamu di kanan, masing-masing dengan warna untuk garis aksen videotron dan sorotan angka statistik.
 
 **Langkah 2, Skor.**
 
@@ -299,7 +301,9 @@ Next.js mengirim API key dari `.env.local` sebagai header `X-Api-Key`. Polling m
 
 Feed SportAPI bisa tiba puluhan detik setelah gol. Pada jeda bawaan 6 detik, tiga jam polling live memakai paling banyak sekitar 1.800 request. Sebelum laga, app polling tiap 30 detik. Saat laga berjalan dan HT, app memakai jeda `*_POLL_SECONDS` sumbernya. Tab operator dan videotron berbagi polling upstream yang sama. Setelah hasil akhir, SportAPI berhenti dan sumber skor otomatis lain tetap dicek tiap 30 detik.
 
-BetsAPI memakai `/v1/events/search` untuk pencarian berdasarkan dua nama tim dan tanggal. Skor serta statistik berbagi satu permintaan `/v1/event/view` per ID laga pada instance server yang sama. Hasil yang berhasil dipakai ulang selama 4 detik. Saat kuota habis, server menunggu waktu reset dari BetsAPI. Jika token ditolak, server mencoba lagi setelah 60 detik.
+Pencarian BetsAPI menggabungkan jadwal dari dua tanggal UTC yang mencakup satu hari WIB. Server mengambil hingga 8 halaman per tanggal UTC untuk masing-masing endpoint `/v1/events/upcoming` dan `/v1/events/ended` yang relevan, ditambah `/v1/events/inplay` untuk hari ini. Server menyaring laga berdasarkan waktu kickoff WIB dan menyimpan hasil pencarian selama 60 detik.
+
+Skor serta statistik berbagi satu permintaan `/v1/event/view` per ID laga pada instance server yang sama. Hasil yang berhasil dipakai ulang selama 4 detik. Saat kuota habis, server menunggu waktu reset dari BetsAPI. Jika token ditolak, server mencoba lagi setelah 60 detik.
 
 ESPN dibaca dari `site.api.espn.com/apis/site/v2/sports/soccer/all/summary?event=<id>`, MilkLife dari `https://milklifesoccer.com/competition/api/vpertandingan/<id>`. Keduanya publik dan tidak resmi. ASEAN United FC dibaca dari `https://aseanutdfc.com/<turnamen>/match/<id>/live/scores` (JSON skor, status, dan menit), HTML `/live/timeline` (tembakan, penyelamatan, kartu), `/stats` (statistik lain), dan `/details` (nama tim).
 

@@ -75,8 +75,28 @@ async function request(path, params) {
   return { ok: true, quota, payload, receivedAt: Date.now() };
 }
 
-export function fetchBetsSearch(home, away, date) {
-  return request('/v1/events/search', { sport_id: '1', home, away, time: date.replaceAll('-', '') });
+/** One football list for a UTC day, or the unpaged live list. */
+export async function fetchBetsEvents(kind, day) {
+  const params = { sport_id: '1', skip_esports: '1' };
+  if (kind === 'inplay') {
+    const live = await request('/v1/events/inplay', params);
+    return live.ok ? { ok: true, events: live.payload.results } : live;
+  }
+
+  const fetchPage = (page) => request(`/v1/events/${kind}`, { ...params, day, page });
+  const first = await fetchPage(1);
+  if (!first.ok) return first;
+  const total = Number(first.payload.pager?.total);
+  const perPage = Number(first.payload.pager?.per_page);
+  if (!Number.isInteger(total) || total < 0 || !Number.isInteger(perPage) || perPage <= 0) {
+    return { ok: false, error: 'Format respons BetsAPI tidak valid.' };
+  }
+  const pages = Math.min(8, Math.ceil(total / perPage));
+  if (pages <= 1) return { ok: true, events: first.payload.results };
+  const rest = await Promise.all(Array.from({ length: pages - 1 }, (_, i) => fetchPage(i + 2)));
+  const failed = rest.find((page) => !page.ok);
+  if (failed) return failed;
+  return { ok: true, events: [first, ...rest].flatMap((page) => page.payload.results) };
 }
 
 async function loadEvent(id) {

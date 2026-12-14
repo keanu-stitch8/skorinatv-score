@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  betsapiEventId, kickoffLabel, kickoffParts, listKickoffLabel, matchPath, matchTitle, parseMatchInput, publicMatch, resolveConfigPath, scheduleFromResult,
+  kickoffLabel, kickoffParts, listKickoffLabel, matchPath, matchTitle, parseMatchInput, publicMatch, resolveConfigPath, scheduleFromResult,
   seedMatch, slugify,
 } from '../src/modules/config/lib/match.js';
 
@@ -222,18 +222,15 @@ test('an ASEAN United FC match keeps its {tournament}/{match} ID', () => {
   assert.equal(publicMatch({ ...seedMatch, scoreSource: 'manual', statsSource: 'asean', aseanMatchId: aseanId }).asean, true);
 });
 
-test('BetsAPI accepts event IDs and match URLs in the wizard, and only digits in storage', () => {
+test('BetsAPI picks fill the schedule and label, and only numeric event IDs can be stored', () => {
   const id = '13575567';
-  assert.equal(betsapiEventId(' 13575567 '), id);
-  assert.equal(betsapiEventId('https://betsapi.com/r/13575567/Lion-City-v-Persib'), id);
-  assert.equal(betsapiEventId('https://www.betsapi.com/r/13575567?tab=stats'), id);
-  for (const bad of ['123x', 'https://example.org/r/123/', 'betsapi.com/r/123abc', 'betsapi.com/team/123']) {
-    assert.equal(betsapiEventId(bad), null);
+  for (const bad of ['123x', 'https://betsapi.com/r/13575567/Lion-City-v-Persib']) {
     assert.ok(parseMatchInput({ ...valid, scoreSource: 'betsapi', betsapiEventId: bad }).errors.betsapiEventId);
   }
   const picked = scheduleFromResult('betsapi', {
-    id, home: 'Lion City', away: 'Persib', kickoffAt: '2026-12-10T11:30:00.000Z', competition: 'ASEAN Club Championship',
+    id, home: 'Lion City', away: 'Persib', kickoffUtc: '2026-12-10T11:30:00.000Z', league: 'ASEAN Club Championship',
   });
+  assert.deepEqual([picked.homeName, picked.awayName, picked.competition], ['Lion City', 'Persib', 'ASEAN Club Championship']);
   assert.deepEqual([picked.date, picked.time, picked.scoreSource, picked.statsSource], ['2026-12-10', '18:30', 'betsapi', 'betsapi']);
   const { value } = parseMatchInput({ ...valid, ...picked });
   assert.equal(value.betsapiEventId, id);

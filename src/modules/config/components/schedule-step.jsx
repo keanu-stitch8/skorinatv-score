@@ -8,7 +8,6 @@ import { CardHeading, GlassCard } from '@/components/shell/glass-card';
 import { cn } from 'cn';
 import { idField, providerLabel, scheduleFromResult } from '../lib/match';
 import { AseanLookup } from './asean-lookup';
-import { BetsapiLookup } from './betsapi-lookup';
 import { MatchSearch } from './match-search';
 import { MilklifeLookup } from './milklife-lookup';
 
@@ -52,7 +51,7 @@ function TeamFields({ side, title, form, errors, set }) {
  */
 export function ScheduleStep({ form, errors, set, picked, onPicked, initialTab = 'espn' }) {
   const [tab, setTab] = useState(picked ?? initialTab);
-  // The search date outlives the tabs, so ESPN and SportAPI open on the date the operator last browsed.
+  // Date-based searches share the last day the operator browsed.
   const [searchDate, setSearchDate] = useState(null);
 
   function pick(kind, result) {
@@ -79,14 +78,14 @@ export function ScheduleStep({ form, errors, set, picked, onPicked, initialTab =
           ))}
         </div>
         <div role="tabpanel">
-          {(tab === 'espn' || tab === 'sportapi') && (
-            <MatchSearch key={tab} kind={tab} initialDate={searchDate ?? form.date} onDateChange={setSearchDate} onPick={(result) => pick(tab, result)} />
+          {(tab === 'espn' || tab === 'sportapi' || tab === 'betsapi') && (
+            <MatchSearch
+              key={tab} kind={tab} initialDate={searchDate ?? form.date} onDateChange={setSearchDate}
+              home={form.homeName} away={form.awayName} onPick={(result) => pick(tab, result)}
+            />
           )}
           {tab === 'milklife' && <MilklifeLookup initialId={form.milklifeMatchId} onPick={(result) => pick('milklife', result)} />}
           {tab === 'asean' && <AseanLookup initialId={form.aseanMatchId} onPick={(result) => pick('asean', result)} />}
-          {tab === 'betsapi' && (
-            <BetsapiLookup form={form} initialDate={searchDate ?? form.date} onDateChange={setSearchDate} onPick={(result) => pick('betsapi', result)} />
-          )}
           {tab === 'manual' && (
             <p className="m-0 text-sm text-muted-foreground">Isi tim, kompetisi, dan jadwal langsung di Detail laga di bawah.</p>
           )}

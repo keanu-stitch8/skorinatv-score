@@ -7,7 +7,6 @@ import { CardHeading, GlassCard } from '@/components/shell/glass-card';
 import { cn } from 'cn';
 import { idField, labelField, providerLabel, sourceFromResult } from '../lib/match';
 import { AseanLookup } from './asean-lookup';
-import { BetsapiLookup } from './betsapi-lookup';
 import { MatchSearch } from './match-search';
 import { MilklifeLookup } from './milklife-lookup';
 
@@ -36,7 +35,7 @@ function LinkedMatch({ kind, form, onChange }) {
  */
 export function SourceStep({ title, icon, options, value, onSelect, form, set, error, children }) {
   const [searching, setSearching] = useState(false);
-  // Kept across providers, like the schedule step: switching ESPN ↔ SportAPI keeps the browsed date.
+  // Keep the browsed date across providers, like the schedule step.
   const [searchDate, setSearchDate] = useState(null);
   const provider = idField[value] ? value : null;
   const linked = provider && form[idField[provider]];
@@ -74,8 +73,12 @@ export function SourceStep({ title, icon, options, value, onSelect, form, set, e
           <p className="m-0 text-sm">Pilih laga di {providerLabel[provider]}:</p>
           {provider === 'milklife' && <MilklifeLookup initialId={form.milklifeMatchId} onPick={pick} />}
           {provider === 'asean' && <AseanLookup initialId={form.aseanMatchId} onPick={pick} />}
-          {provider === 'betsapi' && <BetsapiLookup form={form} initialDate={searchDate ?? form.date} onDateChange={setSearchDate} onPick={pick} />}
-          {(provider === 'espn' || provider === 'sportapi') && <MatchSearch key={provider} kind={provider} initialDate={searchDate ?? form.date} onDateChange={setSearchDate} home={form.homeName} away={form.awayName} onPick={pick} />}
+          {(provider === 'espn' || provider === 'sportapi' || provider === 'betsapi') && (
+            <MatchSearch
+              key={provider} kind={provider} initialDate={searchDate ?? form.date} onDateChange={setSearchDate}
+              home={form.homeName} away={form.awayName} onPick={pick}
+            />
+          )}
         </div>
       )}
       {error && <p className="m-0 text-sm text-destructive" role="alert">{error}</p>}

@@ -53,13 +53,6 @@ function clean(value) {
   return typeof value === 'string' ? value.trim() : '';
 }
 
-/** A pasted event ID or the numeric part of a betsapi.com/r/{id}/… URL. */
-export function betsapiEventId(input) {
-  const text = clean(input);
-  if (idPattern.betsapi.test(text)) return text;
-  return /^(?:https?:\/\/)?(?:www\.)?betsapi\.com\/r\/(\d+)(?:[/?#]|$)/i.exec(text)?.[1] ?? null;
-}
-
 /** WIB date and time of a kickoff, as the form shows them. */
 export function kickoffParts(kickoffAt) {
   const parts = Object.fromEntries(partsFormat.formatToParts(new Date(kickoffAt)).map((part) => [part.type, part.value]));

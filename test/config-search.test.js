@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { searchBetsapi, toBetsapiResults } from '../src/modules/config/search/betsapi-search.js';
+import { searchBetsapi } from '../src/modules/config/search/betsapi-search.js';
 import { searchEspn, toEspnResults } from '../src/modules/config/search/espn-search.js';
 import { searchSportApi, toSportApiResults } from '../src/modules/config/search/sportapi-search.js';
 
@@ -118,32 +118,120 @@ test('ranks search results by team names', async () => {
   assert.equal(rankByTeams(results, 'Real Madrid', 'Barcelona').some((result) => result.best), false);
 });
 
-test('BetsAPI searches both teams on a required date, or reads a pasted ID directly', async (t) => {
-  const payload = JSON.parse(readFileSync('test/fixtures/betsapi-search-lion-city-persib.json', 'utf8'));
-  const detail = JSON.parse(readFileSync('test/fixtures/betsapi-view-lion-city-persib-ft.json', 'utf8'));
-  const results = [{
-    id: '13575567', home: 'Lion City Sailors FC', away: 'Persib Bandung',
-    kickoffAt: '2026-12-10T11:30:00.000Z', competition: 'ASEAN Club Championship',
-  }];
-  assert.deepEqual(toBetsapiResults(payload), results);
-  assert.equal(toBetsapiResults({ success: 0 }), null);
-  const query = { home: 'Lion City', away: 'Persib', date: '2026-12-10' };
-  const urls = [];
-  t.mock.method(globalThis, 'fetch', async (url) => {
-    urls.push(new URL(url));
-    return Response.json(urls.length === 1 ? payload : detail);
-  });
-  delete process.env.BETSAPI_TOKEN;
-  assert.deepEqual(await searchBetsapi(query), { error: 'Isi BETSAPI_TOKEN di environment server.' });
-  assert.equal(urls.length, 0);
+const betsEvent = JSON.parse(readFileSync('test/fixtures/betsapi-search-lion-city-persib.json', 'utf8')).results[0];
+
+function event(id, kickoff, status) {
+  return { ...betsEvent, id, time: String(Date.parse(kickoff) / 1000), time_status: status };
+}
+
+function betsPage(results = [], page = 1, total = results.length) {
+  return Response.json({ success: 1, results, pager: { page, per_page: 50, total } });
+}
+
+function mockBetsapi(t, reply = () => betsPage(), now = '2026-12-18T09:00:00Z') {
+  const token = process.env.BETSAPI_TOKEN;
   process.env.BETSAPI_TOKEN = 'test-only';
-  assert.deepEqual(await searchBetsapi(query), { results });
-  assert.equal(urls[0].pathname, '/v1/events/search');
-  assert.deepEqual(Object.fromEntries(urls[0].searchParams), {
-    home: 'Lion City', away: 'Persib', sport_id: '1', time: '20261210', token: 'test-only',
+  t.after(() => {
+    if (token === undefined) delete process.env.BETSAPI_TOKEN;
+    else process.env.BETSAPI_TOKEN = token;
+    delete globalThis[Symbol.for('skorina-tv.search.betsapi')];
   });
-  assert.deepEqual(await searchBetsapi({ id: '13575567' }), { results });
-  assert.equal(urls.length, 2);
-  assert.equal(urls[1].pathname, '/v1/event/view');
-  assert.equal(urls[1].searchParams.get('event_id'), '13575567');
+  const calls = [];
+  t.mock.method(Date, 'now', () => Date.parse(now));
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    const kind = url.pathname.split('/').pop();
+    const day = url.searchParams.get('day');
+    const page = url.searchParams.get('page');
+    calls.push({ kind, day, page, url });
+    return reply(kind, day, Number(page));
+  });
+  return calls;
+}
+
+test('BetsAPI selects UTC days by endpoint and calls inplay only for today in WIB', async (t) => {
+  const calls = mockBetsapi(t);
+  for (const [date, expected] of [
+    ['2026-12-17', ['ended/20261216', 'ended/20261217']],
+    ['2026-12-18', ['ended/20261217', 'ended/20261218', 'inplay', 'upcoming/20261218']],
+    ['2026-12-19', ['ended/20261218', 'upcoming/20261218', 'upcoming/20261219']],
+    ['2026-12-20', ['upcoming/20261219', 'upcoming/20261220']],
+  ]) {
+    assert.deepEqual(await searchBetsapi(date), { results: [] });
+    assert.deepEqual(calls.map(({ kind, day }) => day ? `${kind}/${day}` : kind).sort(), expected);
+    for (const { kind, day, url } of calls) {
+      assert.equal(url.origin + url.pathname, `https://api.b365api.com/v1/events/${kind}`);
+      assert.deepEqual(Object.fromEntries(url.searchParams), {
+        sport_id: '1', skip_esports: '1', token: 'test-only', ...(kind === 'inplay' ? {} : { day, page: '1' }),
+      });
+    }
+    calls.length = 0;
+  }
+});
+
+test('BetsAPI filters both UTC days at midnight WIB, sorts, maps statuses and prefers live over upcoming', async (t) => {
+  const calls = mockBetsapi(t, (kind, day) => {
+    if (kind === 'inplay') return betsPage([event('2', '2026-12-17T20:00Z', '1'), event(9, '2026-12-17T16:59:59Z', 1)]);
+    if (kind === 'ended') return betsPage([
+      event(1, '2026-12-17T17:00Z', '3'), event(8, '2026-12-17T10:00Z', 3),
+    ]);
+    if (day === '20261217') return betsPage([event(2, '2026-12-17T20:00Z', 0)]);
+    return betsPage([
+      event(7, '2026-12-18T17:00Z', 0), event(6, '2026-12-18T16:59:59Z', 99),
+      event(4, '2026-12-18T04:30Z', '4'), event(5, '2026-12-18T05:00Z', 5),
+      event(3, '2026-12-18T00:00Z', '0'), event('bad', '2026-12-18T10:00Z', 0),
+    ]);
+  }, '2026-12-17T20:10Z');
+  const { results } = await searchBetsapi('2026-12-18');
+  assert.deepEqual(calls.map(({ kind }) => kind).sort(), ['ended', 'inplay', 'upcoming', 'upcoming']);
+  assert.deepEqual(results.map(({ id, status }) => [id, status]), [
+    ['1', 'Selesai'], ['2', 'Live'], ['3', 'Belum mulai'], ['4', 'Ditunda'], ['5', 'Dibatalkan'], ['6', ''],
+  ]);
+  assert.deepEqual(results[1], {
+    id: '2', home: 'Lion City Sailors FC', away: 'Persib Bandung', league: 'ASEAN Club Championship',
+    kickoffUtc: '2026-12-17T20:00:00.000Z', status: 'Live',
+  });
+  const previous = await searchBetsapi('2026-12-17');
+  assert.deepEqual(previous.results.map(({ id }) => id), ['8']);
+});
+
+test('BetsAPI fetches page two and caps each UTC day at eight pages', async (t) => {
+  const calls = mockBetsapi(t, (kind, day, page) => {
+    if (day === '20261217') return betsPage(page === 2 ? [event(2, '2026-12-17T10:00Z', 3)] : [], page, 51);
+    return betsPage(page === 8 ? [event(1, '2026-12-16T20:00Z', 3)] : [], page, 999);
+  });
+  const { results } = await searchBetsapi('2026-12-17');
+  assert.deepEqual(results.map(({ id }) => id), ['1', '2']);
+  const pages = (day) => calls.filter((call) => call.day === day).map((call) => Number(call.page)).sort();
+  assert.deepEqual(pages('20261216'), [1, 2, 3, 4, 5, 6, 7, 8]);
+  assert.deepEqual(pages('20261217'), [1, 2]);
+});
+
+test('BetsAPI shares a whole date for 60 seconds and checks the token even on cache hits', async (t) => {
+  const calls = mockBetsapi(t);
+  const now = Date.now();
+  const search = () => searchBetsapi('2026-12-17');
+  await Promise.all([search(), search()]);
+  assert.equal(calls.length, 2);
+  Date.now.mock.mockImplementation(() => now + 59_999);
+  await search();
+  assert.equal(calls.length, 2);
+  Date.now.mock.mockImplementation(() => now + 60_000);
+  await search();
+  assert.equal(calls.length, 4);
+  delete process.env.BETSAPI_TOKEN;
+  assert.deepEqual(await search(), { error: 'Isi BETSAPI_TOKEN di environment server dulu.' });
+  assert.equal(calls.length, 4);
+});
+
+test('BetsAPI returns a later page error without partial or cached results', async (t) => {
+  let fail = true;
+  const calls = mockBetsapi(t, (kind, day, page) => {
+    if (day === '20261209') return betsPage();
+    if (page === 1) return betsPage([betsEvent], page, 51);
+    return fail ? new Response('', { status: 503 }) : betsPage([], page, 51);
+  });
+  assert.deepEqual(await searchBetsapi('2026-12-10'), { error: 'BetsAPI mengembalikan HTTP 503.' });
+  fail = false;
+  assert.equal((await searchBetsapi('2026-12-10')).results[0].id, '13575567');
+  assert.equal(calls.length, 6);
 });
