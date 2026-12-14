@@ -11,8 +11,8 @@ export const artwork = { width: 1920, height: 1080 };
 /** Centres of the two team columns. */
 export const teamX = { home: 360, away: 1560 };
 
-/** Crest size on /score and /stats alike. The width is what fits beside the statistics panel. */
-export const crestSize = { width: 490, height: 590, shadow: '0 18px 22px rgba(0, 0, 0, .45)' };
+/** Crest size on /score and /stats alike. */
+export const crestSize = { width: 392, height: 472, shadow: '0 18px 22px rgba(0, 0, 0, .45)' };
 
 /** Crest box under each team name. */
 export const logo = { ...crestSize, y: 560 };
