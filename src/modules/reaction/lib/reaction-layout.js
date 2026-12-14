@@ -36,7 +36,7 @@ export const text = {
 };
 
 /** Crest boxes, centred on x/y; images keep their ratio inside. */
-export const logo = { width: 220, height: 270, y: 1842, x: { home: 928, away: 2902 } };
+export const logo = { width: 187, height: 230, y: 1842, x: { home: 928, away: 2902 } };
 
 /** Saweria card bounds measured from the original artwork, in canvas pixels from the top-left. */
 export const saweria = {
