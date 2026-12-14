@@ -25,6 +25,13 @@ function clock(timer, now) {
   };
 }
 
+/** `has_lineup` from event/view: 1 once BetsAPI has the line-ups (about an hour before kickoff), else 0. */
+function lineupState(value) {
+  if (value === 1 || value === '1') return true;
+  if (value === 0 || value === '0') return false;
+  return null;
+}
+
 /** @returns {import('../types/scoreboard.js').LiveFixture | null} */
 export function mapBetsapiMatch(event, id, previous, now = Date.now()) {
   if (!event || typeof id !== 'string' || event.id !== id) return null;
@@ -38,5 +45,6 @@ export function mapBetsapiMatch(event, id, previous, now = Date.now()) {
     ...(status === 'LIVE' ? clock(event.timer, now) : noClock),
     homeTeam: event.home?.name ?? null,
     awayTeam: event.away?.name ?? null,
+    lineup: lineupState(event.has_lineup),
   };
 }

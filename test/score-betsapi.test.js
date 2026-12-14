@@ -42,7 +42,7 @@ beforeEach((t) => {
 test('FT comes from ss and time_status, with both team names', () => {
   assert.deepEqual(map(ft), {
     id: '13575567', home: 3, away: 0, homeTeam: 'Lion City Sailors FC', awayTeam: 'Persib Bandung',
-    status: 'FT', minute: null, clockStart: null,
+    status: 'FT', minute: null, clockStart: null, lineup: false,
   });
   assert.equal(mapBetsapiMatch(ft, first.id), null);
   for (const ss of [null, '', '3:0', '3-0 (1-0)']) {
@@ -180,4 +180,10 @@ test('failed reads are discarded and provider diagnostics cannot leak the token'
   reply = () => respond(first);
   assert.equal((await fetchBetsEvent(first.id)).ok, true);
   assert.equal(requests.length, 4);
+});
+
+test('has_lineup tells whether the line-ups are out', () => {
+  assert.equal(map(ft).lineup, false);
+  assert.equal(map(first).lineup, true);
+  assert.equal(map({ ...first, has_lineup: undefined }).lineup, null);
 });

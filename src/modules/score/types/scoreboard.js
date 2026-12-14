@@ -1,7 +1,8 @@
 /**
  * @typedef {{home: number | null, away: number | null, status: string, minute: string | null, clockStart?: string | null}} Score
  *   `clockStart`: ISO time the match clock read 00:00 (break taken out), from MilkLife or BetsAPI.
- * @typedef {Score & {id: number | string, homeTeam: string | null, awayTeam: string | null}} LiveFixture
+ * @typedef {Score & {id: number | string, homeTeam: string | null, awayTeam: string | null, lineup?: boolean | null}} LiveFixture
+ *   `lineup`: BetsAPI only, whether the line-ups are out (`has_lineup`).
  * @typedef {object} Quota
  * @property {number} limit Requests per quota window.
  * @property {number} remaining Requests left in the current window.
