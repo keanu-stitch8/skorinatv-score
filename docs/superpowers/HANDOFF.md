@@ -2,7 +2,7 @@
 
 Dokumen ini untuk melanjutkan pekerjaan di chat baru. **Perbarui setiap kali satu task selesai**: status di tabel, commit, catatan, dan "Langkah berikutnya".
 
-Terakhir diperbarui: 14 Des 2026, 20.00 WIB (logo global, artwork tanpa logo, dan halaman **`/lineup`** selesai di branch, **belum di-push dan belum di-deploy**; lihat "Langkah berikutnya"). **Fase 3 Live Reaction selesai dan sudah di-deploy** (Task 1–15, 163 test, `vercel --prod` 10 Des). Sumber ASEAN United FC selesai hari yang sama (lihat Log). Fase 2 masih menyisakan Task 13 (template PSD per sumber) dan Task 15 (animasi, boleh ditunda). Semua dikerjakan dengan executing-plans tanpa subagent (user menilai subagent boros). Dev server yang sudah jalan perlu di-restart setiap kali store berubah.
+Terakhir diperbarui: 14 Des 2026, 20.40 WIB (logo global dan halaman **`/lineup`** sudah di-push dan di-deploy; **artwork dan logo baru belum di-upload ke produksi**, lihat "Langkah berikutnya"). **Fase 3 Live Reaction selesai dan sudah di-deploy** (Task 1–15, 163 test, `vercel --prod` 10 Des). Sumber ASEAN United FC selesai hari yang sama (lihat Log). Fase 2 masih menyisakan Task 13 (template PSD per sumber) dan Task 15 (animasi, boleh ditunda). Semua dikerjakan dengan executing-plans tanpa subagent (user menilai subagent boros). Dev server yang sudah jalan perlu di-restart setiap kali store berubah.
 
 ## Cara melanjutkan di chat baru
 
@@ -47,7 +47,7 @@ Aset:
 
 ### Langkah berikutnya (per 14 Des 2026, 20.00 WIB)
 
-**1. Deploy logo global + `/lineup` setelah laga live selesai dan user setuju.** Tanpa migrasi (kind artwork baru `lineup` memakai tabel yang ada). Kode dan gambar harus naik bersamaan: artwork lama di atas kode baru menampilkan logo dan border dobel. Semua gambar ada di `~/Desktop/Skorina-artwork-tanpa-logo/`: artwork skor, statistik, lineup (semua 1920×1080), dan logo 3D Persib, Lion City, JDT. Upload di kartu Logo tim, Artwork skor, Artwork statistik, dan Artwork lineup.
+**1. Upload gambar baru di `/config` produksi.** Kode sudah di-deploy 14 Des 20.34 WIB, tetapi laga aktif masih memakai artwork lama (logo Lion City dan Persib, kotak, dan titik dua menyatu di gambar), jadi `/score` menampilkan elemen dobel sampai artwork tanpa logo di-upload. Semua gambar ada di `~/Desktop/Skorina-artwork-tanpa-logo/` (1920×1080; ada versi 1 dan `-v2`). Upload di kartu Logo tim, Artwork skor, Artwork statistik, dan Artwork lineup.
 
 **2. Kembalikan laga Persib vs JDT sebelum 17 Des 19.00 WIB** (event `12169692`). Laga JDT di `/config` produksi **tertimpa**: user mengedit laga yang sama (id `3d812f8d-1b73-408b-9a91-0c2d8a4e0559`) menjadi Persib vs PSS. Sarankan membuat laga baru untuk JDT lalu mengaktifkannya, dengan gambar di atas. Jangan ubah laga aktif produksi tanpa izin user.
 
@@ -249,3 +249,4 @@ Event `fifa-match-day`, U-17, venue "Supersoccer Arena". Laga 29 Nov `hidden: 1`
 - **14 Des 2026**: kotak logo `/reaction` dikecilkan 15% (220×270 → 187×230) atas permintaan user; titik tengah tetap.
 - **14 Des 2026**: **artwork versi 2** (skor, statistik, lineup) atas permintaan user: area merah polos diganti stadion utuh yang blur, lengkungan gradasi hitam-merah tetap ada. Versi 1 tidak diubah. Latar dibuat dengan imagegen Codex dari artwork skor, rumput dan logo Live Reaction dari piksel asli, panel statistik digambar ulang di geometri yang sama, jadi tanpa perubahan kode. File: `~/Desktop/Skorina-artwork-tanpa-logo/artwork-{skor,statistik,lineup}-v2-1920x1080.png`, contoh hasil di `preview/*-v2.png`. Dicek di `/score`, `/stats`, `/lineup` lokal (data Persib vs PSS); belum di-upload ke produksi.
 - **14 Des 2026**: logo `/score` dan `/stats` dikecilkan 20% atas permintaan user: `crestSize` 490×590 → 392×472, titik tengah tetap. 197 test, build OK, dicek di 3030.
+- **14 Des 2026**: logo global, `/lineup`, dan semua perubahan ukuran logo (sampai `e76a821`) di-push ke `feat/configurable-matches` dan di-deploy `vercel --prod` (`skorina-oqllnxobf`, tanpa migrasi baru) saat Persib vs PSS menit 72, atas permintaan user. Produksi `/score`, `/stats`, `/lineup`, `/lineup/cadangan`, `/reaction`, `/login`, `/api/score` 200.
