@@ -1,6 +1,5 @@
-/** BetsAPI calls the goalkeeper "Guard". It sends no formation, so players are only grouped by line. */
-const lines = ['Guard', 'Defender', 'Midfielder', 'Forward'];
-const rank = (value, list) => (list.includes(value) ? list.indexOf(value) : list.length);
+import { positionRank } from '../lib/positions.js';
+
 const shirt = (number) => (number === '' ? Infinity : Number(number));
 
 function players(list) {
@@ -9,10 +8,11 @@ function players(list) {
     .map(({ player, shirtnumber, pos }) => ({
       number: /^\d+$/.test(shirtnumber ?? '') ? String(shirtnumber) : '', name: player.name, position: pos ?? null,
     }))
-    .sort((a, b) => rank(a.position, lines) - rank(b.position, lines) || (shirt(a.number) - shirt(b.number) || 0));
+    .sort((a, b) => positionRank(a.position) - positionRank(b.position) || (shirt(a.number) - shirt(b.number) || 0));
 }
 
 /**
+ * BetsAPI sends no formation, so players are only sorted by position, then by shirt number.
  * `results` is event/lineup: `{home, away}` once the line-ups are out, an empty list before. Coaches come from event/view.
  * @typedef {{number: string, name: string, position: string | null}} Player
  * @typedef {{starters: Player[], substitutes: Player[], coach: string | null}} TeamLineup

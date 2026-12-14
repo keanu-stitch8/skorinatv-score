@@ -1,3 +1,5 @@
+import { positionLabel } from '../lib/positions.js';
+
 const sides = ['home', 'away'];
 const slots = (count) => Array.from({ length: count }, (_, i) => i + 1);
 /** Fixed so the columns never change between matches. 15 is the largest bench FIFA allows. */
@@ -9,6 +11,7 @@ function sideColumns(side) {
   const player = (prefix, group, slot) => [
     [`${side}-${prefix}${slot}-number.Text`, ({ team }) => team?.[group][slot - 1]?.number],
     [`${side}-${prefix}${slot}-name.Text`, ({ team }) => team?.[group][slot - 1]?.name],
+    [`${side}-${prefix}${slot}-position.Text`, ({ team }) => team?.[group][slot - 1] && positionLabel(team[group][slot - 1].position)],
   ];
   return [
     [`${side}-name.Text`, ({ match }) => match?.[`${side}Name`]],

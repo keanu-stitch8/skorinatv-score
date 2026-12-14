@@ -62,7 +62,7 @@ Di langkah 2 dan 3, sumber yang laganya belum dipilih menampilkan pencarian yang
 - **Logo tim**: logo home dan away laga ini, di-upload sekali dan dipakai di `/score`, `/stats`, `/reaction`, dan `/lineup`. PNG atau JPEG maksimal 4 MB, rasio bebas. Paling rapi PNG berlatar transparan tanpa ruang kosong di tepi. Tanpa logo, hanya nama tim yang tampil.
 - **Artwork skor**: PNG atau JPEG 16:9 (1920×1080 atau 3840×2160), maksimal 4 MB, cukup berupa latar dan logo acara di kanan atas. Jangan sertakan logo tim, nama tim, nama event, kotak skor, atau titik dua karena semuanya digambar `/score`. Pratinjau menandai posisinya dengan garis putus-putus. Tanpa artwork, halaman memakai latar generik.
 - **Artwork statistik**: PNG atau JPEG dengan rasio 16:9 (1920×1080 atau 3840×2160), maksimal 4 MB, berisi judul, dua kotak skor, dan panel statistik. Jangan sertakan logo tim dan nama event karena keduanya digambar `/stats` (nama event dari kolom **Kompetisi**, di kiri atas, maksimal dua baris). Pratinjau menandai posisinya dengan garis putus-putus. Tanpa artwork, `/stats` menggambar latar generik berisi nama tim, kompetisi, dan tanggal.
-- **Artwork lineup**: latar `/lineup`, 16:9 (1920×1080 atau 3840×2160), maksimal 4 MB, tanpa logo tim. Opsional: tanpa ini `/lineup` memakai artwork skor.
+- **Artwork lineup**: latar kedua halaman lineup, 16:9 (1920×1080 atau 3840×2160), maksimal 4 MB, tanpa logo tim. Opsional: tanpa ini `/lineup` memakai artwork skor.
 - **Live reaction**: nama dan IG 3–4 host untuk overlay `/reaction`. Host 1–3 wajib bila ada yang diisi, host 4 opsional; kosongkan semua untuk laga tanpa live reaction. Nama maksimal 24 karakter. IG boleh ditulis dengan `@` atau ditempel sebagai link instagram.com; yang disimpan hanya username-nya.
 - **Duplikat** menyalin nama, warna, kompetisi, kickoff, dan host untuk leg berikutnya. ID API, artwork, logo, dan skor tidak ikut, jadi salinannya laga manual.
 - Tombol **Aktif** bergaris di daftar laga (atau **Jadikan aktif** di form) memindahkan output ke laga itu setelah konfirmasi. Laga aktif ditandai badge **Aktif** berwarna. Videotron dan grafik statistik pindah ke laga itu dalam siklus refresh 2 detik, tanpa reload input vMix.
@@ -127,10 +127,11 @@ http://127.0.0.1:3030/score
 
 ## Lineup
 
-`/lineup` menampilkan kedua tim laga aktif dalam satu layar: logo, nama tim, pelatih, 11 pemain (kiper, bek, gelandang, penyerang), dan cadangan. Pasang sebagai Web Browser input 1920×1080, atau 3840×2160 untuk LED; URL-nya sama dan grafiknya menyesuaikan:
+Dua halaman menampilkan kedua tim laga aktif berdampingan, dengan ukuran huruf yang sama: `/lineup` untuk starting XI dan `/lineup/cadangan` untuk pemain cadangan. Tiap tim berisi logo, nama, pelatih, dan pemain yang dikelompokkan per posisi (Kiper, Bek, Gelandang, Penyerang). Pasang masing-masing sebagai Web Browser input 1920×1080, atau 3840×2160 untuk LED; URL-nya sama dan grafiknya menyesuaikan:
 
 ```text
 http://127.0.0.1:3030/lineup
+http://127.0.0.1:3030/lineup/cadangan
 ```
 
 Datanya otomatis dari BetsAPI, jadi laga harus memakai BetsAPI sebagai sumber skor atau statistik. Server mengecek paling sering sekali per menit. Lineup biasanya masuk sekitar 30 menit sebelum kickoff; sebelum itu layar menulis "Lineup belum tersedia". BetsAPI tidak punya lineup untuk semua laga (Shopee Cup Lion City vs Persib tidak ada) dan tidak mengirim formasi. Tidak ada input manual.
@@ -145,10 +146,10 @@ http://127.0.0.1:3030/api/lineup?format=vmix
 | --- | --- |
 | `home-name.Text`, `home-coach.Text` | Nama tim dan pelatih |
 | `home-logo.Source` | URL lengkap logo, kosong bila tidak ada |
-| `home-1-number.Text`, `home-1-name.Text` … `home-11-…` | Nomor dan nama starter |
-| `home-sub-1-number.Text`, `home-sub-1-name.Text` … `home-sub-15-…` | Nomor dan nama cadangan |
+| `home-1-number.Text`, `home-1-name.Text`, `home-1-position.Text` … `home-11-…` | Nomor, nama, dan posisi starter |
+| `home-sub-1-number.Text`, `home-sub-1-name.Text`, `home-sub-1-position.Text` … `home-sub-15-…` | Nomor, nama, dan posisi cadangan |
 
-Jumlah kolom selalu sama (110). Slot yang tidak terisi berisi teks kosong.
+Jumlah kolom selalu sama (162). Slot yang tidak terisi berisi teks kosong.
 
 ## Overlay live reaction
 

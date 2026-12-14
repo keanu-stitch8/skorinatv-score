@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { beforeEach, test } from 'node:test';
+import { rowHeight } from '../src/modules/lineup/lib/lineup-layout.js';
+import { groupByPosition } from '../src/modules/lineup/lib/positions.js';
 import { mapBetsapiLineup } from '../src/modules/lineup/mappers/betsapi-lineup.js';
 import { lineupColumns, toVmixLineupRow } from '../src/modules/lineup/mappers/vmix-lineup.js';
 import { fetchBetsLineup } from '../src/modules/score/api/betsapi.js';
@@ -29,16 +31,30 @@ test('no line-up yet is null; a missing coach or odd player does not break it', 
   assert.deepEqual(odd.away, { starters: [], substitutes: [], coach: null });
 });
 
+test('players are grouped by position, unknown ones last', () => {
+  const sizes = (players) => groupByPosition(players).map((group) => [group.label, group.players.length]);
+  assert.deepEqual(sizes(lineup.home.starters), [['Kiper', 1], ['Bek', 3], ['Gelandang', 5], ['Penyerang', 2]]);
+  assert.deepEqual(sizes(lineup.away.starters), [['Kiper', 1], ['Bek', 2], ['Gelandang', 3], ['Penyerang', 5]]);
+  assert.deepEqual(sizes([{ position: 'Forward' }, { position: null }, { position: 'Coach' }]), [['Penyerang', 1], ['Lainnya', 2]]);
+  assert.deepEqual(sizes([]), []);
+});
+
+test('both teams share the row height of the longer list', () => {
+  assert.equal(rowHeight([11, 11]), 64);
+  assert.equal(rowHeight([11, 15]), 48);
+  assert.equal(rowHeight([0, 0]), 64);
+});
+
 test('the vMix row always has every column', () => {
   const match = { homeName: 'Persib Bandung', awayName: 'PSS Sleman', homeLogoUrl: '/logo/home?v=1', awayLogoUrl: null };
   const row = toVmixLineupRow({ match, lineup }, 'https://skorina-tv.vercel.app');
   assert.deepEqual(Object.keys(row), lineupColumns);
-  assert.equal(lineupColumns.length, 2 * (3 + 2 * 11 + 2 * 15));
+  assert.equal(lineupColumns.length, 2 * (3 + 3 * 11 + 3 * 15));
   assert.equal(row['home-name.Text'], 'Persib Bandung');
   assert.equal(row['home-logo.Source'], 'https://skorina-tv.vercel.app/logo/home?v=1');
   assert.equal(row['away-logo.Source'], '');
   assert.equal(row['home-coach.Text'], 'Igor Tolic');
-  assert.deepEqual([row['home-1-number.Text'], row['home-1-name.Text']], ['14', 'Teja Alam']);
+  assert.deepEqual([row['home-1-number.Text'], row['home-1-name.Text'], row['home-1-position.Text']], ['14', 'Teja Alam', 'Kiper']);
   assert.equal(row['home-11-name.Text'], 'Balsa Sekulic');
   assert.equal(row['away-sub-10-name.Text'] !== '', true);
   assert.equal(row['away-sub-11-name.Text'], '');
