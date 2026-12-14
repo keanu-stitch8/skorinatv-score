@@ -1,8 +1,12 @@
+import { canvases } from '../../lineup/lib/lineup-layout.js';
 import { artwork } from '../../stats/lib/stats-layout.js';
 
 /** Under Vercel's 4.5 MB request body limit. */
 export const maxArtworkBytes = 4 * 1024 * 1024;
 const ratioTolerance = 0.01;
+
+/** Size each artwork is drawn at; uploads need its ratio. Keys are the stored `kind`. */
+export const artworkSizes = { stats: artwork, score: artwork, 'lineup-4x3': canvases['4x3'] };
 const pngSignature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
 function pngSize(bytes) {
@@ -62,24 +66,26 @@ function readImage(bytes, { kind, maxBytes }) {
 export const maxLogoBytes = maxArtworkBytes;
 export const logoSides = ['home', 'away'];
 
-/** Team crest for /reaction: PNG or JPEG up to 4 MB, any ratio (the overlay fits it with object-fit: contain). */
+/** Team crest for every output: PNG or JPEG up to 4 MB, any ratio (outputs fit it with object-fit: contain). */
 export function inspectLogo(bytes) {
   return readImage(bytes, { kind: 'logo', maxBytes: maxLogoBytes });
 }
 
 /**
- * Checks an uploaded statistics artwork by its bytes, never by the declared type.
+ * Checks an uploaded artwork by its bytes, never by the declared type.
  * @param {Uint8Array} bytes
+ * @param {keyof typeof artworkSizes} kind
  * @returns {{contentType: string, width: number, height: number} | {error: string}}
  */
-export function inspectArtwork(bytes) {
+export function inspectArtwork(bytes, kind = 'stats') {
   const image = readImage(bytes, { kind: 'artwork', maxBytes: maxArtworkBytes });
   if (image.error) return image;
 
-  const expected = artwork.width / artwork.height;
+  const { width, height } = artworkSizes[kind];
+  const expected = width / height;
   if (Math.abs(image.width / image.height - expected) / expected > ratioTolerance) {
     return {
-      error: `Ukuran ${image.width}×${image.height}. Rasio harus sama dengan ${artwork.width}×${artwork.height}, misalnya ${artwork.width}×${artwork.height} atau ${artwork.width * 2}×${artwork.height * 2}.`,
+      error: `Ukuran ${image.width}×${image.height}. Rasio harus sama dengan ${width}×${height}, misalnya ${width}×${height} atau ${width * 2}×${height * 2}.`,
     };
   }
   return image;

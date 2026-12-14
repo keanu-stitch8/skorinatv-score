@@ -8,10 +8,12 @@ const homeLogo = alias(matchLogos, 'home_logo');
 const awayLogo = alias(matchLogos, 'away_logo');
 const statsArtwork = alias(matchArtwork, 'stats_artwork');
 const scoreArtwork = alias(matchArtwork, 'score_artwork');
+const lineupArtwork = alias(matchArtwork, 'lineup_artwork');
 const columns = {
   ...getTableColumns(matches),
   artworkUpdatedAt: statsArtwork.updatedAt,
   scoreArtworkUpdatedAt: scoreArtwork.updatedAt,
+  lineupArtworkUpdatedAt: lineupArtwork.updatedAt,
   homeLogoUpdatedAt: homeLogo.updatedAt,
   awayLogoUpdatedAt: awayLogo.updatedAt,
 };
@@ -40,6 +42,7 @@ function toMatch(row) {
     hosts: row.hosts,
     artworkUpdatedAt: row.artworkUpdatedAt?.toISOString() ?? null,
     scoreArtworkUpdatedAt: row.scoreArtworkUpdatedAt?.toISOString() ?? null,
+    lineupArtworkUpdatedAt: row.lineupArtworkUpdatedAt?.toISOString() ?? null,
     homeLogoUpdatedAt: row.homeLogoUpdatedAt?.toISOString() ?? null,
     awayLogoUpdatedAt: row.awayLogoUpdatedAt?.toISOString() ?? null,
   };
@@ -54,6 +57,7 @@ export function createPostgresConfigStore(db) {
   const select = () => db.select(columns).from(matches)
     .leftJoin(statsArtwork, and(eq(statsArtwork.matchId, matches.id), eq(statsArtwork.kind, 'stats')))
     .leftJoin(scoreArtwork, and(eq(scoreArtwork.matchId, matches.id), eq(scoreArtwork.kind, 'score')))
+    .leftJoin(lineupArtwork, and(eq(lineupArtwork.matchId, matches.id), eq(lineupArtwork.kind, 'lineup-4x3')))
     .leftJoin(homeLogo, and(eq(homeLogo.matchId, matches.id), eq(homeLogo.side, 'home')))
     .leftJoin(awayLogo, and(eq(awayLogo.matchId, matches.id), eq(awayLogo.side, 'away')));
 

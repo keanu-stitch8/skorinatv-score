@@ -35,7 +35,7 @@ export const matches = pgTable('matches', {
 /** Kept apart from `matches` so listing matches never loads image bytes. One per match and graphic. */
 export const matchArtwork = pgTable('match_artwork', {
   matchId: uuid().notNull().references(() => matches.id, { onDelete: 'cascade' }),
-  /** stats (/stats) | score (/score) */
+  /** stats (/stats) | score (/score, /lineup) | lineup-4x3 (/lineup?size=4x3) */
   kind: text().notNull().default('stats'),
   content: bytea().notNull(),
   contentType: text().notNull(),
@@ -44,7 +44,7 @@ export const matchArtwork = pgTable('match_artwork', {
   updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 }, (table) => [primaryKey({ columns: [table.matchId, table.kind] })]);
 
-/** Team crests for /reaction, one per side. Kept apart from `matches` like the artwork. */
+/** Team crests for every output, one per side. Kept apart from `matches` like the artwork. */
 export const matchLogos = pgTable('match_logos', {
   matchId: uuid().notNull().references(() => matches.id, { onDelete: 'cascade' }),
   /** home | away */

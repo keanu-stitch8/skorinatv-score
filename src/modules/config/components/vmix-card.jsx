@@ -6,6 +6,7 @@ import { Button } from '@/components/shadcn/button';
 import { Input } from '@/components/shadcn/input';
 import { CardHeading, GlassCard } from '@/components/shell/glass-card';
 import { providerLabel } from '@/modules/config/lib/match';
+import { lineupColumns } from '@/modules/lineup/mappers/vmix-lineup';
 import { reactionColumns } from '@/modules/reaction/mappers/vmix-reaction';
 import { gtBaseColumns, gtColumn, layersFor, vmixField } from '@/modules/stats/lib/catalog';
 
@@ -37,6 +38,19 @@ export function VmixCard({ statsSource }) {
       },
     },
     {
+      title: 'Lineup',
+      description: 'Starting XI, pelatih, dan cadangan kedua tim, otomatis dari BetsAPI.',
+      outputs: [
+        { label: 'Lineup 16:9 (Web Browser 1920×1080)', path: '/lineup' },
+        { label: 'Lineup 4:3 videotron (Web Browser 2880×2160)', path: '/lineup?size=4x3' },
+        { label: 'Lineup GT (Data Source JSON)', path: '/api/lineup?format=vmix' },
+      ],
+      details: {
+        summary: `Kolom GT lineup (${lineupColumns.length})`,
+        columns: lineupColumns,
+      },
+    },
+    {
       title: 'Live reaction',
       description: 'Overlay host di atas empat kamera, transparan.',
       outputs: [
@@ -60,7 +74,7 @@ export function VmixCard({ statsSource }) {
   return (
     <GlassCard id="vmix" className="scroll-mt-6">
       <CardHeading icon={LinkIcon} title="URL vMix" />
-      <p className="m-0 mb-4 text-sm text-muted-foreground">Skor, statistik, dan data live reaction mengikuti pertandingan aktif. Setup vMix cukup sekali.</p>
+      <p className="m-0 mb-4 text-sm text-muted-foreground">Skor, statistik, lineup, dan data live reaction mengikuti pertandingan aktif. Setup vMix cukup sekali.</p>
       <div className="divide-y divide-border">
         {groups.map(({ title, description, outputs, details }) => (
           <section key={title} className="py-4 first:pt-0 last:pb-0">

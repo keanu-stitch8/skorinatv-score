@@ -15,7 +15,7 @@ Disetujui user 14 Des 2026. Dikerjakan inline (executing-plans), tanpa subagent.
 ## Data
 
 - `fetchBetsLineup(id)` → `/v1/event/lineup`; `results` berupa objek bila ada, `[]` bila belum ada. Pelatih dari `event/view` (`extra.home_manager`, `extra.away_manager`), memakai cache event yang sudah ada.
-- `getLineup()` memakai `betsapiEventId` laga aktif, di-cache 60 detik per instance. Bila pengambilan gagal, lineup terakhir yang berhasil tetap dipakai. Browser mengecek tiap 30 detik.
+- `getLineup()` memakai `betsapiEventId` laga aktif, di-cache 60 detik per instance. Bila pengambilan gagal, lineup terakhir yang berhasil tetap dipakai. Browser mengecek tiap 15 detik.
 - `match_artwork.kind` sudah teks dengan PK (match_id, kind), jadi kind baru **tidak butuh migrasi**.
 
 ## Task

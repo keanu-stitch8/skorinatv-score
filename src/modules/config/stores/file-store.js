@@ -7,13 +7,15 @@ const publicFields = [
   'id', 'homeName', 'awayName', 'homeColor', 'awayColor', 'competition', 'kickoffAt',
   'sportapiFixtureId', 'sportapiLabel', 'espnEventId', 'espnLabel', 'milklifeMatchId', 'milklifeLabel',
   'aseanMatchId', 'aseanLabel', 'betsapiEventId', 'betsapiLabel',
-  'scoreSource', 'statsSource', 'hosts', 'artworkUpdatedAt', 'scoreArtworkUpdatedAt', 'homeLogoUpdatedAt', 'awayLogoUpdatedAt',
+  'scoreSource', 'statsSource', 'hosts', 'artworkUpdatedAt', 'scoreArtworkUpdatedAt', 'lineupArtworkUpdatedAt',
+  'homeLogoUpdatedAt', 'awayLogoUpdatedAt',
 ];
 const logoFields = { homeLogoType: null, homeLogoUpdatedAt: null, awayLogoType: null, awayLogoUpdatedAt: null };
 /** Record fields of each artwork: the /stats one keeps its original names. */
 const artworkFields = {
   stats: { type: 'artworkType', updatedAt: 'artworkUpdatedAt', suffix: '' },
   score: { type: 'scoreArtworkType', updatedAt: 'scoreArtworkUpdatedAt', suffix: '-score' },
+  'lineup-4x3': { type: 'lineupArtworkType', updatedAt: 'lineupArtworkUpdatedAt', suffix: '-lineup-4x3' },
 };
 
 /** Configs written before sources (or hosts) existed get them the way migrations 0005 and 0007 backfill Postgres. */
@@ -126,8 +128,7 @@ export function createFileConfigStore(directory = join(process.cwd(), '.scoreboa
       if (data.activeId === id) return { error: 'Pilih laga lain sebagai aktif dulu.' };
       data.matches = data.matches.filter((match) => match.id !== id);
       persist();
-      rmSync(artworkPath(id), { force: true });
-      rmSync(artworkPath(id, 'score'), { force: true });
+      for (const kind of Object.keys(artworkFields)) rmSync(artworkPath(id, kind), { force: true });
       rmSync(logoPath(id, 'home'), { force: true });
       rmSync(logoPath(id, 'away'), { force: true });
       rmSync(join(directory, `${id}.json`), { force: true });

@@ -2,10 +2,10 @@
 
 import { useLayoutEffect, useRef } from 'react';
 
-/** Event name geometry on the 1920×1080 artwork. */
-export const eventName = { left: 514, centerY: 101, width: 560, fontSize: 27, lineHeight: 24, minFontSize: 18 };
+/** Event name geometry on the 1920×1080 artwork: the top left corner, level with the channel logo at the right. */
+export const eventName = { left: 80, centerY: 101, width: 560, fontSize: 27, lineHeight: 24, minFontSize: 18 };
 
-/** Montserrat SemiBold Italic centred vertically beside the artwork logo. */
+/** Montserrat SemiBold Italic centred vertically on `eventName.centerY`. */
 export default function EventName({ text }) {
   const ref = useRef(null);
   const { left, centerY, width, fontSize, lineHeight, minFontSize } = eventName;

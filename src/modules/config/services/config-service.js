@@ -48,7 +48,7 @@ export async function duplicateMatch(store, id) {
 
 /** @returns {Promise<{match: object} | {error: string} | null>} */
 export async function saveArtwork(store, id, bytes, kind = 'stats') {
-  const image = inspectArtwork(bytes);
+  const image = inspectArtwork(bytes, kind);
   if (image.error) return { error: image.error };
   const match = await store.saveArtwork(id, { content: bytes, ...image }, kind);
   return match ? { match } : null;

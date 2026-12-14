@@ -4,12 +4,12 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { montserratBaseline } from '@/modules/score/lib/score-layout';
 
 /**
- * One line of white Montserrat ExtraBold capitals centred on x 960, standing on `spec.baseline`. Wider than
+ * One line of white Montserrat ExtraBold capitals centred on `x`, standing on `spec.baseline`. Wider than
  * `spec.maxWidth` it is squeezed with scaleX (`offsetWidth` ignores transforms, so measuring stays stable).
- * Used for the match status on /score and /stats.
- * @param {{spec: {baseline: number, fontSize: number, maxWidth: number, faux: number}, children: React.ReactNode}} props
+ * Used for the match status on /score and /stats, and the team names on /score.
+ * @param {{spec: {baseline: number, fontSize: number, maxWidth: number, faux: number}, x?: number, children: React.ReactNode}} props
  */
-export default function FitLine({ spec, children }) {
+export default function FitLine({ spec, x = 960, children }) {
   const ref = useRef(null);
   const [scale, setScale] = useState(1);
 
@@ -26,8 +26,9 @@ export default function FitLine({ spec, children }) {
   return (
     <span
       ref={ref}
-      className="absolute left-[960px] font-display leading-none font-extrabold whitespace-nowrap uppercase"
+      className="absolute font-display leading-none font-extrabold whitespace-nowrap uppercase"
       style={{
+        left: x,
         top: spec.baseline - montserratBaseline * spec.fontSize,
         fontSize: spec.fontSize,
         letterSpacing: spec.faux,

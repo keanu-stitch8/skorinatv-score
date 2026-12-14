@@ -59,9 +59,11 @@ Memilih laga mengisi nama tim, kompetisi, serta tanggal dan jam kickoff (WIB), l
 
 Di langkah 2 dan 3, sumber yang laganya belum dipilih menampilkan pencarian yang diurutkan menurut kemiripan nama tim dari langkah 1. Hanya ID dan label laga yang disimpan. Saat mengedit laga, langkah mana pun bisa langsung diklik.
 
-- **Artwork skor**: PNG atau JPEG 16:9 (1920×1080 atau 3840×2160), maksimal 4 MB, berisi elemen grafik skor yang tetap (panel, titik dua, logo) tanpa nama tim dan angka skor. Contoh template: PSD desainer `021226 - SCORE 1920x1080.psd` dengan layer nama tim, `home-score`, dan `away-score` disembunyikan. Jangan sertakan nama event di artwork karena `/score` menggambarnya dari kolom **Kompetisi** laga di kiri atas, maksimal dua baris. Pratinjau menandai posisi nama event, nama tim, angka, dan status dengan garis oranye. Tanpa artwork, `/score` menggambar latar generik berisi panel dan titik dua.
-- **Artwork statistik**: PNG atau JPEG dengan rasio 16:9 (1920×1080 atau 3840×2160), maksimal 4 MB. Jangan sertakan nama event di artwork karena `/stats` menggambarnya dari kolom **Kompetisi** laga di kiri atas, maksimal dua baris. Pratinjau menandai nama event, kotak skor, dan panel statistik dengan garis oranye. Tanpa artwork, `/stats` menggambar latar generik berisi nama tim, kompetisi, dan tanggal.
-- **Live reaction**: nama dan IG 3–4 host untuk overlay `/reaction`, plus logo kedua tim. Host 1–3 wajib bila ada yang diisi, host 4 opsional; kosongkan semua untuk laga tanpa live reaction. Nama maksimal 24 karakter. IG boleh ditulis dengan `@` atau ditempel sebagai link instagram.com; yang disimpan hanya username-nya. Logo per sisi berupa PNG atau JPEG maksimal 4 MB dengan rasio bebas (PNG berlatar transparan paling rapi).
+- **Logo tim**: logo home dan away laga ini, di-upload sekali dan dipakai di `/score`, `/stats`, `/reaction`, dan `/lineup`. PNG atau JPEG maksimal 4 MB, rasio bebas. Paling rapi PNG berlatar transparan tanpa ruang kosong di tepi. Tanpa logo, hanya nama tim yang tampil.
+- **Artwork skor**: PNG atau JPEG 16:9 (1920×1080 atau 3840×2160), maksimal 4 MB, cukup berupa latar dan logo acara di kanan atas. Jangan sertakan logo tim, nama tim, nama event, kotak skor, atau titik dua karena semuanya digambar `/score`. Dipakai juga sebagai latar `/lineup` 16:9. Pratinjau menandai posisinya dengan garis putus-putus. Tanpa artwork, halaman memakai latar generik.
+- **Artwork statistik**: PNG atau JPEG dengan rasio 16:9 (1920×1080 atau 3840×2160), maksimal 4 MB, berisi judul, dua kotak skor, dan panel statistik. Jangan sertakan logo tim dan nama event karena keduanya digambar `/stats` (nama event dari kolom **Kompetisi**, di kiri atas, maksimal dua baris). Pratinjau menandai posisinya dengan garis putus-putus. Tanpa artwork, `/stats` menggambar latar generik berisi nama tim, kompetisi, dan tanggal.
+- **Artwork lineup 4:3**: latar 2880×2160 untuk `/lineup?size=4x3`, maksimal 4 MB (JPEG paling aman), tanpa logo tim.
+- **Live reaction**: nama dan IG 3–4 host untuk overlay `/reaction`. Host 1–3 wajib bila ada yang diisi, host 4 opsional; kosongkan semua untuk laga tanpa live reaction. Nama maksimal 24 karakter. IG boleh ditulis dengan `@` atau ditempel sebagai link instagram.com; yang disimpan hanya username-nya.
 - **Duplikat** menyalin nama, warna, kompetisi, kickoff, dan host untuk leg berikutnya. ID API, artwork, logo, dan skor tidak ikut, jadi salinannya laga manual.
 - Tombol **Aktif** bergaris di daftar laga (atau **Jadikan aktif** di form) memindahkan output ke laga itu setelah konfirmasi. Laga aktif ditandai badge **Aktif** berwarna. Videotron dan grafik statistik pindah ke laga itu dalam siklus refresh 2 detik, tanpa reload input vMix.
 - Laga aktif tidak bisa dihapus. Aktifkan laga lain dulu.
@@ -117,11 +119,37 @@ Videotron menampilkan kompetisi, kickoff atau status, nama tim dengan garis warn
 
 ### Grafik skor
 
-`/score` menggambar nama tim, skor, dan status laga aktif di atas artwork skor laga itu (1920×1080, bisa diperbesar ke ukuran input berapa pun). Baris nama tim di atas skor mengapit "vs" seperti angka mengapit titik dua: nama dan angka home rata kanan, nama dan angka away rata kiri ("LION CITY SAILORS vs PERSIB" di atas "2 : 0"). Angkanya Bebas Neue putih yang ujungnya di posisi layer `home-score` dan `away-score` PSD desainer, jadi skor dua digit melebar ke luar. Nama yang terlalu panjang dipadatkan. Status di bawah skor berisi jadwal kickoff sebelum laga, lalu babak dan jam ("SECOND HALF · 67 : 12 +2:15"), "HALF-TIME", atau "FULL-TIME", dengan istilah yang sama seperti overlay live reaction. Nama dan status memakai Montserrat ExtraBold sebagai pengganti Proxima Nova. Geometrinya ada di `src/modules/score/lib/score-layout.js`. Sebelum kickoff skor tampil "–". Pasang di vMix sebagai Web Browser input:
+`/score` menggambar semua isi grafik di atas artwork skor laga aktif (1920×1080, bisa diperbesar ke ukuran input berapa pun): nama event di kiri atas, nama tim di atas logonya di kiri dan kanan, dan kotak kecil berisi skor di tengah. Nama yang terlalu panjang dipadatkan. Status di bawah kotak berisi jadwal kickoff sebelum laga, lalu babak dan jam ("SECOND HALF · 67 : 12 +2:15"), "HALF-TIME", atau "FULL-TIME", dengan istilah yang sama seperti overlay live reaction. Angka memakai Bebas Neue, nama dan status Montserrat ExtraBold. Geometrinya ada di `src/modules/score/lib/score-layout.js`. Sebelum kickoff skor tampil "–". Pasang di vMix sebagai Web Browser input:
 
 ```text
 http://127.0.0.1:3030/score
 ```
+
+## Lineup
+
+`/lineup` menampilkan kedua tim laga aktif dalam satu layar: logo, nama tim, pelatih, 11 pemain (kiper, bek, gelandang, penyerang), dan cadangan. Ada dua ukuran Web Browser input:
+
+```text
+http://127.0.0.1:3030/lineup              # 16:9, 1920×1080
+http://127.0.0.1:3030/lineup?size=4x3     # 4:3, 2880×2160 (videotron)
+```
+
+Datanya otomatis dari BetsAPI, jadi laga harus memakai BetsAPI sebagai sumber skor atau statistik. Server mengecek paling sering sekali per menit. Lineup biasanya masuk sekitar 30 menit sebelum kickoff; sebelum itu layar menulis "Lineup belum tersedia". BetsAPI tidak punya lineup untuk semua laga (Shopee Cup Lion City vs Persib tidak ada) dan tidak mengirim formasi. Tidak ada input manual.
+
+Untuk title GT, tambahkan Data Source JSON:
+
+```text
+http://127.0.0.1:3030/api/lineup?format=vmix
+```
+
+| Kolom (`home-` dan `away-`) | Isi |
+| --- | --- |
+| `home-name.Text`, `home-coach.Text` | Nama tim dan pelatih |
+| `home-logo.Source` | URL lengkap logo, kosong bila tidak ada |
+| `home-1-number.Text`, `home-1-name.Text` … `home-11-…` | Nomor dan nama starter |
+| `home-sub-1-number.Text`, `home-sub-1-name.Text` … `home-sub-15-…` | Nomor dan nama cadangan |
+
+Jumlah kolom selalu sama (110). Slot yang tidak terisi berisi teks kosong.
 
 ## Overlay live reaction
 
@@ -193,7 +221,7 @@ Versi online membuat vMix cukup membaca URL HTTPS. PC vMix tidak perlu Node.js a
 
 | Akses | Lokal tanpa `OPERATOR_PASSWORD` | Vercel dengan `OPERATOR_PASSWORD` |
 | --- | --- | --- |
-| `GET /api/score`, `/api/stats`, `/api/reaction`, artwork, logo, `/scoreboard`, `/score`, `/stats`, `/reaction` | Hanya `127.0.0.1` | Publik, hanya baca |
+| `GET /api/score`, `/api/stats`, `/api/lineup`, `/api/reaction`, artwork, logo, `/scoreboard`, `/score`, `/stats`, `/lineup`, `/reaction` | Hanya `127.0.0.1` | Publik, hanya baca |
 | Panel operator `/`, `/config`, `POST /api/score`, `/api/config/*` | Hanya `127.0.0.1` | Wajib login, sesi 12 jam |
 
 Polling skor, dari sumber mana pun, dikoordinasikan lewat kolom `next_check_at`. Request yang jatuh tempo mengambil lease 30 detik secara atomik di Postgres, lalu memanggil sumber skor setelah respons terkirim. Request lain di instance mana pun hanya membaca skor, sehingga vMix, videotron, dan beberapa tab operator tidak memanggil API untuk pengecekan yang sama. Mengganti sumber atau ID laga langsung memicu pengecekan baru, walaupun laga lama sudah selesai.
@@ -210,7 +238,7 @@ Tambahkan **Add Input → Web Browser** di vMix dengan URL berikut. Ukuran 1920�
 https://skorina-tv.vercel.app/stats
 ```
 
-Latar adalah artwork laga aktif. App menggambar nama event, skor di dua kotak, dan isi panel statistik. Tim kandang di kiri, tamu di kanan. Tiap baris berisi angka kandang, label, dan angka tamu, tanpa bar. Angka tim yang unggul disorot dengan warna timnya. Laga tanpa artwork memakai latar generik dengan posisi kotak dan panel yang sama.
+Latar adalah artwork laga aktif. App menggambar nama event, logo tim, skor di dua kotak, dan isi panel statistik. Tim kandang di kiri, tamu di kanan. Tiap baris berisi angka kandang, label, dan angka tamu, tanpa bar. Angka tim yang unggul disorot dengan warna timnya. Laga tanpa artwork memakai latar generik dengan posisi kotak dan panel yang sama.
 
 - Skor berasal dari `/api/score`, jadi ikut mode otomatis atau manual operator.
 - Statistik berasal dari ESPN, MilkLife, ASEAN United FC, atau BetsAPI. Tiap instance server menyimpan hasil selama 20 detik (ASEAN United FC 15 detik). Halaman mengambil `/api/stats` tiap 15 detik. Setelah laga selesai (sumber skor melaporkan hasil akhir, atau laga manual di-set FT), statistik diambil sekali lagi lalu hasil itu dipakai terus tanpa memanggil sumbernya.
@@ -262,7 +290,7 @@ Tambahkan data source JSON berikut di vMix. Nama kolomnya sama dengan nama field
 https://skorina-tv.vercel.app/api/stats?format=vmix
 ```
 
-PSD tidak berisi layer `home-name` dan `away-name` karena nama tim sudah ada di artwork. Tambahkan layer teks dengan nama itu di Photoshop bila diperlukan. Title GT lama dengan layer `Persib_…`, `Seoul_…`, atau format lama `Skor_Home`/`Home_…` harus dibuat ulang (`npm run gt:psd`) dan di-import ulang sekali.
+PSD tidak berisi layer `home-name` dan `away-name` karena halaman `/stats` memakai logo tim. Tambahkan layer teks dengan nama itu di Photoshop bila diperlukan. Title GT lama dengan layer `Persib_…`, `Seoul_…`, atau format lama `Skor_Home`/`Home_…` harus dibuat ulang (`npm run gt:psd`) dan di-import ulang sekali.
 
 PSD saat ini hanya berisi baris yang digambar `/stats`. Untuk layer lain di tabel, tambahkan layer teks dengan nama kolomnya (misalnya `home-intersepsi`) di Photoshop. Artwork tiap laga boleh memilih layer mana saja yang ditampilkan.
 

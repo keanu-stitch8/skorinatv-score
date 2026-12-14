@@ -5,7 +5,7 @@ import { getArtwork, removeArtwork, saveArtwork } from '../queries/config-query'
 const notFound = () => json({ error: 'Pertandingan tidak ditemukan.' }, 404);
 
 /**
- * GET, PUT and DELETE for one artwork of a match: `stats` (/stats) or `score` (/score).
+ * GET, PUT and DELETE for one artwork of a match: `stats` (/stats), `score` (/score and /lineup) or `lineup-4x3` (/lineup?size=4x3).
  * GET is public because vMix loads the outputs; the URL carries ?v=<updated>, so it can be cached forever.
  * PUT takes the raw image; its type is checked from the bytes, not from Content-Type.
  */

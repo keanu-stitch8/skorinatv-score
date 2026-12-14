@@ -26,7 +26,7 @@ function cache() {
 }
 
 /** Search, stats and score spend the same quota. Keep the retry deadline even when stats asks first. */
-async function request(path, params) {
+async function request(path, params, valid = Array.isArray) {
   const token = process.env.BETSAPI_TOKEN?.trim();
   if (!token) return { ok: false, error: 'Isi BETSAPI_TOKEN di environment server.' };
   const shared = cache();
@@ -69,7 +69,7 @@ async function request(path, params) {
     return { ok: false, quota, error: safe ? `BetsAPI: ${safe}` : 'Permintaan BetsAPI gagal.' };
   }
   if (!response.ok) return { ok: false, quota, error: `BetsAPI mengembalikan HTTP ${status}.` };
-  if (payload?.success !== 1 || !Array.isArray(payload.results)) {
+  if (payload?.success !== 1 || !valid(payload.results)) {
     return { ok: false, quota, error: 'Format respons BetsAPI tidak valid.' };
   }
   return { ok: true, quota, payload, receivedAt: Date.now() };
@@ -126,4 +126,10 @@ export function fetchBetsEvent(id) {
     else forget();
   }, forget);
   return entry.promise;
+}
+
+/** `lineup` is `{home, away}` once the line-ups are out and an empty list before that. */
+export async function fetchBetsLineup(id) {
+  const result = await request('/v1/event/lineup', { event_id: id }, (results) => Boolean(results) && typeof results === 'object');
+  return result.ok ? { ok: true, quota: result.quota, lineup: result.payload.results } : result;
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import Crest from '@/components/output/crest';
 import EventName from '@/components/output/event-name';
 import FitLine from '@/components/output/fit-line';
 import { useCanvasScale } from '@/components/output/use-canvas-scale';
@@ -8,15 +9,15 @@ import { useScore } from '../../score/components/use-score';
 import { scoreStatus } from '../../score/lib/periods';
 import { statText as display, statsView } from '../lib/stats';
 import {
-  arialBaseline, artwork as canvas, group, groupPositions, nunitoBaseline, scoreBoxes, status,
+  arialBaseline, artwork as canvas, group, groupPositions, logo, nunitoBaseline, scoreBoxes, status, teamName,
 } from '../lib/stats-layout';
 import { GenericBackground } from './generic-background';
 import { useStats } from './use-stats';
 
 /**
  * Overlay on the active match's artwork (1920×1080 geometry, the designer's `Statistic Board.psd`). The artwork
- * has empty score boxes and an empty statistics panel; those, the match status under the heading and the event name
- * are drawn here. Home is on the left.
+ * has empty score boxes and an empty statistics panel; those, the crests, the match status under the heading and the
+ * event name are drawn here. Home is on the left.
  * Every text layer of the mockup uses Photoshop's faux bold, matched with `faux` px of stroke and letter spacing.
  */
 const swatchColors = { yellow: '#fed11f', red: '#f00000' };
@@ -81,6 +82,13 @@ function ScoreDigit({ value, centre }) {
   );
 }
 
+/** Crest beside the panel, or the team name when the match has no logo (the generic background already names the teams). */
+function Team({ match, side }) {
+  const url = match[`${side}LogoUrl`];
+  if (url) return <Crest url={url} {...logo} x={logo.x[side]} />;
+  return match.artworkUrl ? <FitLine spec={teamName} x={logo.x[side]}>{match[`${side}Name`]}</FitLine> : null;
+}
+
 /** @param {{initial: import('../../score/types/scoreboard.js').ScoreboardSnapshot, initialStats: Awaited<ReturnType<typeof import('../queries/stats-query.js').getStats>>}} props */
 export default function StatsGraphic({ initial, initialStats }) {
   const { snapshot } = useScore(initial);
@@ -108,6 +116,8 @@ export default function StatsGraphic({ initial, initialStats }) {
             )
             : <GenericBackground match={match} />}
 
+          <Team match={match} side="home" />
+          <Team match={match} side="away" />
           <ScoreDigit value={score.home} centre={scoreBoxes.left} />
           <ScoreDigit value={score.away} centre={scoreBoxes.right} />
           {statusText && <FitLine spec={status}><span role="status">{statusText}</span></FitLine>}

@@ -59,7 +59,7 @@ export const updateMatch = (id, input) => changing(service.updateMatch(getConfig
 export const duplicateMatch = (id) => changing(service.duplicateMatch(getConfigStore(), id));
 export const deleteMatch = (id) => changing(getConfigStore().remove(id));
 export const setActiveMatch = (id) => changing(getConfigStore().setActive(id));
-/** `kind` is stats (/stats) or score (/score). */
+/** `kind` is stats (/stats), score (/score and the 16:9 /lineup) or lineup-4x3 (/lineup?size=4x3). */
 export const saveArtwork = (id, bytes, kind = 'stats') => changing(service.saveArtwork(getConfigStore(), id, bytes, kind));
 export const removeArtwork = (id, kind = 'stats') => changing(getConfigStore().removeArtwork(id, kind));
 export const getArtwork = (id, kind = 'stats') => getConfigStore().artwork(id, kind);

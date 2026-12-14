@@ -35,6 +35,12 @@ test('rejects other ratios, other formats, empty and oversized files', () => {
   assert.match(inspectArtwork(new Uint8Array([0xff, 0xd8, 0xff, 0xd9])).error, /ukuran/);
 });
 
+test('the 4:3 line-up artwork has its own ratio', () => {
+  assert.equal(inspectArtwork(png(2880, 2160), 'lineup-4x3').width, 2880);
+  assert.match(inspectArtwork(png(1920, 1080), 'lineup-4x3').error, /1920×1080.*2880×2160/);
+  assert.match(inspectArtwork(png(2880, 2160), 'score').error, /1920×1080/);
+});
+
 test('accepts team logos of any ratio up to 4 MB', () => {
   assert.deepEqual(inspectLogo(png(124, 124)), { contentType: 'image/png', width: 124, height: 124 });
   assert.deepEqual(inspectLogo(jpeg(210, 270)), { contentType: 'image/jpeg', width: 210, height: 270 });

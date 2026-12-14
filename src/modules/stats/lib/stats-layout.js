@@ -19,6 +19,14 @@ export const scoreBoxes = { y: 255, baseline: 297, left: 641, right: 1277, fontS
  */
 export const status = { baseline: 333, fontSize: 24, maxWidth: 480, faux: 1 };
 
+/** Team crest boxes on both sides of the panel, where the designer's artwork had its crests. */
+export const logo = {
+  x: { home: 345, away: 1575 }, y: 605, width: 400, height: 510, shadow: '0 18px 22px rgba(0, 0, 0, .45)',
+};
+
+/** Stands in for a missing crest. */
+export const teamName = { baseline: 625, fontSize: 52, maxWidth: 400, faux: 1 };
+
 /** Nunito Sans' baseline in a `line-height: 1` box, in em (ascent 1.011, descent 0.353). */
 export const nunitoBaseline = 0.829;
 

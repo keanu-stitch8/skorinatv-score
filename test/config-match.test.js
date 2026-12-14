@@ -112,6 +112,7 @@ test('public match carries what the outputs need', () => {
     scoreSource: 'sportapi', statsSource: null, sportapi: true, espn: false, milklife: false, asean: false, betsapi: false,
     artworkUrl: `/api/config/matches/m1/artwork?v=${Date.parse(match.artworkUpdatedAt)}`,
     scoreArtworkUrl: null,
+    lineupArtworkUrl: null,
     hosts: [], homeLogoUrl: null, awayLogoUrl: null,
   });
   const hosts = [{ name: 'NAP', ig: 'nanatakgentar' }];
@@ -121,6 +122,7 @@ test('public match carries what the outputs need', () => {
   assert.equal(withLogo.awayLogoUrl, null);
   assert.equal(publicMatch({ ...match, artworkUpdatedAt: null }).artworkUrl, null);
   assert.equal(publicMatch({ ...match, scoreArtworkUpdatedAt: '2026-12-10T10:00:00.000Z' }).scoreArtworkUrl, `/api/config/matches/m1/score-artwork?v=${Date.parse('2026-12-10T10:00:00.000Z')}`);
+  assert.equal(publicMatch({ ...match, lineupArtworkUpdatedAt: '2026-12-14T10:00:00.000Z' }).lineupArtworkUrl, `/api/config/matches/m1/lineup-artwork?v=${Date.parse('2026-12-14T10:00:00.000Z')}`);
   const milklife = publicMatch({ ...match, scoreSource: 'manual', statsSource: 'milklife', milklifeMatchId: 'x' });
   assert.deepEqual([milklife.sportapi, milklife.espn, milklife.milklife], [false, false, true]);
   assert.equal(publicMatch({ ...match, scoreSource: 'espn', espnEventId: '2' }).espn, false);

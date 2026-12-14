@@ -1,25 +1,21 @@
 'use client';
 
-import { useLayoutEffect, useRef, useState } from 'react';
+import Crest from '@/components/output/crest';
 import EventName from '@/components/output/event-name';
 import FitLine from '@/components/output/fit-line';
 import { useCanvasScale } from '@/components/output/use-canvas-scale';
 import { scoreStatus } from '../lib/periods';
-import { artwork as canvas, bebasBaseline, digits, montserratBaseline, names, panel, status } from '../lib/score-layout';
+import { artwork as canvas, bebasBaseline, colon, digits, logo, names, panel, status, teamX } from '../lib/score-layout';
 import { useClockNow } from './use-live-clock';
 import { useScore } from './use-score';
 
-/**
- * Solid white Bebas Neue score hugging the colon: `side` home is right-aligned, away left-aligned.
- * Photoshop's faux bold is matched with stroke; no letter spacing, so the trailing edge stays on the glyph.
- */
+/** Solid white Bebas Neue number centred in its half of the panel. Photoshop's faux bold is matched with stroke. */
 function Digit({ value, side }) {
-  const edge = digits.edge[side];
   return (
     <span
-      className="absolute leading-none tabular-nums"
+      className="absolute -translate-x-1/2 leading-none tabular-nums"
       style={{
-        ...(side === 'home' ? { right: canvas.width - edge } : { left: edge }),
+        left: digits.x[side],
         top: digits.baseline - bebasBaseline * digits.fontSize,
         fontFamily: 'var(--font-bebas)',
         fontSize: digits.fontSize,
@@ -31,45 +27,22 @@ function Digit({ value, side }) {
   );
 }
 
-/**
- * One team name hugging "vs": home right-aligned to its edge, away left-aligned. Wider than `names.maxWidth`
- * it is squeezed with scaleX towards that edge (`offsetWidth` ignores transforms, so measuring stays stable).
- */
-function TeamName({ side, children }) {
-  const ref = useRef(null);
-  const [scale, setScale] = useState(1);
-
-  useLayoutEffect(() => {
-    const fit = () => {
-      const width = ref.current?.offsetWidth ?? 0;
-      setScale(width > names.maxWidth ? names.maxWidth / width : 1);
-    };
-    fit();
-    // Web fonts change the width once they load.
-    document.fonts?.ready.then(fit);
-  }, [children]);
-
-  const edge = names.edge[side];
-  const home = side === 'home';
+/** Border and colon of the score, drawn here so artworks stay plain backgrounds. */
+function ScorePanel() {
   return (
-    <span
-      ref={ref}
-      className="absolute font-display leading-none font-extrabold whitespace-nowrap uppercase"
-      style={{
-        ...(home ? { right: canvas.width - edge } : { left: edge }),
-        top: names.baseline - montserratBaseline * names.fontSize,
-        fontSize: names.fontSize,
-        WebkitTextStroke: `${names.faux}px white`,
-        transform: `scaleX(${scale})`,
-        transformOrigin: `${home ? 'right' : 'left'} top`,
-      }}
-    >
-      {children}
-    </span>
+    <div aria-hidden="true">
+      <span
+        className="absolute border-solid border-white bg-white/15"
+        style={{ left: panel.left, top: panel.top, width: panel.width, height: panel.height, borderRadius: panel.radius, borderWidth: panel.border, boxShadow: '0 0 36px rgba(0, 0, 0, .35)' }}
+      />
+      {colon.y.map((y) => (
+        <span key={y} className="absolute -translate-1/2 bg-white" style={{ left: colon.x, top: y, width: colon.size, height: colon.size, borderRadius: colon.radius }} />
+      ))}
+    </div>
   );
 }
 
-/** Stand-in for a match without an uploaded artwork: same panel and colon. */
+/** Stand-in for a match without an uploaded artwork. */
 function GenericBackground({ match }) {
   return (
     <div
@@ -80,13 +53,7 @@ function GenericBackground({ match }) {
           linear-gradient(180deg, #0b0f1c, #05070d)`,
       }}
       aria-hidden="true"
-    >
-      <p className="absolute inset-x-0 top-[96px] m-0 text-center text-[28px] font-semibold tracking-[.2em] text-white/70 uppercase">{match.competition}</p>
-      <span className="absolute rounded-[36px] border-[3px] border-white/80 bg-white/10" style={panel} />
-      {[495, 601].map((y) => (
-        <span key={y} className="absolute -translate-1/2 rounded-[8px] bg-white" style={{ left: 960, top: y, width: 52, height: 52 }} />
-      ))}
-    </div>
+    />
   );
 }
 
@@ -107,21 +74,14 @@ export default function ScoreGraphic({ initial }) {
           aria-label={`Skor ${match.homeName} ${score.home ?? '–'}, ${match.awayName} ${score.away ?? '–'}`}
         >
           {match.scoreArtworkUrl
-            ? (
-              <>
-                <img src={match.scoreArtworkUrl} alt="" className="absolute inset-0 h-full w-full" />
-                <EventName text={match.competition} />
-              </>
-            )
+            ? <img src={match.scoreArtworkUrl} alt="" className="absolute inset-0 h-full w-full" />
             : <GenericBackground match={match} />}
-          <TeamName side="home">{match.homeName}</TeamName>
-          <span
-            className="absolute -translate-x-1/2 font-display leading-none font-extrabold"
-            style={{ left: 960, top: names.baseline - montserratBaseline * names.vsSize, fontSize: names.vsSize, WebkitTextStroke: `${names.faux}px white` }}
-          >
-            vs
-          </span>
-          <TeamName side="away">{match.awayName}</TeamName>
+          <EventName text={match.competition} />
+          <FitLine spec={names} x={teamX.home}>{match.homeName}</FitLine>
+          <FitLine spec={names} x={teamX.away}>{match.awayName}</FitLine>
+          <Crest url={match.homeLogoUrl} x={teamX.home} {...logo} />
+          <Crest url={match.awayLogoUrl} x={teamX.away} {...logo} />
+          <ScorePanel />
           <Digit value={score.home} side="home" />
           <Digit value={score.away} side="away" />
           {statusText && <FitLine spec={status}><span role="status">{statusText}</span></FitLine>}

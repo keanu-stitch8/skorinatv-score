@@ -1,5 +1,6 @@
 'use client';
 
+import Crest from '@/components/output/crest';
 import { useCanvasScale } from '@/components/output/use-canvas-scale';
 import { useClockNow } from '../../score/components/use-live-clock';
 import { useScore } from '../../score/components/use-score';
@@ -14,18 +15,6 @@ import { FitText } from './fit-text';
  * rule beats Tailwind's layered utilities.
  */
 const transparentPage = 'html,body{background:transparent!important;color-scheme:normal!important}';
-
-function Crest({ url, x }) {
-  if (!url) return null;
-  return (
-    <img
-      src={url}
-      alt=""
-      className="absolute object-contain"
-      style={{ left: x - logo.width / 2, top: logo.y - logo.height / 2, width: logo.width, height: logo.height }}
-    />
-  );
-}
 
 /**
  * @param {{
@@ -57,8 +46,8 @@ export default function ReactionGraphic({ initial, initialDonationFeed }) {
                 <FitText x={x} spec={text.hostIg}>{hosts[i] && `@${hosts[i].ig}`}</FitText>
               </div>
             ))}
-            <Crest url={match.homeLogoUrl} x={logo.x.home} />
-            <Crest url={match.awayLogoUrl} x={logo.x.away} />
+            <Crest url={match.homeLogoUrl} {...logo} x={logo.x.home} />
+            <Crest url={match.awayLogoUrl} {...logo} x={logo.x.away} />
             <FitText x={text.teamName.x.home} spec={text.teamName} align={text.teamName.align.home}>
               {match.homeName.toUpperCase()}
             </FitText>

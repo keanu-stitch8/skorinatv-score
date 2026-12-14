@@ -8,6 +8,7 @@ import { cn } from 'cn';
 import { defaultColors, idField, kickoffParts, matchTitle, providerLabel, statsSources } from '../lib/match';
 import { ArtworkCard } from './artwork-card';
 import { ConfirmButton } from './confirm-button';
+import { LogoCard } from './logo-card';
 import { ReactionCard } from './reaction-card';
 import { ScheduleStep } from './schedule-step';
 import { SourceStep } from './source-step';
@@ -256,12 +257,14 @@ export function MatchWizard({ match, active, onSaved, onDeleted, onActivate }) {
       {match
         ? (
           <>
+            <LogoCard match={match} />
             <ArtworkCard match={match} kind="score" />
             <ArtworkCard match={match} />
+            <ArtworkCard match={match} kind="lineup-4x3" />
             <ReactionCard key={match.id} match={match} />
           </>
         )
-        : <GlassCard><p className="m-0 text-sm text-muted-foreground">Simpan pertandingan dulu untuk meng-upload artwork skor dan statistik, serta mengisi host live reaction.</p></GlassCard>}
+        : <GlassCard><p className="m-0 text-sm text-muted-foreground">Simpan pertandingan dulu untuk meng-upload logo tim dan artwork, serta mengisi host live reaction.</p></GlassCard>}
     </div>
   );
 }

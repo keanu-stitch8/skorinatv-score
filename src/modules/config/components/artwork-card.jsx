@@ -4,50 +4,70 @@ import { ImageIcon, UploadIcon } from 'lucide-react';
 import { eventName } from '@/components/output/event-name';
 import { Button } from '@/components/shadcn/button';
 import { CardHeading, GlassCard } from '@/components/shell/glass-card';
-import { digits, names, panel as scorePanel, status } from '@/modules/score/lib/score-layout';
-import { artwork, panel, scoreBoxes, status as statsStatus } from '@/modules/stats/lib/stats-layout';
+import { layouts } from '@/modules/lineup/lib/lineup-layout';
+import { logo as scoreLogo, names, panel as scorePanel, status, teamX } from '@/modules/score/lib/score-layout';
+import { artwork, logo as statsLogo, panel, scoreBoxes, status as statsStatus } from '@/modules/stats/lib/stats-layout';
+import { artworkSizes } from '../lib/artwork';
 import { publicMatch } from '../lib/match';
 import { sendJson, useConfigAction } from './use-matches';
 
 const scoreBox = scoreBoxes.box;
 const eventGuideHeight = 52;
 const pct = (value, total) => `${(value / total) * 100}%`;
-const rect = (left, top, width, height) => ({
-  left: pct(left, artwork.width), top: pct(top, artwork.height),
-  width: pct(width, artwork.width), height: pct(height, artwork.height),
-});
 
-/** Box of one centred status line (`spec` from a layout), from a cap height above the baseline to the descender. */
-const line = (spec) => rect(960 - spec.maxWidth / 2, spec.baseline - spec.fontSize, spec.maxWidth, spec.fontSize * 1.3);
-
-/** Dashed outlines where /stats draws the scores, the match status and the statistics panel. */
-function StatsGuides() {
+/** Dashed outline of something an output draws, in pixels of its canvas. */
+function Guide({ canvas = artwork, left, top, width, height, className = 'rounded-md' }) {
   return (
-    <div aria-hidden="true">
-      <span className="absolute rounded-md border-2 border-dashed border-primary" style={line(statsStatus)} />
-      {[scoreBoxes.left, scoreBoxes.right].map((x) => (
-        <span key={x} className="absolute rounded-md border-2 border-dashed border-primary" style={rect(x - scoreBox.width / 2, scoreBoxes.y - scoreBox.height / 2, scoreBox.width, scoreBox.height)} />
-      ))}
-      <span className="absolute rounded-xl border-2 border-dashed border-primary" style={rect(panel.left, panel.top, panel.width, panel.height)} />
-    </div>
+    <span
+      className={`absolute border-2 border-dashed border-primary ${className}`}
+      style={{ left: pct(left, canvas.width), top: pct(top, canvas.height), width: pct(width, canvas.width), height: pct(height, canvas.height) }}
+    />
   );
 }
 
-/** Dashed outlines where /score draws the team names, the two digits and the status (the colon belongs to the artwork). */
-function ScoreGuides() {
-  const digit = { width: 130, height: 210 };
+/** Box of one line centred on `x` (`spec` from a layout), from a cap height above the baseline to the descender. */
+const line = (spec, x = 960) => ({ left: x - spec.maxWidth / 2, top: spec.baseline - spec.fontSize, width: spec.maxWidth, height: spec.fontSize * 1.3 });
+const crest = (logo, x) => ({ left: x - logo.width / 2, top: logo.y - logo.height / 2, width: logo.width, height: logo.height });
+
+/** Where /stats draws the crests, the scores, the match status and the statistics panel. */
+function StatsGuides() {
   return (
-    <div aria-hidden="true">
-      <span className="absolute rounded-md border-2 border-dashed border-primary" style={line(status)} />
-      {[names.edge.home - names.maxWidth, names.edge.away].map((left) => (
-        <span key={left} className="absolute rounded-md border-2 border-dashed border-primary" style={rect(left, names.baseline - names.fontSize, names.maxWidth, names.fontSize * 1.3)} />
+    <>
+      <Guide {...line(statsStatus)} />
+      {Object.values(statsLogo.x).map((x) => <Guide key={x} {...crest(statsLogo, x)} />)}
+      {[scoreBoxes.left, scoreBoxes.right].map((x) => (
+        <Guide key={x} left={x - scoreBox.width / 2} top={scoreBoxes.y - scoreBox.height / 2} {...scoreBox} />
       ))}
-      {[digits.edge.home - digit.width, digits.edge.away].map((left) => (
-        <span key={left} className="absolute rounded-md border-2 border-dashed border-primary" style={rect(left, digits.baseline + 4 - digit.height, digit.width, digit.height)} />
-      ))}
-      <span className="absolute rounded-xl border-2 border-dashed border-primary/50" style={rect(scorePanel.left, scorePanel.top, scorePanel.width, scorePanel.height)} />
-    </div>
+      <Guide {...panel} className="rounded-xl" />
+    </>
   );
+}
+
+/** Where /score draws the team names, the crests, the score panel and the status. */
+function ScoreGuides() {
+  const { left, top, width, height } = scorePanel;
+  return (
+    <>
+      <Guide {...line(status)} />
+      {Object.values(teamX).map((x) => (
+        <span key={x}>
+          <Guide {...line(names, x)} />
+          <Guide {...crest(scoreLogo, x)} />
+        </span>
+      ))}
+      <Guide left={left} top={top} width={width} height={height} className="rounded-xl" />
+    </>
+  );
+}
+
+/** Where /lineup?size=4x3 draws both team panels. */
+function LineupGuides() {
+  const canvas = artworkSizes['lineup-4x3'];
+  const { top, bottom, side, gap } = layouts['4x3'].panel;
+  const width = (canvas.width - 2 * side - gap) / 2;
+  return [side, side + width + gap].map((left) => (
+    <Guide key={left} canvas={canvas} left={left} top={top} width={width} height={canvas.height - top - bottom} className="rounded-xl" />
+  ));
 }
 
 const kinds = {
@@ -56,22 +76,32 @@ const kinds = {
     path: 'artwork',
     url: (match) => publicMatch(match).artworkUrl,
     empty: 'Belum ada artwork. Grafik /stats memakai latar generik.',
-    guides: 'Garis oranye menandai nama event, kotak skor, status laga, dan panel statistik.',
+    guides: 'Garis oranye menandai nama event, logo, kotak skor, status laga, dan panel statistik.',
     Guides: StatsGuides,
   },
   score: {
     title: 'Artwork skor',
     path: 'score-artwork',
     url: (match) => publicMatch(match).scoreArtworkUrl,
-    empty: 'Belum ada artwork. Grafik /score memakai latar generik.',
-    guides: 'Garis oranye menandai nama event, nama tim, angka skor, dan status laga yang digambar /score. Titik dua ikut di artwork.',
+    empty: 'Belum ada artwork. Grafik /score dan /lineup memakai latar generik.',
+    guides: 'Garis oranye menandai yang digambar /score: nama event, nama tim, logo, kotak skor, dan status laga. Artwork cukup berupa latar polos. Dipakai juga oleh /lineup 16:9.',
     Guides: ScoreGuides,
+  },
+  'lineup-4x3': {
+    title: 'Artwork lineup 4:3',
+    path: 'lineup-artwork',
+    url: (match) => publicMatch(match).lineupArtworkUrl,
+    empty: 'Belum ada artwork. /lineup?size=4x3 memakai latar generik.',
+    guides: 'Garis oranye menandai nama event dan panel kedua tim. JPEG paling aman untuk ukuran ini.',
+    Guides: LineupGuides,
   },
 };
 
-/** Upload, preview and removal of one artwork of the match: `stats` for /stats, `score` for /score. */
+/** Upload, preview and removal of one artwork of the match: `stats` for /stats, `score` for /score and /lineup, `lineup-4x3`. */
 export function ArtworkCard({ match, kind = 'stats' }) {
   const spec = kinds[kind];
+  const size = artworkSizes[kind];
+  const ratio = size.width / artwork.width;
   const upload = useConfigAction(async (file) => {
     const response = await fetch(`/api/config/matches/${match.id}/${spec.path}`, {
       method: 'PUT',
@@ -89,21 +119,24 @@ export function ArtworkCard({ match, kind = 'stats' }) {
   return (
     <GlassCard>
       <CardHeading icon={ImageIcon} title={spec.title} />
-      <div className="relative overflow-hidden rounded-2xl border border-border bg-black/40" style={{ aspectRatio: `${artwork.width} / ${artwork.height}` }}>
+      <div className="relative overflow-hidden rounded-2xl border border-border bg-black/40" style={{ aspectRatio: `${size.width} / ${size.height}` }}>
         {url
           ? <img src={url} alt={`${spec.title} ${match.homeName} vs ${match.awayName}`} className="absolute inset-0 size-full" />
           : <p className="absolute inset-0 m-0 grid place-items-center p-4 text-center text-sm text-muted-foreground">{spec.empty}</p>}
-        <span
-          aria-hidden="true"
-          title="Nama event"
-          className="absolute rounded-md border-2 border-dashed border-primary"
-          style={rect(eventName.left, eventName.centerY - eventGuideHeight / 2, eventName.width, eventGuideHeight)}
-        />
-        <spec.Guides />
+        <div aria-hidden="true">
+          <Guide
+            canvas={size}
+            left={eventName.left * ratio}
+            top={(eventName.centerY - eventGuideHeight / 2) * ratio}
+            width={eventName.width * ratio}
+            height={eventGuideHeight * ratio}
+          />
+          <spec.Guides />
+        </div>
       </div>
       <p className="m-0 mt-3 text-xs text-muted-foreground">
-        PNG atau JPEG dengan rasio {artwork.width}×{artwork.height} (misalnya {artwork.width}×{artwork.height} atau {artwork.width * 2}×{artwork.height * 2}), maksimal 4 MB.
-        {spec.guides}
+        PNG atau JPEG dengan rasio {size.width}×{size.height} (misalnya {size.width}×{size.height} atau {size.width * 2}×{size.height * 2}), maksimal 4 MB, tanpa logo tim.
+        {' '}{spec.guides}
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
         <Button asChild variant="outline" size="sm" className="rounded-full">
