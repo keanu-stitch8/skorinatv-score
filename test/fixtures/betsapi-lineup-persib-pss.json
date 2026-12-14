@@ -1,0 +1,404 @@
+{
+  "success": 1,
+  "results": {
+    "home": {
+      "startinglineup": [
+        {
+          "player": {
+            "id": "340405",
+            "name": "Patricio Matricardi",
+            "cc": "ar"
+          },
+          "shirtnumber": "48",
+          "pos": "Defender"
+        },
+        {
+          "player": {
+            "id": "1028627",
+            "name": "Balsa Sekulic",
+            "cc": "me"
+          },
+          "shirtnumber": "99",
+          "pos": "Forward"
+        },
+        {
+          "player": {
+            "id": "846959",
+            "name": "Adam Alis",
+            "cc": "id"
+          },
+          "shirtnumber": "18",
+          "pos": "Midfielder"
+        },
+        {
+          "player": {
+            "id": "1627704",
+            "name": "Eliano Reijnders",
+            "cc": "id"
+          },
+          "shirtnumber": "2",
+          "pos": "Midfielder"
+        },
+        {
+          "player": {
+            "id": "587060",
+            "name": "Teja Alam",
+            "cc": "id"
+          },
+          "shirtnumber": "14",
+          "pos": "Guard"
+        },
+        {
+          "player": {
+            "id": "576342",
+            "name": "Luka Menalo",
+            "cc": "ba"
+          },
+          "shirtnumber": "9",
+          "pos": "Forward"
+        },
+        {
+          "player": {
+            "id": "1142164",
+            "name": "Julio Cesar De Freitas Filho",
+            "cc": "br"
+          },
+          "shirtnumber": "4",
+          "pos": "Defender"
+        },
+        {
+          "player": {
+            "id": "539218",
+            "name": "Gabriel Mutombo",
+            "cc": "fr"
+          },
+          "shirtnumber": "3",
+          "pos": "Defender"
+        },
+        {
+          "player": {
+            "id": "2707372",
+            "name": "Ikwan Tanamal",
+            "cc": "id"
+          },
+          "shirtnumber": "40",
+          "pos": "Midfielder"
+        },
+        {
+          "player": {
+            "id": "149666",
+            "name": "Thom Haye",
+            "cc": "id"
+          },
+          "shirtnumber": "33",
+          "pos": "Midfielder"
+        },
+        {
+          "player": {
+            "id": "225194",
+            "name": "Gakuto Notsuda",
+            "cc": "jp"
+          },
+          "shirtnumber": "17",
+          "pos": "Midfielder"
+        }
+      ],
+      "substitutes": [
+        {
+          "player": {
+            "id": "1343754",
+            "name": "Rosebergne da Silva",
+            "cc": "br"
+          },
+          "shirtnumber": "97",
+          "pos": "Midfielder"
+        },
+        {
+          "player": {
+            "id": "1396555",
+            "name": "Ragnar Oratmangoen",
+            "cc": "id"
+          },
+          "shirtnumber": "77",
+          "pos": "Midfielder"
+        },
+        {
+          "player": {
+            "id": "2964825",
+            "name": "Rhaka Bilhuda",
+            "cc": "id"
+          },
+          "shirtnumber": "60",
+          "pos": "Guard"
+        },
+        {
+          "player": {
+            "id": "2964809",
+            "name": "Rafi Rasyiq",
+            "cc": "id"
+          },
+          "shirtnumber": "30",
+          "pos": "Forward"
+        },
+        {
+          "player": {
+            "id": "2964787",
+            "name": "Nazriel Alfaro",
+            "cc": "id"
+          },
+          "shirtnumber": "19",
+          "pos": "Midfielder"
+        },
+        {
+          "player": {
+            "id": "1733313",
+            "name": "Beckham Putra Nugraha",
+            "cc": "id"
+          },
+          "shirtnumber": "7",
+          "pos": "Midfielder"
+        },
+        {
+          "player": {
+            "id": "2866485",
+            "name": "Fitrah Maulana",
+            "cc": "id"
+          },
+          "shirtnumber": "81",
+          "pos": "Guard"
+        },
+        {
+          "player": {
+            "id": "2371237",
+            "name": "Kakang Rudianto",
+            "cc": "id"
+          },
+          "shirtnumber": "5",
+          "pos": "Defender"
+        },
+        {
+          "player": {
+            "id": "1746881",
+            "name": "Uilliam Barros Pereira",
+            "cc": "br"
+          },
+          "shirtnumber": "94",
+          "pos": "Forward"
+        },
+        {
+          "player": {
+            "id": "343525",
+            "name": "Luciano Guaycochea",
+            "cc": "ar"
+          },
+          "shirtnumber": "8",
+          "pos": "Midfielder"
+        },
+        {
+          "player": {
+            "id": "553112",
+            "name": "Dedi Kusnandar",
+            "cc": "id"
+          },
+          "shirtnumber": "11",
+          "pos": "Midfielder"
+        }
+      ]
+    },
+    "away": {
+      "startinglineup": [
+        {
+          "player": {
+            "id": "329007",
+            "name": "Cleberson",
+            "cc": "br"
+          },
+          "shirtnumber": "4",
+          "pos": "Defender"
+        },
+        {
+          "player": {
+            "id": "3248992",
+            "name": "Claudio Mutzi",
+            "cc": "id"
+          },
+          "shirtnumber": "72",
+          "pos": "Forward"
+        },
+        {
+          "player": {
+            "id": "2911919",
+            "name": "Dominikus Dion",
+            "cc": "id"
+          },
+          "shirtnumber": "76",
+          "pos": "Forward"
+        },
+        {
+          "player": {
+            "id": "2911907",
+            "name": "Safaat Romadhona",
+            "cc": "id"
+          },
+          "shirtnumber": "31",
+          "pos": "Guard"
+        },
+        {
+          "player": {
+            "id": "1126505",
+            "name": "Riko Simanjuntak",
+            "cc": "id"
+          },
+          "shirtnumber": "25",
+          "pos": "Forward"
+        },
+        {
+          "player": {
+            "id": "373806",
+            "name": "Christophe Nduwarugira",
+            "cc": "bi"
+          },
+          "shirtnumber": "55",
+          "pos": "Midfielder"
+        },
+        {
+          "player": {
+            "id": "2528345",
+            "name": "Kevin Gomes",
+            "cc": "id"
+          },
+          "shirtnumber": "6",
+          "pos": "Defender"
+        },
+        {
+          "player": {
+            "id": "539762",
+            "name": "Dimas Drajad",
+            "cc": "id"
+          },
+          "shirtnumber": "97",
+          "pos": "Forward"
+        },
+        {
+          "player": {
+            "id": "2157994",
+            "name": "Hiromu Tanaka",
+            "cc": "jp"
+          },
+          "shirtnumber": "7",
+          "pos": "Midfielder"
+        },
+        {
+          "player": {
+            "id": "753664",
+            "name": "Gustavo Tocantins",
+            "cc": "br"
+          },
+          "shirtnumber": "11",
+          "pos": "Forward"
+        },
+        {
+          "player": {
+            "id": "1561092",
+            "name": "Moussa Bagayoko",
+            "cc": "ml"
+          },
+          "shirtnumber": "8",
+          "pos": "Midfielder"
+        }
+      ],
+      "substitutes": [
+        {
+          "player": {
+            "id": "3248982",
+            "name": "Arda Alfareza",
+            "cc": "id"
+          },
+          "shirtnumber": "28",
+          "pos": "Midfielder"
+        },
+        {
+          "player": {
+            "id": "3248980",
+            "name": "Lukman Adi Nugroho",
+            "cc": "id"
+          },
+          "shirtnumber": "71",
+          "pos": "Guard"
+        },
+        {
+          "player": {
+            "id": "332903",
+            "name": "Fachruddin Wahyudi Aryanto",
+            "cc": "id"
+          },
+          "shirtnumber": "19",
+          "pos": "Defender"
+        },
+        {
+          "player": {
+            "id": "1422707",
+            "name": "Frederic Injai",
+            "cc": "fr"
+          },
+          "shirtnumber": "10",
+          "pos": "Midfielder"
+        },
+        {
+          "player": {
+            "id": "2947115",
+            "name": "Markus Madjar",
+            "cc": "id"
+          },
+          "shirtnumber": "27",
+          "pos": "Midfielder"
+        },
+        {
+          "player": {
+            "id": "2939373",
+            "name": "Matheus Fornazari",
+            "cc": "br"
+          },
+          "shirtnumber": "18",
+          "pos": "Forward"
+        },
+        {
+          "player": {
+            "id": "591860",
+            "name": "Kim Jeffrey Kurniawan",
+            "cc": "id"
+          },
+          "shirtnumber": "23",
+          "pos": "Midfielder"
+        },
+        {
+          "player": {
+            "id": "562282",
+            "name": "Jajang Mulyana",
+            "cc": "id"
+          },
+          "shirtnumber": "73",
+          "pos": "Defender"
+        },
+        {
+          "player": {
+            "id": "99533",
+            "name": "Stefan Ashkovski",
+            "cc": "mk"
+          },
+          "shirtnumber": "15",
+          "pos": "Defender"
+        },
+        {
+          "player": {
+            "id": "2908101",
+            "name": "Muhammad Isfandyar Abdillah",
+            "cc": "id"
+          },
+          "shirtnumber": "30",
+          "pos": "Midfielder"
+        }
+      ]
+    }
+  }
+}
