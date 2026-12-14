@@ -1,3 +1,5 @@
+import { crestSize } from '../../score/lib/score-layout.js';
+
 /**
  * Geometry of the statistics graphic, in artwork pixels. Measured on the designer's 1920×1080 mockup
  * (`Statistic Board.psd`, 10 Dec 2026): its text layers and the artwork it sits on.
@@ -19,10 +21,8 @@ export const scoreBoxes = { y: 255, baseline: 297, left: 641, right: 1277, fontS
  */
 export const status = { baseline: 333, fontSize: 24, maxWidth: 480, faux: 1 };
 
-/** Team crest boxes filling the space on both sides of the panel. */
-export const logo = {
-  x: { home: 300, away: 1620 }, y: 610, width: 490, height: 640, shadow: '0 18px 22px rgba(0, 0, 0, .45)',
-};
+/** Team crest boxes on both sides of the panel, the same size as on /score. */
+export const logo = { ...crestSize, x: { home: 300, away: 1620 }, y: 610 };
 
 /** Stands in for a missing crest. */
 export const teamName = { baseline: 630, fontSize: 52, maxWidth: 480, faux: 1 };
