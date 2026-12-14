@@ -9,13 +9,13 @@
 export const artwork = { width: 1920, height: 1080 };
 
 /** Centres of the two team columns. */
-export const teamX = { home: 390, away: 1530 };
+export const teamX = { home: 360, away: 1560 };
 
 /** Crest box under each team name. */
-export const logo = { y: 536, width: 460, height: 440, shadow: '0 18px 22px rgba(0, 0, 0, .45)' };
+export const logo = { y: 560, width: 580, height: 590, shadow: '0 18px 22px rgba(0, 0, 0, .45)' };
 
 /** Team names over the crests, Montserrat ExtraBold. Wider names are squeezed. */
-export const names = { baseline: 270, fontSize: 44, maxWidth: 620, faux: 1 };
+export const names = { baseline: 240, fontSize: 44, maxWidth: 600, faux: 1 };
 
 /** Rounded border around the score only. */
 export const panel = { left: 680, top: 386, width: 560, height: 296, radius: 44, border: 5 };
