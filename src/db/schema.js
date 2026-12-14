@@ -35,7 +35,7 @@ export const matches = pgTable('matches', {
 /** Kept apart from `matches` so listing matches never loads image bytes. One per match and graphic. */
 export const matchArtwork = pgTable('match_artwork', {
   matchId: uuid().notNull().references(() => matches.id, { onDelete: 'cascade' }),
-  /** stats (/stats) | score (/score, /lineup) | lineup-4x3 (/lineup?size=4x3) */
+  /** stats (/stats) | score (/score) | lineup (/lineup) */
   kind: text().notNull().default('stats'),
   content: bytea().notNull(),
   contentType: text().notNull(),

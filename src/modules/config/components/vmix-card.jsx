@@ -41,8 +41,7 @@ export function VmixCard({ statsSource }) {
       title: 'Lineup',
       description: 'Starting XI, pelatih, dan cadangan kedua tim, otomatis dari BetsAPI.',
       outputs: [
-        { label: 'Lineup 16:9 (Web Browser 1920×1080)', path: '/lineup' },
-        { label: 'Lineup 4:3 videotron (Web Browser 2880×2160)', path: '/lineup?size=4x3' },
+        { label: 'Lineup (Web Browser 1920×1080 atau 3840×2160)', path: '/lineup' },
         { label: 'Lineup GT (Data Source JSON)', path: '/api/lineup?format=vmix' },
       ],
       details: {

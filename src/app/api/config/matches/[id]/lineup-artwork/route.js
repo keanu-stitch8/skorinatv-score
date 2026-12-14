@@ -3,4 +3,4 @@ import { artworkRoute } from '../../../../../../modules/config/routes/artwork-ro
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-export const { GET, PUT, DELETE } = artworkRoute('lineup-4x3');
+export const { GET, PUT, DELETE } = artworkRoute('lineup');

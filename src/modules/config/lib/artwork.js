@@ -1,12 +1,8 @@
-import { canvases } from '../../lineup/lib/lineup-layout.js';
 import { artwork } from '../../stats/lib/stats-layout.js';
 
 /** Under Vercel's 4.5 MB request body limit. */
 export const maxArtworkBytes = 4 * 1024 * 1024;
 const ratioTolerance = 0.01;
-
-/** Size each artwork is drawn at; uploads need its ratio. Keys are the stored `kind`. */
-export const artworkSizes = { stats: artwork, score: artwork, 'lineup-4x3': canvases['4x3'] };
 const pngSignature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
 function pngSize(bytes) {
@@ -74,14 +70,13 @@ export function inspectLogo(bytes) {
 /**
  * Checks an uploaded artwork by its bytes, never by the declared type.
  * @param {Uint8Array} bytes
- * @param {keyof typeof artworkSizes} kind
  * @returns {{contentType: string, width: number, height: number} | {error: string}}
  */
-export function inspectArtwork(bytes, kind = 'stats') {
+export function inspectArtwork(bytes) {
   const image = readImage(bytes, { kind: 'artwork', maxBytes: maxArtworkBytes });
   if (image.error) return image;
 
-  const { width, height } = artworkSizes[kind];
+  const { width, height } = artwork;
   const expected = width / height;
   if (Math.abs(image.width / image.height - expected) / expected > ratioTolerance) {
     return {

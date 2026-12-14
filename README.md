@@ -60,9 +60,9 @@ Memilih laga mengisi nama tim, kompetisi, serta tanggal dan jam kickoff (WIB), l
 Di langkah 2 dan 3, sumber yang laganya belum dipilih menampilkan pencarian yang diurutkan menurut kemiripan nama tim dari langkah 1. Hanya ID dan label laga yang disimpan. Saat mengedit laga, langkah mana pun bisa langsung diklik.
 
 - **Logo tim**: logo home dan away laga ini, di-upload sekali dan dipakai di `/score`, `/stats`, `/reaction`, dan `/lineup`. PNG atau JPEG maksimal 4 MB, rasio bebas. Paling rapi PNG berlatar transparan tanpa ruang kosong di tepi. Tanpa logo, hanya nama tim yang tampil.
-- **Artwork skor**: PNG atau JPEG 16:9 (1920×1080 atau 3840×2160), maksimal 4 MB, cukup berupa latar dan logo acara di kanan atas. Jangan sertakan logo tim, nama tim, nama event, kotak skor, atau titik dua karena semuanya digambar `/score`. Dipakai juga sebagai latar `/lineup` 16:9. Pratinjau menandai posisinya dengan garis putus-putus. Tanpa artwork, halaman memakai latar generik.
+- **Artwork skor**: PNG atau JPEG 16:9 (1920×1080 atau 3840×2160), maksimal 4 MB, cukup berupa latar dan logo acara di kanan atas. Jangan sertakan logo tim, nama tim, nama event, kotak skor, atau titik dua karena semuanya digambar `/score`. Pratinjau menandai posisinya dengan garis putus-putus. Tanpa artwork, halaman memakai latar generik.
 - **Artwork statistik**: PNG atau JPEG dengan rasio 16:9 (1920×1080 atau 3840×2160), maksimal 4 MB, berisi judul, dua kotak skor, dan panel statistik. Jangan sertakan logo tim dan nama event karena keduanya digambar `/stats` (nama event dari kolom **Kompetisi**, di kiri atas, maksimal dua baris). Pratinjau menandai posisinya dengan garis putus-putus. Tanpa artwork, `/stats` menggambar latar generik berisi nama tim, kompetisi, dan tanggal.
-- **Artwork lineup 4:3**: latar 2880×2160 untuk `/lineup?size=4x3`, maksimal 4 MB (JPEG paling aman), tanpa logo tim.
+- **Artwork lineup**: latar `/lineup`, 16:9 (1920×1080 atau 3840×2160), maksimal 4 MB, tanpa logo tim. Opsional: tanpa ini `/lineup` memakai artwork skor.
 - **Live reaction**: nama dan IG 3–4 host untuk overlay `/reaction`. Host 1–3 wajib bila ada yang diisi, host 4 opsional; kosongkan semua untuk laga tanpa live reaction. Nama maksimal 24 karakter. IG boleh ditulis dengan `@` atau ditempel sebagai link instagram.com; yang disimpan hanya username-nya.
 - **Duplikat** menyalin nama, warna, kompetisi, kickoff, dan host untuk leg berikutnya. ID API, artwork, logo, dan skor tidak ikut, jadi salinannya laga manual.
 - Tombol **Aktif** bergaris di daftar laga (atau **Jadikan aktif** di form) memindahkan output ke laga itu setelah konfirmasi. Laga aktif ditandai badge **Aktif** berwarna. Videotron dan grafik statistik pindah ke laga itu dalam siklus refresh 2 detik, tanpa reload input vMix.
@@ -127,11 +127,10 @@ http://127.0.0.1:3030/score
 
 ## Lineup
 
-`/lineup` menampilkan kedua tim laga aktif dalam satu layar: logo, nama tim, pelatih, 11 pemain (kiper, bek, gelandang, penyerang), dan cadangan. Ada dua ukuran Web Browser input:
+`/lineup` menampilkan kedua tim laga aktif dalam satu layar: logo, nama tim, pelatih, 11 pemain (kiper, bek, gelandang, penyerang), dan cadangan. Pasang sebagai Web Browser input 1920×1080, atau 3840×2160 untuk LED; URL-nya sama dan grafiknya menyesuaikan:
 
 ```text
-http://127.0.0.1:3030/lineup              # 16:9, 1920×1080
-http://127.0.0.1:3030/lineup?size=4x3     # 4:3, 2880×2160 (videotron)
+http://127.0.0.1:3030/lineup
 ```
 
 Datanya otomatis dari BetsAPI, jadi laga harus memakai BetsAPI sebagai sumber skor atau statistik. Server mengecek paling sering sekali per menit. Lineup biasanya masuk sekitar 30 menit sebelum kickoff; sebelum itu layar menulis "Lineup belum tersedia". BetsAPI tidak punya lineup untuk semua laga (Shopee Cup Lion City vs Persib tidak ada) dan tidak mengirim formasi. Tidak ada input manual.

@@ -15,7 +15,7 @@ const logoFields = { homeLogoType: null, homeLogoUpdatedAt: null, awayLogoType: 
 const artworkFields = {
   stats: { type: 'artworkType', updatedAt: 'artworkUpdatedAt', suffix: '' },
   score: { type: 'scoreArtworkType', updatedAt: 'scoreArtworkUpdatedAt', suffix: '-score' },
-  'lineup-4x3': { type: 'lineupArtworkType', updatedAt: 'lineupArtworkUpdatedAt', suffix: '-lineup-4x3' },
+  lineup: { type: 'lineupArtworkType', updatedAt: 'lineupArtworkUpdatedAt', suffix: '-lineup' },
 };
 
 /** Configs written before sources (or hosts) existed get them the way migrations 0005 and 0007 backfill Postgres. */

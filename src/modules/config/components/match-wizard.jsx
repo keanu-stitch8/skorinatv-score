@@ -260,7 +260,7 @@ export function MatchWizard({ match, active, onSaved, onDeleted, onActivate }) {
             <LogoCard match={match} />
             <ArtworkCard match={match} kind="score" />
             <ArtworkCard match={match} />
-            <ArtworkCard match={match} kind="lineup-4x3" />
+            <ArtworkCard match={match} kind="lineup" />
             <ReactionCard key={match.id} match={match} />
           </>
         )

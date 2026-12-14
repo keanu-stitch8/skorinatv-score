@@ -4,10 +4,9 @@ import { ImageIcon, UploadIcon } from 'lucide-react';
 import { eventName } from '@/components/output/event-name';
 import { Button } from '@/components/shadcn/button';
 import { CardHeading, GlassCard } from '@/components/shell/glass-card';
-import { layouts } from '@/modules/lineup/lib/lineup-layout';
+import { panel as lineupPanel } from '@/modules/lineup/lib/lineup-layout';
 import { logo as scoreLogo, names, panel as scorePanel, status, teamX } from '@/modules/score/lib/score-layout';
 import { artwork, logo as statsLogo, panel, scoreBoxes, status as statsStatus } from '@/modules/stats/lib/stats-layout';
-import { artworkSizes } from '../lib/artwork';
 import { publicMatch } from '../lib/match';
 import { sendJson, useConfigAction } from './use-matches';
 
@@ -15,12 +14,12 @@ const scoreBox = scoreBoxes.box;
 const eventGuideHeight = 52;
 const pct = (value, total) => `${(value / total) * 100}%`;
 
-/** Dashed outline of something an output draws, in pixels of its canvas. */
-function Guide({ canvas = artwork, left, top, width, height, className = 'rounded-md' }) {
+/** Dashed outline of something an output draws, in artwork pixels. */
+function Guide({ left, top, width, height, className = 'rounded-md' }) {
   return (
     <span
       className={`absolute border-2 border-dashed border-primary ${className}`}
-      style={{ left: pct(left, canvas.width), top: pct(top, canvas.height), width: pct(width, canvas.width), height: pct(height, canvas.height) }}
+      style={{ left: pct(left, artwork.width), top: pct(top, artwork.height), width: pct(width, artwork.width), height: pct(height, artwork.height) }}
     />
   );
 }
@@ -60,13 +59,12 @@ function ScoreGuides() {
   );
 }
 
-/** Where /lineup?size=4x3 draws both team panels. */
+/** Where /lineup draws both team panels. */
 function LineupGuides() {
-  const canvas = artworkSizes['lineup-4x3'];
-  const { top, bottom, side, gap } = layouts['4x3'].panel;
-  const width = (canvas.width - 2 * side - gap) / 2;
+  const { top, bottom, side, gap } = lineupPanel;
+  const width = (artwork.width - 2 * side - gap) / 2;
   return [side, side + width + gap].map((left) => (
-    <Guide key={left} canvas={canvas} left={left} top={top} width={width} height={canvas.height - top - bottom} className="rounded-xl" />
+    <Guide key={left} left={left} top={top} width={width} height={artwork.height - top - bottom} className="rounded-xl" />
   ));
 }
 
@@ -83,25 +81,23 @@ const kinds = {
     title: 'Artwork skor',
     path: 'score-artwork',
     url: (match) => publicMatch(match).scoreArtworkUrl,
-    empty: 'Belum ada artwork. Grafik /score dan /lineup memakai latar generik.',
-    guides: 'Garis oranye menandai yang digambar /score: nama event, nama tim, logo, kotak skor, dan status laga. Artwork cukup berupa latar polos. Dipakai juga oleh /lineup 16:9.',
+    empty: 'Belum ada artwork. Grafik /score memakai latar generik.',
+    guides: 'Garis oranye menandai yang digambar /score: nama event, nama tim, logo, kotak skor, dan status laga. Artwork cukup berupa latar polos.',
     Guides: ScoreGuides,
   },
-  'lineup-4x3': {
-    title: 'Artwork lineup 4:3',
+  lineup: {
+    title: 'Artwork lineup',
     path: 'lineup-artwork',
     url: (match) => publicMatch(match).lineupArtworkUrl,
-    empty: 'Belum ada artwork. /lineup?size=4x3 memakai latar generik.',
-    guides: 'Garis oranye menandai nama event dan panel kedua tim. JPEG paling aman untuk ukuran ini.',
+    empty: 'Belum ada artwork. /lineup memakai artwork skor.',
+    guides: 'Garis oranye menandai nama event dan panel kedua tim. Opsional: tanpa ini /lineup memakai artwork skor.',
     Guides: LineupGuides,
   },
 };
 
-/** Upload, preview and removal of one artwork of the match: `stats` for /stats, `score` for /score and /lineup, `lineup-4x3`. */
+/** Upload, preview and removal of one artwork of the match: `stats` for /stats, `score` for /score, `lineup` for /lineup. */
 export function ArtworkCard({ match, kind = 'stats' }) {
   const spec = kinds[kind];
-  const size = artworkSizes[kind];
-  const ratio = size.width / artwork.width;
   const upload = useConfigAction(async (file) => {
     const response = await fetch(`/api/config/matches/${match.id}/${spec.path}`, {
       method: 'PUT',
@@ -119,23 +115,22 @@ export function ArtworkCard({ match, kind = 'stats' }) {
   return (
     <GlassCard>
       <CardHeading icon={ImageIcon} title={spec.title} />
-      <div className="relative overflow-hidden rounded-2xl border border-border bg-black/40" style={{ aspectRatio: `${size.width} / ${size.height}` }}>
+      <div className="relative overflow-hidden rounded-2xl border border-border bg-black/40" style={{ aspectRatio: `${artwork.width} / ${artwork.height}` }}>
         {url
           ? <img src={url} alt={`${spec.title} ${match.homeName} vs ${match.awayName}`} className="absolute inset-0 size-full" />
           : <p className="absolute inset-0 m-0 grid place-items-center p-4 text-center text-sm text-muted-foreground">{spec.empty}</p>}
         <div aria-hidden="true">
           <Guide
-            canvas={size}
-            left={eventName.left * ratio}
-            top={(eventName.centerY - eventGuideHeight / 2) * ratio}
-            width={eventName.width * ratio}
-            height={eventGuideHeight * ratio}
+            left={eventName.left}
+            top={eventName.centerY - eventGuideHeight / 2}
+            width={eventName.width}
+            height={eventGuideHeight}
           />
           <spec.Guides />
         </div>
       </div>
       <p className="m-0 mt-3 text-xs text-muted-foreground">
-        PNG atau JPEG dengan rasio {size.width}×{size.height} (misalnya {size.width}×{size.height} atau {size.width * 2}×{size.height * 2}), maksimal 4 MB, tanpa logo tim.
+        PNG atau JPEG dengan rasio {artwork.width}×{artwork.height} (misalnya {artwork.width}×{artwork.height} atau {artwork.width * 2}×{artwork.height * 2}), maksimal 4 MB, tanpa logo tim.
         {' '}{spec.guides}
       </p>
       <div className="mt-3 flex flex-wrap gap-2">

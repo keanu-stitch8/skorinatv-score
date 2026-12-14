@@ -57,7 +57,7 @@ export function createPostgresConfigStore(db) {
   const select = () => db.select(columns).from(matches)
     .leftJoin(statsArtwork, and(eq(statsArtwork.matchId, matches.id), eq(statsArtwork.kind, 'stats')))
     .leftJoin(scoreArtwork, and(eq(scoreArtwork.matchId, matches.id), eq(scoreArtwork.kind, 'score')))
-    .leftJoin(lineupArtwork, and(eq(lineupArtwork.matchId, matches.id), eq(lineupArtwork.kind, 'lineup-4x3')))
+    .leftJoin(lineupArtwork, and(eq(lineupArtwork.matchId, matches.id), eq(lineupArtwork.kind, 'lineup')))
     .leftJoin(homeLogo, and(eq(homeLogo.matchId, matches.id), eq(homeLogo.side, 'home')))
     .leftJoin(awayLogo, and(eq(awayLogo.matchId, matches.id), eq(awayLogo.side, 'away')));
 

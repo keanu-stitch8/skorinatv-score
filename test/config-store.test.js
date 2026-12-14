@@ -120,10 +120,10 @@ for (const [name, create] of Object.entries(stores)) {
     assert.deepEqual([...(await store.artwork(seedMatch.id)).content], [1, 2, 3, 4]);
     assert.equal((await store.list()).find((match) => match.id === seedMatch.id).scoreArtworkUpdatedAt, saved.scoreArtworkUpdatedAt);
 
-    const lineup = await store.saveArtwork(seedMatch.id, { ...art, content: new Uint8Array([5]) }, 'lineup-4x3');
+    const lineup = await store.saveArtwork(seedMatch.id, { ...art, content: new Uint8Array([5]) }, 'lineup');
     assert.ok(lineup.lineupArtworkUpdatedAt);
     assert.equal(lineup.scoreArtworkUpdatedAt, saved.scoreArtworkUpdatedAt);
-    assert.deepEqual([...(await store.artwork(seedMatch.id, 'lineup-4x3')).content], [5]);
+    assert.deepEqual([...(await store.artwork(seedMatch.id, 'lineup')).content], [5]);
 
     const removed = await store.removeArtwork(seedMatch.id, 'score');
     assert.equal(removed.scoreArtworkUpdatedAt, null);
