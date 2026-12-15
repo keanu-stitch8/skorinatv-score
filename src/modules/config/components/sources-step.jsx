@@ -139,7 +139,7 @@ function Picker({ need, form, set, suggested }) {
       {need === 'lineup' && (
         <p className="m-0 text-sm text-foreground/85">
           {kind
-            ? `Lineup memakai laga ${providerLabel[kind]} yang dipilih untuk skor atau statistik${form[idField[kind]] ? '' : ' (belum ada, pilih dulu di baris itu)'}. Starter, cadangan dan pelatih dicek tiap menit selama dashboard terbuka. ${settleNote}`
+            ? `Lineup memakai laga ${providerLabel[kind]} yang dipilih untuk skor atau statistik${form[idField[kind]] ? '' : ' (belum ada, pilih dulu di baris itu)'}. Starter, cadangan dan pelatih dicek tiap 60 detik secara default (tab Polling) selama dashboard terbuka. ${settleNote}`
             : '/lineup menulis "Lineup belum tersedia".'}
         </p>
       )}

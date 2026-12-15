@@ -77,16 +77,19 @@ export function statsHealth(stats, score, now = Date.now()) {
 
 /**
  * @param {{source: string | null, available?: boolean, error?: string | null, successAt?: string | null,
- *   lineup?: {home: {starters: unknown[]}, away: {starters: unknown[]}} | null}} result A `getLineup()` result.
+ *   intervalMs?: number, lineup?: {home: {starters: unknown[]}, away: {starters: unknown[]}} | null}} result A `getLineup()` result.
  * @returns {Health}
  */
+/** Seconds between line-up reads (the Polling tab, 60 by default). */
+export const lineupSeconds = (result) => Math.round((result?.intervalMs ?? 60_000) / 1000);
+
 export function lineupHealth(result, now = Date.now()) {
   if (!result.source) return { state: 'off', label: 'Tanpa', detail: 'Laga ini tanpa sumber lineup.', age: null };
   const age = ageLabel(result.successAt, now);
   if (result.final) return stopped('Tersimpan', 'Sumber tidak dicek lagi.', result.savedAt, 'Disimpan');
   if (result.error && !result.lineup) return { state: 'error', label: 'Error', detail: result.error, age };
   if (!result.available || !result.lineup) {
-    return { state: 'waiting', label: 'Belum rilis', detail: 'Biasanya rilis 30–60 menit sebelum kickoff. Dicek tiap menit.', age };
+    return { state: 'waiting', label: 'Belum rilis', detail: `Biasanya rilis 30–60 menit sebelum kickoff. Dicek tiap ${lineupSeconds(result)} dtk.`, age };
   }
   const home = result.lineup.home.starters.length;
   const away = result.lineup.away.starters.length;

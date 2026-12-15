@@ -39,7 +39,7 @@ export function PollingCard({ initial }) {
   const dirty = JSON.stringify(form) !== JSON.stringify(toForm(data.polling));
 
   return (
-    <GlassCard className="grid max-w-[880px] gap-5 p-[26px]">
+    <GlassCard className="grid gap-5 p-[26px]">
       <CardHeading icon={TimerIcon} title="Polling" className="mb-0" />
       <p className="m-0 -mt-2 text-[15px] text-foreground/80">
         Berlaku untuk semua laga dan langsung dipakai (paling lama 5 detik). Kosongkan untuk memakai angka default.

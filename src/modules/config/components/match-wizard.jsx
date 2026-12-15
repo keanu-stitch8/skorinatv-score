@@ -272,7 +272,7 @@ export function MatchWizard({ match, active = false, current = null, duplicateOf
           <SourcesStep form={form} set={(patch) => { set(patch); setLocalError(null); }} focus={focus} onFocus={setFocus} errors={errors} suggestedStats={suggested} match={match}>
             <div className="mt-2 flex items-start gap-3 rounded-2xl bg-foreground/[0.04] px-4 py-3.5 text-sm text-foreground/80">
               <ClockIcon className="mt-0.5 size-4 shrink-0 text-warn" aria-hidden="true" />
-              <p className="m-0"><b className="block text-foreground">Lineup tidak menghambat persiapan.</b>Setelah laga aktif, dashboard mengecek lineup tiap menit sampai kedua tim lengkap.</p>
+              <p className="m-0"><b className="block text-foreground">Lineup tidak menghambat persiapan.</b>Setelah laga aktif, dashboard mengecek lineup tiap 60 detik secara default (Pengaturan global › Polling) sampai kedua tim lengkap.</p>
             </div>
           </SourcesStep>
         )}

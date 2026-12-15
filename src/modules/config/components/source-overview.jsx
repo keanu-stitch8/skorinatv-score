@@ -12,7 +12,7 @@ import { Button } from '@/components/shadcn/button';
 import { GlassCard } from '@/components/shell/glass-card';
 import { StatusBadge } from '@/components/shell/status-badge';
 import { useLineup } from '@/modules/lineup/components/use-lineup';
-import { lineupHealth, scoreHealth, statsHealth } from '@/modules/score/lib/source-health';
+import { lineupHealth, lineupSeconds, scoreHealth, statsHealth } from '@/modules/score/lib/source-health';
 import { useScore } from '@/modules/score/components/use-score';
 import { aseanUrl } from '@/modules/score/mappers/asean-page';
 import { layersFor } from '@/modules/stats/lib/catalog';
@@ -201,7 +201,7 @@ export function SourceOverview({ match, form, active, onEdit }) {
                 </Button>
               </div>
               <p className="m-0 my-2 text-sm text-foreground/80">Lineup biasanya rilis sekitar satu jam sebelum kickoff. Laga tetap bisa disiarkan sambil menunggu kedua tim.</p>
-              <p className="m-0 flex items-center gap-2 text-[13px] text-muted-foreground"><BellIcon className="size-3.5" aria-hidden="true" />Dashboard mengecek lineup tiap menit selama terbuka.</p>
+              <p className="m-0 flex items-center gap-2 text-[13px] text-muted-foreground"><BellIcon className="size-3.5" aria-hidden="true" />Dashboard mengecek lineup tiap {lineupSeconds(lineup)} detik selama terbuka.</p>
             </GlassCard>
           ) : <div className="hidden lg:block" />}
           {active && snapshot.source === 'betsapi' && <QuotaMini quota={snapshot.quota} />}

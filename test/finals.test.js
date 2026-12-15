@@ -31,6 +31,11 @@ test('a source is read until an hour after full-time, then saved', () => {
   assert.equal(savedFinal(saved, 'ileague:OTHER'), null);
 });
 
+test('a line-up not out yet says how often it is read, in seconds', () => {
+  assert.equal(lineupHealth({ source: 'ileague', available: false, lineup: null }).detail, 'Biasanya rilis 30–60 menit sebelum kickoff. Dicek tiap 60 dtk.');
+  assert.equal(lineupHealth({ source: 'ileague', available: false, lineup: null, intervalMs: 90_000 }).detail, 'Biasanya rilis 30–60 menit sebelum kickoff. Dicek tiap 90 dtk.');
+});
+
 test('the time after full-time follows the Polling setting', () => {
   const at = new Date(ft).toISOString();
   // 0 minutes: saved on the first read after full-time.

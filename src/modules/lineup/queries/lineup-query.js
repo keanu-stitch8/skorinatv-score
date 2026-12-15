@@ -75,11 +75,11 @@ function cachedLineup(source, match, cacheMs) {
  * Line-ups of the active match from its line-up source: BetsAPI, aseanutdfc.com (Shopee Cup, where BetsAPI has none)
  * or ileague.id (BRI Super League, the same page as its stats), with coaches from BetsAPI when the site has none and the
  * match has a BetsAPI event.
- * `successAt` is when the source last answered without error (ISO), for the dashboard. `final` (with `savedAt`) once the
+ * `successAt` is when the source last answered without error (ISO), for the dashboard; `intervalMs` how often it is read. `final` (with `savedAt`) once the
  * line-up is saved after full-time.
  * @returns {Promise<{match: ReturnType<typeof publicMatch>, source: 'betsapi' | 'asean' | 'ileague' | null, available: boolean,
  *   lineup: import('../mappers/betsapi-lineup.js').Lineup | null, error: string | null, successAt?: string | null,
- *   final?: boolean, savedAt?: string}>}
+ *   intervalMs?: number, final?: boolean, savedAt?: string}>}
  */
 export async function getLineup() {
   const active = await getActiveMatch();
@@ -88,8 +88,9 @@ export async function getLineup() {
   if (!source) return { match, source: null, available: false, lineup: null, error: null };
   // Line-ups come out about 30–60 minutes before kickoff and rarely change after that: once a minute by default.
   const { lineupSeconds } = await getPolling();
-  const { lineup, error, final, savedAt } = await cachedLineup(source, active, lineupSeconds * 1000);
-  if (final) return { match, source, available: Boolean(lineup), lineup, error: null, successAt: savedAt, final, savedAt };
+  const intervalMs = lineupSeconds * 1000;
+  const { lineup, error, final, savedAt } = await cachedLineup(source, active, intervalMs);
+  if (final) return { match, source, available: Boolean(lineup), lineup, error: null, successAt: savedAt, intervalMs, final, savedAt };
   const successAt = globalThis[successKey]?.get(`${source}:${idOf[source](active)}`) ?? null;
-  return { match, source, available: Boolean(lineup), lineup, error, successAt };
+  return { match, source, available: Boolean(lineup), lineup, error, successAt, intervalMs };
 }
