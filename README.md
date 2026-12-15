@@ -33,7 +33,7 @@ Halaman `/config` berisi daftar pertandingan di kiri (dikelompokkan **Hari ini**
 
 - **Header laga**: logo, tim, kompetisi, kickoff, lalu badge **AKTIF** atau tombol **Aktifkan** (dengan konfirmasi), **Duplikat**, dan menu ⋯ berisi **Hapus** (hanya laga nonaktif).
 - **Siap siaran n/m**: Skor, Statistik, Lineup, Logo (dua tim), Artwork (skor dan statistik), Host. Statistik atau lineup yang sengaja tidak dipakai tampil "Tanpa" dan tidak dihitung. Klik item untuk membuka tab yang memperbaikinya.
-- Tab **Data** (form 3 langkah di bawah), **Tampilan** (logo tim dan tiga artwork), dan **Live reaction** (host). Tab tersimpan di URL (`?tab=tampilan`, `?tab=reaction`). Isian Data yang belum disimpan tetap ada saat pindah tab; pindah ke laga lain atau menutup halaman meminta konfirmasi dulu.
+- Tab **Data** (form 4 langkah di bawah), **Tampilan** (logo tim dan tiga artwork), dan **Live reaction** (host). Tab tersimpan di URL (`?tab=tampilan`, `?tab=reaction`). Isian Data yang belum disimpan tetap ada saat pindah tab; pindah ke laga lain atau menutup halaman meminta konfirmasi dulu.
 - Menyimpan laga dengan nama tim yang diubah menawarkan **Simpan sebagai laga baru**, supaya laga lama beserta logo, artwork, dan host-nya tidak tertimpa.
 - QR Saweria dan URL vMix ada di **Pengaturan global** (`/config/global`, ikon roda gigi di sidebar).
 
@@ -62,6 +62,8 @@ Memilih laga mengisi nama tim, kompetisi, serta tanggal dan jam kickoff (WIB), l
 | Manual | Operator mengisi skor sendiri. |
 
 **Langkah 3, Statistik.** ESPN (hingga 23 statistik), MilkLife (17 statistik, mulai kickoff), ASEAN United FC (12 statistik dari Opta, tiap 5 detik; kartu tidak dipakai karena situsnya menulis "unavailable"), BetsAPI (hingga 11 statistik; untuk BRI Super League tanpa pelanggaran, offside, dan penyelamatan), I.League (14 statistik dari situs resmi ileague.id, termasuk pelanggaran dan offside, dibaca tiap 30 detik; situsnya sendiri memperbarui angka kira-kira tiap satu sampai dua menit dan tidak punya penyelamatan; tempel URL halaman laga dari Jadwal ileague.id lalu tekan **Cek**; skor di halaman itu tidak live, jadi I.League hanya untuk statistik), atau **Tanpa statistik** (grafik hanya nama tim dan skor). Statistik SportAPI tidak dipakai karena terbatas, tidak live, dan memakai kuota. Langkah ini juga menampilkan nama layer vMix yang tersedia dari sumber terpilih, dengan tombol salin.
+
+**Langkah 4, Lineup.** BetsAPI, ASEAN United FC, atau tanpa lineup, memakai laga yang sudah dipilih di langkah 2 atau 3 (lihat "Lineup" di bawah).
 
 Di langkah 2 dan 3, sumber yang laganya belum dipilih menampilkan pencarian yang diurutkan menurut kemiripan nama tim dari langkah 1. Hanya ID dan label laga yang disimpan. Saat mengedit laga, langkah mana pun bisa langsung diklik.
 
@@ -95,7 +97,7 @@ Kartu **URL vMix** di `/config/global` berisi semua URL output (termasuk `/react
 
 - Tekan `1` atau `2` untuk menambah gol kandang atau tamu. Tombol `3` dan `4` mengoreksi skor. Di mode manual tombol skor dan status langsung berlaku. Di mode otomatis tombol skor terkunci, dan tombol status perlu diklik dua kali dalam 4 detik sebelum skor pindah ke manual. Jam dari BetsAPI atau MilkLife tetap berjalan di mode manual sampai status diganti.
 - Dashboard hanya menampilkan kartu API yang dipakai laga aktif. Kartu **Feed SportAPI/ESPN/MilkLife/ASEAN United FC/BetsAPI** menampilkan nama laga dari sumber skor, ID-nya, dan waktu cek terakhir. Switch di kartu itu menyalakan atau menghentikan polling. Kartu kuota muncul untuk sumber skor SportAPI (harian) dan BetsAPI (per jam). Laga manual hanya menampilkan kontrol skor dan tautan **Buka pengaturan laga**.
-- Kartu **Status sumber** di kanan atas menampilkan sumber skor, statistik, dan lineup laga aktif: kapan terakhir berhasil dibaca (membaca cache server tidak mereset umurnya), error terakhir, dan **Telat** bila lewat tiga interval tanpa bacaan baru saat LIVE atau HT (skor BetsAPI 15 detik, statistik I.League 90 detik, sumber statistik lain 60 detik). Lineup menulis **Belum rilis**, **Sebagian** (kurang dari 11 starter), atau **Lengkap**. Setelah FT statusnya **Selesai**. Badge "n perlu dicek" muncul bila ada yang telat, error, berhenti, atau sebagian.
+- Kartu **Status sumber** di kanan atas menampilkan sumber skor, statistik, dan lineup laga aktif: kapan terakhir berhasil dibaca (membaca cache server tidak mereset umurnya), error terakhir, dan **Telat** bila lewat tiga interval tanpa bacaan baru saat LIVE atau HT (skor BetsAPI 15 detik, statistik I.League 90 detik, ASEAN United FC 45 detik, sumber statistik lain 60 detik). Lineup menulis **Belum rilis**, **Sebagian** (kurang dari 11 starter), atau **Lengkap**. Setelah FT statusnya **Selesai**. Badge "n perlu dicek" muncul bila ada yang telat, error, berhenti, atau sebagian.
 - **Kembali ke otomatis** tersedia setelah sumber skor mengirim data laga yang valid.
 - Tombol **+** di pojok kanan bawah setiap halaman operator membuka `/config/baru`.
 - Top bar berisi pencarian laga (⌘K atau Ctrl+K), toggle Light/Dark, dan lonceng notifikasi untuk error feed skor, kuota SportAPI atau BetsAPI di bawah 200, error sumber statistik, dan error penyimpanan.
@@ -142,7 +144,7 @@ http://127.0.0.1:3030/lineup
 http://127.0.0.1:3030/lineup/cadangan
 ```
 
-Sumbernya dipilih per laga di langkah **Statistik & lineup** `/config`: **BetsAPI** atau **ASEAN United FC** (tab lineups aseanutdfc.com, data Opta, untuk Shopee Cup yang lineup-nya tidak ada di BetsAPI), atau tanpa lineup. Lineup tidak punya pencarian sendiri: ia memakai laga BetsAPI atau ASEAN yang sudah dipilih untuk skor atau statistik, jadi pilihan tanpa laga itu nonaktif. Laga baru otomatis memakai ASEAN bila statistiknya dari ASEAN, selain itu BetsAPI bila ada laga BetsAPI. Server mengecek paling sering sekali per menit. Lineup biasanya masuk 30–60 menit sebelum kickoff; sebelum itu layar menulis "Lineup belum tersedia". aseanutdfc.com tidak menyebut pelatih (diambil dari BetsAPI bila laga punya event BetsAPI) dan tidak menulis posisi pemain cadangan, jadi cadangan tampil tanpa label posisi. Tidak ada formasi dan tidak ada input manual.
+Sumbernya dipilih per laga di langkah **Lineup** (langkah 4 tab Data) `/config`: **BetsAPI** atau **ASEAN United FC** (tab lineups aseanutdfc.com, data Opta, untuk Shopee Cup yang lineup-nya tidak ada di BetsAPI), atau tanpa lineup. Lineup tidak punya pencarian sendiri: ia memakai laga BetsAPI atau ASEAN yang sudah dipilih untuk skor atau statistik, jadi pilihan tanpa laga itu nonaktif. Laga baru otomatis memakai ASEAN bila statistiknya dari ASEAN, selain itu BetsAPI bila ada laga BetsAPI. Server mengecek paling sering sekali per menit. Lineup biasanya masuk 30–60 menit sebelum kickoff; sebelum itu layar menulis "Lineup belum tersedia". aseanutdfc.com tidak menyebut pelatih (diambil dari BetsAPI bila laga punya event BetsAPI) dan tidak menulis posisi pemain cadangan, jadi cadangan tampil tanpa label posisi. Tidak ada formasi dan tidak ada input manual.
 
 Untuk title GT, tambahkan Data Source JSON:
 

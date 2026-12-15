@@ -12,7 +12,7 @@ import { LineupSource, lineupFor } from './lineup-source';
 import { StatsLayers } from './stats-layers';
 import { sendJson, useConfigAction } from './use-matches';
 
-const steps = ['Jadwal', 'Skor', 'Statistik & lineup'];
+const steps = ['Jadwal', 'Skor', 'Statistik', 'Lineup'];
 
 const scoreOptions = [
   { value: 'sportapi', label: 'SportAPI', note: 'Ada menit. Memakai kuota harian.' },
@@ -66,6 +66,7 @@ function stepOf(fields, form) {
   const keys = Object.keys(fields ?? {});
   if (keys.some((key) => ['homeName', 'awayName', 'homeColor', 'awayColor', 'competition', 'kickoff'].includes(key))) return 0;
   if (keys.includes('scoreSource') || keys.includes(idField[form.scoreSource])) return 1;
+  if (keys.includes('lineupSource')) return 3;
   if (keys.length) return 2;
   return null;
 }
@@ -83,7 +84,7 @@ function stepError(step, form) {
     return `Pilih laga ${providerLabel[form.statsSource]} untuk sumber statistik.`;
   }
   const lineup = lineupFor(form);
-  if (step === 2 && lineup && !form[idField[lineup]]) {
+  if (step === 3 && lineup && !form[idField[lineup]]) {
     return `Pilih laga ${providerLabel[lineup]} dulu di sumber skor atau statistik untuk lineup.`;
   }
   return null;
@@ -91,7 +92,7 @@ function stepError(step, form) {
 
 function Stepper({ step, reachable, onStep }) {
   return (
-    <ol className="m-0 grid list-none grid-cols-3 gap-2 p-0" aria-label="Langkah">
+    <ol className="m-0 grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-4" aria-label="Langkah">
       {steps.map((label, index) => (
         <li key={label}>
           <button
@@ -136,7 +137,7 @@ function RenameDialog({ match, data, onClose, onCreate, onOverwrite, pending }) 
 }
 
 /**
- * Create or edit a match in three steps: schedule, score source, stats source. `match` is null for a new one.
+ * Create or edit a match in four steps: schedule, score source, stats source, line-up source. `match` is null for a new one.
  * `onDirtyChange` hears whether the form differs from what is saved.
  */
 export function MatchWizard({ match, onSaved, onDirtyChange }) {
@@ -147,7 +148,7 @@ export function MatchWizard({ match, onSaved, onDirtyChange }) {
   const dirty = JSON.stringify(form) !== JSON.stringify(baseline);
   useEffect(() => onDirtyChange?.(dirty), [dirty, onDirtyChange]);
   const [step, setStep] = useState(0);
-  const [visited, setVisited] = useState(editing ? 2 : 0);
+  const [visited, setVisited] = useState(editing ? 3 : 0);
   const [picked, setPicked] = useState(null);
   const [localError, setLocalError] = useState(null);
   const set = (patch) => setForm((current) => ({ ...current, ...patch }));
@@ -173,7 +174,7 @@ export function MatchWizard({ match, onSaved, onDirtyChange }) {
   function submit(input = form) {
     const data = { ...input, lineupSource: lineupFor(input) };
     // A new match is checked step by step; an edit can jump anywhere, so check every step.
-    for (const index of [0, 1, 2]) {
+    for (const index of [0, 1, 2, 3]) {
       const error = stepError(index, data);
       if (error) {
         go(index);
@@ -210,7 +211,7 @@ export function MatchWizard({ match, onSaved, onDirtyChange }) {
     setLocalError(null);
   }
 
-  const last = step === 2;
+  const last = step === 3;
   const sourceError = (key) => errors[key] ?? errors[idField[form[key]]] ?? (step === (key === 'scoreSource' ? 1 : 2) ? localError : null);
 
   return (
@@ -253,13 +254,15 @@ export function MatchWizard({ match, onSaved, onDirtyChange }) {
             error={sourceError('statsSource')}
           >
             <StatsLayers source={form.statsSource || null} />
-            <LineupSource
-              form={form}
-              value={lineupFor(form)}
-              onSelect={(value) => { set({ lineupSource: value }); setLocalError(null); }}
-              error={errors.lineupSource}
-            />
           </SourceStep>
+        )}
+        {step === 3 && (
+          <LineupSource
+            form={form}
+            value={lineupFor(form)}
+            onSelect={(value) => { set({ lineupSource: value }); setLocalError(null); }}
+            error={errors.lineupSource ?? localError}
+          />
         )}
 
         {step === 0 && localError && <p className="m-0 text-sm text-destructive" role="alert">{localError}</p>}
@@ -269,13 +272,13 @@ export function MatchWizard({ match, onSaved, onDirtyChange }) {
           {step > 0 && <Button type="button" variant="outline" className="rounded-full" onClick={() => go(step - 1)}>Kembali</Button>}
           {!editing && !last && <Button type="button" className="rounded-full" onClick={next}>Lanjut</Button>}
           {editing && !last && <Button type="button" variant="outline" className="rounded-full" onClick={() => go(step + 1)}>Langkah berikutnya</Button>}
+          {!editing && step === 2 && (
+            <Button type="button" variant="outline" className="rounded-full" onClick={() => { set({ statsSource: '' }); setLocalError(null); go(3); }}>
+              Lewati statistik
+            </Button>
+          )}
           {!editing && last && (
-            <div className="ml-auto flex flex-wrap items-center gap-2">
-              <Button type="button" variant="outline" className="rounded-full" disabled={save.isPending} onClick={() => { set({ statsSource: '' }); submit({ ...form, statsSource: '' }); }}>
-                Lewati statistik
-              </Button>
-              <Button type="submit" className="rounded-full" disabled={save.isPending}>Buat pertandingan</Button>
-            </div>
+            <Button type="submit" className="ml-auto rounded-full" disabled={save.isPending}>Buat pertandingan</Button>
           )}
           {editing && (
             <div className="ml-auto flex items-center gap-3">

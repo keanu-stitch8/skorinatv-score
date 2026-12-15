@@ -2,6 +2,7 @@
 
 import { UsersIcon } from 'lucide-react';
 import { cn } from 'cn';
+import { CardHeading, GlassCard } from '@/components/shell/glass-card';
 import { idField } from '../lib/match';
 
 const options = [
@@ -11,14 +12,15 @@ const options = [
 ];
 
 /**
- * Where /lineup reads from. The line-up has no search of its own: it reuses the BetsAPI or ASEAN match picked for
+ * Step 4: where /lineup reads from. The line-up has no search of its own: it reuses the BetsAPI or ASEAN match picked for
  * score or stats, so an option without that match is disabled. New matches start from `lineupFor` (see below).
  * @param {{form: object, value: string, onSelect: (value: string) => void, error?: string}} props
  */
 export function LineupSource({ form, value, onSelect, error }) {
   return (
-    <div className="grid gap-2 border-t border-border pt-4">
-      <p className="m-0 flex items-center gap-2 text-sm font-medium"><UsersIcon className="size-4" aria-hidden="true" />Sumber lineup</p>
+    <GlassCard className="grid gap-4">
+      <CardHeading icon={UsersIcon} title="Sumber lineup" />
+      <p className="m-0 text-sm text-muted-foreground">Lineup memakai laga BetsAPI atau ASEAN United FC yang sudah dipilih di langkah Skor atau Statistik.</p>
       <div className="grid gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Sumber lineup">
         {options.map((option) => {
           const missing = option.value && !form[idField[option.value]];
@@ -44,7 +46,7 @@ export function LineupSource({ form, value, onSelect, error }) {
         })}
       </div>
       {error && <p className="m-0 text-sm text-destructive" role="alert">{error}</p>}
-    </div>
+    </GlassCard>
   );
 }
 
