@@ -1,7 +1,5 @@
 import { crestSize } from '../../score/lib/score-layout.js';
 
-export { fitTeamNames, nameLayouts, teamNameBaselines } from '../../score/lib/team-names.js';
-
 /**
  * Geometry of the statistics graphic, in artwork pixels. Measured on the designer's 1920×1080 mockup
  * (`Statistic Board.psd`, 10 Dec 2026): its text layers and the artwork it sits on.
@@ -27,12 +25,11 @@ export const status = { baseline: 333, fontSize: 24, maxWidth: 480, faux: 1 };
 export const logo = { ...crestSize, x: { home: 300, away: 1620 }, y: 610 };
 
 /**
- * Team name above the crest, beside the score box, its capitals centred on the boxes' middle (`centreY`). At most
- * `maxWidth` wide, clear of the event name (from x ~80) and the score box's fade (from x ~480). Both names share one
- * size: `fontSize`, or smaller down to `minSize` so both fit on one line. A name still too wide at that size breaks
- * over two lines, `lineHeight` em apart (`fitTeamNames` in score/lib/team-names.js).
+ * Team name above the crest, beside the score box, its capitals centred on the boxes' middle (`centreY`). The box is
+ * `maxWidth` wide, clear of the event name (from x ~80) and the score box's fade (from x ~480), with room for two
+ * lines: a name too wide for one breaks over two, `lineHeight` em apart (`teamNameBox` in score/lib/team-names.js).
  */
-export const teamName = { centreY: 255, fontSize: 44, minSize: 38, maxWidth: 400, lineHeight: 1.1, faux: 1 };
+export const teamName = { centreY: 255, fontSize: 38, maxWidth: 400, lineHeight: 1.1, faux: 1 };
 
 /**
  * Top of the generic background (no artwork), after the mockup: a box in each team colour with the team's initials,

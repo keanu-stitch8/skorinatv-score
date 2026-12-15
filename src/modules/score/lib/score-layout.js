@@ -18,10 +18,10 @@ export const crestSize = { width: 530, height: 530, shadow: '0 18px 22px rgba(0,
 export const logo = { ...crestSize, y: 560 };
 
 /**
- * Team names over the crests, Montserrat ExtraBold, the last line on `baseline`. Both share one size, down to
- * `minSize` so both fit on one line; a name still too wide breaks over two lines, the first above (`fitTeamNames`).
+ * Team names over the crests, Montserrat ExtraBold, in a box `maxWidth` wide: the last line on `baseline`, a name too
+ * wide for one line breaking over two with the first above (`teamNameBox` in team-names.js).
  */
-export const names = { baseline: 265, fontSize: 44, minSize: 38, maxWidth: 600, lineHeight: 1.1, faux: 1 };
+export const names = { baseline: 265, fontSize: 44, maxWidth: 600, lineHeight: 1.1, faux: 1 };
 
 /** Rounded border around the score only, no fill: the artwork shows through. */
 export const panel = { left: 680, top: 386, width: 560, height: 296, radius: 44, border: 5 };
