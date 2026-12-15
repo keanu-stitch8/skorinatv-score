@@ -1,42 +1,63 @@
 import 'server-only';
 
-import { publicMatch } from '../../config/lib/match';
+import { providerLabel, publicMatch } from '../../config/lib/match';
 import { getActiveMatch } from '../../config/queries/config-query';
-import { fetchBetsEvent, fetchBetsLineup } from '../../score/api/betsapi';
+import { fetchAseanPage } from '../../score/api/asean';
+import { fetchBetsEvent, fetchBetsLineup, hasBetsToken } from '../../score/api/betsapi';
+import { parseAseanLineup } from '../mappers/asean-lineup';
 import { mapBetsapiLineup } from '../mappers/betsapi-lineup';
 
 const cacheKey = Symbol.for('skorina-tv.lineup');
-/** Line-ups come out about 30 minutes before kickoff and rarely change after that. */
+/** Line-ups come out about 30–60 minutes before kickoff and rarely change after that. */
 const cacheMs = 60_000;
 
-async function loadLineup(id) {
-  const [lineup, event] = await Promise.all([fetchBetsLineup(id), fetchBetsEvent(id)]);
-  if (!lineup.ok) return { lineup: null, error: lineup.error };
-  return { lineup: mapBetsapiLineup(lineup.lineup, event.ok ? event.event : null), error: null };
+/** Coaches from BetsAPI event/view (shared with the score poll), when the match has a BetsAPI event. */
+async function betsCoaches(id) {
+  if (!id || !hasBetsToken()) return {};
+  const event = await fetchBetsEvent(id).catch(() => null);
+  const extra = event?.ok ? event.event?.extra : null;
+  return { home: extra?.home_manager?.name ?? null, away: extra?.away_manager?.name ?? null };
 }
 
-/** One read per event per minute and server instance. A failed read keeps the last line-up that worked. */
-function cachedLineup(id) {
+const loaders = {
+  async betsapi(match) {
+    const id = match.betsapiEventId;
+    const [lineup, event] = await Promise.all([fetchBetsLineup(id), fetchBetsEvent(id)]);
+    if (!lineup.ok) return { lineup: null, error: lineup.error };
+    return { lineup: mapBetsapiLineup(lineup.lineup, event.ok ? event.event : null), error: null };
+  },
+  async asean(match) {
+    const [page, coaches] = await Promise.all([fetchAseanPage(match.aseanMatchId, 'lineups'), betsCoaches(match.betsapiEventId)]);
+    if (!page.ok) return { lineup: null, error: `ASEAN United FC mengembalikan HTTP ${page.status}.` };
+    return { lineup: parseAseanLineup(page.html, coaches), error: null };
+  },
+};
+const idOf = { betsapi: (match) => match.betsapiEventId, asean: (match) => match.aseanMatchId };
+
+/** One read per source and match per minute and server instance. A failed read keeps the last line-up that worked. */
+function cachedLineup(source, match) {
+  const key = `${source}:${idOf[source](match)}`;
   const cache = (globalThis[cacheKey] ??= new Map());
-  const cached = cache.get(id);
+  const cached = cache.get(key);
   if (cached && Date.now() - cached.at < cacheMs) return cached.result;
-  const result = loadLineup(id)
-    .catch(() => ({ lineup: null, error: 'BetsAPI belum bisa dihubungi.' }))
+  const result = loaders[source](match)
+    .catch(() => ({ lineup: null, error: `${providerLabel[source]} belum bisa dihubungi.` }))
     .then(async (value) => (value.error ? { ...value, lineup: (await cached?.result)?.lineup ?? null } : value));
-  cache.set(id, { at: Date.now(), result });
+  cache.set(key, { at: Date.now(), result });
   return result;
 }
 
 /**
- * Line-ups of the active match, from BetsAPI only.
- * @returns {Promise<{match: ReturnType<typeof publicMatch>, source: 'betsapi' | null, available: boolean,
- *   lineup: ReturnType<typeof mapBetsapiLineup>, error: string | null}>}
+ * Line-ups of the active match from its line-up source: BetsAPI, or aseanutdfc.com (Shopee Cup, where BetsAPI has
+ * none) with coaches from BetsAPI when the match has a BetsAPI event.
+ * @returns {Promise<{match: ReturnType<typeof publicMatch>, source: 'betsapi' | 'asean' | null, available: boolean,
+ *   lineup: import('../mappers/betsapi-lineup.js').Lineup | null, error: string | null}>}
  */
 export async function getLineup() {
   const active = await getActiveMatch();
   const match = publicMatch(active);
-  const id = active?.betsapiEventId;
-  if (!id) return { match, source: null, available: false, lineup: null, error: null };
-  const { lineup, error } = await cachedLineup(id);
-  return { match, source: 'betsapi', available: Boolean(lineup), lineup, error };
+  const source = loaders[active?.lineupSource] && idOf[active.lineupSource](active) ? active.lineupSource : null;
+  if (!source) return { match, source: null, available: false, lineup: null, error: null };
+  const { lineup, error } = await cachedLineup(source, active);
+  return { match, source, available: Boolean(lineup), lineup, error };
 }

@@ -1,5 +1,8 @@
-/** Position groups from back to front. BetsAPI calls the goalkeeper "Guard". */
-const positions = [['Guard', 'Kiper'], ['Defender', 'Bek'], ['Midfielder', 'Gelandang'], ['Forward', 'Penyerang']];
+/**
+ * Position groups from back to front. BetsAPI calls the goalkeeper "Guard". aseanutdfc.com lists the bench without
+ * positions ("Substitute"), shown as one group without a label.
+ */
+const positions = [['Guard', 'Kiper'], ['Defender', 'Bek'], ['Midfielder', 'Gelandang'], ['Forward', 'Penyerang'], ['Substitute', '']];
 const unknown = 'Lainnya';
 
 /** Operator-facing name of a BetsAPI position. */

@@ -16,6 +16,7 @@ function players(list) {
  * `results` is event/lineup: `{home, away}` once the line-ups are out, an empty list before. Coaches come from event/view.
  * @typedef {{number: string, name: string, position: string | null}} Player
  * @typedef {{starters: Player[], substitutes: Player[], coach: string | null}} TeamLineup
+ * @typedef {{home: TeamLineup, away: TeamLineup}} Lineup
  * @returns {{home: TeamLineup, away: TeamLineup} | null} null when no starter is known
  */
 export function mapBetsapiLineup(results, event) {
