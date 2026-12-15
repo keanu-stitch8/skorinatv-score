@@ -4,7 +4,7 @@ Dokumen ini untuk melanjutkan pekerjaan di chat baru. **Perbarui setiap kali sat
 
 Terakhir diperbarui: 15 Des 2026 malam. Ringkasan untuk chat baru:
 
-- **Deploy terakhir** `skorina-1ghc87lfp` (15 Des malam) = branch sampai `815d656`: urutan grafik + **sumber lineup MilkLife**. `main` belum di-fast-forward ke commit ini.
+- **Deploy terakhir** `skorina-of3vz7srw` (15 Des) = branch sampai `843315e`: urutan grafik, **sumber lineup MilkLife**, kotak skor `/stats` generik tanpa singkatan, laga aktif di atas daftar `/config`, logo `/reaction` lebih besar dan simetris di ujung bar. `main` belum di-fast-forward ke commit ini.
 
 - **Produksi** `https://skorina-tv.vercel.app` = deploy `skorina-835p9czsa` (15 Des malam) = branch sampai `46678bd` = `main`: semua pekerjaan sudah di-deploy, termasuk sumber ASEAN tanpa tab `/live` (skor dari `details`, statistik dari tab `stats` + baris kosong diisi BetsAPI). Migrasi sampai **0014** sudah jalan di Neon produksi.
 - **Laga penting berikutnya: Persib vs JDT, Rabu 17 Des 19.00 WIB** (langkah 1). Laga aktif produksi masih Persib vs PSS.
@@ -72,7 +72,7 @@ Aset:
 
 ## Kondisi repo
 
-- Branch `feat/configurable-matches`, di-push ke GitHub; `main` di-fast-forward ke branch ini (15 Des malam). Vercel tidak terhubung ke git: deploy lewat `vercel --prod --yes` (terakhir `skorina-1ghc87lfp`).
+- Branch `feat/configurable-matches`, di-push ke GitHub; `main` di-fast-forward ke branch ini (15 Des malam). Vercel tidak terhubung ke git: deploy lewat `vercel --prod --yes` (terakhir `skorina-of3vz7srw`).
 - Test lolos semua (257 per `4fb699e`), build OK.
 - Tidak ada file untracked yang sengaja dibiarkan (review UX Codex sudah dihapus ke Trash atas permintaan user).
 - Dev server user (3030) memakai `.scoreboard/` lokal; restart bila store berubah.
@@ -206,4 +206,5 @@ Aset:
 - **15 Des 2026**: atas permintaan user, **singkatan tim (PER/SEO) dihapus dari kotak skor `/stats` background generik** (`7e640de`), dipakai laga tanpa artwork seperti Persib vs FC Seoul 25 Nov. Kotak sekarang hanya warna + angka skor; nama lengkap di samping tetap. Dicek dengan screenshot 3030 sebelum perubahan; sesudahnya laga aktif sudah berganti ke Persib vs PSS (ada artwork), jadi tampilan generik belum dilihat ulang. 257 test lulus. Belum di-push dan belum di-deploy.
   - Lalu (`715734a`): "PERSIB BANDUNG" menabrak kotak skor biru template default, jadi kotak warna dipersempit (`header.outer` 240 → 190, kotak x 520–710 dan 1210–1400, kotak nama x 100–500 dan 1420–1820). Dicek dengan screenshot 3030 pada laga 25 Nov.
 - **15 Des 2026**: atas permintaan user, **laga aktif di daftar `/config` pindah ke paling atas** dalam grup sendiri "Aktif" (`9ac2d64`, `groupMatches(matches, now, activeId)`); laga itu keluar dari grup tanggalnya, jadi tidak terhitung di tiga laga "Sebelumnya". Dicek dengan screenshot 3030 (Persib vs FC Seoul 25 Nov di atas). 258 test lulus. Belum di-push dan belum di-deploy.
-- **15 Des 2026**: atas permintaan user, **logo tim `/reaction` diperbesar 15% dan dirapatkan ke bar merah** (`reaction-layout.js` `logo`): kotak 187×230 → 215×265 (y tetap 1842). Posisi **global, tidak disetel per logo**: bar simetris di sumbu x 1920 dan di tengah tingginya (y 1866) ujung miringnya 842 px dari sumbu (`barHalfSpan`, x 1078 dan 2762, diukur dari `background.png`); kotak logo dicerminkan terhadap sumbu itu dengan tepi dalam 12 px di luar ujung bar (`logoGap`, permintaan user; pusat x 958.5 / 2881.5). Jarak yang terlihat jadi bergantung pada padding transparan PNG tiap logo (Persib berjarak, FC Seoul hampir menempel) — itu disengaja atas arahan user. Percobaan awal yang menyetel posisi per logo dibuang. Dicek dengan screenshot 3030 (Persib vs FC Seoul). Belum di-commit, di-push, atau di-deploy.
+- **15 Des 2026**: atas permintaan user, **logo tim `/reaction` diperbesar 15% dan dirapatkan ke bar merah** (`reaction-layout.js` `logo`): kotak 187×230 → 215×265 (y tetap 1842). Posisi **global, tidak disetel per logo**: bar simetris di sumbu x 1920 dan di tengah tingginya (y 1866) ujung miringnya 842 px dari sumbu (`barHalfSpan`, x 1078 dan 2762, diukur dari `background.png`); kotak logo dicerminkan terhadap sumbu itu dengan tepi dalam 12 px di luar ujung bar (`logoGap`, permintaan user; pusat x 958.5 / 2881.5). Jarak yang terlihat jadi bergantung pada padding transparan PNG tiap logo (Persib berjarak, FC Seoul hampir menempel) — itu disengaja atas arahan user. Percobaan awal yang menyetel posisi per logo dibuang. Dicek dengan screenshot 3030 (Persib vs FC Seoul). Commit `27c3e4b`.
+- **15 Des 2026**: atas izin user ("push dan deplo"), branch di-push sampai `843315e` dan di-deploy `vercel --prod --yes` (`skorina-of3vz7srw`, tanpa migrasi). Produksi `/login`, `/score`, `/stats`, `/lineup`, `/reaction`, `/api/score`, `/api/stats`, `/api/lineup` 200; HTML `/reaction` memuat kotak logo baru (215×265, left 851 / 2774). `main` belum di-fast-forward.
