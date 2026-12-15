@@ -39,6 +39,8 @@ export async function duplicateMatch(store, id) {
     aseanLabel: null,
     betsapiEventId: null,
     betsapiLabel: null,
+    ileagueMatchId: null,
+    ileagueLabel: null,
     scoreSource: 'manual',
     statsSource: null,
     hosts: source.hosts ?? [],

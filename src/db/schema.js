@@ -22,9 +22,12 @@ export const matches = pgTable('matches', {
   aseanLabel: text(),
   betsapiEventId: text(),
   betsapiLabel: text(),
+  /** `{competition}/{YYYY-MM-DD}/{home}/{away}` of an ileague.id match page (stats only) */
+  ileagueMatchId: text(),
+  ileagueLabel: text(),
   /** manual | sportapi | espn | milklife | asean | betsapi */
   scoreSource: text().notNull().default('manual'),
-  /** espn | milklife | asean | betsapi, or null for no stats */
+  /** espn | milklife | asean | betsapi | ileague, or null for no stats */
   statsSource: text(),
   /** Live reaction hosts in order, `[{name, ig}]`, at most 4. IG without "@". */
   hosts: jsonb().notNull().default([]),

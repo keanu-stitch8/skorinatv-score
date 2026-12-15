@@ -54,6 +54,8 @@ function initialForm(match) {
     aseanLabel: match?.aseanLabel ?? '',
     betsapiEventId: match?.betsapiEventId ?? '',
     betsapiLabel: match?.betsapiLabel ?? '',
+    ileagueMatchId: match?.ileagueMatchId ?? '',
+    ileagueLabel: match?.ileagueLabel ?? '',
     scoreSource: match?.scoreSource ?? 'manual',
     statsSource: match?.statsSource ?? '',
   };

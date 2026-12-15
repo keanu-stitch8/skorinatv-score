@@ -1,4 +1,5 @@
 import { isAseanMatchId } from '../../score/mappers/asean-page.js';
+import { isIleagueMatchId } from '../../stats/mappers/ileague-page.js';
 
 const zone = 'Asia/Jakarta';
 export const defaultColors = { home: '#2F6BFF', away: '#E5364D' };
@@ -22,6 +23,8 @@ export const seedMatch = {
   aseanLabel: null,
   betsapiEventId: null,
   betsapiLabel: null,
+  ileagueMatchId: null,
+  ileagueLabel: null,
   scoreSource: 'sportapi',
   statsSource: 'espn',
 };
@@ -31,17 +34,19 @@ const numericId = /^\d{1,15}$/;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const scoreSources = ['manual', 'sportapi', 'espn', 'milklife', 'asean', 'betsapi'];
-export const statsSources = ['espn', 'milklife', 'asean', 'betsapi'];
-export const providerLabel = { sportapi: 'SportAPI', espn: 'ESPN', milklife: 'MilkLife', asean: 'ASEAN United FC', betsapi: 'BetsAPI' };
-export const idField = { sportapi: 'sportapiFixtureId', espn: 'espnEventId', milklife: 'milklifeMatchId', asean: 'aseanMatchId', betsapi: 'betsapiEventId' };
-export const labelField = { sportapi: 'sportapiLabel', espn: 'espnLabel', milklife: 'milklifeLabel', asean: 'aseanLabel', betsapi: 'betsapiLabel' };
-const idPattern = { sportapi: numericId, espn: numericId, milklife: uuid, asean: { test: (id) => isAseanMatchId(id.toLowerCase()) }, betsapi: /^\d+$/ };
+/** I.League (ileague.id) serves stats only: its page score is not live. */
+export const statsSources = ['espn', 'milklife', 'asean', 'betsapi', 'ileague'];
+export const providerLabel = { sportapi: 'SportAPI', espn: 'ESPN', milklife: 'MilkLife', asean: 'ASEAN United FC', betsapi: 'BetsAPI', ileague: 'I.League' };
+export const idField = { sportapi: 'sportapiFixtureId', espn: 'espnEventId', milklife: 'milklifeMatchId', asean: 'aseanMatchId', betsapi: 'betsapiEventId', ileague: 'ileagueMatchId' };
+export const labelField = { sportapi: 'sportapiLabel', espn: 'espnLabel', milklife: 'milklifeLabel', asean: 'aseanLabel', betsapi: 'betsapiLabel', ileague: 'ileagueLabel' };
+const idPattern = { sportapi: numericId, espn: numericId, milklife: uuid, asean: { test: (id) => isAseanMatchId(id.toLowerCase()) }, betsapi: /^\d+$/, ileague: { test: isIleagueMatchId } };
 const idError = {
   sportapi: 'Fixture ID SportAPI harus angka.',
   espn: 'Event ID ESPN harus angka.',
   milklife: 'ID laga MilkLife harus UUID.',
   asean: 'Tempel URL halaman laga aseanutdfc.com.',
   betsapi: 'Event ID BetsAPI harus angka.',
+  ileague: 'Tempel URL halaman laga ileague.id.',
 };
 const partsFormat = new Intl.DateTimeFormat('en-CA', {
   timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
@@ -152,6 +157,7 @@ export function parseMatchInput(input) {
       milklifeMatchId: ids.milklife, milklifeLabel: label('milklife'),
       aseanMatchId: ids.asean, aseanLabel: label('asean'),
       betsapiEventId: ids.betsapi, betsapiLabel: label('betsapi'),
+      ileagueMatchId: ids.ileague, ileagueLabel: label('ileague'),
       scoreSource, statsSource,
     },
   };

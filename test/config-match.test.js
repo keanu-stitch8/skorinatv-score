@@ -18,7 +18,7 @@ test('parses a manual match and stores kickoff as WIB', () => {
     competition: 'FIFA Matchday', kickoffAt: '2026-11-29T12:00:00.000Z',
     sportapiFixtureId: null, sportapiLabel: null, espnEventId: null, espnLabel: null,
     milklifeMatchId: null, milklifeLabel: null, aseanMatchId: null, aseanLabel: null,
-    betsapiEventId: null, betsapiLabel: null, scoreSource: 'manual', statsSource: null,
+    betsapiEventId: null, betsapiLabel: null, ileagueMatchId: null, ileagueLabel: null, scoreSource: 'manual', statsSource: null,
   });
 });
 
@@ -241,4 +241,19 @@ test('BetsAPI picks fill the schedule and label, and only numeric event IDs can 
   assert.ok(parseMatchInput({ ...valid, statsSource: 'betsapi' }).errors.statsSource);
   const unused = parseMatchInput({ ...picked, scoreSource: 'manual', statsSource: '' }).value;
   assert.deepEqual([unused.betsapiEventId, unused.betsapiLabel], [null, null]);
+});
+
+test('an I.League stats source keeps the ileague.id path with its capitals', () => {
+  const id = 'BRI_SUPER_LEAGUE_2026-27/2026-12-14/PERSIB_BANDUNG/PSS_SLEMAN_';
+  const { value } = parseMatchInput({
+    ...valid, scoreSource: 'manual', statsSource: 'ileague', ileagueMatchId: id, ileagueLabel: 'PERSIB BANDUNG vs PSS SLEMAN',
+  });
+  assert.deepEqual([value.statsSource, value.ileagueMatchId, value.ileagueLabel], ['ileague', id, 'PERSIB BANDUNG vs PSS SLEMAN']);
+  assert.equal(
+    parseMatchInput({ ...valid, statsSource: 'ileague', ileagueMatchId: 'https://www.ileague.id/fixtures' }).errors.ileagueMatchId,
+    'Tempel URL halaman laga ileague.id.',
+  );
+  assert.equal(parseMatchInput({ ...valid, scoreSource: 'ileague' }).errors.scoreSource, 'Pilih sumber skor.');
+  const unused = parseMatchInput({ ...valid, statsSource: '', ileagueMatchId: id, ileagueLabel: 'x' }).value;
+  assert.deepEqual([unused.ileagueMatchId, unused.ileagueLabel], [null, null]);
 });

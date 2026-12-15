@@ -37,6 +37,8 @@ function toMatch(row) {
     aseanLabel: row.aseanLabel,
     betsapiEventId: row.betsapiEventId,
     betsapiLabel: row.betsapiLabel,
+    ileagueMatchId: row.ileagueMatchId,
+    ileagueLabel: row.ileagueLabel,
     scoreSource: row.scoreSource,
     statsSource: row.statsSource,
     hosts: row.hosts,

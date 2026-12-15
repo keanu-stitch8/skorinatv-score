@@ -71,6 +71,17 @@ for (const [name, create] of Object.entries(stores)) {
     for (const [field, value] of Object.entries(fields)) assert.equal(stored[field], value);
   });
 
+  test(`${name}: keeps the I.League match ID next to a BetsAPI score`, async () => {
+    const store = await create();
+    const fields = {
+      betsapiEventId: '12391490', betsapiLabel: 'Persib vs PSS', scoreSource: 'betsapi', statsSource: 'ileague',
+      ileagueMatchId: 'BRI_SUPER_LEAGUE_2026-27/2026-12-14/PERSIB_BANDUNG/PSS_SLEMAN_', ileagueLabel: 'PERSIB BANDUNG vs PSS SLEMAN',
+    };
+    const created = await store.create({ ...indonesia, ...fields });
+    const stored = await store.get(created.id);
+    for (const [field, value] of Object.entries(fields)) assert.equal(stored[field], value);
+  });
+
   test(`${name}: creates, updates and lists matches by kickoff`, async () => {
     const store = await create();
     const second = await store.create({ ...indonesia, kickoffAt: '2026-12-02T12:00:00.000Z' });
