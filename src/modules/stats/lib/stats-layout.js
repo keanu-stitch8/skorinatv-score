@@ -32,10 +32,11 @@ export const logo = { ...crestSize, x: { home: 300, away: 1620 }, y: 610 };
 export const teamName = { centreY: 255, fontSize: 38, maxWidth: 400, lineHeight: 1.1, faux: 1 };
 
 /**
- * Top of the generic background (no artwork), after the mockup: a box in each team colour with the team's initials,
- * and a dark ribbon between with the heading. The artwork draws its own.
+ * Top of the generic background (no artwork), after the mockup: a box in each team colour behind the score, and a
+ * dark ribbon between with the heading. The boxes are `outer` wide, so they start at x 520 and end at 1400, clear of
+ * the team names (`teamName`, x 100–500 and 1420–1820). The artwork draws its own.
  */
-export const header = { top: 195, height: 123, outer: 240, ribbon: { left: 710, right: 1210, bottom: 345 } };
+export const header = { top: 195, height: 123, outer: 190, ribbon: { left: 710, right: 1210, bottom: 345 } };
 
 /** Nunito Sans' baseline in a `line-height: 1` box, in em (ascent 1.011, descent 0.353). */
 export const nunitoBaseline = 0.829;
