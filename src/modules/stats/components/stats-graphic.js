@@ -27,12 +27,12 @@ const cardColors = { yellow: '#fed11f', red: '#f0161f' };
 /** Fades to transparent at both ends, as the mockup's dividers do. */
 const dividerFade = 'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.18) 20%, rgba(255,255,255,.3) 50%, rgba(255,255,255,.18) 80%, rgba(255,255,255,0) 100%)';
 
-/** A value in Nunito Sans Black, centred on `x`, standing on `baseline`. */
-function Value({ x, baseline, size, children }) {
+/** A value in Nunito Sans Black standing on `baseline`: home starts at its edge (left aligned), away ends at its edge (right aligned). */
+function Value({ side, baseline, size, children }) {
   return (
     <span
-      className="absolute -translate-x-1/2 whitespace-nowrap tabular-nums"
-      style={{ left: x, top: baseline - nunitoBaseline * size, fontSize: size, lineHeight: 1, fontFamily: 'var(--font-nunito)', fontWeight: 900 }}
+      className={`absolute whitespace-nowrap tabular-nums ${side === 'away' ? '-translate-x-full' : ''}`}
+      style={{ left: look.valueEdge[side], top: baseline - nunitoBaseline * size, fontSize: size, lineHeight: 1, fontFamily: 'var(--font-nunito)', fontWeight: 900 }}
     >
       {children}
     </span>
@@ -63,9 +63,9 @@ function StatRow({ row, index, position, left, right }) {
   return (
     <div aria-label={`${row.label}: ${display(row, left)} lawan ${display(row, right)}`}>
       <div aria-hidden="true">
-        <Value x={group.x.home} baseline={valueBaseline} size={size}>{display(row, left)}</Value>
+        <Value side="home" baseline={valueBaseline} size={size}>{display(row, left)}</Value>
         <Label baseline={baseline} card={row.icon}>{row.icon ? row.label : row.short ?? row.label}</Label>
-        <Value x={group.x.away} baseline={valueBaseline} size={size}>{display(row, right)}</Value>
+        <Value side="away" baseline={valueBaseline} size={size}>{display(row, right)}</Value>
         <span
           className="absolute h-px"
           style={{ left: group.divider.left, width: group.divider.right - group.divider.left, top: baseline + 11, background: dividerFade }}

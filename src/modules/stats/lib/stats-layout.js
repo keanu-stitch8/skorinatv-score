@@ -69,6 +69,8 @@ export const look = {
   valueSize: { lead: 37, rest: 33, leadRows: 3 },
   /** The value's baseline sits this far under the row baseline. */
   valueDrop: 2,
+  /** Home values start at `home` (left aligned), away values end at `away` (right aligned), mirrored about x 960. */
+  valueEdge: { home: 662, away: 1258 },
   label: { size: 23 },
   card: { width: 17, height: 23 },
   /** Inside the artwork's white border. */
