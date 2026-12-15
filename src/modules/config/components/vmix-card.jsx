@@ -24,7 +24,6 @@ export function VmixCard({ statsSource }) {
       title: 'Skor', icon: MonitorIcon,
       outputs: [
         { label: 'Grafik skor', path: '/score' },
-        { label: 'Videotron', path: '/scoreboard' },
         { label: 'Skor', path: '/api/score?format=vmix', json: true },
       ],
     },

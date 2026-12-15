@@ -50,7 +50,7 @@ Halaman `/config` berisi daftar pertandingan di kiri (dikelompokkan **Hari ini**
 
 Di ESPN, SportAPI, dan BetsAPI, gunakan tombol ‹ › untuk pindah satu hari dan **Filter tim atau liga** untuk menyaring daftar. Jika nama tim sudah diisi di **Detail laga**, laga yang paling mirip muncul di atas dengan tanda **Paling cocok**. Klik baris laga untuk memilihnya.
 
-Memilih laga mengisi nama tim, kompetisi, serta tanggal dan jam kickoff (WIB), lalu menjadikan API itu sumber skor dan statistiknya jika tersedia. Semua isian tetap bisa diubah. Tim kandang di kiri, tamu di kanan. Warna tim diatur di tab **Tampilan** (garis aksen videotron, bar statistik, badge MENANG/UNGGUL).
+Memilih laga mengisi nama tim, kompetisi, serta tanggal dan jam kickoff (WIB), lalu menjadikan API itu sumber skor dan statistiknya jika tersedia. Semua isian tetap bisa diubah. Tim kandang di kiri, tamu di kanan. Warna tim diatur di tab **Tampilan** (garis di bawah angka skor, bar statistik, badge MENANG/UNGGUL).
 
 **Hubungkan sumber: skor.**
 
@@ -76,7 +76,7 @@ Sumber yang laganya belum dipilih menampilkan pencarian yang diurutkan menurut k
 - **Artwork lineup**: latar kedua halaman lineup, 16:9 (1920×1080 atau 3840×2160), maksimal 4 MB, tanpa logo tim. Opsional: tanpa ini `/lineup` memakai artwork skor.
 - **Live reaction**: pilih **Tanpa host**, **3 host**, atau **4 host**, lalu isi nama dan IG per kamera dari kiri ke kanan (nama host lama muncul sebagai saran dan mengisi IG-nya). Menu ⋯ menggeser atau mengosongkan kamera. Pratinjau overlay di kanan mengikuti draf; perubahan baru tersimpan lewat **Tinjau perubahan**. Nama maksimal 24 karakter. IG boleh ditulis dengan `@` atau ditempel sebagai link instagram.com; yang disimpan hanya username-nya.
 - **Duplikat** (`/config/duplikat/{id}`) membuat laga baru dari laga ini: cari jadwal baru (tim, kompetisi, dan jam terisi dari laga asal), lalu pilih yang dipakai ulang: logo dan warna per tim (ikut pindah sisi bila kandang dan tamu bertukar, dikosongkan bila lawan berganti), host, dan artwork. Setelah itu **Hubungkan sumber** dan **Buat pertandingan**. Skor, jam, ID sumber, dan status aktif laga asal tidak disalin.
-- Tombol **Aktifkan** di header laga memindahkan output ke laga itu setelah konfirmasi. Laga aktif ditandai badge **AKTIF** di header dan di daftar laga. Videotron dan grafik statistik pindah ke laga itu dalam siklus refresh 2 detik, tanpa reload input vMix.
+- Tombol **Aktifkan** di header laga memindahkan output ke laga itu setelah konfirmasi. Laga aktif ditandai badge **AKTIF** di header dan di daftar laga. Grafik dan overlay pindah ke laga itu dalam siklus refresh 2 detik, tanpa reload input vMix.
 - Laga aktif tidak bisa dihapus. Aktifkan laga lain dulu.
 
 ### URL pengaturan laga
@@ -118,20 +118,7 @@ http://127.0.0.1:3030/api/score?format=vmix
 
 Kolomnya `home-score.Text` dan `away-score.Text`, persis nama field GT title (nama layer + `.Text`), sehingga **Column: Auto** di **Title Editor → Data Source** langsung memasang tiap field berdasarkan nama. vMix hanya mencocokkan nama yang sama persis; tanpa `.Text` ia jatuh ke urutan kolom dan nilainya masuk ke field yang salah. Kedua kolom mengikuti skor aktif dari panel operator dalam mode otomatis maupun manual. URL lama `/api/sportapi?format=vmix` tetap berfungsi.
 
-## Tampilkan halaman scoreboard lewat Web Browser
-
-1. Buka **Add Input → Web Browser** di vMix pada PC yang menjalankan app. Tempel URL ini ke kolom **URL**.
-
-   ```text
-   http://127.0.0.1:3030/scoreboard
-   ```
-
-   Isi **Width** dan **Height** sesuai canvas yang disepakati teknisi LED. Untuk canvas 1080p, gunakan `1920` dan `1080`.
-2. Jadikan prosesor LED display kedua Windows dengan **Extend these displays**. Pilih display itu di **Settings → Display** vMix, lalu arahkan **Fullscreen → Input X** ke input scoreboard. YouTube memakai output Program.
-
-Videotron menampilkan kompetisi, kickoff atau status, nama tim dengan garis warna tim, skor, dan banner "Gol <tim>" selama 4 detik setelah gol.
-
-### Grafik skor
+## Grafik skor
 
 `/score` menggambar semua isi grafik di atas artwork skor laga aktif (1920×1080, bisa diperbesar ke ukuran input berapa pun): kompetisi dan tanggal kickoff di kiri atas, nama tim di atas logonya di kiri dan kanan, dan panel skor gelap di tengah: angka tim yang unggul di kotak putih, garis warna tim di bawah tiap angka. Badge **UNGGUL** muncul di bawah logo tim yang unggul saat laga berjalan dan **MENANG** setelah FT. Nama yang terlalu panjang dipadatkan. Status di bawah kotak berisi jadwal kickoff sebelum laga, lalu babak dan jam ("SECOND HALF · 67 : 12 +2:15"), "HALF-TIME", atau "FULL-TIME", dengan istilah yang sama seperti overlay live reaction. Angka memakai Bebas Neue, nama dan status Montserrat ExtraBold. Geometrinya ada di `src/modules/score/lib/score-layout.js`. Sebelum kickoff skor tampil "–". Pasang di vMix sebagai Web Browser input:
 
@@ -235,10 +222,10 @@ Versi online membuat vMix cukup membaca URL HTTPS. PC vMix tidak perlu Node.js a
 
 | Akses | Lokal tanpa `OPERATOR_PASSWORD` | Vercel dengan `OPERATOR_PASSWORD` |
 | --- | --- | --- |
-| `GET /api/score`, `/api/stats`, `/api/lineup`, `/api/reaction`, artwork, logo, `/scoreboard`, `/score`, `/stats`, `/lineup`, `/reaction` | Hanya `127.0.0.1` | Publik, hanya baca |
+| `GET /api/score`, `/api/stats`, `/api/lineup`, `/api/reaction`, artwork, logo, `/score`, `/stats`, `/lineup`, `/reaction` | Hanya `127.0.0.1` | Publik, hanya baca |
 | Panel operator `/`, `/config`, `POST /api/score`, `/api/config/*` | Hanya `127.0.0.1` | Wajib login, sesi 12 jam |
 
-Polling skor, dari sumber mana pun, dikoordinasikan lewat kolom `next_check_at`. Request yang jatuh tempo mengambil lease 30 detik secara atomik di Postgres, lalu memanggil sumber skor setelah respons terkirim. Request lain di instance mana pun hanya membaca skor, sehingga vMix, videotron, dan beberapa tab operator tidak memanggil API untuk pengecekan yang sama. Mengganti sumber atau ID laga langsung memicu pengecekan baru, walaupun laga lama sudah selesai.
+Polling skor, dari sumber mana pun, dikoordinasikan lewat kolom `next_check_at`. Request yang jatuh tempo mengambil lease 30 detik secara atomik di Postgres, lalu memanggil sumber skor setelah respons terkirim. Request lain di instance mana pun hanya membaca skor, sehingga vMix dan beberapa tab operator tidak memanggil API untuk pengecekan yang sama. Mengganti sumber atau ID laga langsung memicu pengecekan baru, walaupun laga lama sudah selesai.
 
 Switch polling di kartu feed mengatur apakah app memanggil sumber skor untuk laga aktif. Statusnya tersimpan per laga, jadi tetap sama setelah reload, di perangkat lain, dan setelah redeploy. Default-nya aktif. Saat dihentikan, skor otomatis ditahan ke mode manual dan polling skor berhenti. Pencarian dan statistik tetap bisa memakai kuota BetsAPI. Untuk menghemat kuota SportAPI, hentikan polling sebelum laga dan mulai lagi sekitar 15 menit sebelum kickoff.
 
@@ -341,7 +328,7 @@ curl.exe http://127.0.0.1:3030/api/score
 
 Next.js mengirim API key dari `.env.local` sebagai header `X-Api-Key`. Polling mengambil detail satu fixture (`https://sportapi.ai/api/fixtures/<id>`). Pencarian di `/config` memakai `https://sportapi.ai/api/fixtures/date/<YYYY-MM-DD>`. Lihat [dokumentasi fixture SportAPI](https://sportapi.ai/docs#fixtures) untuk kontrak upstream.
 
-Feed SportAPI bisa tiba puluhan detik setelah gol. Pada jeda bawaan 6 detik, tiga jam polling live memakai paling banyak sekitar 1.800 request. Sebelum laga, app polling tiap 30 detik. Saat laga berjalan dan HT, app memakai jeda `*_POLL_SECONDS` sumbernya. Tab operator dan videotron berbagi polling upstream yang sama. Setelah hasil akhir, SportAPI berhenti dan sumber skor otomatis lain tetap dicek tiap 30 detik.
+Feed SportAPI bisa tiba puluhan detik setelah gol. Pada jeda bawaan 6 detik, tiga jam polling live memakai paling banyak sekitar 1.800 request. Sebelum laga, app polling tiap 30 detik. Saat laga berjalan dan HT, app memakai jeda `*_POLL_SECONDS` sumbernya. Tab operator dan grafik berbagi polling upstream yang sama. Setelah hasil akhir, SportAPI berhenti dan sumber skor otomatis lain tetap dicek tiap 30 detik.
 
 Pencarian BetsAPI menggabungkan jadwal dari dua tanggal UTC yang mencakup satu hari WIB. Server mengambil hingga 8 halaman per tanggal UTC untuk masing-masing endpoint `/v1/events/upcoming` dan `/v1/events/ended` yang relevan, ditambah `/v1/events/inplay` untuk hari ini. Server menyaring laga berdasarkan waktu kickoff WIB dan menyimpan hasil pencarian selama 60 detik.
 

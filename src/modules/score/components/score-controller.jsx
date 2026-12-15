@@ -251,7 +251,7 @@ function FeedCard({ snapshot, connectionError, busy, send }) {
 
 const outputs = [
   ['Grafik skor', '/score'], ['Statistik', '/stats'], ['Starting XI', '/lineup'], ['Cadangan', '/lineup/cadangan'],
-  ['Live reaction', '/reaction'], ['Videotron', '/scoreboard'],
+  ['Live reaction', '/reaction'],
 ];
 
 function PageHeader({ match, score }) {

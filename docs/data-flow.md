@@ -4,7 +4,7 @@ Mengikuti kontrak `docs/architecture/data-flow.md` dari `srikandi-merdeka-cup`. 
 
 ```mermaid
 flowchart TD
-  A[Halaman operator dan videotron] --> B[Module entry]
+  A[Halaman operator dan grafik] --> B[Module entry]
   B --> C[View dan Suspense]
   C --> D[Section server]
   E[TanStack Query di browser] --> F[API lokal /api/score]
@@ -18,14 +18,14 @@ flowchart TD
   H --> K[Mapper fixture]
   K --> H
   H --> L[Snapshot kanonik]
-  L --> M[Komponen operator dan videotron]
+  L --> M[Komponen operator dan grafik]
 ```
 
 | Layer | Tanggung jawab |
 | --- | --- |
 | `src/app` | Route dan metadata halaman. Endpoint membaca JSON kontrol dan mengembalikan respons HTTP. |
 | `src/modules/config` | Pertandingan, laga aktif, artwork, dan pencarian fixture SportAPI/ESPN. Store Postgres atau `.scoreboard/config.json`. |
-| `src/modules/score` | Feed SportAPI, kontrol operator, dan output videotron untuk laga aktif. Entry, view dan section membentuk halaman `/scoreboard`. |
+| `src/modules/score` | Feed skor, kontrol operator, dan grafik `/score` untuk laga aktif. |
 | `src/modules/stats` | Statistik ESPN laga aktif, grafik `/stats`, dan baris JSON GT vMix. Membaca skor lewat `score`. |
 | `src/components/shell` | Kerangka panel operator: top bar, sidebar, pil laga, tema, notifikasi. |
 | `queries` | Memilih store, mengambil lease polling, dan menjalankan pengecekan SportAPI lewat `after()` setelah respons terkirim. |

@@ -49,7 +49,7 @@ export function ActivateDialog({ match, current, onActivate }) {
           </DialogClose>
         </div>
         <DialogDescription className="mt-3 text-[15px] text-foreground/85">
-          Semua grafik, videotron, overlay dan data vMix akan langsung berpindah ke pertandingan baru.
+          Semua grafik, overlay dan data vMix akan langsung berpindah ke pertandingan baru.
         </DialogDescription>
         <div className="mt-5 rounded-2xl border border-border p-5">
           <p className="m-0 text-[11.5px] font-bold tracking-[0.12em] text-muted-foreground uppercase">Output sekarang</p>
