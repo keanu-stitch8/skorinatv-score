@@ -31,13 +31,15 @@ Buka `http://127.0.0.1:3030/config/baru`, buat pertandingan, lalu tekan **Aktifk
 
 Halaman `/config` berisi daftar pertandingan di kiri (dikelompokkan **Hari ini**, **Akan datang**, **Sebelumnya**) dan laga yang dibuka di kanan. Semua output selalu mengikuti **satu pertandingan aktif**, yang namanya tertulis di top bar ("Output aktif").
 
-- **Header laga**: logo, tim, kompetisi, kickoff, lalu badge **AKTIF** atau tombol **Aktifkan** (dengan konfirmasi), **Duplikat**, dan menu ⋯ berisi **Hapus** (hanya laga nonaktif).
+- **Header laga**: logo, tim, kompetisi, kickoff, lalu badge **AKTIF** atau tombol **Aktifkan**, **Duplikat**, dan menu ⋯ berisi **Hapus** (hanya laga nonaktif). **Aktifkan** membuka konfirmasi yang menunjukkan output sekarang dan sesudahnya, plus item siap siaran yang belum lengkap.
 - **Siap siaran n/m**: Skor, Statistik, Lineup, Logo (dua tim), Artwork (skor dan statistik), Host. Statistik atau lineup yang sengaja tidak dipakai tampil "Tanpa" dan tidak dihitung. Klik item untuk membuka tab yang memperbaikinya.
-- Tab **Data** (form 4 langkah di bawah), **Tampilan** (logo tim dan tiga artwork), dan **Live reaction** (host). Tab tersimpan di URL (`?tab=tampilan`, `?tab=reaction`). Isian Data yang belum disimpan tetap ada saat pindah tab; pindah ke laga lain atau menutup halaman meminta konfirmasi dulu.
+- Tab **Data** (sumber data, lihat di bawah), **Tampilan** (logo dan warna tim, tiga artwork), dan **Live reaction** (host). Tab tersimpan di URL (`?tab=tampilan`, `?tab=reaction`). Isian Data yang belum disimpan tetap ada saat pindah tab; pindah ke laga lain atau menutup halaman meminta konfirmasi dulu.
 - Menyimpan laga dengan nama tim yang diubah menawarkan **Simpan sebagai laga baru**, supaya laga lama beserta logo, artwork, dan host-nya tidak tertimpa.
 - QR Saweria dan URL vMix ada di **Pengaturan global** (`/config/global`, ikon roda gigi di sidebar).
 
-**Langkah 1, Jadwal.** Cari laga lewat tab di kartu **Cari jadwal**, lalu periksa **Detail laga**.
+**Laga baru** (`/config/baru`) dibuat dalam dua langkah: **1 Pilih laga** (kartu **Cari jadwal** dan **Detail laga**) lalu **2 Hubungkan sumber** (skor, statistik, lineup), baru **Buat pertandingan**. Di tab **Data** laga yang sudah disimpan, kartu **Sumber data** menampilkan kebutuhan, laga sumber yang dipilih, dan statusnya (untuk laga aktif: terhubung dan umur data); **Edit jadwal** dan **Ganti** membuka form yang sama.
+
+**Pilih laga.** Pilih sumber jadwal di dropdown kartu **Cari jadwal**, lalu periksa **Detail laga**.
 
 - **ESPN**: daftar laga sepak bola ESPN di tanggal itu langsung muncul, tanpa kuota.
 - **SportAPI**: pilih tanggal lalu tekan **Cari**. Satu pencarian memakai satu request kuota dan hasilnya disimpan 60 detik.
@@ -48,9 +50,9 @@ Halaman `/config` berisi daftar pertandingan di kiri (dikelompokkan **Hari ini**
 
 Di ESPN, SportAPI, dan BetsAPI, gunakan tombol ‹ › untuk pindah satu hari dan **Filter tim atau liga** untuk menyaring daftar. Jika nama tim sudah diisi di **Detail laga**, laga yang paling mirip muncul di atas dengan tanda **Paling cocok**. Klik baris laga untuk memilihnya.
 
-Memilih laga mengisi nama tim, kompetisi, serta tanggal dan jam kickoff (WIB), lalu menjadikan API itu sumber skor dan statistiknya jika tersedia. Semua isian tetap bisa diubah. Tim kandang di kiri, tamu di kanan, masing-masing dengan warna untuk garis aksen videotron dan sorotan angka statistik.
+Memilih laga mengisi nama tim, kompetisi, serta tanggal dan jam kickoff (WIB), lalu menjadikan API itu sumber skor dan statistiknya jika tersedia. Semua isian tetap bisa diubah. Tim kandang di kiri, tamu di kanan. Warna tim diatur di tab **Tampilan** (garis aksen videotron, bar statistik, badge MENANG/UNGGUL).
 
-**Langkah 2, Skor.**
+**Hubungkan sumber: skor.**
 
 | Sumber | Catatan |
 | --- | --- |
@@ -61,18 +63,19 @@ Memilih laga mengisi nama tim, kompetisi, serta tanggal dan jam kickoff (WIB), l
 | ASEAN United FC | Tanpa kuota. Skor dicek tiap 5 detik dari tab statistik aseanutdfc.com. Situsnya meng-cache tab itu 5 menit, jadi app menambahkan query acak (`?_=`) agar tiap cek langsung ke server situs. Status diambil dari halaman laga yang di-cache situsnya 5 menit, jadi HT dan FT bisa telat sampai 5 menit; tekan **HT**/**FT** sendiri bila perlu. Tanpa menit (saat live situsnya hanya menulis "Playing"). Bila situs menolak (HTTP 403/429), app berhenti mencoba selama 5 menit. |
 | Manual | Operator mengisi skor sendiri. |
 
-**Langkah 3, Statistik.** ESPN (hingga 23 statistik), MilkLife (17 statistik, mulai kickoff), ASEAN United FC (12 statistik dari Opta, tiap 5 detik; kartu tidak dipakai karena situsnya menulis "unavailable"), BetsAPI (hingga 11 statistik; untuk BRI Super League tanpa pelanggaran, offside, dan penyelamatan), I.League (14 statistik dari situs resmi ileague.id, termasuk pelanggaran dan offside, dibaca tiap 30 detik; situsnya sendiri memperbarui angka kira-kira tiap satu sampai dua menit dan tidak punya penyelamatan; pilih tanggal lalu **Cari laga** (membaca Jadwal ileague.id per pekan, laga dengan nama tim yang mirip form tampil paling atas), atau tempel URL halaman laga lalu tekan **Cek**; skor di halaman itu tidak live, jadi I.League hanya untuk statistik), atau **Tanpa statistik** (grafik hanya nama tim dan skor). Statistik SportAPI tidak dipakai karena terbatas, tidak live, dan memakai kuota. Langkah ini juga menampilkan nama layer vMix yang tersedia dari sumber terpilih, dengan tombol salin.
+**Hubungkan sumber: statistik.** ESPN (hingga 23 statistik), MilkLife (17 statistik, mulai kickoff), ASEAN United FC (12 statistik dari Opta, tiap 5 detik; kartu tidak dipakai karena situsnya menulis "unavailable"), BetsAPI (hingga 11 statistik; untuk BRI Super League tanpa pelanggaran, offside, dan penyelamatan), I.League (14 statistik dari situs resmi ileague.id, termasuk pelanggaran dan offside, dibaca tiap 30 detik; situsnya sendiri memperbarui angka kira-kira tiap satu sampai dua menit dan tidak punya penyelamatan; pilih tanggal lalu **Cari laga** (membaca Jadwal ileague.id per pekan, laga dengan nama tim yang mirip form tampil paling atas), atau tempel URL halaman laga lalu tekan **Cek**; skor di halaman itu tidak live, jadi I.League hanya untuk statistik), atau **Tanpa statistik** (grafik hanya nama tim dan skor). Statistik SportAPI tidak dipakai karena terbatas, tidak live, dan memakai kuota. Baris statistik juga menampilkan nama layer vMix yang tersedia dari sumber terpilih (**Layer vMix GT**), dengan tombol salin.
 
-**Langkah 4, Lineup.** BetsAPI, ASEAN United FC, atau tanpa lineup, memakai laga yang sudah dipilih di langkah 2 atau 3 (lihat "Lineup" di bawah).
+**Hubungkan sumber: lineup.** BetsAPI, ASEAN United FC, atau tanpa lineup, memakai laga yang sudah dipilih untuk skor atau statistik (lihat "Lineup" di bawah).
 
-Di langkah 2 dan 3, sumber yang laganya belum dipilih menampilkan pencarian yang diurutkan menurut kemiripan nama tim dari langkah 1. Hanya ID dan label laga yang disimpan. Saat mengedit laga, langkah mana pun bisa langsung diklik.
+Sumber yang laganya belum dipilih menampilkan pencarian yang diurutkan menurut kemiripan nama tim. Tiap baris menulis **Laga cocok**, **Tim terbalik**, atau **Periksa tim** dengan membandingkan nama tim laga sumber dengan form. Hanya ID dan label laga yang disimpan.
 
-- **Logo tim**: logo home dan away laga ini, di-upload sekali dan dipakai di `/score`, `/stats`, `/reaction`, dan `/lineup`. PNG atau JPEG maksimal 4 MB, rasio bebas. Paling rapi PNG berlatar transparan tanpa ruang kosong di tepi. Tanpa logo, hanya nama tim yang tampil.
+- **Logo & warna tim**: logo home dan away laga ini, di-upload sekali dan dipakai di `/score`, `/stats`, `/reaction`, dan `/lineup`. PNG atau JPEG maksimal 4 MB, rasio bebas. Paling rapi PNG berlatar transparan tanpa ruang kosong di tepi. Tanpa logo, `/score` dan `/stats` menggambar perisai berwarna tim dengan inisialnya. Warna tim tersimpan sendiri sesaat setelah dipilih.
+- **Pratinjau artwork**: tombol **Pratinjau** di kartu Artwork menampilkan output sebenarnya (`/pratinjau/{id}/{score|stats|lineup|cadangan|reaction}`, hanya untuk operator, tanpa polling, skor kosong); **Garis panduan** menampilkan artwork dengan garis putus-putus posisi elemen.
 - **Artwork skor**: PNG atau JPEG 16:9 (1920×1080 atau 3840×2160), maksimal 4 MB, cukup berupa latar dan logo acara di kanan atas. Jangan sertakan logo tim, nama tim, nama event, kotak skor, atau titik dua karena semuanya digambar `/score`. Pratinjau menandai posisinya dengan garis putus-putus. Tanpa artwork, halaman memakai latar generik.
 - **Artwork statistik**: PNG atau JPEG dengan rasio 16:9 (1920×1080 atau 3840×2160), maksimal 4 MB, berisi judul, dua kotak skor, dan panel statistik. Jangan sertakan logo tim dan nama event karena keduanya digambar `/stats` (nama event dari kolom **Kompetisi**, di kiri atas, maksimal dua baris). Pratinjau menandai posisinya dengan garis putus-putus. Tanpa artwork, `/stats` menggambar latar generik berisi nama tim, kompetisi, dan tanggal.
 - **Artwork lineup**: latar kedua halaman lineup, 16:9 (1920×1080 atau 3840×2160), maksimal 4 MB, tanpa logo tim. Opsional: tanpa ini `/lineup` memakai artwork skor.
-- **Live reaction**: nama dan IG 3–4 host untuk overlay `/reaction`. Host 1–3 wajib bila ada yang diisi, host 4 opsional; kosongkan semua untuk laga tanpa live reaction. Nama maksimal 24 karakter. IG boleh ditulis dengan `@` atau ditempel sebagai link instagram.com; yang disimpan hanya username-nya.
-- **Duplikat** menyalin nama, warna, kompetisi, kickoff, dan host untuk leg berikutnya. ID API, artwork, logo, dan skor tidak ikut, jadi salinannya laga manual.
+- **Live reaction**: pilih **Tanpa host**, **3 host**, atau **4 host**, lalu isi nama dan IG per kamera dari kiri ke kanan (nama host lama muncul sebagai saran dan mengisi IG-nya). Menu ⋯ menggeser atau mengosongkan kamera. Pratinjau overlay di kanan mengikuti draf; perubahan baru tersimpan lewat **Tinjau perubahan**. Nama maksimal 24 karakter. IG boleh ditulis dengan `@` atau ditempel sebagai link instagram.com; yang disimpan hanya username-nya.
+- **Duplikat** (`/config/duplikat/{id}`) membuat laga baru dari laga ini: cari jadwal baru (tim, kompetisi, dan jam terisi dari laga asal), lalu pilih yang dipakai ulang: logo dan warna per tim (ikut pindah sisi bila kandang dan tamu bertukar, dikosongkan bila lawan berganti), host, dan artwork. Setelah itu **Hubungkan sumber** dan **Buat pertandingan**. Skor, jam, ID sumber, dan status aktif laga asal tidak disalin.
 - Tombol **Aktifkan** di header laga memindahkan output ke laga itu setelah konfirmasi. Laga aktif ditandai badge **AKTIF** di header dan di daftar laga. Videotron dan grafik statistik pindah ke laga itu dalam siklus refresh 2 detik, tanpa reload input vMix.
 - Laga aktif tidak bisa dihapus. Aktifkan laga lain dulu.
 
@@ -85,22 +88,23 @@ Setiap laga punya alamat yang bisa dibaca dan dibagikan ke operator lain.
 | `/config` | Laga aktif (atau laga pertama bila belum ada yang aktif) |
 | `/config/baru` | Form laga baru |
 | `/config/global` | QR Saweria dan URL vMix |
+| `/config/duplikat/{id}` | Duplikat laga |
 | `/config/{ddmmyyyy}/{kompetisi}/{kandang}-vs-{tamu}` | Laga itu, misalnya `/config/25112026/afc-champions-league-two/persib-bandung-vs-fc-seoul` |
 
 Alamat dihitung dari tanggal kickoff WIB, kompetisi, dan nama tim: huruf kecil, aksen dibuang, karakter lain jadi `-`, dan kompetisi kosong jadi `tanpa-kompetisi`. Alamat tidak disimpan, jadi ikut berubah setelah laga diedit. Laga kembar mendapat akhiran `-2`, `-3` menurut urutan dibuat. Alamat yang tidak dikenal dialihkan ke `/config`, begitu juga tautan lama `?match=<id>` (ke alamat laganya) dan `?new=1` (ke `/config/baru`).
 
-Kartu **URL vMix** di `/config/global` berisi semua URL output (termasuk `/reaction` dan `/api/reaction?format=vmix`) dengan tombol salin, plus daftar kolom GT.
+Kartu **URL vMix** di `/config/global` berisi tabel semua URL output (Grup, Output, jenis input Browser atau JSON, URL, salin) dengan filter Semua/Browser/JSON. Tombol **Kolom GT laga aktif** membuka daftar kolom GT.
 
 ## Panel operator
 
-`http://127.0.0.1:3030/` adalah dashboard skor untuk laga aktif.
+`http://127.0.0.1:3030/` adalah **Kontrol siaran** untuk laga aktif: kartu skor (logo, skor, jam dan babak, tombol skor, tombol status Pra-laga/Live/HT/FT), **Statistik utama** (lima baris pertama, **Lihat semua** untuk sisanya), lalu **Status sumber**, kuota, dan feed skor di kanan. **Pratinjau grafik** membuka output di tab baru.
 
 - Tekan `1` atau `2` untuk menambah gol kandang atau tamu. Tombol `3` dan `4` mengoreksi skor. Di mode manual tombol skor dan status langsung berlaku. Di mode otomatis tombol skor terkunci, dan tombol status perlu diklik dua kali dalam 4 detik sebelum skor pindah ke manual. Jam dari BetsAPI atau MilkLife tetap berjalan di mode manual sampai status diganti.
-- Dashboard hanya menampilkan kartu API yang dipakai laga aktif. Kartu **Feed SportAPI/ESPN/MilkLife/ASEAN United FC/BetsAPI** menampilkan nama laga dari sumber skor, ID-nya, dan waktu cek terakhir. Switch di kartu itu menyalakan atau menghentikan polling. Kartu kuota muncul untuk sumber skor SportAPI (harian) dan BetsAPI (per jam). Laga manual hanya menampilkan kontrol skor dan tautan **Buka pengaturan laga**.
+- Di mode otomatis, **Koreksi manual** membuka tombol skor (skor pindah ke manual).
+- Dashboard hanya menampilkan kartu API yang dipakai laga aktif. Kartu **Feed skor** menampilkan nama laga dari sumber skor, ID-nya, dan waktu cek terakhir. Switch di kartu itu menyalakan atau menghentikan polling. Kartu kuota muncul untuk sumber skor SportAPI (harian) dan BetsAPI (per jam). Laga manual hanya menampilkan kontrol skor dan tautan **Buka pengaturan laga**.
 - Kartu **Status sumber** di kanan atas menampilkan sumber skor, statistik, dan lineup laga aktif: kapan terakhir berhasil dibaca (membaca cache server tidak mereset umurnya), error terakhir, dan **Telat** bila lewat tiga interval tanpa bacaan baru saat LIVE atau HT (skor BetsAPI 15 detik, statistik I.League 90 detik, ASEAN United FC 45 detik, sumber statistik lain 60 detik). Lineup menulis **Belum rilis**, **Sebagian** (kurang dari 11 starter), atau **Lengkap**. Setelah FT statusnya **Selesai**. Badge "n perlu dicek" muncul bila ada yang telat, error, berhenti, atau sebagian.
 - **Kembali ke otomatis** tersedia setelah sumber skor mengirim data laga yang valid.
-- Tombol **+** di pojok kanan bawah setiap halaman operator membuka `/config/baru`.
-- Top bar berisi pencarian laga (⌘K atau Ctrl+K), toggle Light/Dark, dan lonceng notifikasi untuk error feed skor, kuota SportAPI atau BetsAPI di bawah 200, error sumber statistik, dan error penyimpanan.
+- Top bar berisi nama laga aktif ("Output aktif"), pencarian laga (⌘K atau Ctrl+K), toggle Terang/Gelap, jam WIB, dan lonceng notifikasi untuk error feed skor, kuota SportAPI atau BetsAPI di bawah 200, error sumber statistik, dan error penyimpanan.
 
 Mode dan skor manual tersimpan per laga, jadi berganti laga aktif tidak mengubah skor laga lain.
 
@@ -129,7 +133,7 @@ Videotron menampilkan kompetisi, kickoff atau status, nama tim dengan garis warn
 
 ### Grafik skor
 
-`/score` menggambar semua isi grafik di atas artwork skor laga aktif (1920×1080, bisa diperbesar ke ukuran input berapa pun): nama event di kiri atas, nama tim di atas logonya di kiri dan kanan, dan kotak kecil berisi skor di tengah. Nama yang terlalu panjang dipadatkan. Status di bawah kotak berisi jadwal kickoff sebelum laga, lalu babak dan jam ("SECOND HALF · 67 : 12 +2:15"), "HALF-TIME", atau "FULL-TIME", dengan istilah yang sama seperti overlay live reaction. Angka memakai Bebas Neue, nama dan status Montserrat ExtraBold. Geometrinya ada di `src/modules/score/lib/score-layout.js`. Sebelum kickoff skor tampil "–". Pasang di vMix sebagai Web Browser input:
+`/score` menggambar semua isi grafik di atas artwork skor laga aktif (1920×1080, bisa diperbesar ke ukuran input berapa pun): kompetisi dan tanggal kickoff di kiri atas, nama tim di atas logonya di kiri dan kanan, dan panel skor gelap di tengah: angka tim yang unggul di kotak putih, garis warna tim di bawah tiap angka. Badge **UNGGUL** muncul di bawah logo tim yang unggul saat laga berjalan dan **MENANG** setelah FT. Nama yang terlalu panjang dipadatkan. Status di bawah kotak berisi jadwal kickoff sebelum laga, lalu babak dan jam ("SECOND HALF · 67 : 12 +2:15"), "HALF-TIME", atau "FULL-TIME", dengan istilah yang sama seperti overlay live reaction. Angka memakai Bebas Neue, nama dan status Montserrat ExtraBold. Geometrinya ada di `src/modules/score/lib/score-layout.js`. Sebelum kickoff skor tampil "–". Pasang di vMix sebagai Web Browser input:
 
 ```text
 http://127.0.0.1:3030/score
@@ -248,7 +252,7 @@ Tambahkan **Add Input → Web Browser** di vMix dengan URL berikut. Ukuran 1920�
 https://skorina-tv.vercel.app/stats
 ```
 
-Latar adalah artwork laga aktif. App menggambar nama event, logo tim, skor di dua kotak, dan isi panel statistik. Tim kandang di kiri, tamu di kanan. Tiap baris berisi angka kandang, label, dan angka tamu, tanpa bar. Angka tim yang unggul disorot dengan warna timnya. Laga tanpa artwork memakai latar generik dengan posisi kotak dan panel yang sama.
+Latar adalah artwork laga aktif. App menggambar kompetisi dan tanggal, logo dan nama tim (dengan badge UNGGUL/MENANG), skor di dua kotak, dan isi panel statistik. Tim kandang di kiri, tamu di kanan. Tiap baris berisi angka kandang, label, dan angka tamu, tanpa bar. Angka tim yang unggul disorot dengan warna timnya. Laga tanpa artwork memakai latar generik dengan posisi kotak dan panel yang sama: kotak berwarna tim dengan inisialnya, pita gelap "STATISTIK PERTANDINGAN", dan angka tim yang unggul di kotak putih.
 
 - Skor berasal dari `/api/score`, jadi ikut mode otomatis atau manual operator.
 - Statistik berasal dari ESPN, MilkLife, ASEAN United FC, atau BetsAPI. Tiap instance server menyimpan hasil selama 20 detik (ASEAN United FC 15 detik). Halaman mengambil `/api/stats` tiap 15 detik. Setelah laga selesai (sumber skor melaporkan hasil akhir, atau laga manual di-set FT), statistik diambil sekali lagi lalu hasil itu dipakai terus tanpa memanggil sumbernya.
