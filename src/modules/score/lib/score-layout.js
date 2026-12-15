@@ -11,16 +11,16 @@ export const artwork = { width: 1920, height: 1080 };
 /** Centres of the two team columns. */
 export const teamX = { home: 360, away: 1560 };
 
-/** Crest size on /score and /stats alike. */
-export const crestSize = { width: 392, height: 472, shadow: '0 18px 22px rgba(0, 0, 0, .45)' };
+/** Crest size on /score and /stats alike: square, as the logos are 1024×1024 artboards. */
+export const crestSize = { width: 530, height: 530, shadow: '0 18px 22px rgba(0, 0, 0, .45)' };
 
 /** Crest box under each team name. */
 export const logo = { ...crestSize, y: 560 };
 
 /** Team names over the crests, Montserrat ExtraBold. Wider names are squeezed. */
-export const names = { baseline: 240, fontSize: 44, maxWidth: 600, faux: 1 };
+export const names = { baseline: 265, fontSize: 44, maxWidth: 600, faux: 1 };
 
-/** Rounded border around the score only. */
+/** Rounded border around the score only, no fill: the artwork shows through. */
 export const panel = { left: 680, top: 386, width: 560, height: 296, radius: 44, border: 5 };
 
 /** Bebas Neue, solid white, each number centred in its half of the panel so "10" still fits. */
@@ -29,15 +29,11 @@ export const digits = { x: { home: 813, away: 1107 }, baseline: 624, fontSize: 2
 /** The two squares between the numbers. */
 export const colon = { x: 960, y: [487, 581], size: 34, radius: 7 };
 
-/**
- * Mockup look of the panel (docs/ux-review/mockups/score.html): the side ahead sits in a white box with a dark digit,
- * each digit has a bar in its team colour under it.
- */
+/** The side ahead sits in a white box with a dark digit (mockup docs/ux-review/mockups/score.html). */
 export const leadBox = { inset: 20, width: 226, radius: 22 };
-export const underline = { width: 180, height: 10, top: 634 };
 
 /** "MENANG"/"UNGGUL" under the crest. */
-export const result = { top: 830, fontSize: 26 };
+export const result = { top: 850, fontSize: 26 };
 
 /** Match status under the panel: kickoff, period and clock, half-time, full-time. */
 export const status = { baseline: 735, fontSize: 30, maxWidth: 640, faux: 1 };

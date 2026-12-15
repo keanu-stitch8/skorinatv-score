@@ -7,7 +7,7 @@ import { useCanvasScale } from '@/components/output/use-canvas-scale';
 import { scoreStatus } from '../lib/periods';
 import { defaultColors } from '../../config/lib/match';
 import {
-  artwork as canvas, bebasBaseline, colon, digits, leadBox, logo, names, panel, result, status, teamX, underline,
+  artwork as canvas, bebasBaseline, colon, digits, leadBox, logo, names, panel, result, status, teamX,
 } from '../lib/score-layout';
 import { useClockNow } from './use-live-clock';
 import { useScore } from './use-score';
@@ -34,8 +34,8 @@ function Digit({ value, side, lead }) {
   );
 }
 
-/** Border, colon, the white box of the side ahead and the team-colour bars, drawn here so artworks stay plain backgrounds. */
-function ScorePanel({ leader, colors }) {
+/** Border (no fill), colon and the white box of the side ahead, drawn here so artworks stay plain backgrounds. */
+function ScorePanel({ leader }) {
   const boxHeight = panel.height - 2 * leadBox.inset;
   return (
     <div aria-hidden="true">
@@ -43,7 +43,7 @@ function ScorePanel({ leader, colors }) {
         className="absolute border-solid"
         style={{
           left: panel.left, top: panel.top, width: panel.width, height: panel.height, borderRadius: panel.radius, borderWidth: panel.border,
-          borderColor: 'rgba(255,255,255,.55)', background: 'rgba(11,15,28,.92)', boxShadow: '0 0 36px rgba(0, 0, 0, .35)',
+          borderColor: 'rgba(255,255,255,.55)',
         }}
       />
       {leader && (
@@ -55,9 +55,6 @@ function ScorePanel({ leader, colors }) {
           }}
         />
       )}
-      {['home', 'away'].map((side) => (
-        <span key={side} className="absolute rounded-full" style={{ left: digits.x[side] - underline.width / 2, top: underline.top, width: underline.width, height: underline.height, background: colors[side] }} />
-      ))}
       {colon.y.map((y) => (
         <span key={y} className="absolute -translate-1/2" style={{ left: colon.x, top: y, width: colon.size, height: colon.size, borderRadius: colon.radius, background: '#d5d8e0' }} />
       ))}
@@ -109,7 +106,7 @@ export default function ScoreGraphic({ initial }) {
               <ResultBadge label={resultFor(score, side)} x={teamX[side]} top={result.top} color={colors[side]} size={result.fontSize} />
             </div>
           ))}
-          <ScorePanel leader={leader} colors={colors} />
+          <ScorePanel leader={leader} />
           <Digit value={score.home} side="home" lead={leader === 'home'} />
           <Digit value={score.away} side="away" lead={leader === 'away'} />
           {statusText && <FitLine spec={status}><span role="status">{statusText}</span></FitLine>}

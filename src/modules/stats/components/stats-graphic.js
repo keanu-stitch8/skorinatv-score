@@ -1,6 +1,6 @@
 'use client';
 
-import Crest, { ResultBadge, resultFor } from '@/components/output/crest';
+import Crest from '@/components/output/crest';
 import EventName from '@/components/output/event-name';
 import FitLine from '@/components/output/fit-line';
 import { useCanvasScale } from '@/components/output/use-canvas-scale';
@@ -8,9 +8,9 @@ import { useClockNow } from '../../score/components/use-live-clock';
 import { useScore } from '../../score/components/use-score';
 import { scoreStatus } from '../../score/lib/periods';
 import { defaultColors } from '../../config/lib/match';
-import { statText as display, statBars, statLeader, statsView } from '../lib/stats';
+import { statText as display, statsView } from '../lib/stats';
 import {
-  artwork as canvas, group, groupPositions, logo, look, nunitoBaseline, panel, result, scoreBoxes, status, teamName,
+  artwork as canvas, group, groupPositions, logo, look, nunitoBaseline, panel, scoreBoxes, status, teamName,
 } from '../lib/stats-layout';
 import { GenericBackground, leadInk } from './generic-background';
 import { useStats } from './use-stats';
@@ -18,12 +18,11 @@ import { useStats } from './use-stats';
 /**
  * Overlay on the active match's artwork (1920×1080 geometry, the designer's `Statistic Board.psd`). The artwork
  * has empty score boxes and an empty statistics panel; those, the crests, the match status under the heading and the
- * event name are drawn here. Home is on the left. Inside the panel each row has its values, a label, a bar in the
- * team colours and a marker beside the side ahead (`look` in stats-layout.js).
+ * event name are drawn here. Home is on the left. Inside the panel each row is text only: its values and a label
+ * (`look` in stats-layout.js).
  * Score digits match the mockup's Photoshop faux bold with `faux` px of stroke and letter spacing.
  */
 const cardColors = { yellow: '#fed11f', red: '#f0161f' };
-const track = 'rgba(255, 255, 255, 0.16)';
 
 /** Fades to transparent at both ends, as the mockup's dividers do. */
 const dividerFade = 'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.18) 20%, rgba(255,255,255,.3) 50%, rgba(255,255,255,.18) 80%, rgba(255,255,255,0) 100%)';
@@ -56,59 +55,16 @@ function Label({ baseline, card, children }) {
   );
 }
 
-/** Possession as one bar split at the home share, anything else as two halves growing out from the middle. */
-function Bar({ bars, top, colors }) {
-  const { left, right, gap, height } = look.bar;
-  const width = right - left;
-  if (bars.split != null) {
-    const home = Math.round(width * bars.split);
-    return (
-      <span className="absolute flex overflow-hidden rounded-full" style={{ left, top, width, height }}>
-        <span style={{ width: home, background: colors.home }} />
-        <span className="flex-1" style={{ marginLeft: gap / 2, background: colors.away }} />
-      </span>
-    );
-  }
-  const half = (width - gap) / 2;
-  return (
-    <>
-      <span className="absolute overflow-hidden rounded-full" style={{ left, top, width: half, height, background: track }}>
-        <span className="absolute inset-y-0 right-0 rounded-full" style={{ width: half * bars.home, background: colors.home }} />
-      </span>
-      <span className="absolute overflow-hidden rounded-full" style={{ left: right - half, top, width: half, height, background: track }}>
-        <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: half * bars.away, background: colors.away }} />
-      </span>
-    </>
-  );
-}
-
-/** One line: values, label (with a card for the card rows), the bar under the label, the leader's marker, then the divider. */
-function StatRow({ row, index, position, left, right, colors }) {
+/** One line: values, label (with a card for the card rows), then the divider. */
+function StatRow({ row, index, position, left, right }) {
   const { baseline } = position;
   const size = index < look.valueSize.leadRows ? look.valueSize.lead : look.valueSize.rest;
   const valueBaseline = baseline + look.valueDrop;
-  const bars = statBars(row, left, right);
-  const leader = statLeader(row, left, right);
-  // Every row but the cards keeps room for a bar, so labels line up whether or not the row has data yet.
-  const labelBaseline = baseline - (row.icon ? 0 : look.label.raise);
   return (
     <div aria-label={`${row.label}: ${display(row, left)} lawan ${display(row, right)}`}>
       <div aria-hidden="true">
-        {leader && (
-          <span
-            className="absolute rounded-full"
-            style={{
-              left: look.marker.x[leader] - look.marker.width / 2,
-              top: valueBaseline - 0.36 * size - look.marker.height / 2,
-              width: look.marker.width,
-              height: look.marker.height,
-              background: colors[leader],
-            }}
-          />
-        )}
         <Value x={group.x.home} baseline={valueBaseline} size={size}>{display(row, left)}</Value>
-        <Label baseline={labelBaseline} card={row.icon}>{row.icon ? row.label : row.short ?? row.label}</Label>
-        {bars && <Bar bars={bars} top={baseline + look.bar.drop} colors={colors} />}
+        <Label baseline={baseline} card={row.icon}>{row.icon ? row.label : row.short ?? row.label}</Label>
         <Value x={group.x.away} baseline={valueBaseline} size={size}>{display(row, right)}</Value>
         <span
           className="absolute h-px"
@@ -140,14 +96,13 @@ function ScoreDigit({ value, centre, color = 'white' }) {
   );
 }
 
-/** Crest beside the panel (initials shield without a logo), the team name under it and MENANG/UNGGUL under that. */
-function Team({ match, side, score, color }) {
+/** Crest beside the panel (initials shield without a logo) and the team name above it, beside the score. */
+function Team({ match, side, color }) {
   const name = match[`${side}Name`];
   return (
     <>
       <Crest url={match[`${side}LogoUrl`]} name={name} color={color} {...logo} x={logo.x[side]} />
       <FitLine spec={teamName} x={logo.x[side]}>{name}</FitLine>
-      <ResultBadge label={resultFor(score, side)} x={logo.x[side]} top={result.top} color={color} size={result.fontSize} />
     </>
   );
 }
@@ -178,8 +133,8 @@ export default function StatsGraphic({ initial, initialStats }) {
             : <img src={match.artworkUrl} alt="" className="absolute inset-0 h-full w-full" />}
           <EventName text={match.competition} date={match.kickoffLabel} />
 
-          <Team match={match} side="home" score={score} color={colors.home} />
-          <Team match={match} side="away" score={score} color={colors.away} />
+          <Team match={match} side="home" color={colors.home} />
+          <Team match={match} side="away" color={colors.away} />
           <ScoreDigit value={score.home} centre={scoreBoxes.left} color={generic && leader === 'home' ? leadInk : 'white'} />
           <ScoreDigit value={score.away} centre={scoreBoxes.right} color={generic && leader === 'away' ? leadInk : 'white'} />
           {statusText && <FitLine spec={status}><span role="status">{statusText}</span></FitLine>}
@@ -198,7 +153,7 @@ export default function StatsGraphic({ initial, initialStats }) {
               }}
             />
             {rows.map((row, index) => (
-              <StatRow key={row.layer} row={row} index={index} position={positions[index]} left={stats.home} right={stats.away} colors={colors} />
+              <StatRow key={row.layer} row={row} index={index} position={positions[index]} left={stats.home} right={stats.away} />
             ))}
           </section>
         </main>
