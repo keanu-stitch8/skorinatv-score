@@ -21,6 +21,14 @@ export function VmixCard({ statsSource }) {
   const [filter, setFilter] = useState('all');
   const groups = [
     {
+      title: 'Live reaction', icon: VideoIcon,
+      outputs: [
+        { label: 'Overlay host', path: '/reaction' },
+        { label: 'QR Saweria', path: '/reaction/saweria' },
+        { label: 'Live reaction GT', path: '/api/reaction?format=vmix', json: true },
+      ],
+    },
+    {
       title: 'Skor', icon: MonitorIcon,
       outputs: [
         { label: 'Grafik skor', path: '/score' },
@@ -42,19 +50,11 @@ export function VmixCard({ statsSource }) {
         { label: 'Lineup GT', path: '/api/lineup?format=vmix', json: true },
       ],
     },
-    {
-      title: 'Live reaction', icon: VideoIcon,
-      outputs: [
-        { label: 'Overlay host', path: '/reaction' },
-        { label: 'QR Saweria', path: '/reaction/saweria' },
-        { label: 'Live reaction GT', path: '/api/reaction?format=vmix', json: true },
-      ],
-    },
   ];
   const columns = [
+    { title: `Live reaction GT (${reactionColumns.length})`, columns: reactionColumns },
     { title: `Statistik GT (${statsColumns.length}${statsSource ? `, ${providerLabel[statsSource]}` : ', tanpa statistik'})`, columns: statsColumns },
     { title: `Lineup GT (${lineupColumns.length})`, columns: lineupColumns },
-    { title: `Live reaction GT (${reactionColumns.length})`, columns: reactionColumns },
   ];
 
   async function copy(url) {

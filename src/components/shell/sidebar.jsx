@@ -7,10 +7,10 @@ const items = [
   { key: 'score', href: '/', label: 'Kontrol siaran', icon: TrophyIcon },
   { key: 'config', href: '/config', label: 'Pertandingan', icon: ListIcon },
   { key: 'global', href: '/config/global', label: 'Pengaturan global (Saweria, URL vMix, polling)', icon: SettingsIcon },
-  { key: 'stats', href: '/stats', label: 'Grafik statistik (tab baru)', icon: ChartColumnIcon, external: true, divider: true },
+  { key: 'reaction', href: '/reaction', label: 'Live reaction (tab baru)', icon: VideoIcon, external: true, divider: true },
   { key: 'score-graphic', href: '/score', label: 'Grafik skor (tab baru)', icon: MonitorIcon, external: true },
+  { key: 'stats', href: '/stats', label: 'Grafik statistik (tab baru)', icon: ChartColumnIcon, external: true },
   { key: 'lineup', href: '/lineup', label: 'Lineup (tab baru)', icon: UsersIcon, external: true },
-  { key: 'reaction', href: '/reaction', label: 'Live reaction (tab baru)', icon: VideoIcon, external: true },
 ];
 
 /** Operator pages, then the on-air graphics (each opens in a new tab). */
