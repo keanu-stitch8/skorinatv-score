@@ -1,25 +1,16 @@
-import { shortTeam } from '../../config/lib/match';
 import { header, panel } from '../lib/stats-layout';
 
 const ink = '#0b0f1c';
 
-/** A team's box: its colour from the outer edge to the ribbon, the initials on the outer half. */
-function TeamBox({ side, name, color }) {
+/** A team's box: its colour from the outer edge to the ribbon; the score is drawn over it. */
+function TeamBox({ side, color }) {
   const home = side === 'home';
   const left = home ? header.ribbon.left - header.outer : header.ribbon.right;
   return (
-    <>
-      <span
-        className="absolute"
-        style={{ left, top: header.top, width: header.outer, height: header.height, background: color, borderRadius: home ? '26px 0 0 26px' : '0 26px 26px 0' }}
-      />
-      <span
-        className="absolute -translate-x-1/2 font-display text-[34px] font-black text-white uppercase"
-        style={{ left: home ? left + 58 : left + header.outer - 58, top: header.top + header.height / 2 - 21, lineHeight: '42px' }}
-      >
-        {shortTeam(name).slice(0, 3)}
-      </span>
-    </>
+    <span
+      className="absolute"
+      style={{ left, top: header.top, width: header.outer, height: header.height, background: color, borderRadius: home ? '26px 0 0 26px' : '0 26px 26px 0' }}
+    />
   );
 }
 
@@ -36,8 +27,8 @@ export function GenericBackground({ match }) {
       }}
       aria-hidden="true"
     >
-      <TeamBox side="home" name={match.homeName} color={match.homeColor} />
-      <TeamBox side="away" name={match.awayName} color={match.awayColor} />
+      <TeamBox side="home" color={match.homeColor} />
+      <TeamBox side="away" color={match.awayColor} />
       <span className="absolute" style={{ left: ribbon.left, top: header.top, width: ribbon.right - ribbon.left, height: ribbon.bottom - header.top, background: ink, borderRadius: '0 0 26px 26px' }} />
       <p
         className="absolute m-0 text-center font-display text-[44px] leading-[42px] font-black text-white uppercase"
