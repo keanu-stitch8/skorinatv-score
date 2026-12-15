@@ -1,6 +1,6 @@
 # Skorina TV
 
-Scoreboard dan grafik statistik untuk podcast live reaction Skorina. Pertandingan diatur di panel operator, jadi app bisa dipakai untuk laga mana pun tanpa mengubah kode. Tiap laga memilih sumber skornya sendiri (SportAPI, ESPN, MilkLife, ASEAN United FC, BetsAPI, atau manual) dan sumber statistiknya (ESPN, MilkLife, ASEAN United FC, BetsAPI, atau tanpa statistik). App bisa dijalankan lokal di PC vMix atau di Vercel + Neon.
+Scoreboard dan grafik statistik untuk podcast live reaction Skorina. Pertandingan diatur di panel operator, jadi app bisa dipakai untuk laga mana pun tanpa mengubah kode. Tiap laga memilih sumber skornya sendiri (SportAPI, ESPN, MilkLife, ASEAN United FC, BetsAPI, atau manual) dan sumber statistiknya (ESPN, MilkLife, ASEAN United FC, BetsAPI, I.League, atau tanpa statistik). Keduanya boleh berbeda, misalnya skor BetsAPI dengan statistik I.League. App bisa dijalankan lokal di PC vMix atau di Vercel + Neon.
 
 ## Jalankan di PC vMix
 
@@ -55,7 +55,7 @@ Memilih laga mengisi nama tim, kompetisi, serta tanggal dan jam kickoff (WIB), l
 | ASEAN United FC | Tanpa kuota. Skor dicek tiap 5 detik dari tab statistik aseanutdfc.com. Situsnya meng-cache tab itu 5 menit, jadi app menambahkan query acak (`?_=`) agar tiap cek langsung ke server situs. Status diambil dari halaman laga yang di-cache situsnya 5 menit, jadi HT dan FT bisa telat sampai 5 menit; tekan **HT**/**FT** sendiri bila perlu. Tanpa menit (saat live situsnya hanya menulis "Playing"). Bila situs menolak (HTTP 403/429), app berhenti mencoba selama 5 menit. |
 | Manual | Operator mengisi skor sendiri. |
 
-**Langkah 3, Statistik.** ESPN (hingga 23 statistik), MilkLife (17 statistik, mulai kickoff), ASEAN United FC (12 statistik dari Opta, tiap 5 detik; kartu tidak dipakai karena situsnya menulis "unavailable"), BetsAPI (hingga 11 statistik), atau **Tanpa statistik** (grafik hanya nama tim dan skor). Statistik SportAPI tidak dipakai karena terbatas, tidak live, dan memakai kuota. Langkah ini juga menampilkan nama layer vMix yang tersedia dari sumber terpilih, dengan tombol salin.
+**Langkah 3, Statistik.** ESPN (hingga 23 statistik), MilkLife (17 statistik, mulai kickoff), ASEAN United FC (12 statistik dari Opta, tiap 5 detik; kartu tidak dipakai karena situsnya menulis "unavailable"), BetsAPI (hingga 11 statistik; untuk BRI Super League tanpa pelanggaran, offside, dan penyelamatan), I.League (14 statistik dari situs resmi ileague.id, termasuk pelanggaran dan offside, dibaca tiap 30 detik; situsnya sendiri memperbarui angka kira-kira tiap satu sampai dua menit dan tidak punya penyelamatan; tempel URL halaman laga dari Jadwal ileague.id lalu tekan **Cek**; skor di halaman itu tidak live, jadi I.League hanya untuk statistik), atau **Tanpa statistik** (grafik hanya nama tim dan skor). Statistik SportAPI tidak dipakai karena terbatas, tidak live, dan memakai kuota. Langkah ini juga menampilkan nama layer vMix yang tersedia dari sumber terpilih, dengan tombol salin.
 
 Di langkah 2 dan 3, sumber yang laganya belum dipilih menampilkan pencarian yang diurutkan menurut kemiripan nama tim dari langkah 1. Hanya ID dan label laga yang disimpan. Saat mengedit laga, langkah mana pun bisa langsung diklik.
 
