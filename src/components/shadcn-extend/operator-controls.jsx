@@ -7,7 +7,6 @@ export function ScoreButton({ label, shortcut, increment, ...props }) {
     <Button
       type="button"
       variant={increment ? 'default' : 'outline'}
-      size="sm"
       className="justify-between max-[38rem]:px-2.5"
       aria-label={label}
       aria-keyshortcuts={shortcut}
@@ -15,7 +14,7 @@ export function ScoreButton({ label, shortcut, increment, ...props }) {
     >
       {increment ? '+1' : '−1'}
       <KbdGroup aria-hidden="true">
-        <KeyboardIcon className="size-3.5" />
+        <KeyboardIcon className="size-4" />
         <Kbd className={increment ? 'bg-black/15 text-current' : undefined}>{shortcut}</Kbd>
       </KbdGroup>
     </Button>

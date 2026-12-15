@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  kickoffLabel, kickoffParts, listKickoffLabel, matchPath, matchTitle, parseMatchInput, publicMatch, resolveConfigPath, scheduleFromResult,
+  kickoffLabel, kickoffParts, listKickoffLabel, matchPath, matchTitle, parseMatchInput, publicMatch, resolveMatchPath, scheduleFromResult,
   seedMatch, slugify,
 } from '../src/modules/config/lib/match.js';
 
@@ -174,15 +174,15 @@ test('slugifies names for readable config URLs', () => {
 });
 
 test('builds the config path of a match from its WIB date, competition and teams', () => {
-  assert.equal(matchPath(seedMatch, [seedMatch]), '/config/25112026/afc-champions-league-two/persib-bandung-vs-fc-seoul');
+  assert.equal(matchPath(seedMatch, [seedMatch]), '/matches/25112026/afc-champions-league-two/persib-bandung-vs-fc-seoul');
   const late = { ...seedMatch, id: 'late', competition: '', kickoffAt: '2026-11-29T18:30:00.000Z', homeName: 'Atlético' };
-  assert.equal(matchPath(late, [late]), '/config/30112026/tanpa-kompetisi/atletico-vs-fc-seoul');
-  assert.equal(matchPath({ ...seedMatch, homeName: '東京' }, []), '/config/25112026/afc-champions-league-two/tim-vs-fc-seoul');
+  assert.equal(matchPath(late, [late]), '/matches/30112026/tanpa-kompetisi/atletico-vs-fc-seoul');
+  assert.equal(matchPath({ ...seedMatch, homeName: '東京' }, []), '/matches/25112026/afc-champions-league-two/tim-vs-fc-seoul');
 });
 
 test('numbers twin matches in the order they were made', () => {
   const copy = { ...seedMatch, id: 'copy', kickoffAt: '2026-11-25T13:00:00.000Z' };
-  const base = '/config/25112026/afc-champions-league-two/persib-bandung-vs-fc-seoul';
+  const base = '/matches/25112026/afc-champions-league-two/persib-bandung-vs-fc-seoul';
   assert.equal(matchPath(copy, [seedMatch, copy]), `${base}-2`);
   assert.equal(matchPath(seedMatch, [seedMatch, copy]), base);
   const dated = [{ ...seedMatch, createdAt: '2026-11-27T00:00:00.000Z' }, { ...copy, createdAt: '2026-11-26T00:00:00.000Z' }];
@@ -195,13 +195,13 @@ test('numbers twin matches in the order they were made', () => {
 test('resolves a config path to the match it opens', () => {
   const other = { ...seedMatch, id: 'other', homeName: 'Indonesia', awayName: 'Bhutan', kickoffAt: '2026-11-29T12:30:00.000Z' };
   const list = [seedMatch, other];
-  assert.deepEqual(resolveConfigPath(undefined, list, 'other'), { id: 'other' });
-  assert.deepEqual(resolveConfigPath([], list, null), { id: seedMatch.id });
-  assert.equal(resolveConfigPath([], [], null), 'new');
-  assert.equal(resolveConfigPath(['baru'], list, null), 'new');
-  assert.deepEqual(resolveConfigPath(matchPath(other, list).split('/').slice(2), list, null), { id: 'other' });
-  assert.equal(resolveConfigPath(['29112026', 'x', 'indonesia-vs-bhutan'], list, null), null);
-  assert.equal(resolveConfigPath(['baru', 'x'], list, null), null);
+  assert.deepEqual(resolveMatchPath(undefined, list, 'other'), { id: 'other' });
+  assert.deepEqual(resolveMatchPath([], list, null), { id: seedMatch.id });
+  assert.equal(resolveMatchPath([], [], null), 'new');
+  assert.equal(resolveMatchPath(['baru'], list, null), 'new');
+  assert.deepEqual(resolveMatchPath(matchPath(other, list).split('/').slice(2), list, null), { id: 'other' });
+  assert.equal(resolveMatchPath(['29112026', 'x', 'indonesia-vs-bhutan'], list, null), null);
+  assert.equal(resolveMatchPath(['baru', 'x'], list, null), null);
 });
 
 test('an ASEAN United FC match keeps its {tournament}/{match} ID', () => {

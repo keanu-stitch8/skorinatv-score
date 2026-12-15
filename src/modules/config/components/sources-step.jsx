@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/shadcn/button';
 import { cn } from 'cn';
 import {
   ChartNoAxesColumnIcon, CircleAlertIcon, CircleCheckIcon, CircleDashedIcon, ClockIcon, Link2Icon, LinkIcon, SearchIcon,
@@ -146,12 +147,11 @@ function Picker({ need, form, set, suggested }) {
 
       {need !== 'lineup' && official && (
         <>
-          <div className="grid grid-cols-2 rounded-full border border-border bg-black/15 p-[3px]" role="group" aria-label="Cara menghubungkan">
+          <div className="grid grid-cols-2 gap-2" role="group" aria-label="Cara menghubungkan">
             {[['auto', 'Cari otomatis', SearchIcon], ['url', 'Tempel URL', Link2Icon]].map(([value, label, Icon]) => (
-              <button key={value} type="button" aria-pressed={mode === value} onClick={() => setMode(value)}
-                className={cn('flex h-10 items-center justify-center gap-2 rounded-full text-[15px] font-semibold', mode === value ? 'bg-foreground/15 text-foreground' : 'text-muted-foreground hover:text-foreground')}>
+              <Button key={value} type="button" variant="toggle" aria-pressed={mode === value} onClick={() => setMode(value)}>
                 <Icon className="size-4" aria-hidden="true" />{label}
-              </button>
+              </Button>
             ))}
           </div>
           {kind === 'ileague' && <IleagueLookup key={mode} mode={mode} initialId={form.ileagueMatchId} date={form.date} home={form.homeName} away={form.awayName} onPick={pick} />}
@@ -214,9 +214,9 @@ export function SourcesStep({ form, set, focus, onFocus, errors = {}, suggestedS
             const error = errors[spec.field] ?? errors[idField[kind]];
             return (
               <li key={need} className={cn('grid grid-cols-[1.1fr_1fr_1fr] items-center gap-3 border-t border-border py-5', focus === need && 'relative before:absolute before:inset-y-2 before:-left-[26px] before:w-[3px] before:rounded before:bg-primary')}>
-                <button type="button" onClick={() => onFocus(need)} className="flex items-center gap-3 text-left text-[15.5px] font-bold">
-                  <spec.icon className="size-[18px] shrink-0 text-muted-foreground" aria-hidden="true" />{spec.title}
-                </button>
+                <Button type="button" variant="toggle" aria-pressed={focus === need} onClick={() => onFocus(need)} className="min-w-0 justify-self-start">
+                  <spec.icon aria-hidden="true" /><span className="truncate">{spec.title}</span>
+                </Button>
                 <select
                   value={kind}
                   onChange={(event) => choose(need, event.target.value)}

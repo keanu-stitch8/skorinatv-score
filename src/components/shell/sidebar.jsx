@@ -5,8 +5,8 @@ import { Fragment } from 'react';
 
 const items = [
   { key: 'score', href: '/', label: 'Kontrol siaran', icon: TrophyIcon },
-  { key: 'config', href: '/config', label: 'Pertandingan', icon: ListIcon },
-  { key: 'global', href: '/config/global', label: 'Pengaturan global (Saweria, URL vMix, polling)', icon: SettingsIcon },
+  { key: 'matches', href: '/matches', label: 'Pertandingan', icon: ListIcon },
+  { key: 'config', href: '/config', label: 'Pengaturan global (Saweria, URL vMix, polling, host)', icon: SettingsIcon },
   { key: 'reaction', href: '/reaction', label: 'Live reaction (tab baru)', icon: VideoIcon, external: true, divider: true },
   { key: 'score-graphic', href: '/score', label: 'Grafik skor (tab baru)', icon: MonitorIcon, external: true },
   { key: 'stats', href: '/stats', label: 'Grafik statistik (tab baru)', icon: ChartColumnIcon, external: true },

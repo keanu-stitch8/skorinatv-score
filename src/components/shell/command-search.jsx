@@ -1,6 +1,7 @@
 'use client';
 
-import { SearchIcon } from 'lucide-react';
+import { Button } from '@/components/shadcn/button';
+import { ChevronRightIcon, SearchIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/shadcn/dialog';
@@ -37,15 +38,16 @@ export function CommandSearch({ matches }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <button
+        <Button
           type="button"
-          className="flex h-[39px] shrink-0 items-center gap-2 rounded-full border border-border bg-black/10 pr-2 pl-4 text-sm font-medium text-muted-foreground md:w-[265px]"
+          variant="outline"
+          className="text-muted-foreground max-md:w-action max-md:px-0 md:w-[265px]"
           aria-label="Cari pertandingan"
         >
           <SearchIcon className="size-4" aria-hidden="true" />
           <span className="hidden flex-1 text-left md:inline">Cari pertandingan</span>
           <Kbd className="hidden md:inline-flex">Ctrl K</Kbd>
-        </button>
+        </Button>
       </DialogTrigger>
       <DialogContent className="max-w-md gap-3">
         <DialogTitle>Cari pertandingan</DialogTitle>
@@ -62,11 +64,13 @@ export function CommandSearch({ matches }) {
         />
         <ul className="m-0 grid list-none gap-1 p-0">
           {results.map((match) => (
-            <li key={match.id}>
-              <button type="button" onClick={() => go(match)} className="w-full rounded-xl px-3 py-2 text-left hover:bg-secondary">
+            <li key={match.id} className="relative flex items-center gap-3 rounded-xl px-3 py-2 hover:bg-secondary">
+              <div className="min-w-0 flex-1">
                 <span className="block text-sm font-medium">{matchTitle(match)}</span>
                 <span className="block text-xs text-muted-foreground">{kickoffLabel(match.kickoffAt)}</span>
-              </button>
+              </div>
+              <Button type="button" size="icon" variant="outline" className="after:absolute after:inset-0"
+                aria-label={matchTitle(match)} onClick={() => go(match)}><ChevronRightIcon aria-hidden="true" /></Button>
             </li>
           ))}
           {results.length === 0 && <li className="px-3 py-2 text-sm text-muted-foreground">Tidak ada laga yang cocok.</li>}

@@ -49,7 +49,7 @@ export function TopBar({ snapshot, connectionError, matches, logout }) {
       <Clock />
       {logout && (
         <form method="post" action="/api/logout">
-          <Button type="submit" variant="ghost" size="sm">Keluar</Button>
+          <Button type="submit" variant="ghost">Keluar</Button>
         </form>
       )}
     </header>

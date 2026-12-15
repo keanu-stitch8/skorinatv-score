@@ -1,17 +1,17 @@
 'use client';
 
-import { cn } from 'cn';
 import {
   BracesIcon, ChartNoAxesColumnIcon, CheckIcon, CopyIcon, GlobeIcon, LinkIcon, MonitorIcon, Table2Icon, UsersIcon, VideoIcon,
 } from 'lucide-react';
 import { useState, useSyncExternalStore } from 'react';
 import { Button } from '@/components/shadcn/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/shadcn/dialog';
-import { CardHeading, GlassCard } from '@/components/shell/glass-card';
 import { providerLabel } from '@/modules/config/lib/match';
 import { lineupColumns } from '@/modules/lineup/mappers/vmix-lineup';
 import { reactionColumns } from '@/modules/reaction/mappers/vmix-reaction';
 import { gtBaseColumns, gtColumn, layersFor, vmixField } from '@/modules/stats/lib/catalog';
+import { SettingsCard } from './settings-card';
+import { SettingsTable } from './settings-table';
 
 /** @param {{statsSource: 'espn' | 'milklife' | 'asean' | 'betsapi' | 'ileague' | null}} props Stats source of the active match. */
 export function VmixCard({ statsSource }) {
@@ -66,58 +66,49 @@ export function VmixCard({ statsSource }) {
   const shown = (output) => filter === 'all' || (filter === 'json') === Boolean(output.json);
 
   return (
-    <GlassCard id="vmix" className="scroll-mt-6 p-[22px]">
-      <CardHeading icon={LinkIcon} title="URL vMix">
-        <div className="flex rounded-full border border-border bg-secondary p-[3px]" role="group" aria-label="Jenis input">
+    <SettingsCard id="vmix" icon={LinkIcon} title="URL vMix"
+      actions={(
+        <div className="flex gap-1.5" role="group" aria-label="Jenis input">
           {[['all', 'Semua'], ['browser', 'Browser'], ['json', 'JSON']].map(([value, label]) => (
-            <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}
-              className={cn('h-[31px] rounded-full px-3.5 text-[13px] font-semibold', filter === value ? 'bg-foreground/15 text-foreground' : 'text-muted-foreground hover:text-foreground')}>
+            <Button key={value} variant="toggle" type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}>
               {label}
-            </button>
+            </Button>
           ))}
         </div>
-      </CardHeading>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[640px] border-collapse text-sm">
-          <thead>
-            <tr className="text-left text-[11.5px] font-bold tracking-[0.12em] text-muted-foreground uppercase">
-              <th className="py-2.5 pr-3 font-bold">Grup</th><th className="py-2.5 pr-3 font-bold">Output</th>
-              <th className="py-2.5 pr-3 font-bold">Input</th><th className="py-2.5 pr-3 font-bold">URL</th><th className="py-2.5 text-right font-bold">Salin</th>
-            </tr>
-          </thead>
-          {groups.map(({ title, icon: Icon, outputs }) => {
-            const rows = outputs.filter(shown);
-            if (!rows.length) return null;
-            return (
-              <tbody key={title} className="border-t border-border">
-                {rows.map((output, index) => {
-                  const url = `${origin}${output.path}`;
-                  return (
-                    <tr key={output.path}>
-                      <td className="py-1.5 pr-3 align-top">
-                        {index === 0 && <span className="flex items-center gap-2.5 pt-2 text-[15px] font-bold"><Icon className="size-4 text-muted-foreground" aria-hidden="true" />{title}</span>}
-                      </td>
-                      <td className="py-1.5 pr-3 text-[15px]">{output.label}</td>
-                      <td className="py-1.5 pr-3">
-                        {output.json
-                          ? <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-blue-400/10 px-2.5 text-xs font-bold text-cool"><BracesIcon className="size-3.5" aria-hidden="true" />JSON</span>
-                          : <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-foreground/[0.06] px-2.5 text-xs font-bold text-foreground/80"><GlobeIcon className="size-3.5" aria-hidden="true" />Browser</span>}
-                      </td>
-                      <td className="py-1.5 pr-3 font-mono text-[13px] break-all">{url}</td>
-                      <td className="py-1.5 text-right">
-                        <Button type="button" variant="outline" size="icon" aria-label={`Salin URL ${output.label}`} onClick={() => copy(url)}>
-                          {copied === url ? <CheckIcon /> : <CopyIcon />}
-                        </Button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            );
-          })}
-        </table>
-      </div>
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+      )}>
+      <SettingsTable label="URL vMix" headers={['Grup', 'Output', 'Input', 'URL', 'Salin']} className="min-w-[640px]">
+        {groups.map(({ title, icon: Icon, outputs }) => {
+          const rows = outputs.filter(shown);
+          if (!rows.length) return null;
+          return (
+            <tbody key={title}>
+              {rows.map((output, index) => {
+                const url = `${origin}${output.path}`;
+                return (
+                  <tr key={output.path}>
+                    <td className="align-top">
+                      {index === 0 && <span className="flex items-center gap-2.5 pt-2 text-[15px] font-bold"><Icon className="size-4 text-muted-foreground" aria-hidden="true" />{title}</span>}
+                    </td>
+                    <td className="text-[15px]">{output.label}</td>
+                    <td>
+                      {output.json
+                        ? <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-blue-400/10 px-2.5 text-xs font-bold text-cool"><BracesIcon className="size-3.5" aria-hidden="true" />JSON</span>
+                        : <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-foreground/[0.06] px-2.5 text-xs font-bold text-foreground/80"><GlobeIcon className="size-3.5" aria-hidden="true" />Browser</span>}
+                    </td>
+                    <td className="font-mono text-[13px] break-all">{url}</td>
+                    <td>
+                      <Button type="button" variant="outline" size="icon" aria-label={`Salin URL ${output.label}`} onClick={() => copy(url)}>
+                        {copied === url ? <CheckIcon /> : <CopyIcon />}
+                      </Button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          );
+        })}
+      </SettingsTable>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
         <p className="m-0 text-sm text-muted-foreground">URL tetap sama saat laga aktif berganti.</p>
         <Dialog>
           <DialogTrigger asChild>
@@ -135,6 +126,6 @@ export function VmixCard({ statsSource }) {
           </DialogContent>
         </Dialog>
       </div>
-    </GlassCard>
+    </SettingsCard>
   );
 }

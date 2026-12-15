@@ -1,6 +1,14 @@
-import { boolean, customType, integer, jsonb, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+import { boolean, customType, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 
 const bytea = customType({ dataType: () => 'bytea' });
+
+/** Reusable profiles. Matches keep their own snapshots so a profile edit never changes a broadcast. */
+export const hosts = pgTable('hosts', {
+  id: uuid().primaryKey().defaultRandom(),
+  name: text().notNull(),
+  ig: text().notNull(),
+}, (table) => [uniqueIndex('hosts_ig_unique').on(sql`lower(${table.ig})`)]);
 
 /** One row per configured match. Score and stats each pick a provider; its ID must be set when picked. */
 export const matches = pgTable('matches', {

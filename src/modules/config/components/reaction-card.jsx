@@ -1,9 +1,9 @@
 'use client';
 
-import { cn } from 'cn';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   ArrowDownIcon, ArrowUpIcon, AtSignIcon, CheckIcon, EllipsisIcon, EraserIcon, InfoIcon, Maximize2Icon, MonitorPlayIcon,
-  PencilIcon, UsersIcon,
+  PencilIcon, UsersIcon, ChevronsUpDownIcon,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/shadcn/button';
@@ -11,8 +11,10 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, Dia
 import { Input } from '@/components/shadcn/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/shadcn/popover';
 import { CardHeading, GlassCard } from '@/components/shell/glass-card';
-import { hostRoster, maxHosts } from '../lib/hosts';
-import { sendJson, useConfigAction, useMatches } from './use-matches';
+import { filterHosts, maxHosts } from '../lib/hosts';
+import { PreviewFrame } from './preview-frame';
+import { hostsKey, useHosts } from './use-hosts';
+import { sendJson, useConfigAction } from './use-matches';
 
 const blankRow = { name: '', ig: '' };
 const filled = (row) => Boolean(row.name.trim() || row.ig.replace('@', '').trim());
@@ -27,26 +29,57 @@ const countOf = (rows) => {
 };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-function HostRow({ index, row, count, errors, roster, onChange, onMove }) {
+function HostPicker({ index, directory, onChange }) {
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState('');
+  const options = filterHosts(directory.data?.hosts ?? [], search);
+  return (
+    <Popover open={open} onOpenChange={(next) => { setOpen(next); setSearch(''); }}>
+      <PopoverTrigger asChild>
+        <Button variant="outline" size="icon" className="absolute top-[5px] right-[5px]" aria-label={`Pilih host kamera ${index + 1}`}>
+          <ChevronsUpDownIcon aria-hidden="true" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="start" className="grid gap-2 p-2">
+        <Input type="search" aria-label="Cari host" placeholder="Cari nama atau Instagram" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <div className="grid max-h-60 grid-cols-1 gap-1 overflow-y-auto">
+          {options.map((host) => (
+            <Button key={host.id} variant="ghost" className="w-full justify-between" onClick={() => {
+              onChange({ name: host.name, ig: `@${host.ig}` });
+              setOpen(false);
+            }}>
+              <span className="truncate">{host.name}</span><span className="truncate text-muted-foreground">@{host.ig}</span>
+            </Button>
+          ))}
+          {!options.length && <p role="status" className="p-3 text-center text-sm text-muted-foreground">
+            {directory.isPending ? 'Memuat…' : directory.isError ? 'Database host gagal dimuat.' : 'Host tidak ditemukan.'}
+          </p>}
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+function HostRow({ index, row, count, errors, directory, onChange, onMove }) {
   const error = (field) => errors?.[`hosts.${index}.${field}`];
   return (
-    <li className="grid grid-cols-[38px_minmax(0,1fr)_minmax(0,1fr)_32px] items-start gap-3 py-2.5">
+    <li className="grid grid-cols-[38px_minmax(0,1fr)_minmax(0,1fr)_34px] items-start gap-3 py-2.5">
       <span className="mt-1.5 grid size-[30px] place-items-center rounded-full border border-border text-sm font-bold">{index + 1}</span>
-      <div className="grid gap-1">
+      <div className="relative grid gap-1">
         <Input
           value={row.name}
-          list="host-roster"
           maxLength={24}
           placeholder="Nama host"
           aria-label={`Nama host kamera ${index + 1}`}
           aria-invalid={Boolean(error('name'))}
-          className="h-11 rounded-xl bg-black/20 text-[15px]"
+          className="h-11 rounded-xl bg-black/20 pr-10 text-[15px]"
           onChange={(event) => {
             const name = event.target.value;
-            const known = roster.find((host) => host.name.toLowerCase() === name.trim().toLowerCase());
-            onChange({ name, ig: known && !row.ig.replace('@', '').trim() ? `@${known.ig}` : row.ig });
+            const known = (directory.data?.hosts ?? []).filter((host) => host.name.toLowerCase() === name.trim().toLowerCase());
+            onChange({ name, ig: known.length === 1 && !row.ig.replace('@', '').trim() ? `@${known[0].ig}` : row.ig });
           }}
         />
+        <HostPicker index={index} directory={directory} onChange={onChange} />
         {error('name') && <p className="m-0 text-xs text-destructive">{error('name')}</p>}
       </div>
       <div className="grid gap-1">
@@ -68,9 +101,9 @@ function HostRow({ index, row, count, errors, roster, onChange, onMove }) {
       </div>
       <Popover>
         <PopoverTrigger asChild>
-          <Button type="button" variant="ghost" size="icon-sm" className="mt-1.5 text-muted-foreground" aria-label={`Menu kamera ${index + 1}`}><EllipsisIcon aria-hidden="true" /></Button>
+          <Button type="button" variant="outline" size="icon" className="mt-[5px]" aria-label={`Menu kamera ${index + 1}`}><EllipsisIcon aria-hidden="true" /></Button>
         </PopoverTrigger>
-        <PopoverContent className="w-48 p-1.5">
+        <PopoverContent className="grid w-48 gap-1.5 p-1.5">
           <Button type="button" variant="ghost" className="w-full justify-start" disabled={index === 0} onClick={() => onMove(index, -1)}><ArrowUpIcon aria-hidden="true" />Geser ke kiri</Button>
           <Button type="button" variant="ghost" className="w-full justify-start" disabled={index === count - 1} onClick={() => onMove(index, 1)}><ArrowDownIcon aria-hidden="true" />Geser ke kanan</Button>
           <Button type="button" variant="ghost" className="w-full justify-start" onClick={() => onChange(blankRow)}><EraserIcon aria-hidden="true" />Kosongkan</Button>
@@ -81,7 +114,7 @@ function HostRow({ index, row, count, errors, roster, onChange, onMove }) {
 }
 
 /** The /reaction overlay drawn with the hosts as typed (saved or not). Camera boxes stay transparent. */
-function OverlayPreview({ match, rows, large }) {
+function OverlayPreview({ match, rows }) {
   const [hosts, setHosts] = useState(rows);
   // Let typing settle before the frame reloads.
   useEffect(() => {
@@ -89,16 +122,8 @@ function OverlayPreview({ match, rows, large }) {
     return () => clearTimeout(timer);
   }, [rows]);
   const draft = encodeURIComponent(JSON.stringify(hosts.filter(filled).map((row) => ({ name: row.name.trim(), ig: row.ig.replace(/^@/, '').trim() }))));
-  return (
-    <iframe
-      src={`/pratinjau/${match.id}/reaction?hosts=${draft}`}
-      title="Pratinjau overlay live reaction"
-      className="absolute inset-0 size-full border-0"
-      tabIndex={large ? 0 : -1}
-      // Same colour scheme as the overlay page, or the browser paints the frame white behind its transparent boxes.
-      style={{ colorScheme: 'normal', ...(large ? {} : { pointerEvents: 'none' }) }}
-    />
-  );
+  const src = `/pratinjau/${match.id}/reaction?hosts=${draft}`;
+  return <PreviewFrame key={src} src={src} title="Pratinjau overlay live reaction" transparent />;
 }
 
 const checker = 'repeating-conic-gradient(#3a4458 0 25%, #2a3242 0 50%) 0 0 / 16px 16px';
@@ -107,7 +132,7 @@ const checker = 'repeating-conic-gradient(#3a4458 0 25%, #2a3242 0 50%) 0 0 / 16
  * Hosts of the /reaction overlay: none, three or four, in camera order left to right, with the overlay drawn from the
  * draft beside them. Mount with `key={match.id}` so switching matches resets the form.
  */
-export function ReactionCard({ match, active = false }) {
+export function ReactionCard({ match, active = false, visible }) {
   const stored = rowsOf(match.hosts);
   const [rows, setRows] = useState(stored);
   const [count, setCount] = useState(() => countOf(stored));
@@ -115,8 +140,8 @@ export function ReactionCard({ match, active = false }) {
   const [review, setReview] = useState(false);
   const save = useConfigAction((hosts) => sendJson(`/api/config/matches/${match.id}/hosts`, 'PUT', { hosts }));
   const errors = save.error?.fields;
-  // Shares the match list the config page already loads; hosts saved on any match become suggestions.
-  const roster = hostRoster(useMatches().data?.matches);
+  const client = useQueryClient();
+  const directory = useHosts(visible && count > 0);
   const draft = rows.map((row, i) => (i < count ? row : blankRow));
   const changed = !same(draft, stored);
 
@@ -136,6 +161,7 @@ export function ReactionCard({ match, active = false }) {
   function apply() {
     save.mutate(draft, {
       onSuccess: () => {
+        client.invalidateQueries({ queryKey: hostsKey });
         setReview(false);
         setReordered(false);
       },
@@ -146,13 +172,12 @@ export function ReactionCard({ match, active = false }) {
   return (
     <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.38fr)_minmax(0,1fr)]">
       <GlassCard className="grid gap-0 p-[22px]">
-        <CardHeading icon={UsersIcon} title="Host siaran" className="mb-3">
-          <div className="flex rounded-full border border-border bg-secondary p-[3px]" role="group" aria-label="Jumlah host">
+        <CardHeading icon={UsersIcon} title="Host siaran" className="mb-3 max-sm:flex-wrap">
+          <div className="flex gap-1.5" role="group" aria-label="Jumlah host">
             {[[0, 'Tanpa host'], [3, '3 host'], [4, '4 host']].map(([value, label]) => (
-              <button key={value} type="button" aria-pressed={count === value} onClick={() => setCount(value)}
-                className={cn('h-[31px] rounded-full px-3 text-[13px] font-semibold', count === value ? 'bg-foreground/15 text-foreground' : 'text-muted-foreground hover:text-foreground')}>
+              <Button key={value} variant="toggle" type="button" aria-pressed={count === value} onClick={() => setCount(value)}>
                 {label}
-              </button>
+              </Button>
             ))}
           </div>
         </CardHeading>
@@ -161,17 +186,15 @@ export function ReactionCard({ match, active = false }) {
         </p>
         {count > 0 && (
           <>
-            <div className="mt-5 grid grid-cols-[38px_minmax(0,1fr)_minmax(0,1fr)_32px] gap-3 text-[11.5px] font-bold tracking-[0.12em] text-muted-foreground uppercase">
+            <div className="mt-5 grid grid-cols-[38px_minmax(0,1fr)_minmax(0,1fr)_34px] gap-3 text-[11.5px] font-bold tracking-[0.12em] text-muted-foreground uppercase">
               <span>Kam.</span><span>Nama host</span><span>Instagram</span><span />
             </div>
             <ul className="m-0 mt-1 list-none p-0">
               {rows.slice(0, count).map((row, i) => (
-                <HostRow key={i} index={i} row={row} count={count} errors={errors} roster={roster} onChange={(next) => change(i, next)} onMove={move} />
+                <HostRow key={i} index={i} row={row} count={count} errors={errors} directory={directory} onChange={(next) => change(i, next)} onMove={move} />
               ))}
             </ul>
-            <datalist id="host-roster">
-              {roster.map((host) => <option key={host.ig} value={host.name}>@{host.ig}</option>)}
-            </datalist>
+            {directory.isError && <p role="alert" className="text-sm text-warn">Database host gagal dimuat. Nama dan Instagram tetap bisa diisi manual.</p>}
           </>
         )}
         <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-border pt-4">
@@ -209,12 +232,12 @@ export function ReactionCard({ match, active = false }) {
         <CardHeading icon={MonitorPlayIcon} title="Pratinjau" className="mb-0">
           <Dialog>
             <DialogTrigger asChild>
-              <Button type="button" variant="ghost" size="sm" className="text-muted-foreground"><Maximize2Icon aria-hidden="true" />Perbesar</Button>
+              <Button type="button" variant="ghost" className="text-muted-foreground"><Maximize2Icon aria-hidden="true" />Perbesar</Button>
             </DialogTrigger>
             <DialogContent className="max-w-[min(90vw,1280px)] gap-3">
               <DialogTitle>Overlay /reaction</DialogTitle>
               <DialogDescription>Kotak berpola menunjukkan area kamera yang transparan di vMix.</DialogDescription>
-              <div className="relative aspect-video overflow-hidden rounded-xl" style={{ background: checker }}><OverlayPreview match={match} rows={draft} large /></div>
+              <div className="relative aspect-video overflow-hidden rounded-xl" style={{ background: checker }}><OverlayPreview match={match} rows={draft} /></div>
             </DialogContent>
           </Dialog>
         </CardHeading>

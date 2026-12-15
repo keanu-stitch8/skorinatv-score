@@ -70,7 +70,7 @@ export function AseanLookup({ initialId = '', date = '', home = '', away = '', m
       {mode !== 'auto' && (
         <>
           {mode === 'both' && <p className="m-0 mt-2 text-sm font-medium">Atau tempel URL</p>}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Input
           value={input}
           onChange={(event) => setInput(event.target.value)}
@@ -80,7 +80,7 @@ export function AseanLookup({ initialId = '', date = '', home = '', away = '', m
           aria-invalid={Boolean(invalid)}
           className="min-w-60 flex-1 font-mono text-sm"
         />
-        <Button type="button" size="sm" className="h-10 rounded-full" disabled={!parsed || query.isFetching} onClick={check}>
+        <Button type="button" disabled={!parsed || query.isFetching} onClick={check}>
           <SearchIcon aria-hidden="true" />Cek
         </Button>
       </div>
@@ -97,7 +97,7 @@ export function AseanLookup({ initialId = '', date = '', home = '', away = '', m
                 {[result.competition, result.kickoffAt && kickoffLabel(result.kickoffAt), periods[result.status]].filter(Boolean).join(' · ')}
               </p>
             </div>
-            <Button type="button" size="sm" className="rounded-full" onClick={() => onPick(result)}>Pilih</Button>
+            <Button type="button" onClick={() => onPick(result)}>Pilih</Button>
           </div>
         )}
       </div>

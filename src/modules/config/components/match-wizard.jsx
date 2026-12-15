@@ -125,9 +125,9 @@ function RenameDialog({ match, data, onClose, onCreate, onOverwrite, pending }) 
           Untuk laga lain, simpan sebagai laga baru supaya laga ini beserta logo, artwork, dan host-nya tetap ada.
         </DialogDescription>
         <div className="flex flex-wrap justify-end gap-2">
-          <DialogClose asChild><Button variant="ghost" className="rounded-full">Batal</Button></DialogClose>
-          <Button variant="outline" className="rounded-full" disabled={pending} onClick={onOverwrite}>Timpa laga ini</Button>
-          <Button className="rounded-full" disabled={pending} onClick={onCreate}>Simpan sebagai laga baru</Button>
+          <DialogClose asChild><Button variant="ghost">Batal</Button></DialogClose>
+          <Button variant="outline" disabled={pending} onClick={onOverwrite}>Timpa laga ini</Button>
+          <Button disabled={pending} onClick={onCreate}>Simpan sebagai laga baru</Button>
         </div>
       </DialogContent>
     </Dialog>

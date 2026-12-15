@@ -34,8 +34,8 @@ function DiscardDialog({ open, onCancel, onDiscard }) {
         <DialogTitle>Buang perubahan?</DialogTitle>
         <DialogDescription>Isian di tab Data belum disimpan. Pindah sekarang membuang perubahan itu.</DialogDescription>
         <div className="flex justify-end gap-2">
-          <DialogClose asChild><Button variant="ghost" className="rounded-full">Tetap di sini</Button></DialogClose>
-          <Button variant="destructive" className="rounded-full" onClick={onDiscard}>Buang perubahan</Button>
+          <DialogClose asChild><Button variant="ghost">Tetap di sini</Button></DialogClose>
+          <Button variant="destructive" onClick={onDiscard}>Buang perubahan</Button>
         </div>
       </DialogContent>
     </Dialog>
@@ -87,7 +87,7 @@ export function ConfigPage({ initialMatches, selection, initialTab }) {
     setDirty(false);
     setCurrent(match?.id ?? 'new');
     setTab('data');
-    if (!match) return router.replace('/config/baru', { scroll: false });
+    if (!match) return router.replace('/matches/baru', { scroll: false });
     // matchPath counts a match missing from the list as the newest, which a just-created one is.
     const list = data.matches.map((item) => (item.id === match.id ? match : item));
     router.replace(matchPath(match, list), { scroll: false });
@@ -147,7 +147,7 @@ export function ConfigPage({ initialMatches, selection, initialTab }) {
           onDeleted={() => {
             setDirty(false);
             setCurrent(data.activeId ?? 'new');
-            router.replace('/config', { scroll: false });
+            router.replace('/matches', { scroll: false });
           }}
           onOpenTab={showTab}
         />
@@ -160,7 +160,7 @@ export function ConfigPage({ initialMatches, selection, initialTab }) {
           <ArtworkGallery match={selected} />
         </TabPanel>
         <TabPanel name="reaction" tab={tab}>
-          <ReactionCard key={selected.id} match={selected} active={selected.id === data.activeId} />
+          <ReactionCard key={selected.id} match={selected} active={selected.id === data.activeId} visible={tab === 'reaction'} />
         </TabPanel>
       </div>
       {discard}

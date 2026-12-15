@@ -31,9 +31,9 @@ export function DaySearch({ kind, site, date: initialDate = '', home = '', away 
 
   return (
     <div className="grid gap-2">
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Input type="date" value={date} onChange={(event) => setDate(event.target.value)} aria-label={`Tanggal laga di ${site}`} className="w-auto" />
-        <Button type="button" size="sm" className="h-10 rounded-full" disabled={!date || query.isFetching} onClick={() => setAsked(date)}>
+        <Button type="button" disabled={!date || query.isFetching} onClick={() => setAsked(date)}>
           <CalendarSearchIcon aria-hidden="true" />Cari laga
         </Button>
       </div>
@@ -54,7 +54,7 @@ export function DaySearch({ kind, site, date: initialDate = '', home = '', away 
                 {[result.competition, result.kickoffAt ? kickoffLabel(result.kickoffAt) : dayLabel.format(new Date(result.date))].filter(Boolean).join(' · ')}
               </p>
             </div>
-            <Button type="button" size="sm" variant={result.best ? 'default' : 'outline'} className="rounded-full" disabled={busy} onClick={() => onChoose(result.id)}>Pilih</Button>
+            <Button type="button" variant={result.best ? 'default' : 'outline'} disabled={busy} onClick={() => onChoose(result.id)}>Pilih</Button>
           </div>
         ))}
       </div>

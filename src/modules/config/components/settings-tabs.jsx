@@ -1,13 +1,14 @@
 'use client';
 
-import { cn } from 'cn';
+import { Button } from '@/components/shadcn/button';
 
-/** Tab bar of a settings page (/config of a match, /config/global). `tabs` are `{key, label, icon}`. */
+/** Tab bar of a settings page (/matches of a match, /config). `tabs` are `{key, label, icon}`. */
 export function SettingsTabs({ tabs, tab, onTab, label }) {
   return (
-    <div role="tablist" aria-label={label} className="flex h-16 gap-7 overflow-x-auto overflow-y-hidden border-b border-border px-1">
+    <div role="tablist" aria-label={label} className="flex h-16 items-center gap-2 overflow-x-auto overflow-y-hidden border-b border-border px-1">
       {tabs.map(({ key, label: text, icon: Icon }) => (
-        <button
+        <Button
+          variant="outline"
           key={key}
           type="button"
           role="tab"
@@ -15,14 +16,10 @@ export function SettingsTabs({ tabs, tab, onTab, label }) {
           aria-controls={`panel-${key}`}
           aria-selected={tab === key}
           onClick={() => onTab(key)}
-          className={cn(
-            'relative flex items-center gap-2.5 px-2 pt-1 text-base font-bold whitespace-nowrap transition-colors',
-            "after:absolute after:inset-x-0 after:-bottom-px after:h-[3px] after:rounded after:content-['']",
-            tab === key ? 'text-foreground after:bg-primary [&_svg]:text-[#ff6173]' : 'text-muted-foreground hover:text-foreground',
-          )}
+          className="text-muted-foreground aria-selected:border-primary/60 aria-selected:bg-primary/10 aria-selected:text-foreground aria-selected:hover:bg-primary/15 aria-selected:[&_svg]:text-primary"
         >
-          <Icon className="size-[18px]" aria-hidden="true" />{text}
-        </button>
+          <Icon aria-hidden="true" />{text}
+        </Button>
       ))}
     </div>
   );

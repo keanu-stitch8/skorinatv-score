@@ -2,7 +2,7 @@ import { settleMsOf } from '../../config/lib/polling.js';
 
 /**
  * How long a source is still read after full-time by default (official sites correct their numbers for a while after
- * the match). The operator can change it in /config/global, tab Polling.
+ * the match). The operator can change it in /config, tab Polling.
  */
 export const settleMs = settleMsOf(null);
 

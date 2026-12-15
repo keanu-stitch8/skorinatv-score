@@ -2,7 +2,7 @@ import { kickoffParts, providerLabel } from './match.js';
 
 /**
  * "Siap siaran" checklist of a match, from its stored settings (not from the health of its feeds). `state` is `ok`,
- * `warn` or `off` (no stats or line-up source on purpose: shown, but left out of `total`). `tab` is the /config tab
+ * `warn` or `off` (no stats or line-up source on purpose: shown, but left out of `total`). `tab` is the /matches tab
  * that fixes the item.
  * @returns {{ready: number, total: number, items: Array<{key: string, label: string, state: 'ok' | 'warn' | 'off', detail: string, tab: string}>}}
  */
@@ -40,7 +40,7 @@ export function readiness(match) {
 }
 
 /**
- * Matches for the /config list: the active one first in its own group, then the rest by WIB kickoff day: today's (by
+ * Matches for the /matches list: the active one first in its own group, then the rest by WIB kickoff day: today's (by
  * time), upcoming (soonest first), earlier (latest first). Empty groups are left out.
  * @template {{id: string, kickoffAt: string}} T
  * @param {T[]} matches

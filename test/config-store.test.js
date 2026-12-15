@@ -40,6 +40,28 @@ const hosts = [
 const art = { content: new Uint8Array([1, 2, 3, 4]), contentType: 'image/png', width: 1670, height: 941 };
 
 for (const [name, create] of Object.entries(stores)) {
+  test(`${name}: host profiles are unique by IG and independent from saved match lineups`, async () => {
+    const store = await create();
+    const match = await store.create(indonesia);
+    const profile = await store.saveHost(null, hosts[0]);
+    const duplicate = { name: 'Someone else', ig: hosts[0].ig.toUpperCase() };
+    assert.deepEqual(await store.saveHost(null, duplicate), { conflict: true });
+    await store.saveHosts(match.id, hosts);
+    assert.equal((await store.listHosts()).length, 4);
+    assert.deepEqual(await store.saveHost(profile.id, hosts[1]), { conflict: true });
+    const changed = await store.saveHost(profile.id, { name: 'New name', ig: 'new.ig' });
+    assert.equal(changed.id, profile.id);
+    assert.equal(changed.ig, 'new.ig');
+    assert.deepEqual((await store.get(match.id)).hosts, hosts);
+    await store.removeHost(profile.id);
+    assert.equal(await store.saveHost(profile.id, hosts[0]), null);
+    assert.equal(await store.removeHost(profile.id), null);
+    await store.saveHosts(match.id, hosts.toReversed());
+    assert.equal((await store.listHosts()).length, 3);
+    await store.remove(match.id);
+    assert.equal((await store.listHosts()).length, 3);
+  });
+
   test(`${name}: keeps a global setting such as polling`, async () => {
     const store = await create();
     assert.equal(await store.setting('polling'), null);

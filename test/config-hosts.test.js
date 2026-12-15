@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { hostRoster, parseHosts } from '../src/modules/config/lib/hosts.js';
+import { filterHosts, hostRoster, parseHost, parseHosts } from '../src/modules/config/lib/hosts.js';
 
 const four = [
   { name: ' NAP ', ig: '@nanatakgentar' },
@@ -8,6 +8,14 @@ const four = [
   { name: 'Edkur', ig: 'edi.kurnia' },
   { name: 'Gilbran', ig: 'gibonrs' },
 ];
+
+test('a single host profile accepts an Instagram link and requires both fields', () => {
+  assert.deepEqual(parseHost({ name: ' NAP ', ig: 'https://www.instagram.com/Nap_1/?abc' }), { value: { name: 'NAP', ig: 'Nap_1' } });
+  assert.deepEqual(Object.keys(parseHost({ name: '  ', ig: '@' }).errors), ['name', 'ig']);
+  assert.deepEqual(Object.keys(parseHost({ name: 'x'.repeat(25), ig: 'not valid' }).errors), ['name', 'ig']);
+  assert.deepEqual(filterHosts(four, ' @SALDY. '), [four[1]]);
+  assert.deepEqual(filterHosts(four, 'edK'), [four[2]]);
+});
 
 test('no hosts is valid', () => {
   assert.deepEqual(parseHosts([]), { value: [] });

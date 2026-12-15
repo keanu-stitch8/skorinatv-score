@@ -38,7 +38,7 @@ export function MilklifeLookup({ initialId = '', onPick }) {
 
   return (
     <div className="grid gap-2">
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Input
           value={input}
           onChange={(event) => setInput(event.target.value)}
@@ -48,7 +48,7 @@ export function MilklifeLookup({ initialId = '', onPick }) {
           aria-invalid={Boolean(invalid)}
           className="min-w-60 flex-1 font-mono text-sm"
         />
-        <Button type="button" size="sm" className="h-10 rounded-full" disabled={!trimmed || Boolean(invalid) || query.isFetching} onClick={check}>
+        <Button type="button" disabled={!trimmed || Boolean(invalid) || query.isFetching} onClick={check}>
           <SearchIcon aria-hidden="true" />Cek
         </Button>
       </div>
@@ -65,7 +65,7 @@ export function MilklifeLookup({ initialId = '', onPick }) {
                 {[result.competition, result.kickoffAt && kickoffLabel(result.kickoffAt), result.venue, periods[result.status]].filter(Boolean).join(' · ')}
               </p>
             </div>
-            <Button type="button" size="sm" className="rounded-full" onClick={() => onPick(result)}>Pilih</Button>
+            <Button type="button" onClick={() => onPick(result)}>Pilih</Button>
           </div>
         )}
       </div>

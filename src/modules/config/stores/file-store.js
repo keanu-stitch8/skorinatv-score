@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { seedMatch } from '../lib/match.js';
+import { addedHosts, hostRoster } from '../lib/hosts.js';
 
 const publicFields = [
   'id', 'homeName', 'awayName', 'homeColor', 'awayColor', 'competition', 'kickoffAt',
@@ -72,6 +73,11 @@ export function createFileConfigStore(directory = join(process.cwd(), '.scoreboa
     persist();
   }
 
+  // Seed once in memory. The next normal write persists the profiles alongside the matches.
+  if (!data.hosts) {
+    const ordered = [...data.matches].sort((a, b) => a.kickoffAt.localeCompare(b.kickoffAt) || a.createdAt.localeCompare(b.createdAt));
+    data.hosts = hostRoster(ordered).map((host) => ({ ...host, id: `legacy-${host.ig.toLowerCase()}` }));
+  }
   const find = (id) => data.matches.find((match) => match.id === id);
   const artworkPath = (id, kind = 'stats') => join(artworkDir, `${id}${artworkFields[kind].suffix}`);
   const logoPath = (id, side) => join(logoDir, `${id}-${side}`);
@@ -180,10 +186,34 @@ export function createFileConfigStore(directory = join(process.cwd(), '.scoreboa
     async saveHosts(id, hosts) {
       const record = find(id);
       if (!record) return null;
-      record.hosts = hosts;
-      record.updatedAt = new Date().toISOString();
-      persist();
-      return view(record);
+      const additions = addedHosts([...data.hosts, ...(record.hosts ?? [])], hosts);
+      const updated = { ...record, hosts, updatedAt: new Date().toISOString() };
+      persist({
+        ...data,
+        matches: data.matches.map((match) => match === record ? updated : match),
+        hosts: [...data.hosts, ...additions.map((host) => ({ ...host, id: randomUUID() }))],
+      });
+      return view(updated);
+    },
+
+    async listHosts() {
+      return data.hosts;
+    },
+
+    async saveHost(id, value) {
+      if (id !== null && !data.hosts.some((host) => host.id === id)) return null;
+      if (data.hosts.some((host) => host.id !== id && host.ig.toLowerCase() === value.ig.toLowerCase())) return { conflict: true };
+      const profile = { ...value, id: id ?? randomUUID() };
+      const hosts = id ? data.hosts.map((host) => host.id === id ? profile : host) : [...data.hosts, profile];
+      persist({ ...data, hosts });
+      return profile;
+    },
+
+    async removeHost(id) {
+      const hosts = data.hosts.filter((host) => host.id !== id);
+      if (hosts.length === data.hosts.length) return null;
+      persist({ ...data, hosts });
+      return { ok: true };
     },
 
     async logo(id, side) {

@@ -1,6 +1,7 @@
 import { and, asc, eq, getTableColumns, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
-import { activeMatch, matchArtwork, matchLogos, matches, settings, siteImages } from '../../../db/schema.js';
+import { activeMatch, hosts as profiles, matchArtwork, matchLogos, matches, settings, siteImages } from '../../../db/schema.js';
+import { addedHosts } from '../lib/hosts.js';
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const isUuid = (id) => typeof id === 'string' && uuidPattern.test(id);
@@ -139,9 +140,38 @@ export function createPostgresConfigStore(db) {
 
     async saveHosts(id, hosts) {
       if (!isUuid(id)) return null;
-      const rows = await db.update(matches).set({ hosts, updatedAt: new Date() })
-        .where(eq(matches.id, id)).returning({ id: matches.id });
-      return rows.length ? get(id) : null;
+      const saved = await db.transaction(async (tx) => {
+        const [match] = await tx.select({ hosts: matches.hosts }).from(matches).where(eq(matches.id, id)).for('update');
+        if (!match) return false;
+        const additions = addedHosts(match.hosts, hosts);
+        if (additions.length) await tx.insert(profiles).values(additions).onConflictDoNothing();
+        await tx.update(matches).set({ hosts, updatedAt: new Date() }).where(eq(matches.id, id));
+        return true;
+      });
+      return saved ? get(id) : null;
+    },
+
+    async listHosts() {
+      return db.select().from(profiles);
+    },
+
+    async saveHost(id, value) {
+      if (id !== null && !isUuid(id)) return null;
+      try {
+        const [profile] = id
+          ? await db.update(profiles).set(value).where(eq(profiles.id, id)).returning()
+          : await db.insert(profiles).values(value).returning();
+        return profile ?? null;
+      } catch (error) {
+        if ((error.cause ?? error).constraint === 'hosts_ig_unique') return { conflict: true };
+        throw error;
+      }
+    },
+
+    async removeHost(id) {
+      if (!isUuid(id)) return null;
+      const rows = await db.delete(profiles).where(eq(profiles.id, id)).returning({ id: profiles.id });
+      return rows.length ? { ok: true } : null;
     },
 
     async logo(id, side) {

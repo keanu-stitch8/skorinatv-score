@@ -11,6 +11,18 @@ import { seedMatch } from '../src/modules/config/lib/match.js';
 
 const folder = 'src/db/migrations';
 
+test('the directory imports the latest name once per Instagram without editing match snapshots', async () => {
+  const db = drizzle({ client: new PGlite(), casing: 'snake_case' });
+  await migrateUpTo(db, 15);
+  await db.execute(sql`update matches set hosts = '[{"name":"Older","ig":"test"}]'`);
+  await db.execute(sql`insert into matches (home_name, away_name, kickoff_at, hosts)
+    values ('A', 'B', '2027-01-01', '[{"name":"Newer","ig":"Test"},{"name":"Other","ig":"other"}]')`);
+  await migrate(db, { migrationsFolder: folder });
+  assert.deepEqual((await db.execute(sql`select name, ig from hosts order by name`)).rows,
+    [{ name: 'Newer', ig: 'Test' }, { name: 'Other', ig: 'other' }]);
+  assert.deepEqual((await db.execute(sql`select hosts from matches order by kickoff_at limit 1`)).rows[0].hosts, [{ name: 'Older', ig: 'test' }]);
+});
+
 /** Applies only the first `count` migrations, like a database deployed before this change. */
 async function migrateUpTo(db, count) {
   const dir = mkdtempSync(join(tmpdir(), 'skorina-migrations-'));

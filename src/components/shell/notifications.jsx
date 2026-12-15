@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/shadcn/button';
 import { useQuery } from '@tanstack/react-query';
 import { BellIcon } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/shadcn/popover';
@@ -36,10 +37,10 @@ export function Notifications({ snapshot, connectionError }) {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <button
+        <Button variant="outline" size="icon"
           type="button"
           aria-label={`Notifikasi, ${warnings.length} peringatan`}
-          className="relative grid size-[39px] shrink-0 place-items-center rounded-full border border-border bg-secondary"
+          className="relative"
         >
           <BellIcon className="size-4" aria-hidden="true" />
           {warnings.length > 0 && (
@@ -47,7 +48,7 @@ export function Notifications({ snapshot, connectionError }) {
               {warnings.length}
             </span>
           )}
-        </button>
+        </Button>
       </PopoverTrigger>
       <PopoverContent>
         <p className="m-0 mb-2 text-sm font-semibold">Notifikasi</p>

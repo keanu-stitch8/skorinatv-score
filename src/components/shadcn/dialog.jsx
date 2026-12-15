@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/shadcn/button';
 import { cn } from 'cn';
 import { XIcon } from 'lucide-react';
 import { Dialog as DialogPrimitive } from 'radix-ui';
@@ -22,8 +23,10 @@ function DialogContent({ className, children, showCloseButton = true, ...props }
         {...props}
       >
         {children}
-        {showCloseButton && <DialogPrimitive.Close className="absolute top-4 right-4 rounded-full p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground" aria-label="Tutup">
-          <XIcon className="size-4" />
+        {showCloseButton && <DialogPrimitive.Close asChild>
+          <Button type="button" size="icon" variant="outline" className="absolute top-4 right-4" aria-label="Tutup">
+            <XIcon aria-hidden="true" />
+          </Button>
         </DialogPrimitive.Close>}
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>

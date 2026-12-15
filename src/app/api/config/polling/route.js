@@ -4,7 +4,7 @@ import { getPolling, savePolling } from '../../../../modules/config/queries/poll
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-/** Global polling settings (/config/global, tab Polling). */
+/** Global polling settings (/config, tab Polling). */
 export async function GET(request) {
   const denied = await requireOperator(request);
   if (denied) return denied;

@@ -45,7 +45,7 @@ export function ActivateDialog({ match, current, onActivate }) {
           <span className="grid size-9 place-items-center rounded-full bg-foreground/[0.055]"><RadioIcon className="size-[18px] text-[#ff7080]" aria-hidden="true" /></span>
           <DialogTitle className="text-2xl font-bold tracking-tight">Aktifkan laga ini?</DialogTitle>
           <DialogClose asChild>
-            <button type="button" className="ml-auto grid size-8 place-items-center rounded-full text-muted-foreground hover:text-foreground" aria-label="Tutup"><XIcon className="size-4" /></button>
+            <Button type="button" variant="outline" size="icon" className="ml-auto" aria-label="Tutup"><XIcon aria-hidden="true" /></Button>
           </DialogClose>
         </div>
         <DialogDescription className="mt-3 text-[15px] text-foreground/85">

@@ -35,7 +35,7 @@ export const metadata = { title: 'Pratinjau | Skorina TV', robots: { index: fals
 
 /**
  * One output drawn from a stored match before kickoff (score –, stats –, line-up not out yet), for the thumbnails of
- * /config. Nothing polls, so it never turns into the active match. Kinds: score, stats, lineup, cadangan, reaction.
+ * /matches. Nothing polls, so it never turns into the active match. Kinds: score, stats, lineup, cadangan, reaction.
  */
 export default async function PreviewPage({ params, searchParams }) {
   await requireOperatorPage();
@@ -43,7 +43,7 @@ export default async function PreviewPage({ params, searchParams }) {
   const { id, kind } = await params;
   const found = await getMatch(id).catch(() => null);
   if (!found) notFound();
-  // `?hosts=` draws the host rows the operator is still typing on /config (reaction only).
+  // `?hosts=` draws the host rows the operator is still typing on /matches (reaction only).
   const draft = draftHosts(parseJson((await searchParams).hosts));
   const stored = kind === 'reaction' && draft ? { ...found, hosts: draft } : found;
 

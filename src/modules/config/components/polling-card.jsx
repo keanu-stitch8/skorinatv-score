@@ -5,15 +5,15 @@ import { RotateCcwIcon, SaveIcon, TimerIcon } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/shadcn/button';
 import { Input } from '@/components/shadcn/input';
-import { CardHeading, GlassCard } from '@/components/shell/glass-card';
 import { defaultPolling, pollingFields } from '../lib/polling';
+import { SettingsCard } from './settings-card';
 import { getJson, sendJson } from './use-matches';
 
 const pollingKey = ['polling'];
 const toForm = (polling) => Object.fromEntries(pollingFields.map(({ key }) => [key, polling?.[key] == null ? '' : String(polling[key])]));
 
 /**
- * /config/global, tab Polling: how often score, stats and line-ups are read, and how long after full-time. Shared by
+ * /config, tab Polling: how often score, stats and line-ups are read, and how long after full-time. Shared by
  * every match; empty is the default.
  * @param {{initial: import('../lib/polling.js').Polling}} props
  */
@@ -39,11 +39,8 @@ export function PollingCard({ initial }) {
   const dirty = JSON.stringify(form) !== JSON.stringify(toForm(data.polling));
 
   return (
-    <GlassCard className="grid gap-5 p-[26px]">
-      <CardHeading icon={TimerIcon} title="Polling" className="mb-0" />
-      <p className="m-0 -mt-2 text-[15px] text-foreground/80">
-        Berlaku untuk semua laga dan langsung dipakai (paling lama 5 detik). Kosongkan untuk memakai angka default.
-      </p>
+    <SettingsCard icon={TimerIcon} title="Polling"
+      description="Berlaku untuk semua laga dalam waktu 5 detik. Kosongkan kolom untuk memakai nilai default.">
       <form
         className="grid gap-4"
         onSubmit={(event) => {
@@ -86,6 +83,6 @@ export function PollingCard({ initial }) {
           </p>
         </div>
       </form>
-    </GlassCard>
+    </SettingsCard>
   );
 }

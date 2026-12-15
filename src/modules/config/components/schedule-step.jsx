@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/shadcn/button';
 import { CalendarSearchIcon, CircleCheckIcon, ClipboardListIcon, GaugeIcon, LightbulbIcon, PencilIcon } from 'lucide-react';
 import { useState } from 'react';
 import { Input } from '@/components/shadcn/input';
@@ -93,7 +94,7 @@ export function ScheduleStep({ form, errors, set, picked, onPicked, initialTab =
         {tab === 'manual' && <p className="m-0 text-sm text-muted-foreground">Isi tim, kompetisi, dan jadwal langsung di Detail laga.</p>}
         <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-muted-foreground">
           {tab !== 'manual'
-            ? <button type="button" onClick={() => setTab('manual')} className="flex items-center gap-2 font-semibold hover:text-foreground"><PencilIcon className="size-4" aria-hidden="true" />Isi jadwal manual</button>
+            ? <Button type="button" variant="outline" onClick={() => setTab('manual')}><PencilIcon aria-hidden="true" />Isi jadwal manual</Button>
             : <span />}
           <span>Ganti {providers.find((item) => item.value === tab)?.label} untuk mencari di sumber lain.</span>
         </div>

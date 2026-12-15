@@ -196,7 +196,7 @@ export function SourceOverview({ match, form, active, onEdit }) {
               <div className="flex items-center gap-3">
                 <CalendarClockIcon className="size-5 text-[#ff7080]" aria-hidden="true" />
                 <p className="m-0 text-base font-bold">Menunggu lineup</p>
-                <Button type="button" variant="outline" size="sm" className="ml-auto" disabled={checking} onClick={() => queryClient.refetchQueries({ queryKey: ['lineup'] })}>
+                <Button type="button" variant="outline" className="ml-auto" disabled={checking} onClick={() => queryClient.refetchQueries({ queryKey: ['lineup'] })}>
                   <RefreshCwIcon aria-hidden="true" />Cek sekarang
                 </Button>
               </div>

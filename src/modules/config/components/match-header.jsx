@@ -47,15 +47,15 @@ function ReadinessChecklist({ match, live, onOpen }) {
           const Icon = style.icon;
           return (
             <li key={item.key}>
-              <button
+              <Button variant="ghost"
                 type="button"
                 onClick={() => onOpen(item.tab)}
                 title={item.detail}
-                className={cn('flex h-[34px] items-center gap-[7px] rounded-[11px] border px-3 text-sm font-semibold transition-colors hover:bg-secondary', style.chip)}
+                className={style.chip}
               >
                 <Icon className={cn('size-4 shrink-0', style.icon_)} aria-hidden="true" />
                 {item.label}{item.state !== 'ok' && <span className="font-semibold"> · {item.detail}</span>}
-              </button>
+              </Button>
             </li>
           );
         })}
@@ -99,12 +99,12 @@ export function MatchHeader({ match, active, current, live, onActivate, onDelete
           {active
             ? <ActiveBadge icon={RadioIcon} className="mr-2" />
             : <ActivateDialog match={match} current={current} onActivate={onActivate} />}
-          <Button asChild variant="outline" className="dark:bg-[#11192788]">
-            <Link href={`/config/duplikat/${match.id}`}><CopyPlusIcon aria-hidden="true" />Duplikat</Link>
+          <Button asChild variant="outline">
+            <Link href={`/matches/duplikat/${match.id}`}><CopyPlusIcon aria-hidden="true" />Duplikat</Link>
           </Button>
           <Popover>
             <PopoverTrigger asChild>
-              <Button type="button" variant="outline" size="icon" className="dark:bg-[#11192788]" aria-label={`Menu ${title}`}>
+              <Button type="button" variant="outline" size="icon" aria-label={`Menu ${title}`}>
                 <EllipsisIcon aria-hidden="true" />
               </Button>
             </PopoverTrigger>

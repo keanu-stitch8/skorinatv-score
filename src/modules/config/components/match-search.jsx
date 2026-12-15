@@ -77,9 +77,9 @@ export function MatchSearch({ kind, initialDate, onDateChange, home = '', away =
         )}
         <div className="relative ml-auto min-w-40 flex-1 sm:max-w-52">
           <ListFilterIcon className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-          <Input value={filter} onChange={(event) => setFilter(event.target.value)} placeholder="Filter tim" aria-label="Filter tim atau liga" className="h-[38px] rounded-full pr-9 pl-10" />
+          <Input value={filter} onChange={(event) => setFilter(event.target.value)} placeholder="Filter tim" aria-label="Filter tim atau liga" className="h-[38px] rounded-full pr-10 pl-10" />
           {filter && (
-            <button type="button" aria-label="Hapus filter" onClick={() => setFilter('')} className="absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground hover:text-foreground"><XIcon className="size-4" /></button>
+            <Button type="button" variant="outline" size="icon" aria-label="Hapus filter" onClick={() => setFilter('')} className="absolute top-1/2 right-0.5 -translate-y-1/2"><XIcon aria-hidden="true" /></Button>
           )}
         </div>
       </div>
@@ -97,31 +97,27 @@ export function MatchSearch({ kind, initialDate, onDateChange, home = '', away =
           {results.map((result) => {
             const chosen = selectedId != null && String(result.id) === String(selectedId);
             return (
-              <li key={result.id}>
-                <button
-                  type="button"
-                  aria-pressed={chosen}
-                  onClick={() => onPick(result)}
-                  className={cn(
-                    'flex w-full items-center gap-4 rounded-2xl border px-4 py-3 text-left transition-colors',
-                    chosen ? 'border-emerald-300/40 bg-emerald-400/[0.07]' : 'border-border hover:bg-secondary',
-                  )}
-                >
-                  <span className="grid w-12 shrink-0 justify-items-center border-r border-border pr-4">
-                    <b className="text-lg tabular-nums">{result.kickoffUtc ? kickoffParts(result.kickoffUtc).time.replace(':', '.') : '–'}</b>
-                    <span className="text-xs text-muted-foreground">WIB</span>
+              <li key={result.id} className={cn(
+                'relative flex items-center gap-4 rounded-2xl border px-4 py-3 transition-colors hover:bg-secondary',
+                chosen ? 'border-emerald-300/40 bg-emerald-400/[0.07]' : 'border-border',
+              )}>
+                <span className="grid w-12 shrink-0 justify-items-center border-r border-border pr-4">
+                  <b className="text-lg tabular-nums">{result.kickoffUtc ? kickoffParts(result.kickoffUtc).time.replace(':', '.') : '–'}</b>
+                  <span className="text-xs text-muted-foreground">WIB</span>
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex flex-wrap items-center gap-2 text-[17px] font-bold">
+                    {result.home} vs {result.away}
+                    {result.best && !chosen && <Badge variant="secondary" className="shrink-0">Paling cocok</Badge>}
                   </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="flex flex-wrap items-center gap-2 text-[17px] font-bold">
-                      {result.home} vs {result.away}
-                      {result.best && !chosen && <Badge variant="secondary" className="shrink-0">Paling cocok</Badge>}
-                    </span>
-                    <span className="mt-0.5 block text-[13px] text-muted-foreground">
-                      {[result.league, result.kickoffUtc && kickoffParts(result.kickoffUtc).date !== date && kickoffLabel(result.kickoffUtc), `${providerLabel[kind]} #${result.id}`].filter(Boolean).join(' · ')}
-                    </span>
+                  <span className="mt-0.5 block text-[13px] text-muted-foreground">
+                    {[result.league, result.kickoffUtc && kickoffParts(result.kickoffUtc).date !== date && kickoffLabel(result.kickoffUtc), `${providerLabel[kind]} #${result.id}`].filter(Boolean).join(' · ')}
                   </span>
-                  {chosen && <CircleCheckIcon className="size-6 shrink-0 text-ok" aria-label="Dipilih" />}
-                </button>
+                </span>
+                <Button type="button" variant="outline" aria-pressed={chosen} aria-label={`Pilih ${result.home} vs ${result.away}`}
+                  className="after:absolute after:inset-0" onClick={() => onPick(result)}>
+                  {chosen ? <><CircleCheckIcon className="text-ok" aria-hidden="true" />Dipilih</> : 'Pilih'}
+                </Button>
               </li>
             );
           })}

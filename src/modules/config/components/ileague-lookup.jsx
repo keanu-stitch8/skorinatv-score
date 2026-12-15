@@ -66,7 +66,7 @@ export function IleagueLookup({ initialId = '', date = '', home = '', away = '',
       {mode !== 'auto' && (
         <>
           {mode === 'both' && <p className="m-0 mt-2 text-sm font-medium">Atau tempel URL</p>}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Input
           value={input}
           onChange={(event) => setInput(event.target.value)}
@@ -76,7 +76,7 @@ export function IleagueLookup({ initialId = '', date = '', home = '', away = '',
           aria-invalid={Boolean(invalid)}
           className="min-w-60 flex-1 font-mono text-sm"
         />
-        <Button type="button" size="sm" className="h-10 rounded-full" disabled={!parsed || query.isFetching} onClick={check}>
+        <Button type="button" disabled={!parsed || query.isFetching} onClick={check}>
           <SearchIcon aria-hidden="true" />Cek
         </Button>
       </div>
@@ -95,7 +95,7 @@ export function IleagueLookup({ initialId = '', date = '', home = '', away = '',
                 {[result.competition, result.kickoffAt && kickoffLabel(result.kickoffAt)].filter(Boolean).join(' · ')}
               </p>
             </div>
-            <Button type="button" size="sm" className="rounded-full" onClick={() => onPick(result)}>Pilih</Button>
+            <Button type="button" onClick={() => onPick(result)}>Pilih</Button>
           </div>
         )}
       </div>

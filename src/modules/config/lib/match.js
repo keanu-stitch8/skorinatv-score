@@ -271,11 +271,11 @@ function basePath(match) {
   const { date } = kickoffParts(match.kickoffAt);
   const day = `${date.slice(8, 10)}${date.slice(5, 7)}${date.slice(0, 4)}`;
   const team = (name) => slugify(name) || 'tim';
-  return `/config/${day}/${slugify(match.competition) || 'tanpa-kompetisi'}/${team(match.homeName)}-vs-${team(match.awayName)}`;
+  return `/matches/${day}/${slugify(match.competition) || 'tanpa-kompetisi'}/${team(match.homeName)}-vs-${team(match.awayName)}`;
 }
 
 /**
- * Readable settings URL, `/config/{ddmmyyyy}/{competition}/{home}-vs-{away}`, computed from the data and never stored.
+ * Readable settings URL, `/matches/{ddmmyyyy}/{competition}/{home}-vs-{away}`, computed from the data and never stored.
  * Twins that share a path get "-2", "-3" in the order they were made: `createdAt` when known, else list order
  * (the stores list by kickoff, then creation). A match missing from `matches` counts as the newest.
  */
@@ -293,10 +293,10 @@ export function matchPath(match, matches) {
 }
 
 /**
- * What a `/config/...` path opens: `{ id }`, `'new'` for `/config/baru`, or null when nothing matches.
+ * What a `/matches/...` path opens: `{ id }`, `'new'` for `/matches/baru`, or null when nothing matches.
  * An empty path opens the active match, or the first one when none is active.
  */
-export function resolveConfigPath(slug, matches, activeId) {
+export function resolveMatchPath(slug, matches, activeId) {
   const parts = slug ?? [];
   if (!parts.length) {
     const id = matches.some((match) => match.id === activeId) ? activeId : matches[0]?.id;
@@ -304,7 +304,7 @@ export function resolveConfigPath(slug, matches, activeId) {
   }
   if (parts.length === 1 && parts[0] === 'baru') return 'new';
   if (parts.length !== 3) return null;
-  const path = `/config/${parts.join('/')}`;
+  const path = `/matches/${parts.join('/')}`;
   const found = matches.find((match) => matchPath(match, matches) === path);
   return found ? { id: found.id } : null;
 }

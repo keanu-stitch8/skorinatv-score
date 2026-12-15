@@ -24,7 +24,7 @@ export function StatsLayers({ source }) {
     <div className="grid gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="m-0 text-sm font-medium">Layer vMix tersedia ({layers.length}, dari {providerLabel[source]})</p>
-        <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={copy}>
+        <Button type="button" variant="outline" onClick={copy}>
           {copied ? <CheckIcon aria-hidden="true" /> : <CopyIcon aria-hidden="true" />}Salin nama layer
         </Button>
       </div>

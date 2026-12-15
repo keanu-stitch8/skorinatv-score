@@ -1,6 +1,6 @@
 'use client';
 
-import { cn } from 'cn';
+import { Button } from '@/components/shadcn/button';
 import { MoonIcon, SunIcon } from 'lucide-react';
 import { useSyncExternalStore } from 'react';
 import { themeKey } from './theme';
@@ -33,21 +33,20 @@ export function ThemeToggle() {
   }
 
   return (
-    <div className="flex shrink-0 items-center rounded-full border border-border bg-secondary p-[3px]" role="group" aria-label="Tema tampilan">
+    <div className="flex shrink-0 items-center gap-1" role="group" aria-label="Tema tampilan">
       {options.map(({ value, label, icon: Icon }) => (
-        <button
+        <Button
           key={value}
           type="button"
           aria-pressed={theme === value}
           onClick={() => choose(value)}
-          className={cn(
-            'flex h-[31px] items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold transition-colors',
-            theme === value ? 'bg-primary text-white dark:bg-[#d71831]' : 'text-muted-foreground hover:text-foreground',
-          )}
+          variant={theme === value ? 'default' : 'outline'}
+          aria-label={label}
+          className="max-sm:w-action max-sm:px-0"
         >
-          <Icon className="size-3.5" aria-hidden="true" />
+          <Icon aria-hidden="true" />
           <span className="max-sm:sr-only">{label}</span>
-        </button>
+        </Button>
       ))}
     </div>
   );

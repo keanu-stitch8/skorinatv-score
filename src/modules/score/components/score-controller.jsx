@@ -1,6 +1,5 @@
 'use client';
 
-import { cn } from 'cn';
 import {
   ChevronDownIcon, CircleAlertIcon, KeyboardIcon, LockIcon, MinusIcon, MonitorPlayIcon, PencilIcon, PlusIcon, RotateCcwIcon,
 } from 'lucide-react';
@@ -74,9 +73,9 @@ function ClockBlock({ score }) {
 function AdjustButton({ label, shortcut, plus, disabled, onClick }) {
   const Icon = plus ? PlusIcon : MinusIcon;
   return (
-    <Button type="button" variant="outline" className="h-11 gap-3 rounded-xl px-4" aria-label={label} aria-keyshortcuts={shortcut} disabled={disabled} onClick={onClick}>
+    <Button type="button" variant="outline" aria-label={label} aria-keyshortcuts={shortcut} disabled={disabled} onClick={onClick}>
       <Icon aria-hidden="true" />
-      <Kbd aria-hidden="true" className="border border-border bg-transparent text-foreground">{shortcut}</Kbd>
+      <Kbd aria-hidden="true" className="border border-border bg-transparent text-sm text-foreground">{shortcut}</Kbd>
     </Button>
   );
 }
@@ -127,21 +126,16 @@ function PeriodSegment({ snapshot, busy, send }) {
     <div className="grid gap-2">
       <div className="flex flex-wrap gap-2" role="group" aria-label="Status pertandingan">
         {manualPeriods.map((period) => (
-          <button
+          <Button
+            variant={armed === period ? 'destructive' : 'toggle'}
             key={period}
             type="button"
             disabled={busy}
             aria-pressed={selected === period}
             onClick={() => choose(period)}
-            className={cn(
-              'h-[34px] rounded-lg border px-3.5 text-sm font-semibold transition-colors disabled:opacity-50',
-              armed === period ? 'border-destructive bg-destructive text-white'
-                : selected === period ? 'border-foreground/25 bg-foreground/12 text-foreground'
-                  : 'border-border text-muted-foreground hover:text-foreground',
-            )}
           >
             {armed === period ? 'Klik lagi' : periods[period]}
-          </button>
+          </Button>
         ))}
       </div>
       {armed && (
@@ -205,7 +199,7 @@ function ScoreboardCard({ snapshot, busy, send }) {
             </p>
           </div>
           {!source ? (
-            <Button asChild variant="outline"><Link href="/config">Pengaturan laga</Link></Button>
+            <Button asChild variant="outline"><Link href="/matches">Pengaturan laga</Link></Button>
           ) : auto ? (
             <Button type="button" variant="outline" className="dark:border-white dark:bg-white dark:text-slate-950 dark:hover:bg-white/90" disabled={busy} onClick={() => send({ type: 'hold' })}>
               <PencilIcon aria-hidden="true" />Koreksi manual
@@ -265,17 +259,17 @@ function PageHeader({ match, score }) {
         </span>
       )}
       <span className="sr-only">{match.homeName} vs {match.awayName}</span>
-      <div className="ml-auto flex gap-2">
-        <Button asChild variant="outline"><Link href="/config"><PencilIcon aria-hidden="true" />Pengaturan laga</Link></Button>
+      <div className="ml-auto flex flex-wrap gap-2">
+        <Button asChild variant="outline"><Link href="/matches"><PencilIcon aria-hidden="true" />Pengaturan laga</Link></Button>
         <Popover>
           <PopoverTrigger asChild>
             <Button type="button" variant="outline"><MonitorPlayIcon aria-hidden="true" />Pratinjau grafik<ChevronDownIcon aria-hidden="true" /></Button>
           </PopoverTrigger>
-          <PopoverContent align="end" className="w-56 p-1.5">
+          <PopoverContent align="end" className="grid w-64 gap-1.5 p-1.5">
             {outputs.map(([label, path]) => (
-              <a key={path} href={path} target="_blank" rel="noreferrer" className="flex items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold hover:bg-secondary">
-                {label}<span className="font-mono text-xs text-muted-foreground">{path}</span>
-              </a>
+              <Button key={path} asChild variant="ghost" className="justify-between">
+                <a href={path} target="_blank" rel="noreferrer">{label}<span className="font-mono text-xs text-muted-foreground">{path}</span></a>
+              </Button>
             ))}
           </PopoverContent>
         </Popover>
@@ -289,7 +283,7 @@ function EmptyState() {
     <GlassCard className="mx-auto max-w-md text-center">
       <h1 className="m-0 text-xl font-semibold">Belum ada pertandingan aktif</h1>
       <p className="m-0 mt-2 text-sm text-muted-foreground">Buat laga, lalu jadikan aktif untuk mulai mengontrol skor.</p>
-      <Button asChild className="mt-5 rounded-full"><Link href="/config/baru">Buat pertandingan</Link></Button>
+      <Button asChild className="mt-5 rounded-full"><Link href="/matches/baru">Buat pertandingan</Link></Button>
     </GlassCard>
   );
 }

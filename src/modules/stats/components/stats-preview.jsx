@@ -76,11 +76,11 @@ export function StatsPreview({ initialScore, initialStats, className }) {
         )}
         <div className="ml-auto flex gap-1">
           {rows.length > shown && (
-            <Button type="button" variant="ghost" size="sm" aria-expanded={all} onClick={() => setAll((value) => !value)}>
+            <Button type="button" variant="ghost" aria-expanded={all} onClick={() => setAll((value) => !value)}>
               {all ? 'Ringkas' : `Lihat semua (${rows.length})`}
             </Button>
           )}
-          <Button asChild variant="ghost" size="sm">
+          <Button asChild variant="ghost">
             <a href="/stats" target="_blank" rel="noreferrer">Grafik<ExternalLinkIcon aria-hidden="true" /></a>
           </Button>
         </div>
@@ -89,7 +89,7 @@ export function StatsPreview({ initialScore, initialStats, className }) {
       {!source && !stats.pending ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-secondary px-4 py-3">
           <p className="m-0 text-sm text-muted-foreground">Laga ini belum punya sumber statistik. Pilih ESPN, MilkLife, ASEAN United FC, BetsAPI, atau ileague.id di pengaturan laga.</p>
-          <Button asChild variant="outline" size="sm"><Link href="/config">Atur sumber</Link></Button>
+          <Button asChild variant="outline"><Link href="/matches">Atur sumber</Link></Button>
         </div>
       ) : (
         <>

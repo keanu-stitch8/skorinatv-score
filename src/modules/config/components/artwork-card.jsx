@@ -1,6 +1,5 @@
 'use client';
 
-import { cn } from 'cn';
 import {
   CircleCheckIcon, CircleDashedIcon, EllipsisIcon, EyeIcon, ImagesIcon, Maximize2Icon, ScanIcon, Trash2Icon, UploadIcon,
 } from 'lucide-react';
@@ -9,11 +8,13 @@ import { eventName } from '@/components/output/event-name';
 import { Button } from '@/components/shadcn/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/shadcn/dialog';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/shadcn/popover';
+import { Spinner } from '@/components/shadcn/spinner';
 import { CardHeading, GlassCard } from '@/components/shell/glass-card';
 import { panel as lineupPanel } from '@/modules/lineup/lib/lineup-layout';
 import { logo as scoreLogo, names, panel as scorePanel, status, teamX } from '@/modules/score/lib/score-layout';
 import { artwork, logo as statsLogo, panel, scoreBoxes, status as statsStatus } from '@/modules/stats/lib/stats-layout';
 import { publicMatch } from '../lib/match';
+import { PreviewFrame, PreviewLoading } from './preview-frame';
 import { sendJson, useConfigAction } from './use-matches';
 
 const scoreBox = scoreBoxes.box;
@@ -116,11 +117,13 @@ export function useUpload(path) {
 /** "Ganti" (or "Upload") button with a hidden file input for PNG or JPEG. */
 export function UploadButton({ upload, has, label }) {
   return (
-    <Button asChild variant="outline" size="sm">
+    <Button asChild variant="outline">
       <label className={upload.isPending ? 'pointer-events-none opacity-50' : 'cursor-pointer'}>
-        <UploadIcon aria-hidden="true" />{upload.isPending ? 'Mengunggah…' : has ? 'Ganti' : 'Upload'}
+        {upload.isPending ? <Spinner aria-hidden="true" /> : <UploadIcon aria-hidden="true" />}
+        {upload.isPending ? 'Mengunggah…' : has ? 'Ganti' : 'Upload'}
         <input
           type="file"
+          disabled={upload.isPending}
           accept="image/png,image/jpeg"
           className="sr-only"
           aria-label={label}
@@ -140,7 +143,7 @@ export function MoreMenu({ label, action, onAction, disabled }) {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button type="button" variant="ghost" size="icon-sm" aria-label={label} className="text-muted-foreground"><EllipsisIcon aria-hidden="true" /></Button>
+        <Button type="button" variant="outline" size="icon" aria-label={label}><EllipsisIcon aria-hidden="true" /></Button>
       </PopoverTrigger>
       <PopoverContent className="w-48 p-1.5">
         <Button type="button" variant="ghost" className="w-full justify-start text-destructive" disabled={disabled} onClick={onAction}>
@@ -154,32 +157,43 @@ export function MoreMenu({ label, action, onAction, disabled }) {
 const outputs = { score: '/score', stats: '/stats', lineup: '/lineup · cadangan' };
 const short = { score: 'Skor', stats: 'Statistik', lineup: 'Lineup' };
 
-/** What the preview frames show: the output itself (`pratinjau`) or the bare artwork with what the output draws. */
-function Frame({ match, kind, mode, version, large = false }) {
-  const spec = kinds[kind];
-  const url = spec.url(match);
-  if (mode === 'pratinjau') {
-    return (
-      <iframe
-        key={version}
-        src={`/pratinjau/${match.id}/${kind}?v=${version}`}
-        title={`Pratinjau ${spec.title.toLowerCase()}`}
-        loading="lazy"
-        tabIndex={large ? 0 : -1}
-        className="absolute inset-0 size-full border-0 bg-black"
-        style={large ? undefined : { pointerEvents: 'none' }}
+function GuideImage({ url, alt, children }) {
+  const [state, setState] = useState('loading');
+  return (
+    <>
+      <img
+        src={url}
+        alt={alt}
+        className="absolute inset-0 size-full"
+        onLoad={() => setState('ready')}
+        onError={() => setState('failed')}
       />
-    );
+      {state === 'ready' ? children : <PreviewLoading failed={state === 'failed'} />}
+    </>
+  );
+}
+
+/** What the preview frames show: the output itself (`pratinjau`) or the bare artwork with what the output draws. */
+function Frame({ match, kind, mode, version }) {
+  const spec = kinds[kind];
+  if (mode === 'pratinjau') {
+    const src = `/pratinjau/${match.id}/${kind}?v=${version}`;
+    return <PreviewFrame key={src} src={src} title={`Pratinjau ${spec.title.toLowerCase()}`} />;
+  }
+  const url = spec.url(match);
+  const guides = (
+    <div aria-hidden="true">
+      <Guide left={eventName.left} top={eventName.centerY - eventGuideHeight / 2} width={eventName.width} height={eventGuideHeight} />
+      <spec.Guides />
+    </div>
+  );
+  if (url) {
+    return <GuideImage key={url} url={url} alt={`${spec.title} ${match.homeName} vs ${match.awayName}`}>{guides}</GuideImage>;
   }
   return (
     <>
-      {url
-        ? <img src={url} alt={`${spec.title} ${match.homeName} vs ${match.awayName}`} className="absolute inset-0 size-full" />
-        : <p className="absolute inset-0 m-0 grid place-items-center p-4 text-center text-xs text-muted-foreground">{spec.empty}</p>}
-      <div aria-hidden="true">
-        <Guide left={eventName.left} top={eventName.centerY - eventGuideHeight / 2} width={eventName.width} height={eventGuideHeight} />
-        <spec.Guides />
-      </div>
+      <p className="absolute inset-0 m-0 grid place-items-center p-4 text-center text-xs text-muted-foreground">{spec.empty}</p>
+      {guides}
     </>
   );
 }
@@ -189,7 +203,7 @@ function ArtworkSlot({ match, kind, mode, version }) {
   const url = spec.url(match);
   const { upload, remove, error } = useUpload(`/api/config/matches/${match.id}/${spec.path}`);
   return (
-    <div className="grid min-w-0 content-start gap-2.5">
+    <div className="grid min-w-0 grid-cols-1 content-start gap-2.5">
       <div className="flex items-center gap-2">
         <p className="m-0 text-base font-bold">{short[kind]}</p>
         {url
@@ -201,15 +215,15 @@ function ArtworkSlot({ match, kind, mode, version }) {
         <Frame match={match} kind={kind} mode={mode} version={version} />
         <Dialog>
           <DialogTrigger asChild>
-            <button type="button" aria-label={`Perbesar ${spec.title.toLowerCase()}`} className="absolute right-2 bottom-2 grid size-8 place-items-center rounded-lg bg-black/60 text-white hover:bg-black/80">
+            <Button type="button" size="icon" variant="ghost" aria-label={`Perbesar ${spec.title.toLowerCase()}`} className="absolute right-2 bottom-2 border-white/30 bg-black/60 text-white hover:bg-black/80 hover:text-white dark:hover:bg-black/80">
               <Maximize2Icon className="size-4" aria-hidden="true" />
-            </button>
+            </Button>
           </DialogTrigger>
           <DialogContent className="max-w-[min(90vw,1280px)] gap-3">
             <DialogTitle>{spec.title}</DialogTitle>
             <DialogDescription>{mode === 'pratinjau' ? 'Tampilan output dengan data laga ini sebelum kickoff.' : spec.guides}</DialogDescription>
             <div className="relative overflow-hidden rounded-xl border border-border bg-black" style={{ aspectRatio: `${artwork.width} / ${artwork.height}` }}>
-              <Frame match={match} kind={kind} mode={mode} version={version} large />
+              <Frame match={match} kind={kind} mode={mode} version={version} />
             </div>
           </DialogContent>
         </Dialog>
@@ -244,19 +258,18 @@ export function ArtworkGallery({ match }) {
   const version = versionOf(match);
   return (
     <GlassCard className="px-[23px]">
-      <CardHeading icon={ImagesIcon} title="Artwork">
+      <CardHeading icon={ImagesIcon} title="Artwork" className="max-sm:flex-wrap">
         <span className="hidden text-[13px] text-muted-foreground xl:inline">16:9 · PNG atau JPEG tanpa logo tim · Maks. 4 MB</span>
-        <div className="flex rounded-full border border-border bg-secondary p-[3px]" role="group" aria-label="Mode pratinjau">
+        <div className="flex gap-1.5" role="group" aria-label="Mode pratinjau">
           {[['pratinjau', 'Pratinjau', EyeIcon], ['guides', 'Garis panduan', ScanIcon]].map(([value, label, Icon]) => (
-            <button
+            <Button variant="toggle"
               key={value}
               type="button"
               aria-pressed={mode === value}
               onClick={() => setMode(value)}
-              className={cn('flex h-[31px] items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold', mode === value ? 'bg-foreground/15 text-foreground' : 'text-muted-foreground hover:text-foreground')}
             >
-              <Icon className="size-3.5" aria-hidden="true" />{label}
-            </button>
+              <Icon aria-hidden="true" />{label}
+            </Button>
           ))}
         </div>
       </CardHeading>

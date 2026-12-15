@@ -36,8 +36,8 @@ export function ConfirmButton({ children, title, description, confirmLabel, onCo
         <DialogDescription>{description}</DialogDescription>
         {error && <p className="m-0 text-sm text-destructive" role="alert">{error}</p>}
         <div className="flex justify-end gap-2">
-          <DialogClose asChild><Button variant="ghost" className="rounded-full">Batal</Button></DialogClose>
-          <Button variant={variant === 'destructive' ? 'destructive' : 'default'} className="rounded-full" disabled={pending} onClick={confirm}>
+          <DialogClose asChild><Button variant="ghost">Batal</Button></DialogClose>
+          <Button variant={variant === 'destructive' ? 'destructive' : 'default'} disabled={pending} onClick={confirm}>
             {confirmLabel}
           </Button>
         </div>

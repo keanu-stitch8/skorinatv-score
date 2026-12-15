@@ -1,9 +1,9 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowUpRightIcon, InfoIcon, QrCodeIcon, UploadIcon } from 'lucide-react';
+import { ArrowUpRightIcon, InfoIcon, QrCodeIcon, Trash2Icon, UploadIcon } from 'lucide-react';
 import { Button } from '@/components/shadcn/button';
-import { CardHeading, GlassCard } from '@/components/shell/glass-card';
+import { SettingsCard } from './settings-card';
 import { getJson, sendJson } from './use-matches';
 
 const saweriaKey = ['saweria'];
@@ -39,9 +39,8 @@ export function SaweriaCard({ initial }) {
   });
 
   return (
-    <GlassCard className="grid gap-4 p-[22px]">
-      <CardHeading icon={QrCodeIcon} title="QR Saweria" className="mb-0" />
-      <p className="m-0 text-[15px] text-foreground/85">Kartu donasi untuk overlay live reaction. Pasang di atas pita teks berjalan.</p>
+    <SettingsCard icon={QrCodeIcon} title="QR Saweria"
+      description="Kartu donasi untuk overlay live reaction. Pasang di atas pita teks berjalan.">
       <div className="grid justify-items-center gap-3 rounded-2xl border border-border bg-black/10 p-5">
         <div className="grid aspect-square w-full max-w-[204px] place-items-center overflow-hidden rounded-xl bg-white p-2">
           {url
@@ -69,14 +68,14 @@ export function SaweriaCard({ initial }) {
           </label>
         </Button>
         {url && (
-          <Button type="button" variant="ghost" className="text-muted-foreground" aria-label="Hapus QR Saweria"
+          <Button type="button" variant="outline" size="icon" className="text-destructive" aria-label="Hapus QR Saweria" title="Hapus QR Saweria"
             disabled={change.isPending} onClick={() => change.mutate(null)}>
-            Hapus
+            <Trash2Icon aria-hidden="true" />
           </Button>
         )}
-        <a href="/reaction/saweria" target="_blank" rel="noreferrer" className="ml-auto flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground">
-          <ArrowUpRightIcon className="size-4" aria-hidden="true" />Buka kartu
-        </a>
+        <Button asChild variant="outline" className="ml-auto">
+          <a href="/reaction/saweria" target="_blank" rel="noreferrer"><ArrowUpRightIcon aria-hidden="true" />Buka kartu</a>
+        </Button>
       </div>
       <p className="m-0 -mt-1 text-[13px] text-muted-foreground">PNG atau JPEG · Maks. 4 MB</p>
       {change.isPending && <p className="m-0 text-xs text-muted-foreground" role="status">{change.variables ? 'Mengunggah…' : 'Menghapus…'}</p>}
@@ -85,6 +84,6 @@ export function SaweriaCard({ initial }) {
         <InfoIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
         <p className="m-0">QR baru langsung menggantikan gambar di <b className="text-foreground">/reaction/saweria</b>, termasuk saat siaran aktif.</p>
       </div>
-    </GlassCard>
+    </SettingsCard>
   );
 }

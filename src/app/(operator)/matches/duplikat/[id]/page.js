@@ -16,7 +16,7 @@ export default async function DuplicateRoute({ params }) {
   const [{ id }, initialScore, initialMatches] = await Promise.all([params, getScore(), listMatches()]);
   if (!initialMatches.matches.some((match) => match.id === id)) notFound();
   return (
-    <OperatorShell current="config" initialScore={initialScore} initialMatches={initialMatches} logout={Boolean(operatorPassword())}>
+    <OperatorShell current="matches" initialScore={initialScore} initialMatches={initialMatches} logout={Boolean(operatorPassword())}>
       <DuplicatePage initialMatches={initialMatches} sourceId={id} />
     </OperatorShell>
   );

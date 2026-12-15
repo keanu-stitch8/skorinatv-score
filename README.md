@@ -25,19 +25,19 @@ npm run studio
 
 `npm run studio` membuat build produksi lalu menjalankannya di port `3030`. Gunakan `npm start` untuk menjalankan ulang build yang sudah ada, dan `npm run dev` untuk pengembangan kode.
 
-Buka `http://127.0.0.1:3030/config/baru`, buat pertandingan, lalu tekan **Aktifkan** di header laga.
+Buka `http://127.0.0.1:3030/matches/baru`, buat pertandingan, lalu tekan **Aktifkan** di header laga.
 
 ## Atur pertandingan
 
-Halaman `/config` berisi daftar pertandingan di kiri (dikelompokkan **Hari ini**, **Akan datang**, **Sebelumnya**) dan laga yang dibuka di kanan. Semua output selalu mengikuti **satu pertandingan aktif**, yang namanya tertulis di top bar ("Output aktif").
+Halaman `/matches` berisi daftar pertandingan di kiri (dikelompokkan **Hari ini**, **Akan datang**, **Sebelumnya**) dan laga yang dibuka di kanan. Semua output selalu mengikuti **satu pertandingan aktif**, yang namanya tertulis di top bar ("Output aktif").
 
 - **Header laga**: logo, tim, kompetisi, kickoff, lalu badge **AKTIF** atau tombol **Aktifkan**, **Duplikat**, dan menu ⋯ berisi **Hapus** (hanya laga nonaktif). **Aktifkan** membuka konfirmasi yang menunjukkan output sekarang dan sesudahnya, plus item siap siaran yang belum lengkap.
 - **Siap siaran n/m**: Skor, Statistik, Lineup, Logo (dua tim), Artwork (skor dan statistik), Host. Statistik atau lineup yang sengaja tidak dipakai tampil "Tanpa" dan tidak dihitung. Klik item untuk membuka tab yang memperbaikinya.
 - Tab **Data** (sumber data, lihat di bawah), **Tampilan** (logo dan warna tim, tiga artwork), dan **Live reaction** (host). Tab tersimpan di URL (`?tab=tampilan`, `?tab=reaction`). Isian Data yang belum disimpan tetap ada saat pindah tab; pindah ke laga lain atau menutup halaman meminta konfirmasi dulu.
 - Menyimpan laga dengan nama tim yang diubah menawarkan **Simpan sebagai laga baru**, supaya laga lama beserta logo, artwork, dan host-nya tidak tertimpa.
-- QR Saweria dan URL vMix ada di **Pengaturan global** (`/config/global`, ikon roda gigi di sidebar).
+- **Pengaturan global** (`/config`, ikon roda gigi) berisi tab **Umum** untuk QR Saweria dan URL vMix, **Polling** untuk interval pembaruan, dan **Host** untuk nama serta Instagram.
 
-**Laga baru** (`/config/baru`) dibuat dalam dua langkah: **1 Pilih laga** (kartu **Cari jadwal** dan **Detail laga**) lalu **2 Hubungkan sumber** (skor, statistik, lineup), baru **Buat pertandingan**. Di tab **Data** laga yang sudah disimpan, kartu **Sumber data** menampilkan kebutuhan, laga sumber yang dipilih, dan statusnya (untuk laga aktif: terhubung dan umur data); **Edit jadwal** dan **Ganti** membuka form yang sama.
+**Laga baru** (`/matches/baru`) dibuat dalam dua langkah: **1 Pilih laga** (kartu **Cari jadwal** dan **Detail laga**) lalu **2 Hubungkan sumber** (skor, statistik, lineup), baru **Buat pertandingan**. Di tab **Data** laga yang sudah disimpan, kartu **Sumber data** menampilkan kebutuhan, laga sumber yang dipilih, dan statusnya (untuk laga aktif: terhubung dan umur data); **Edit jadwal** dan **Ganti** membuka form yang sama.
 
 **Pilih laga.** Pilih sumber jadwal di dropdown kartu **Cari jadwal**, lalu periksa **Detail laga**.
 
@@ -75,25 +75,32 @@ Sumber yang laganya belum dipilih menampilkan pencarian yang diurutkan menurut k
 - **Artwork statistik**: PNG atau JPEG dengan rasio 16:9 (1920×1080 atau 3840×2160), maksimal 4 MB, berisi judul, dua kotak skor, dan panel statistik. Jangan sertakan logo tim dan nama event karena keduanya digambar `/stats` (nama event dari kolom **Kompetisi**, di kiri atas, maksimal dua baris). Pratinjau menandai posisinya dengan garis putus-putus. Tanpa artwork, `/stats` menggambar latar generik berisi nama tim, kompetisi, dan tanggal.
 - **Artwork lineup**: latar kedua halaman lineup, 16:9 (1920×1080 atau 3840×2160), maksimal 4 MB, tanpa logo tim. Opsional: tanpa ini `/lineup` memakai artwork skor.
 - **Live reaction**: pilih **Tanpa host**, **3 host**, atau **4 host**, lalu isi nama dan IG per kamera dari kiri ke kanan (nama host lama muncul sebagai saran dan mengisi IG-nya). Menu ⋯ menggeser atau mengosongkan kamera. Pratinjau overlay di kanan mengikuti draf; perubahan baru tersimpan lewat **Tinjau perubahan**. Nama maksimal 24 karakter. IG boleh ditulis dengan `@` atau ditempel sebagai link instagram.com; yang disimpan hanya username-nya.
-- **Duplikat** (`/config/duplikat/{id}`) membuat laga baru dari laga ini: cari jadwal baru (tim, kompetisi, dan jam terisi dari laga asal), lalu pilih yang dipakai ulang: logo dan warna per tim (ikut pindah sisi bila kandang dan tamu bertukar, dikosongkan bila lawan berganti), host, dan artwork. Setelah itu **Hubungkan sumber** dan **Buat pertandingan**. Skor, jam, ID sumber, dan status aktif laga asal tidak disalin.
+- **Duplikat** (`/matches/duplikat/{id}`) membuat laga baru dari laga ini: cari jadwal baru (tim, kompetisi, dan jam terisi dari laga asal), lalu pilih yang dipakai ulang: logo dan warna per tim (ikut pindah sisi bila kandang dan tamu bertukar, dikosongkan bila lawan berganti), host, dan artwork. Setelah itu **Hubungkan sumber** dan **Buat pertandingan**. Skor, jam, ID sumber, dan status aktif laga asal tidak disalin.
 - Tombol **Aktifkan** di header laga memindahkan output ke laga itu setelah konfirmasi. Laga aktif ditandai badge **AKTIF** di header dan di daftar laga. Grafik dan overlay pindah ke laga itu dalam siklus refresh 2 detik, tanpa reload input vMix.
 - Laga aktif tidak bisa dihapus. Aktifkan laga lain dulu.
 
 ### URL pengaturan laga
 
-Setiap laga punya alamat yang bisa dibaca dan dibagikan ke operator lain.
+Setiap laga punya alamat yang bisa dibaca dan dibagikan ke operator lain. Tautan lama ke detail laga, form baru, dan duplikat di bawah `/config/` dialihkan ke `/matches/`. Tautan `/config/global` dialihkan ke `/config`.
 
 | URL | Isi |
 | --- | --- |
-| `/config` | Laga aktif (atau laga pertama bila belum ada yang aktif) |
-| `/config/baru` | Form laga baru |
-| `/config/global` | QR Saweria dan URL vMix |
-| `/config/duplikat/{id}` | Duplikat laga |
-| `/config/{ddmmyyyy}/{kompetisi}/{kandang}-vs-{tamu}` | Laga itu, misalnya `/config/25112026/afc-champions-league-two/persib-bandung-vs-fc-seoul` |
+| `/matches` | Laga aktif (atau laga pertama bila belum ada yang aktif) |
+| `/matches/baru` | Form laga baru |
+| `/config` | QR Saweria, URL vMix, polling, dan database host |
+| `/config?tab=hosts` | Nama dan akun Instagram host |
+| `/matches/duplikat/{id}` | Duplikat laga |
+| `/matches/{ddmmyyyy}/{kompetisi}/{kandang}-vs-{tamu}` | Laga itu, misalnya `/matches/25112026/afc-champions-league-two/persib-bandung-vs-fc-seoul` |
 
-Alamat dihitung dari tanggal kickoff WIB, kompetisi, dan nama tim: huruf kecil, aksen dibuang, karakter lain jadi `-`, dan kompetisi kosong jadi `tanpa-kompetisi`. Alamat tidak disimpan, jadi ikut berubah setelah laga diedit. Laga kembar mendapat akhiran `-2`, `-3` menurut urutan dibuat. Alamat yang tidak dikenal dialihkan ke `/config`, begitu juga tautan lama `?match=<id>` (ke alamat laganya) dan `?new=1` (ke `/config/baru`).
+Alamat dihitung dari tanggal kickoff WIB, kompetisi, dan nama tim: huruf kecil, aksen dibuang, karakter lain jadi `-`, dan kompetisi kosong jadi `tanpa-kompetisi`. Alamat tidak disimpan, jadi ikut berubah setelah laga diedit. Laga kembar mendapat akhiran `-2`, `-3` menurut urutan dibuat. Alamat yang tidak dikenal dialihkan ke `/matches`, begitu juga tautan lama `?match=<id>` (ke alamat laganya) dan `?new=1` (ke `/matches/baru`).
 
-Kartu **URL vMix** di `/config/global` berisi tabel semua URL output (Grup, Output, jenis input Browser atau JSON, URL, salin) dengan filter Semua/Browser/JSON. Tombol **Kolom GT laga aktif** membuka daftar kolom GT.
+Kartu **URL vMix** di `/config` berisi tabel semua URL output (Grup, Output, jenis input Browser atau JSON, URL, salin) dengan filter Semua/Browser/JSON. Tombol **Kolom GT laga aktif** membuka daftar kolom GT.
+
+### Database host
+
+Di [tab Host](/config?tab=hosts), cari, tambah, edit, atau hapus profil. Satu akun Instagram hanya bisa terdaftar sekali. Daftar awal diambil dari riwayat pertandingan, memakai nama dari laga dengan kickoff paling akhir untuk setiap akun.
+
+Di **Pertandingan → Live reaction**, buka pemilih di kolom nama kamera lalu cari nama atau akun Instagram. Memilih profil mengisi kedua kolom. Akun baru yang diketik manual ikut masuk database setelah host laga disimpan. Mengedit atau menghapus profil tidak mengubah susunan host pada laga yang sudah disimpan, termasuk laga aktif.
 
 ## Panel operator
 
@@ -135,7 +142,7 @@ http://127.0.0.1:3030/lineup
 http://127.0.0.1:3030/lineup/cadangan
 ```
 
-Sumbernya dipilih per laga di langkah **Lineup** (langkah 4 tab Data) `/config`: **BetsAPI**, **ASEAN United FC** (tab lineups aseanutdfc.com, data Opta, untuk Shopee Cup yang lineup-nya tidak ada di BetsAPI), **I.League** (tab Daftar Pemain ileague.id), **MilkLife**, atau tanpa lineup. Lineup tidak punya pencarian sendiri: ia memakai laga sumber itu yang sudah dipilih untuk skor atau statistik, jadi pilihan tanpa laga itu nonaktif. Laga baru otomatis memakai ASEAN atau I.League bila statistiknya dari situs itu, selain itu BetsAPI bila ada laga BetsAPI, selain itu MilkLife bila skor atau statistiknya dari MilkLife. Server mengecek paling sering sekali per menit. Lineup biasanya masuk 30–60 menit sebelum kickoff; sebelum itu layar menulis "Lineup belum tersedia". aseanutdfc.com tidak menyebut pelatih (diambil dari BetsAPI bila laga punya event BetsAPI) dan tidak menulis posisi pemain cadangan, jadi cadangan tampil tanpa label posisi. **MilkLife** dibaca dari API yang sama dengan halaman detail laga milklifesoccer.com (`dspmatch`): starter dan cadangan per tim dengan posisi terdaftar pemain (PG/BK/TG/DP → Kiper/Bek/Gelandang/Penyerang), cadangan ikut berposisi; nama ditulis kapital di awal kata karena MilkLife mencampur huruf besar dan kecil. MilkLife tidak punya pelatih (diambil dari BetsAPI bila laga punya event BetsAPI). Tidak ada formasi dan tidak ada input manual.
+Sumbernya dipilih per laga di langkah **Lineup** (langkah 4 tab Data) `/matches`: **BetsAPI**, **ASEAN United FC** (tab lineups aseanutdfc.com, data Opta, untuk Shopee Cup yang lineup-nya tidak ada di BetsAPI), **I.League** (tab Daftar Pemain ileague.id), **MilkLife**, atau tanpa lineup. Lineup tidak punya pencarian sendiri: ia memakai laga sumber itu yang sudah dipilih untuk skor atau statistik, jadi pilihan tanpa laga itu nonaktif. Laga baru otomatis memakai ASEAN atau I.League bila statistiknya dari situs itu, selain itu BetsAPI bila ada laga BetsAPI, selain itu MilkLife bila skor atau statistiknya dari MilkLife. Server mengecek paling sering sekali per menit. Lineup biasanya masuk 30–60 menit sebelum kickoff; sebelum itu layar menulis "Lineup belum tersedia". aseanutdfc.com tidak menyebut pelatih (diambil dari BetsAPI bila laga punya event BetsAPI) dan tidak menulis posisi pemain cadangan, jadi cadangan tampil tanpa label posisi. **MilkLife** dibaca dari API yang sama dengan halaman detail laga milklifesoccer.com (`dspmatch`): starter dan cadangan per tim dengan posisi terdaftar pemain (PG/BK/TG/DP → Kiper/Bek/Gelandang/Penyerang), cadangan ikut berposisi; nama ditulis kapital di awal kata karena MilkLife mencampur huruf besar dan kecil. MilkLife tidak punya pelatih (diambil dari BetsAPI bila laga punya event BetsAPI). Tidak ada formasi dan tidak ada input manual.
 
 Untuk title GT, tambahkan Data Source JSON:
 
@@ -164,7 +171,7 @@ Overlay menampilkan nama dan IG host laga aktif di bawah tiap kotak kamera, logo
 
 Running text di pita merah bawah menampilkan nama dan nominal hingga 20 donasi Saweria terbaru, termasuk saat belum ada laga aktif. Teks tambahan dari pengaturan widget Running Text di dashboard Saweria (`text1`, pisahkan antaritem dengan `|`) tampil setelah donasi. Opsi `no_amount` menyembunyikan nominal donasi. Perubahan di dashboard Saweria tampil dalam sekitar 30 detik. Salin nilai parameter `streamKey=` dari URL widget di dashboard Saweria, lalu simpan sebagai `SAWERIA_STREAM_KEY` di `.env.local` dan di Environment Variables Vercel untuk deployment. Pita kosong jika belum ada donasi maupun teks tambahan, atau jika key belum diatur.
 
-Urutan layer vMix dari bawah ke atas adalah empat kamera, `/reaction` (dengan running text), lalu `/reaction/saweria` sebagai Web Browser input transparan untuk kartu QR. Unggah gambar QR dari kartu Saweria di `/config/global`.
+Urutan layer vMix dari bawah ke atas adalah empat kamera, `/reaction` (dengan running text), lalu `/reaction/saweria` sebagai Web Browser input transparan untuk kartu QR. Unggah gambar QR dari kartu Saweria di `/config`.
 
 Data laga dan host juga tersedia untuk title GT lewat data source JSON. Nama kolomnya nama layer ditambah `.Text` untuk teks dan `.Source` untuk gambar, sehingga **Column: Auto** memasang tiap field berdasarkan nama:
 
@@ -218,12 +225,12 @@ Versi online membuat vMix cukup membaca URL HTTPS. PC vMix tidak perlu Node.js a
    https://<nama-project>.vercel.app/api/score?format=vmix
    ```
 
-**Upgrade dari versi Persib vs FC Seoul.** Migrasi 0002 menjadikan Persib vs FC Seoul pertandingan pertama yang aktif dan memindahkan skornya. Setelah deploy, hapus `SPORTAPI_FIXTURE_ID` dan `ESPN_EVENT_ID` dari Environment Variables Vercel karena keduanya sekarang diatur per laga di `/config`. Artwork Persib tidak ikut dimigrasi. Upload `public/stats/background.png` di `/config` bila masih dibutuhkan.
+**Upgrade dari versi Persib vs FC Seoul.** Migrasi 0002 menjadikan Persib vs FC Seoul pertandingan pertama yang aktif dan memindahkan skornya. Setelah deploy, hapus `SPORTAPI_FIXTURE_ID` dan `ESPN_EVENT_ID` dari Environment Variables Vercel karena keduanya sekarang diatur per laga di `/matches`. Artwork Persib tidak ikut dimigrasi. Upload `public/stats/background.png` di `/matches` bila masih dibutuhkan.
 
 | Akses | Lokal tanpa `OPERATOR_PASSWORD` | Vercel dengan `OPERATOR_PASSWORD` |
 | --- | --- | --- |
 | `GET /api/score`, `/api/stats`, `/api/lineup`, `/api/reaction`, artwork, logo, `/score`, `/stats`, `/lineup`, `/reaction` | Hanya `127.0.0.1` | Publik, hanya baca |
-| Panel operator `/`, `/config`, `POST /api/score`, `/api/config/*` | Hanya `127.0.0.1` | Wajib login, sesi 12 jam |
+| Panel operator `/`, `/matches`, `/config`, `POST /api/score`, `/api/config/*` | Hanya `127.0.0.1` | Wajib login, sesi 12 jam |
 
 Polling skor, dari sumber mana pun, dikoordinasikan lewat kolom `next_check_at`. Request yang jatuh tempo mengambil lease 30 detik secara atomik di Postgres, lalu memanggil sumber skor setelah respons terkirim. Request lain di instance mana pun hanya membaca skor, sehingga vMix dan beberapa tab operator tidak memanggil API untuk pengecekan yang sama. Mengganti sumber atau ID laga langsung memicu pengecekan baru, walaupun laga lama sudah selesai.
 
@@ -285,7 +292,7 @@ Nama layer sama di semua sumber, jadi satu title GT bisa dipakai lintas laga sel
 
 `Skorina-Statistik.psd` (1920×1080, 8-bit) berisi artwork sebagai satu layer gambar dan layer teks asli. Satu title bisa dipakai untuk semua laga karena nama layernya generik. Import teks sebagai field data memerlukan vMix edisi Advanced atau lebih tinggi. Font teks adalah Arial Bold dan Arial Black (skor), yang tersedia di Windows dan macOS.
 
-Tambahkan data source JSON berikut di vMix. Nama kolomnya sama dengan nama field GT, yaitu nama layer (huruf kecil dengan tanda hubung) ditambah `.Text`: `home-name.Text`, `away-name.Text`, `home-score.Text`, `away-score.Text`, lalu `home-<layer>.Text` dan `away-<layer>.Text` untuk setiap layer sumber statistik laga aktif (tabel di atas), misalnya `home-tembakan.Text`. Dengan begitu **Column: Auto** memasang semua field berdasarkan nama, apa pun urutan layer di PSD. Layer PSD tetap bernama tanpa `.Text` (`home-tembakan`), karena vMix menambahkannya sendiri. `/api/score?format=vmix` memakai `home-score.Text` dan `away-score.Text` yang sama. Laga ESPN mengirim 50 kolom, laga MilkLife 38, dan laga tanpa statistik hanya nama dan skor. `Umpan` kini angka saja, tanpa umpan sukses dalam kurung. Kolom GT untuk laga aktif juga tercantum di kartu **URL vMix** di `/config/global`.
+Tambahkan data source JSON berikut di vMix. Nama kolomnya sama dengan nama field GT, yaitu nama layer (huruf kecil dengan tanda hubung) ditambah `.Text`: `home-name.Text`, `away-name.Text`, `home-score.Text`, `away-score.Text`, lalu `home-<layer>.Text` dan `away-<layer>.Text` untuk setiap layer sumber statistik laga aktif (tabel di atas), misalnya `home-tembakan.Text`. Dengan begitu **Column: Auto** memasang semua field berdasarkan nama, apa pun urutan layer di PSD. Layer PSD tetap bernama tanpa `.Text` (`home-tembakan`), karena vMix menambahkannya sendiri. `/api/score?format=vmix` memakai `home-score.Text` dan `away-score.Text` yang sama. Laga ESPN mengirim 50 kolom, laga MilkLife 38, dan laga tanpa statistik hanya nama dan skor. `Umpan` kini angka saja, tanpa umpan sukses dalam kurung. Kolom GT untuk laga aktif juga tercantum di kartu **URL vMix** di `/config`.
 
 ```text
 https://skorina-tv.vercel.app/api/stats?format=vmix
@@ -326,7 +333,7 @@ curl.exe http://127.0.0.1:3030/api/score
 | `quota` | Sisa kuota SportAPI harian (dan bulanan pada paket Free) atau BetsAPI per jam (`period` bernilai `hour` dan `resetAt` dalam ISO 8601). `null` bila belum diketahui. |
 | `error` | Pesan jika feed bermasalah atau API key belum diisi. Skor valid terakhir tetap tersedia di `score`. |
 
-Next.js mengirim API key dari `.env.local` sebagai header `X-Api-Key`. Polling mengambil detail satu fixture (`https://sportapi.ai/api/fixtures/<id>`). Pencarian di `/config` memakai `https://sportapi.ai/api/fixtures/date/<YYYY-MM-DD>`. Lihat [dokumentasi fixture SportAPI](https://sportapi.ai/docs#fixtures) untuk kontrak upstream.
+Next.js mengirim API key dari `.env.local` sebagai header `X-Api-Key`. Polling mengambil detail satu fixture (`https://sportapi.ai/api/fixtures/<id>`). Pencarian di `/matches` memakai `https://sportapi.ai/api/fixtures/date/<YYYY-MM-DD>`. Lihat [dokumentasi fixture SportAPI](https://sportapi.ai/docs#fixtures) untuk kontrak upstream.
 
 Feed SportAPI bisa tiba puluhan detik setelah gol. Pada jeda bawaan 6 detik, tiga jam polling live memakai paling banyak sekitar 1.800 request. Sebelum laga, app polling tiap 30 detik. Saat laga berjalan dan HT, app memakai jeda `*_POLL_SECONDS` sumbernya. Tab operator dan grafik berbagi polling upstream yang sama. Setelah hasil akhir, SportAPI berhenti dan sumber skor otomatis lain tetap dicek tiap 30 detik.
 

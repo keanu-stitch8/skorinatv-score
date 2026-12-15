@@ -1,6 +1,6 @@
 # Data flow scoreboard
 
-Mengikuti kontrak `docs/architecture/data-flow.md` dari `srikandi-merdeka-cup`. App melayani satu pertandingan aktif yang dipilih operator di `/config`. App bisa berjalan sebagai satu proses Next.js lokal atau sebagai beberapa instance Vercel yang berbagi Neon Postgres.
+Mengikuti kontrak `docs/architecture/data-flow.md` dari `srikandi-merdeka-cup`. App melayani satu pertandingan aktif yang dipilih operator di `/matches`. App bisa berjalan sebagai satu proses Next.js lokal atau sebagai beberapa instance Vercel yang berbagi Neon Postgres.
 
 ```mermaid
 flowchart TD

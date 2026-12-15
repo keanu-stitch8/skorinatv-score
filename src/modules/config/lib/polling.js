@@ -1,5 +1,5 @@
 /**
- * Global polling settings (/config/global, tab Polling). Each is a whole number within its range; empty means the
+ * Global polling settings (/config, tab Polling). Each is a whole number within its range; empty means the
  * default. Score and stats have no single default: empty keeps each source's own interval.
  * @typedef {{scheduledSeconds: number, scoreSeconds: number | null, statsSeconds: number | null, lineupSeconds: number,
  *   afterFtSeconds: number}} Polling
