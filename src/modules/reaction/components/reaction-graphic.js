@@ -5,7 +5,7 @@ import { useCanvasScale } from '@/components/output/use-canvas-scale';
 import { useClockNow } from '../../score/components/use-live-clock';
 import { useScore } from '../../score/components/use-score';
 import { reactionClock } from '../../score/lib/periods';
-import { canvas, hostX, logo, text } from '../lib/reaction-layout';
+import { canvas, fonts, hostX, logo, teamNameBox, text } from '../lib/reaction-layout';
 import DonationTicker from './donation-ticker';
 import { FitText } from './fit-text';
 
@@ -15,6 +15,35 @@ import { FitText } from './fit-text';
  * rule beats Tailwind's layered utilities.
  */
 const transparentPage = 'html,body{background:transparent!important;color-scheme:normal!important}';
+
+/**
+ * A team name in the bar beside the score: in a box with room for two lines (`teamNameBox`), so a long name breaks
+ * over two instead of being squeezed. Home is right-aligned to the score box, away left-aligned.
+ */
+function TeamName({ side, children }) {
+  const spec = text.teamName;
+  const { left, top, width, height } = teamNameBox(side);
+  return (
+    <div className="absolute flex flex-col justify-center" style={{ left, top, width, height, alignItems: side === 'home' ? 'flex-end' : 'flex-start' }}>
+      <span
+        className="text-white uppercase"
+        style={{
+          fontFamily: fonts[spec.font],
+          fontWeight: spec.weight,
+          fontSize: spec.size,
+          lineHeight: spec.lineHeight,
+          letterSpacing: spec.faux,
+          WebkitTextStroke: `${spec.faux}px white`,
+          textShadow: spec.shadow,
+          textAlign: spec.align[side],
+          textWrap: 'balance',
+        }}
+      >
+        {children}
+      </span>
+    </div>
+  );
+}
 
 /**
  * @param {{
@@ -48,12 +77,8 @@ export default function ReactionGraphic({ initial, initialDonationFeed }) {
             ))}
             <Crest url={match.homeLogoUrl} {...logo} x={logo.x.home} />
             <Crest url={match.awayLogoUrl} {...logo} x={logo.x.away} />
-            <FitText x={text.teamName.x.home} spec={text.teamName} align={text.teamName.align.home}>
-              {match.homeName.toUpperCase()}
-            </FitText>
-            <FitText x={text.teamName.x.away} spec={text.teamName} align={text.teamName.align.away}>
-              {match.awayName.toUpperCase()}
-            </FitText>
+            <TeamName side="home">{match.homeName}</TeamName>
+            <TeamName side="away">{match.awayName}</TeamName>
             <FitText x={text.score.x.home} spec={text.score}>{String(score.home ?? '–')}</FitText>
             <FitText x={text.score.x.away} spec={text.score}>{String(score.away ?? '–')}</FitText>
             <FitText x={text.clock.x} spec={text.clock}>{[clock, additionalTime].filter(Boolean).join('  ')}</FitText>

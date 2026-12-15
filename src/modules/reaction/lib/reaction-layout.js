@@ -27,6 +27,8 @@ export const text = {
     // Home is right-aligned to the score box and away is left-aligned.
     x: { home: 1668, away: 2169 },
     align: { home: 'right', away: 'left' },
+    // A name too wide for one line breaks over two (`teamNameBox`), this many em apart, inside the red bar (y 1790–1942).
+    lineHeight: 0.95,
     // The mockup sets the team names on a soft shadow.
     shadow: '0 5px 8px rgba(0, 0, 0, 0.5)',
   },
@@ -34,6 +36,25 @@ export const text = {
   clock: { font: 'nunito', weight: 900, size: 32, y: 1746, maxWidth: 220, x: 1921 },
   period: { font: 'arial', weight: 700, size: 26, y: 1953, maxWidth: 250, x: 1921 },
 };
+
+/** Bebas Neue's cap height, in em. */
+export const bebasCap = 0.7;
+
+/**
+ * The box of one team name: `maxWidth` wide, ending at the home anchor or starting at the away anchor, with room for two
+ * lines. One line puts its capitals' top on `y`, as the PSD; two lines are centred on the same middle.
+ * @param {'home' | 'away'} side
+ * @returns {{left: number, top: number, width: number, height: number}}
+ */
+export function teamNameBox(side, spec = text.teamName) {
+  const { size, lineHeight, maxWidth } = spec;
+  const line = lineHeight * size;
+  // Capitals' middle in a line box: half the leading, the cap top, half the cap height.
+  const capCentreInLine = ((lineHeight - 1) / 2) * size + capTop[spec.font] * size + (bebasCap * size) / 2;
+  const capCentre = spec.y + (bebasCap * size) / 2;
+  const left = spec.align[side] === 'right' ? spec.x[side] - maxWidth : spec.x[side];
+  return { left, top: capCentre - line / 2 - capCentreInLine, width: maxWidth, height: 2 * line };
+}
 
 /** Crest boxes, centred on x/y; images keep their ratio inside. */
 export const logo = { width: 187, height: 230, y: 1842, x: { home: 928, away: 2902 } };

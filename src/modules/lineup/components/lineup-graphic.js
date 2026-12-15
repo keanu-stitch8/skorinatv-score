@@ -13,7 +13,10 @@ const pages = {
   substitutes: { group: 'substitutes', title: 'Cadangan', empty: 'Cadangan belum tersedia' },
 };
 
-/** One line that fills its column; wider text is squeezed with scaleX (`offsetWidth` ignores transforms). */
+/**
+ * One line that fills its column, for player names and the coach, whose rows have no room for a second line: wider
+ * text is squeezed with scaleX (`offsetWidth` ignores transforms).
+ */
 function Line({ size, className = '', children }) {
   const ref = useRef(null);
   const [scale, setScale] = useState(1);
@@ -72,7 +75,8 @@ function TeamPanel({ name, logoUrl, coach, groups, row, empty }) {
       <header className="flex shrink-0 items-center" style={{ height: header.height, gap: header.gap, boxShadow: 'inset 0 -2px rgba(255, 255, 255, .65)' }}>
         {logoUrl && <img src={logoUrl} alt="" className="shrink-0 object-contain" style={header.crest} />}
         <div className="flex min-w-0 flex-1 flex-col">
-          <Line size={header.name} className="font-black">{name}</Line>
+          {/* A long team name breaks over two lines (two lines and the coach still fit the 120 px header). */}
+          <span className="block font-black uppercase" style={{ fontSize: header.name, lineHeight: 1.15, textWrap: 'balance' }}>{name}</span>
           {coach && <Line size={header.coach} className="font-semibold text-[#e5dcdc]">{`Pelatih: ${coach}`}</Line>}
         </div>
       </header>
