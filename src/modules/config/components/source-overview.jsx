@@ -53,6 +53,10 @@ function useNow() {
   return now;
 }
 
+/** A match not active whose kickoff is over three hours ago (about two of play and the hour after full-time). */
+const pastMs = 3 * 60 * 60 * 1000;
+const past = { state: 'final', label: 'Lewat', detail: null, age: null, stamp: 'Laga selesai, tidak dicek' };
+
 function Status({ health, idle }) {
   if (!health) {
     return (
@@ -129,10 +133,15 @@ export function SourceOverview({ match, form, active, onEdit }) {
   const live = active && now !== null && snapshot?.match?.id === match.id;
   const lineupKind = lineupFor(form) || null;
   const lineupLive = live && lineup?.match?.id === match.id;
+  const over = !active && now !== null && Boolean(match.kickoffAt) && now - Date.parse(match.kickoffAt) > pastMs;
   const health = live ? {
     score: form.scoreSource === 'manual' ? null : scoreHealth(snapshot, now),
     stats: form.statsSource ? statsHealth(stats, snapshot.live ?? snapshot.score, now) : null,
     lineup: lineupKind && lineupLive ? lineupHealth(lineup, now) : null,
+  } : over ? {
+    score: form.scoreSource === 'manual' ? null : past,
+    stats: form.statsSource ? past : null,
+    lineup: lineupKind ? past : null,
   } : {};
   const layers = form.statsSource ? layersFor(form.statsSource).length : 0;
   const waitingLineup = health.lineup && ['waiting', 'warn'].includes(health.lineup.state);
