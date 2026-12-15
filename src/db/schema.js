@@ -85,6 +85,8 @@ export const scoreboards = pgTable('scoreboards', {
   fixtureId: text(),
   checkedAt: timestamp({ withTimezone: true }),
   finished: boolean().notNull().default(false),
+  /** When the current fixture was first read as over. It is checked again until an hour after that. */
+  finishedAt: timestamp({ withTimezone: true }),
   nextCheckAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   error: text(),
   quota: jsonb(),

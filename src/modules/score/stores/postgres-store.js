@@ -1,5 +1,6 @@
-import { and, eq, lte, or, sql } from 'drizzle-orm';
+import { and, eq, gt, lte, or, sql } from 'drizzle-orm';
 import { scoreboards } from '../../../db/schema.js';
+import { settleMs } from '../../finals/lib/final-step.js';
 import { applyControl, emptyState, pollLeaseMs } from '../services/score-service.js';
 
 function toState(row) {
@@ -14,6 +15,7 @@ function toState(row) {
     fixtureId: row.fixtureId,
     checkedAt: row.checkedAt?.toISOString() ?? null,
     finished: row.finished,
+    finishedAt: row.finishedAt?.toISOString() ?? null,
     nextCheckAt: row.nextCheckAt.getTime(),
     error: row.error,
     quota: row.quota,
@@ -43,9 +45,9 @@ export function createPostgresStore(db, matchId) {
     /**
      * Takes the poll lease atomically. Only one instance gets a row back per due check, none while polling is
      * stopped. A fixture that differs from the stored one is due at once, even if the old one had finished.
-     * A finished fixture is checked again only with `recheckFinished`.
+     * A finished fixture is checked again until an hour after it was first read as over.
      */
-    async claimPoll(fixtureId, now = Date.now(), { recheckFinished = false } = {}) {
+    async claimPoll(fixtureId, now = Date.now()) {
       if (!fixtureId) return null;
       await ensureRow();
       const switched = sql`${scoreboards.fixtureId} is distinct from ${fixtureId}`;
@@ -54,10 +56,14 @@ export function createPostgresStore(db, matchId) {
           nextCheckAt: new Date(now + pollLeaseMs),
           fixtureId,
           finished: sql`${scoreboards.finished} and ${scoreboards.fixtureId} is not distinct from ${fixtureId}`,
+          finishedAt: sql`case when ${scoreboards.fixtureId} is not distinct from ${fixtureId} then ${scoreboards.finishedAt} end`,
         })
         .where(and(where, eq(scoreboards.polling, true), or(
           switched,
-          and(recheckFinished ? sql`true` : eq(scoreboards.finished, false), lte(scoreboards.nextCheckAt, new Date(now))),
+          and(
+            or(eq(scoreboards.finished, false), gt(scoreboards.finishedAt, new Date(now - settleMs))),
+            lte(scoreboards.nextCheckAt, new Date(now)),
+          ),
         )))
         .returning();
       return row ? toState(row) : null;
@@ -69,6 +75,7 @@ export function createPostgresStore(db, matchId) {
         fixtureId: poll.fixtureId,
         checkedAt: poll.checkedAt ? new Date(poll.checkedAt) : null,
         finished: poll.finished,
+        finishedAt: poll.finishedAt ? new Date(poll.finishedAt) : null,
         nextCheckAt: new Date(poll.nextCheckAt),
         error: poll.error,
         quota: poll.quota,

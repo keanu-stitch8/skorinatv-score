@@ -11,7 +11,7 @@ import { seedMatch } from '../src/modules/config/lib/match.js';
 import { createPostgresConfigStore } from '../src/modules/config/stores/postgres-store.js';
 import { readFileSync } from 'node:fs';
 import {
-  applyControl, emptyState, matchFinished, noMatchSnapshot, pollFixture, readQuota, recheckAfterFinish, scoreSource, sourceKey, toSnapshot,
+  applyControl, emptyState, matchFinished, noMatchSnapshot, pollFixture, readQuota, recheckDue, scoreSource, sourceKey, toSnapshot,
 } from '../src/modules/score/services/score-service.js';
 import { createFileStore } from '../src/modules/score/stores/file-store.js';
 import { createPostgresStore } from '../src/modules/score/stores/postgres-store.js';
@@ -178,7 +178,7 @@ for (const [name, create] of Object.entries(scoreStores)) {
     const now = Date.now();
     const claimed = await store.claimPoll(sourceKey(seedMatch), now);
     await store.savePoll(await pollFixture(claimed, seedMatch));
-    assert.equal(await store.claimPoll(sourceKey(seedMatch), now + 3_600_000), null);
+    assert.equal(await store.claimPoll(sourceKey(seedMatch), now + 2 * 3_600_000), null);
 
     const switched = { ...seedMatch, sportapiFixtureId: '19234567' };
     const key = sourceKey(switched);
@@ -188,25 +188,31 @@ for (const [name, create] of Object.entries(scoreStores)) {
     assert.equal(await store.claimPoll(null, now + 1000), null);
   });
 
-  test(`${name}: BetsAPI and keyless sources keep checking after the final result`, () => {
-    assert.equal(recheckAfterFinish(seedMatch), false);
-    assert.equal(recheckAfterFinish({ ...seedMatch, scoreSource: 'betsapi', betsapiEventId: '13575567' }), true);
-    assert.equal(recheckAfterFinish({ ...seedMatch, scoreSource: 'milklife', milklifeMatchId: '85041da9-3b71-4bb9-aa85-e44b376a390c' }), true);
-    assert.equal(recheckAfterFinish({ ...seedMatch, scoreSource: 'manual', sportapiFixtureId: null }), false);
+  test(`${name}: every source is checked until an hour after the final result`, () => {
+    const now = Date.parse('2026-12-14T14:00:00.000Z');
+    assert.equal(recheckDue({ finished: false, finishedAt: null }, now), true);
+    assert.equal(recheckDue({ finished: true, finishedAt: new Date(now - 59 * 60_000).toISOString() }, now), true);
+    assert.equal(recheckDue({ finished: true, finishedAt: new Date(now - 60 * 60_000).toISOString() }, now), false);
+    // Finished before this rule: no time, no more checks.
+    assert.equal(recheckDue({ finished: true, finishedAt: null }, now), false);
   });
 
-  test(`${name}: a finished keyless source is checked again, so a mistaken final status recovers`, async () => {
+  test(`${name}: a finished source is checked again for an hour, so a mistaken final status recovers`, async () => {
     const store = await create();
     const now = Date.now();
     const key = sourceKey(seedMatch);
     const claimed = await store.claimPoll(key, now);
-    await store.savePoll({ ...claimed, live: { id: claimed.fixtureId, home: 0, away: 0, status: 'FT', minute: null }, finished: true, nextCheckAt: now + 30_000, error: null });
-    assert.equal(await store.claimPoll(key, now + 60_000), null);
-    assert.equal(await store.claimPoll(key, now + 10_000, { recheckFinished: true }), null);
-    const again = await store.claimPoll(key, now + 60_000, { recheckFinished: true });
+    const finishedAt = new Date(now).toISOString();
+    await store.savePoll({ ...claimed, live: { id: claimed.fixtureId, home: 0, away: 0, status: 'FT', minute: null }, finished: true, finishedAt, nextCheckAt: now + 30_000, error: null });
+    assert.equal((await store.load()).finishedAt, finishedAt);
+    assert.equal(await store.claimPoll(key, now + 10_000), null);
+    const again = await store.claimPoll(key, now + 60_000);
     assert.ok(again);
     assert.equal(again.finished, true);
-    await store.savePoll({ ...again, finished: false, nextCheckAt: now + 65_000 });
+    await store.savePoll({ ...again, nextCheckAt: now + 60 * 60_000 });
+    // An hour after the final result the fixture is no longer checked.
+    assert.equal(await store.claimPoll(key, now + 61 * 60_000), null);
+    await store.savePoll({ ...again, finished: false, finishedAt: null, nextCheckAt: now + 65_000 });
     assert.equal(matchFinished(await store.load(), seedMatch), false);
   });
 }

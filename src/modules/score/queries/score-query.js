@@ -3,7 +3,7 @@ import 'server-only';
 import { after } from 'next/server';
 import { getDb } from '../../../db/client';
 import { getActiveMatch } from '../../config/queries/config-query';
-import { matchFinished, noMatchSnapshot, pollableKey, pollFixture, recheckAfterFinish, toSnapshot } from '../services/score-service';
+import { matchFinished, noMatchSnapshot, pollableKey, pollFixture, scoreSource, toSnapshot } from '../services/score-service';
 import { createFileStore } from '../stores/file-store';
 import { createPostgresStore } from '../stores/postgres-store';
 
@@ -33,7 +33,7 @@ export async function getScore() {
 
   const store = storeFor(match.id);
   const key = pollableKey(match);
-  const claimed = key ? await store.claimPoll(key, Date.now(), { recheckFinished: recheckAfterFinish(match) }) : null;
+  const claimed = key ? await store.claimPoll(key, Date.now()) : null;
 
   if (claimed) {
     after(async () => {
@@ -48,9 +48,16 @@ export async function getScore() {
   return toSnapshot(claimed ?? await store.load(), match, store.storageError?.() ?? null);
 }
 
-/** Whether the match is over, read from its stored score. */
-export async function isMatchFinished(match) {
-  return matchFinished(await storeFor(match.id).load(), match);
+/**
+ * Whether the match is over and, for a score source, when it was first read as over. A match that ended before that
+ * time was recorded counts as long over (the epoch). An operator's FT has no time (null).
+ * @returns {Promise<{finished: boolean, finishedAt: string | null}>}
+ */
+export async function matchFinish(match) {
+  const state = await storeFor(match.id).load();
+  const finished = matchFinished(state, match);
+  const finishedAt = finished && scoreSource(match) ? state.finishedAt ?? new Date(0).toISOString() : null;
+  return { finished, finishedAt };
 }
 
 export async function updateScore(action) {

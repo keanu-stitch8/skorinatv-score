@@ -1,4 +1,5 @@
 import { idField, providerLabel, publicMatch } from '../../config/lib/match.js';
+import { settleMs } from '../../finals/lib/final-step.js';
 import { fetchEspnSummary } from '../../stats/api/espn.js';
 import { fetchAseanPage } from '../api/asean.js';
 import { fetchBetsEvent, hasBetsToken } from '../api/betsapi.js';
@@ -28,6 +29,7 @@ export function emptyState() {
     fixtureId: null,
     checkedAt: null,
     finished: false,
+    finishedAt: null,
     nextCheckAt: 0,
     error: null,
     quota: null,
@@ -55,13 +57,12 @@ export function sourceKey(match) {
 }
 
 /**
- * Whether a finished match is still checked (every 30 seconds). BetsAPI and the keyless sources can
- * report a final status by mistake: MilkLife sent "finished" before kickoff on 2 Dec 2026, which froze the score
- * and the stats for the whole match. SportAPI stops after the final result to save quota.
+ * Whether a finished fixture is still checked (every 30 seconds): until an hour after it was first read as over, the
+ * same rule as stats and line-ups. Sources can report a final status by mistake (MilkLife sent "finished" before
+ * kickoff on 2 Dec 2026) or correct a score after the whistle.
  */
-export function recheckAfterFinish(match) {
-  const kind = scoreSource(match)?.kind;
-  return Boolean(kind) && kind !== 'sportapi';
+export function recheckDue(state, now = Date.now()) {
+  return !state.finished || (Boolean(state.finishedAt) && now - Date.parse(state.finishedAt) < settleMs);
 }
 
 function missingCredential(kind) {
@@ -176,8 +177,11 @@ export async function pollFixture(state, match, key = sportApiKey()) {
     quota: sourceQuota(state.quota, match),
   };
 
-  if (!source) return { ...poll, error: null };
-  return pollers[source.kind](poll, source.id, key);
+  if (!source) return { ...poll, error: null, finishedAt: null };
+  const result = await pollers[source.kind](poll, source.id, key);
+  // The first read as over starts the hour; a read back to live clears it.
+  const finishedAt = result.finished ? (state.finished && state.finishedAt) || new Date(Date.now()).toISOString() : null;
+  return { ...result, finishedAt };
 }
 
 async function pollSportApi(poll, fixtureId, key) {

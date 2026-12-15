@@ -5,7 +5,7 @@ import { seedMatch } from '../src/modules/config/lib/match.js';
 import { fetchBetsEvent, readBetsQuota } from '../src/modules/score/api/betsapi.js';
 import { liveClock, reactionClock } from '../src/modules/score/lib/periods.js';
 import { mapBetsapiMatch } from '../src/modules/score/mappers/betsapi-match.js';
-import { emptyState, pollableKey, pollFixture, recheckAfterFinish, toSnapshot } from '../src/modules/score/services/score-service.js';
+import { emptyState, pollableKey, pollFixture, recheckDue, toSnapshot } from '../src/modules/score/services/score-service.js';
 import { mapBetsapiStats } from '../src/modules/stats/mappers/betsapi-stats.js';
 
 const fixture = (name) => JSON.parse(readFileSync(`test/fixtures/betsapi-view-${name}.json`, 'utf8')).results[0];
@@ -130,13 +130,18 @@ test('score and stats share one in-flight event and reuse it for four seconds wi
   assert.equal(half.live.status, 'HT');
 });
 
-test('BetsAPI keeps rechecking after FT, every 30 seconds', async () => {
+test('BetsAPI keeps rechecking after FT, every 30 seconds, for an hour', async () => {
   reply = () => respond(ft);
   const ended = { ...match, betsapiEventId: ft.id };
   const poll = await pollFixture(emptyState(), ended);
   assert.equal(poll.finished, true);
-  assert.equal(recheckAfterFinish(ended), true);
+  assert.equal(poll.finishedAt, new Date(now).toISOString());
+  assert.equal(recheckDue(poll, now + 59 * 60_000), true);
+  assert.equal(recheckDue(poll, now + 60 * 60_000), false);
   assert.equal(poll.nextCheckAt, now + 30_000);
+  // A later read keeps the first time.
+  const later = await pollFixture({ ...poll }, ended);
+  assert.equal(later.finishedAt, poll.finishedAt);
 });
 
 test('quota exhaustion on HTTP 429 or remaining zero pauses score and stats until reset', async () => {

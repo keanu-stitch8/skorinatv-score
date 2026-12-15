@@ -1,5 +1,5 @@
 {
-  "id": "a601e1f6-b261-4d19-8b12-5d472def2607",
+  "id": "757e42da-103b-4df9-8a53-cbb3b438e2dd",
   "prevId": "b9817a65-1061-48e3-ab54-46a50dc0dbb0",
   "version": "7",
   "dialect": "postgresql",
@@ -500,6 +500,12 @@
           "primaryKey": false,
           "notNull": true,
           "default": false
+        },
+        "finished_at": {
+          "name": "finished_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
         },
         "next_check_at": {
           "name": "next_check_at",

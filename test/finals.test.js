@@ -18,11 +18,12 @@ const ft = Date.parse('2026-12-14T13:55:00.000Z');
 const marked = { sourceKey: key, finishedAt: new Date(ft).toISOString(), data: null, savedAt: null };
 
 test('a source is read until an hour after full-time, then saved', () => {
+  const at = new Date(ft).toISOString();
   assert.equal(settleMs, 60 * 60 * 1000);
   assert.deepEqual(finalStep({ record: null, key, finished: false, now: ft }), {});
-  assert.deepEqual(finalStep({ record: null, key, finished: true, now: ft }), { mark: true });
-  assert.deepEqual(finalStep({ record: marked, key, finished: true, now: ft + settleMs - 1 }), {});
-  assert.deepEqual(finalStep({ record: marked, key, finished: true, now: ft + settleMs }), { save: true });
+  assert.deepEqual(finalStep({ record: null, key, finished: true, now: ft }), { mark: true, at });
+  assert.deepEqual(finalStep({ record: marked, key, finished: true, now: ft + settleMs - 1 }), { at });
+  assert.deepEqual(finalStep({ record: marked, key, finished: true, now: ft + settleMs }), { save: true, at });
   const saved = { ...marked, data: { layers: [] }, savedAt: new Date(ft + settleMs).toISOString() };
   assert.deepEqual(finalStep({ record: saved, key, finished: true, now: ft + 2 * settleMs }), {});
   assert.equal(savedFinal(saved, key), saved);
@@ -34,7 +35,17 @@ test('a full-time read by mistake, or another source, starts over', () => {
   // The score said FT, then went back to live: the noted time is dropped.
   assert.deepEqual(finalStep({ record: marked, key, finished: false, now: ft + settleMs }), { clear: true });
   // The operator picked another match after full-time: its own hour starts now.
-  assert.deepEqual(finalStep({ record: marked, key: 'ileague:OTHER', finished: true, now: ft + settleMs }), { mark: true });
+  assert.deepEqual(finalStep({ record: marked, key: 'ileague:OTHER', finished: true, now: ft + settleMs }), { mark: true, at: new Date(ft + settleMs).toISOString() });
+});
+
+test('the hour runs from the score source\'s full-time, so an old match is saved at once', () => {
+  const scoreFt = new Date(ft - 10 * 60_000).toISOString();
+  // Seen over only now, but the score source ended the match 10 minutes ago.
+  assert.deepEqual(finalStep({ record: null, key, finished: true, finishedAt: scoreFt, now: ft }), { mark: true, at: scoreFt });
+  assert.deepEqual(finalStep({ record: marked, key, finished: true, finishedAt: scoreFt, now: ft + 50 * 60_000 }), { save: true, at: scoreFt });
+  // A match that ended before full-time was recorded (the epoch): marked and saved on the first read.
+  const epoch = new Date(0).toISOString();
+  assert.deepEqual(finalStep({ record: null, key, finished: true, finishedAt: epoch, now: ft }), { mark: true, save: true, at: epoch });
 });
 
 test('the dashboard shows a saved final as stored', () => {

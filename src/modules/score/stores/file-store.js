@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { applyControl, emptyState, pollLeaseMs } from '../services/score-service.js';
+import { applyControl, emptyState, pollLeaseMs, recheckDue } from '../services/score-service.js';
 
 /**
  * Single-process store for the portable app on the vMix PC. State lives in memory,
@@ -45,11 +45,11 @@ export function createFileStore(matchId, directory = join(process.cwd(), '.score
       return { ...state };
     },
 
-    async claimPoll(fixtureId, now = Date.now(), { recheckFinished = false } = {}) {
+    async claimPoll(fixtureId, now = Date.now()) {
       if (!fixtureId || !state.polling) return null;
       const switched = state.fixtureId !== fixtureId;
-      if (!switched && ((state.finished && !recheckFinished) || now < state.nextCheckAt)) return null;
-      if (switched) state.finished = false;
+      if (!switched && (!recheckDue(state, now) || now < state.nextCheckAt)) return null;
+      if (switched) Object.assign(state, { finished: false, finishedAt: null });
       state.fixtureId = fixtureId;
       state.nextCheckAt = now + pollLeaseMs;
       return { ...state };
