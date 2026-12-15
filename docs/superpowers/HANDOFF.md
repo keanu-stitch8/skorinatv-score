@@ -2,15 +2,16 @@
 
 Dokumen ini untuk melanjutkan pekerjaan di chat baru. **Perbarui setiap kali satu task selesai**: status di tabel, commit, catatan, dan "Langkah berikutnya".
 
-Terakhir diperbarui: 14 Des 2026, 20.40 WIB (logo global dan halaman **`/lineup`** sudah di-push dan di-deploy; **artwork dan logo baru belum di-upload ke produksi**, lihat "Langkah berikutnya"). **Fase 3 Live Reaction selesai dan sudah di-deploy** (Task 1–15, 163 test, `vercel --prod` 10 Des). Sumber ASEAN United FC selesai hari yang sama (lihat Log). Fase 2 masih menyisakan Task 13 (template PSD per sumber) dan Task 15 (animasi, boleh ditunda). Semua dikerjakan dengan executing-plans tanpa subagent (user menilai subagent boros). Dev server yang sudah jalan perlu di-restart setiap kali store berubah.
+Terakhir diperbarui: 15 Des 2026 (sesi "stats cupu"): **sumber statistik I.League** (ileague.id, BRI Super League) dan **sumber lineup per laga** (BetsAPI atau aseanutdfc.com) sudah di-push dan di-deploy (`skorina-q9n4ntg21`, migrasi 0011 + 0012). **Review UX/UI oleh Codex** sudah ada di `docs/ux-review/` (belum di-commit), dan urutan kerja berikutnya sudah disepakati: lihat "Langkah berikutnya". Fase 3 Live Reaction selesai sejak 10 Des. Fase 2 masih menyisakan Task 13 (template PSD per sumber) dan Task 15 (animasi, boleh ditunda). Dev server user yang sudah jalan perlu di-restart setiap kali store berubah.
 
 ## Cara melanjutkan di chat baru
 
-1. Baca dokumen ini, lalu spec Fase 3 `docs/superpowers/specs/2026-12-10-live-reaction-design.md` (sudah disetujui user).
-2. Pastikan di branch `feat/configurable-matches` (`git status` bersih). Ada sesi lain yang ikut commit di branch ini (sumber ASEAN, migrasi 0006), jadi cek `git log` dan nomor migrasi terakhir sebelum membuat 0007.
-3. Plan Fase 3 `docs/superpowers/plans/2026-12-10-live-reaction.md` sudah selesai dikerjakan (lihat tabel Fase 3). Pekerjaan baru dikerjakan dengan `superpowers:executing-plans` (inline, tanpa subagent).
+1. Baca "Langkah berikutnya" di bawah dan entri **Log 15 Des** (paling bawah). Untuk konteks UX, baca `docs/ux-review/REVIEW.md` dan `docs/ux-review/config/CONFIG-UX.md`. Mockup HTML-nya ada di `docs/ux-review/mockups/` dan `docs/ux-review/config/`; render dengan headless Chrome (1920×1080 untuk on-air, 1440×900 untuk panel, satu frame per 900 px).
+2. Pastikan di branch `feat/configurable-matches`. `git status` seharusnya hanya menampilkan `docs/ux-review-brief.md` dan `docs/ux-review/` sebagai untracked (sengaja belum di-commit, ±9 MB). Migrasi terakhir **0012**; migrasi berikutnya 0013.
+3. Spec dan plan terbaru: `docs/superpowers/specs/2026-12-15-ileague-stats-design.md`, `docs/superpowers/plans/2026-12-15-ileague-stats.md`, `docs/superpowers/specs/2026-12-15-lineup-source-design.md`. Pekerjaan baru: brainstorming → spec singkat → plan singkat → `superpowers:executing-plans` inline (tanpa subagent; user menilai subagent boros).
 4. Sebelum menulis route atau page Next.js, cek `node_modules/next/dist/docs/` (aturan `AGENTS.md`). Next 16: `params` dan `searchParams` berupa Promise.
-5. Setelah task selesai: test, commit, perbarui tabel Fase 3 di bawah, lalu commit bersama task-nya.
+5. Cara uji tanpa mengganggu dev server user (3030): `npm run build`, lalu dari `<scratchpad>/run3033` jalankan `node_modules/.bin/next start --port 3033 /Users/riski/Repo/skorina-tv` (`.scoreboard` terpisah; port 3032 kadang dipakai proses lain). Buat laga lewat `POST /api/config/matches` dan aktifkan lewat `PUT /api/config/active` dengan `{"matchId": …}` (lokal tanpa login). Render dengan headless Chrome `--window-size=1920,1080 --screenshot=…`. Hentikan server sendiri setelahnya.
+6. Setelah task selesai: test, commit, perbarui dokumen ini (Log + Langkah berikutnya), commit. Deploy produksi: `git push origin feat/configurable-matches` lalu `vercel --prod --yes`, **hanya bila user setuju**.
 
 ## Fase 3: template Live Reaction (selesai di branch)
 
@@ -47,15 +48,19 @@ Aset:
 
 ### Langkah berikutnya (per 15 Des 2026)
 
-**0. Sumber statistik I.League dan sumber lineup per laga** (lihat Log 15 Des) sudah di-deploy 15 Des (`skorina-q9n4ntg21`). Tinggal user membuat laga JDT di `/config` produksi. Setelah deploy, laga Super League: skor BetsAPI, statistik I.League (tempel URL laga dari Jadwal ileague.id). Persib vs JDT (Shopee Cup): skor BetsAPI, statistik **ASEAN United FC** (Opta, tiap 15 detik), halaman `https://aseanutdfc.com/asean-club-championship/match/d34y19ave05569ypdwt2gsyl0/details` (judul "Persib Bandung vs Johor Darul Ta'zim FC", kickoff 17 Des 12.00 UTC, dicek 15 Des). Lineup laga ini: pilih **ASEAN United FC** di langkah Statistik & lineup.
+**Pembagian sumber yang disepakati user:** BetsAPI untuk skor, jam, dan babak; situs resmi untuk statistik (BRI Super League → **I.League** ileague.id, Shopee Cup → **ASEAN United FC** aseanutdfc.com); lineup dari BetsAPI (Super League) atau ASEAN United FC (Shopee Cup). Alasannya: BetsAPI tidak mengirim pelanggaran, offside, penyelamatan, dan total tembakan untuk Super League, dan tidak punya lineup Shopee Cup.
 
-**1. Upload gambar baru di `/config` produksi.** Kode sudah di-deploy 14 Des 20.34 WIB, tetapi laga aktif masih memakai artwork lama (logo Lion City dan Persib, kotak, dan titik dua menyatu di gambar), jadi `/score` menampilkan elemen dobel sampai artwork tanpa logo di-upload. Semua gambar ada di `~/Desktop/Skorina-artwork-tanpa-logo/` (1920×1080; ada versi 1 dan `-v2`). Upload di kartu Logo tim, Artwork skor, Artwork statistik, dan Artwork lineup.
+**1. Persib vs JDT, 17 Des 19.00 WIB (dikerjakan user di `/config` produksi).** Buat **laga baru** (laga JDT lama id `3d812f8d-…` sudah diedit user menjadi Persib vs PSS dan sekarang aktif; jangan ubah laga aktif produksi tanpa izin user): Jadwal dari BetsAPI 17 Des, event `12169692`; Skor BetsAPI; Statistik ASEAN United FC dengan URL `https://aseanutdfc.com/asean-club-championship/match/d34y19ave05569ypdwt2gsyl0/details` (judul "Persib Bandung vs Johor Darul Ta'zim FC", kickoff 17 Des 12.00 UTC); Lineup ASEAN United FC (otomatis bila statistik ASEAN). Per 15 Des tab lineups masih "no data available". Upload logo dan artwork dari `~/Desktop/Skorina-artwork-tanpa-logo/` (laga aktif produksi masih memakai artwork lama dengan logo tertanam, jadi `/score` dan `/stats` tampil dobel sampai artwork baru di-upload). Pilihan Lineup di wizard **belum pernah diklik langsung** (hanya build + API); minta user melapor bila ada yang aneh.
 
-**2. Kembalikan laga Persib vs JDT sebelum 17 Des 19.00 WIB** (event `12169692`). Laga JDT di `/config` produksi **tertimpa**: user mengedit laga yang sama (id `3d812f8d-1b73-408b-9a91-0c2d8a4e0559`) menjadi Persib vs PSS. Sarankan membuat laga baru untuk JDT lalu mengaktifkannya, dengan gambar di atas. Jangan ubah laga aktif produksi tanpa izin user.
+**2. `/config` fase 1 (urutan kerja nomor 2 yang disepakati).** Ikuti `docs/ux-review/config/CONFIG-UX.md` bagian "Urutan implementasi" langkah 1: header laga tetap (nama, kickoff, badge AKTIF, Aktifkan, Duplikat) + checklist "Siap siaran" (Skor, Statistik, Lineup, Logo, Artwork, Host), tab **Data / Tampilan / Live reaction** (tab di query `?tab=`), dan halaman global baru untuk Saweria + URL vMix. Murni UI dari komponen yang ada (`config-page.jsx`, `match-wizard.jsx`, kartu-kartu di `src/modules/config/components/`). Masalah user: semua config ada di satu halaman dan makin panjang. Mockup: `config-list.html`, `config-tampilan.html`, `config-live-reaction.html`, `config-global.html`.
 
-**3. Lineup JDT mungkin kosong.** Per 14 Des `event/lineup` untuk JDT masih `[]`, dan Shopee Cup sebelumnya tidak pernah terisi. User memilih BetsAPI otomatis saja, tanpa input manual; layar akan menulis "Lineup belum tersedia".
+**3. Tampilan `/stats` baru (nomor 3).** Dari `docs/ux-review/REVIEW.md` dan mockup `mockups/stats.html` / `stats-live.html`: angka Nunito besar (37/33 px), label Montserrat 23 px, panel lebih gelap, bar perbandingan per baris (penguasaan bola satu bar terbagi; hitungan dibagi maksimum pasangan; akurasi skala 0–100; bar hilang bila salah satu nilai "–"), penanda kecil di sisi unggul, kartu dengan ikon. Panel tetap di geometri artwork (`stats-layout.js`: panel 725×517 di 598,355). **Bagian atas mockup (kotak skor berwarna dan pita judul) menutupi artwork v2**: diskusikan dengan user sebelum memakainya. Kolom vMix tidak boleh berubah.
 
-**4. Sisa uji live BetsAPI:** HT, babak 2, FT, dan tampilan di vMix asli.
+**4. Dashboard status sumber dan pencarian otomatis (nomor 4).** Panel "Status sumber" (skor, statistik, lineup: kapan terakhir berhasil, error, telat) seperti `mockups/dashboard.html`; lalu pencarian otomatis laga di ileague.id / aseanutdfc.com berdasarkan tanggal + nama tim (nama berbeda antar situs: "Persib" / "PERSIB BANDUNG" / "Persatuan Sepakbola Indonesia Bandung"), dengan tempel URL tetap sebagai cadangan.
+
+**5. Calon bug dari review Codex, belum dicek:** (a) memilih babak di dashboard saat mode otomatis bisa mematikan jam; (b) setelah ganti laga aktif, statistik laga lama bisa sempat tampil (cache `use-stats` / `stats-query` per kunci global). Cek dulu sebelum diperbaiki.
+
+**6. Sisa lama:** uji live BetsAPI (HT, babak 2, FT) dan tampilan di vMix asli; upload QR Saweria di produksi; I.League hanya untuk statistik (skor di halamannya tidak live), update angka kira-kira tiap 1–2 menit, tidak ada penyelamatan.
 
 Langkah sebelumnya: Fase 3 sudah di-push ke `feat/configurable-matches` dan di-deploy (`skorina-gl7h75d6n`, migrasi 0006–0008 jalan di Neon produksi). Sisa: upload QR Saweria di `/config` produksi, cek di vMix asli (transparansi Browser input di atas kamera, dengan urutan `/reaction` beserta running text lalu `/reaction/saweria` di atasnya), PSD GT reaction bila dibutuhkan (di luar cakupan).
 
@@ -168,13 +173,17 @@ Event `fifa-match-day`, U-17, venue "Supersoccer Arena". Laga 29 Nov `hidden: 1`
 
 ## Kondisi repo
 
-- Branch `feat/configurable-matches` sudah di-fast-forward ke `main` (`0d50c52`) dan di-push ke GitHub pada 29 Nov 2026. Vercel tidak terhubung ke git: deploy produksi lewat `vercel --prod` (deploy `skorina-mojp8lozx`, migrasi 0002–0005 jalan di Neon produksi).
-- Sisa dari rencana deploy: hapus env `SPORTAPI_FIXTURE_ID` di Vercel bila sudah tidak dipakai (belum dihapus).
+- Branch `feat/configurable-matches`, di-push ke GitHub sampai `f6f8b36` (15 Des) plus commit handoff ini. Vercel tidak terhubung ke git: deploy produksi lewat `vercel --prod --yes` (terakhir `skorina-q9n4ntg21`, 15 Des, migrasi sampai 0012 jalan di Neon produksi).
+- 211 test lolos, build OK.
+- Untracked dengan sengaja: `docs/ux-review-brief.md`, `docs/ux-review/` (review dan mockup Codex, ±9 MB karena gambar base64). Tanyakan user sebelum meng-commit atau menghapus.
+- Sisa dari rencana deploy lama: hapus env `SPORTAPI_FIXTURE_ID` di Vercel bila sudah tidak dipakai (belum dihapus).
 
 ## Hal yang perlu diingat
 
 - Bahasa: user menulis dalam bahasa Indonesia santai. Jawab dalam bahasa Indonesia. Kode dan komentar dalam bahasa Inggris, teks UI untuk operator dalam bahasa Indonesia.
 - Commit hanya di branch ini. Akhiri pesan commit dengan `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Jangan push atau buat PR tanpa diminta.
+- Codex CLI (`codex exec`, model default `gpt-6.3-astra`) dipakai user untuk review/mockup UX. Pola: tulis prompt ke file, `codex exec -s workspace-write -C <repo> -o <last-msg> [-i gambar …] -- - < prompt`, larang ubah `src/`, `next dev/start`, `npm run build`, git; lalu Claude merender dan mereview hasilnya.
+- Situs resmi dibaca sebagai HTML (tanpa API): ileague.id (`stats/mappers/ileague-page.js`) dan aseanutdfc.com (`score/mappers/asean-page.js`, `lineup/mappers/asean-lineup.js`). Jangan mengakali proteksi bot (SofaScore, FotMob, halaman web BetsAPI di balik Cloudflare).
 - Jangan commit `.scoreboard/`, `.env.local`, atau `.env.neon`. Jangan membaca `.env` repo srikandi (berisi key).
 - `sed -i ''` (macOS/BSD) dipakai di plan.
 - `drizzle-kit generate` dibagi per langkah supaya tidak muncul prompt interaktif soal rename kolom.
