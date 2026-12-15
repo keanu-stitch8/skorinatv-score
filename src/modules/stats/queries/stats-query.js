@@ -2,12 +2,12 @@ import 'server-only';
 
 import { idField, providerLabel } from '../../config/lib/match';
 import { getActiveMatch } from '../../config/queries/config-query';
+import { knownFinal, loadFinal, settleFinal } from '../../finals/queries/final-query';
 import { fetchAseanPage } from '../../score/api/asean';
 import { fetchBetsEvent } from '../../score/api/betsapi';
 import {
   parseAseanScores, parseAseanStats, parseAseanTimeline, withAseanTimeline,
 } from '../../score/mappers/asean-page';
-import { isMatchFinished } from '../../score/queries/score-query';
 import { fetchEspnSummary } from '../api/espn';
 import { fetchIleaguePage } from '../api/ileague';
 import { fetchMilklifeStats } from '../api/milklife';
@@ -27,7 +27,6 @@ const cacheMs = 20_000;
 /**
  * `read` turns a fetch Response into the mapper's input. `cacheMs` overrides the 20 seconds. `keepLast` sends the last
  * successful layers (with the error) when a read fails, so one slow page does not blank the graphic.
- * `keepReading` skips the freeze after full-time for a source that catches up after the score source says FT.
  */
 const json = (response) => response.json();
 const adapters = {
@@ -53,10 +52,9 @@ const adapters = {
     map: mapAseanStats,
     cacheMs: 15_000,
   },
-  // ileague.id updates its stats every minute or two, also for a few minutes after full-time; one ~250 KB page every
-  // 30 seconds is plenty.
+  // ileague.id updates its stats every minute or two, also after full-time; one ~250 KB page every 30 seconds is plenty.
   ileague: {
-    request: fetchIleaguePage, read: ({ html }) => parseIleagueStats(html), map: mapIleagueStats, cacheMs: 30_000, keepLast: true, keepReading: true,
+    request: fetchIleaguePage, read: ({ html }) => parseIleagueStats(html), map: mapIleagueStats, cacheMs: 30_000, keepLast: true,
   },
 };
 
@@ -66,10 +64,11 @@ function result(source, fields = {}) {
 
 /**
  * Statistics of the active match from its stats source, cached for 20 seconds (ASEAN: 15) per source and ID and
- * server instance. Concurrent requests share one fetch. Without a source there are no layers. Once the match
- * is over the source is read one last time and that result is kept, like the score stops polling after FT.
+ * server instance. Concurrent requests share one fetch. Without a source there are no layers. Every source is read
+ * until an hour after full-time (sites correct their numbers after the match); then the last result is saved and served
+ * from the store (`final`, with `savedAt`) without asking the source again.
  * `successAt` is when the source last answered without error (ISO, null before that), `intervalMs` how often it is read.
- * @returns {Promise<{matchId: string | null, successAt?: string | null, intervalMs?: number, source: 'espn' | 'milklife' | 'asean' | 'betsapi' | 'ileague' | null, available: boolean, connected: boolean, error: string | null,
+ * @returns {Promise<{matchId: string | null, successAt?: string | null, intervalMs?: number, source: 'espn' | 'milklife' | 'asean' | 'betsapi' | 'ileague' | null, available: boolean, connected: boolean, error: string | null, final?: boolean, savedAt?: string,
  *   layers: Array<{layer: string, label: string, percent: boolean, home: number | null, away: number | null}>}>}
  */
 export async function getStats() {
@@ -86,22 +85,24 @@ async function activeStats(match) {
   const key = `${source}:${id}`;
   // When the source last answered without error, and how often it is read: the dashboard shows the age of the data.
   const health = () => ({ successAt: globalThis[successKey]?.get(key) ?? null, intervalMs: adapters[source].cacheMs ?? cacheMs });
+  const saved = (record) => ({ ...record.data, error: null, final: true, savedAt: record.savedAt, successAt: record.savedAt, intervalMs: null });
+  const known = knownFinal('stats', match.id, key);
+  if (known) return saved(known);
   const cache = (globalThis[cacheKey] ??= new Map());
   const cached = cache.get(key);
   if (cached && Date.now() - cached.at < (adapters[source].cacheMs ?? cacheMs)) return { ...(await cached.result), ...health() };
+  // Checked only when the cache is stale.
+  const stored = await loadFinal('stats', match.id, key);
+  if (stored) return saved(stored);
 
-  // Checked only when the cache is stale, so a finished match costs one score read per 20 seconds.
-  const finished = !adapters[source].keepReading && await isMatchFinished(match).catch(() => false);
-  if (finished && cached?.final) {
-    cached.at = Date.now();
-    return { ...(await cached.result), ...health() };
-  }
-
-  const loading = loadStats(source, id).then((value) => {
+  const loading = loadStats(source, id).then(async (value) => {
     if (!value.error) (globalThis[successKey] ??= new Map()).set(key, new Date().toISOString());
-    return withLast(source, key, value);
+    const shown = withLast(source, key, value);
+    // A failed read is saved only when an earlier read had numbers: those are what the graphic shows.
+    await settleFinal('stats', match, key, { ...shown, error: null }, { canSave: !shown.error || shown.available });
+    return shown;
   });
-  cache.set(key, { at: Date.now(), result: loading, final: finished });
+  cache.set(key, { at: Date.now(), result: loading });
   // A failed load is retried on the next request instead of being kept for 20 seconds.
   loading.then((value) => {
     if (value.error && cache.get(key)?.result === loading) cache.delete(key);

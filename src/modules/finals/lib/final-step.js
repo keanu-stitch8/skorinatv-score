@@ -1,0 +1,26 @@
+/** How long a source is still read after full-time: official sites correct their numbers for a while after the match. */
+export const settleMs = 60 * 60 * 1000;
+
+/**
+ * @typedef {{sourceKey: string, finishedAt: string, data: unknown, savedAt: string | null}} FinalRecord
+ */
+
+/**
+ * What a stats or line-up read does with the match's final record, after reading its source.
+ * - `clear`: the match is not over (a full-time read by mistake, or a match reused for another game) or the record is
+ *   of another source: drop it.
+ * - `mark`: the match is over and nothing is recorded for this source yet: note the time.
+ * - `save`: an hour has passed since that time: save this read for good.
+ * @param {{record: FinalRecord | null, key: string, finished: boolean, now?: number}} input
+ * @returns {{clear?: boolean, mark?: boolean, save?: boolean}}
+ */
+export function finalStep({ record, key, finished, now = Date.now() }) {
+  const mine = record?.sourceKey === key ? record : null;
+  if (mine?.savedAt) return {};
+  if (!finished) return record ? { clear: true } : {};
+  if (!mine) return { mark: true };
+  return now - Date.parse(mine.finishedAt) >= settleMs ? { save: true } : {};
+}
+
+/** The saved final of this source, or null. */
+export const savedFinal = (record, key) => (record?.sourceKey === key && record.savedAt ? record : null);

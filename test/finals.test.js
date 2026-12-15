@@ -1,0 +1,79 @@
+import assert from 'node:assert/strict';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { PGlite } from '@electric-sql/pglite';
+import { drizzle } from 'drizzle-orm/pglite';
+import { migrate } from 'drizzle-orm/pglite/migrator';
+import * as schema from '../src/db/schema.js';
+import { seedMatch } from '../src/modules/config/lib/match.js';
+import { finalStep, savedFinal, settleMs } from '../src/modules/finals/lib/final-step.js';
+import { createFileFinalStore } from '../src/modules/finals/stores/file-store.js';
+import { createPostgresFinalStore } from '../src/modules/finals/stores/postgres-store.js';
+import { lineupHealth, statsHealth } from '../src/modules/score/lib/source-health.js';
+
+const key = 'ileague:BRI_SUPER_LEAGUE_2026-27/2026-12-14/PERSIB_BANDUNG/PSS_SLEMAN_';
+const ft = Date.parse('2026-12-14T13:55:00.000Z');
+const marked = { sourceKey: key, finishedAt: new Date(ft).toISOString(), data: null, savedAt: null };
+
+test('a source is read until an hour after full-time, then saved', () => {
+  assert.equal(settleMs, 60 * 60 * 1000);
+  assert.deepEqual(finalStep({ record: null, key, finished: false, now: ft }), {});
+  assert.deepEqual(finalStep({ record: null, key, finished: true, now: ft }), { mark: true });
+  assert.deepEqual(finalStep({ record: marked, key, finished: true, now: ft + settleMs - 1 }), {});
+  assert.deepEqual(finalStep({ record: marked, key, finished: true, now: ft + settleMs }), { save: true });
+  const saved = { ...marked, data: { layers: [] }, savedAt: new Date(ft + settleMs).toISOString() };
+  assert.deepEqual(finalStep({ record: saved, key, finished: true, now: ft + 2 * settleMs }), {});
+  assert.equal(savedFinal(saved, key), saved);
+  assert.equal(savedFinal(marked, key), null);
+  assert.equal(savedFinal(saved, 'ileague:OTHER'), null);
+});
+
+test('a full-time read by mistake, or another source, starts over', () => {
+  // The score said FT, then went back to live: the noted time is dropped.
+  assert.deepEqual(finalStep({ record: marked, key, finished: false, now: ft + settleMs }), { clear: true });
+  // The operator picked another match after full-time: its own hour starts now.
+  assert.deepEqual(finalStep({ record: marked, key: 'ileague:OTHER', finished: true, now: ft + settleMs }), { mark: true });
+});
+
+test('the dashboard shows a saved final as stored', () => {
+  const savedAt = new Date(ft + settleMs).toISOString();
+  const stats = statsHealth({ source: 'ileague', available: true, final: true, successAt: savedAt }, { status: 'FT' }, ft + settleMs);
+  assert.deepEqual([stats.state, stats.label], ['final', 'Tersimpan']);
+  const lineup = lineupHealth({ source: 'ileague', available: true, final: true, successAt: savedAt, lineup: null }, ft + settleMs);
+  assert.deepEqual([lineup.state, lineup.label], ['final', 'Tersimpan']);
+});
+
+async function postgresStore() {
+  const db = drizzle({ client: new PGlite(), schema, casing: 'snake_case' });
+  await migrate(db, { migrationsFolder: 'src/db/migrations' });
+  return createPostgresFinalStore(db);
+}
+
+const fileStore = async () => createFileFinalStore(mkdtempSync(join(tmpdir(), 'skorina-finals-')));
+
+for (const [name, create] of [['postgres', postgresStore], ['file', fileStore]]) {
+  test(`${name}: marks full-time, saves once, and replaces another source`, async () => {
+    const store = await create();
+    const id = seedMatch.id;
+    assert.equal(await store.get(id, 'stats'), null);
+    await store.mark(id, 'stats', key, new Date(ft));
+    assert.deepEqual(await store.get(id, 'stats'), marked);
+    // A save for another source does nothing.
+    await store.save(id, 'stats', 'ileague:OTHER', { layers: [1] }, new Date(ft + settleMs));
+    assert.equal((await store.get(id, 'stats')).savedAt, null);
+    await store.save(id, 'stats', key, { layers: [1] }, new Date(ft + settleMs));
+    assert.deepEqual(await store.get(id, 'stats'), { ...marked, data: { layers: [1] }, savedAt: new Date(ft + settleMs).toISOString() });
+    // Stats and line-up are kept apart; a line-up that never came out is saved as null.
+    assert.equal(await store.get(id, 'lineup'), null);
+    await store.mark(id, 'lineup', key, new Date(ft));
+    await store.save(id, 'lineup', key, null, new Date(ft + settleMs));
+    assert.equal((await store.get(id, 'lineup')).data, null);
+    await store.mark(id, 'stats', 'ileague:OTHER', new Date(ft + 2 * settleMs));
+    assert.deepEqual(await store.get(id, 'stats'), { sourceKey: 'ileague:OTHER', finishedAt: new Date(ft + 2 * settleMs).toISOString(), data: null, savedAt: null });
+    await store.clear(id, 'stats');
+    assert.equal(await store.get(id, 'stats'), null);
+    assert.ok(await store.get(id, 'lineup'));
+  });
+}

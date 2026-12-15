@@ -43,7 +43,7 @@ export function scoreHealth(snapshot, now = Date.now()) {
 
 /**
  * @param {{source: string | null, pending?: boolean, available?: boolean, error?: string | null, successAt?: string | null,
- *   intervalMs?: number}} stats A `getStats()` result.
+ *   intervalMs?: number, final?: boolean}} stats A `getStats()` result.
  * @param {{status: string}} score
  * @returns {Health}
  */
@@ -51,6 +51,7 @@ export function statsHealth(stats, score, now = Date.now()) {
   if (stats.pending) return { state: 'waiting', label: 'Memuat', detail: null, age: null };
   if (!stats.source) return { state: 'off', label: 'Tanpa', detail: 'Laga ini tanpa sumber statistik.', age: null };
   const age = ageLabel(stats.successAt, now);
+  if (stats.final) return { state: 'final', label: 'Tersimpan', detail: 'Disimpan 1 jam setelah FT; sumber tidak dicek lagi.', age };
   if (stats.error) {
     return { state: 'error', label: 'Error', detail: stats.available ? `${stats.error} Grafik memakai data terakhir.` : stats.error, age };
   }
@@ -72,6 +73,7 @@ export function statsHealth(stats, score, now = Date.now()) {
 export function lineupHealth(result, now = Date.now()) {
   if (!result.source) return { state: 'off', label: 'Tanpa', detail: 'Laga ini tanpa sumber lineup.', age: null };
   const age = ageLabel(result.successAt, now);
+  if (result.final) return { state: 'final', label: 'Tersimpan', detail: 'Disimpan 1 jam setelah FT; sumber tidak dicek lagi.', age };
   if (result.error && !result.lineup) return { state: 'error', label: 'Error', detail: result.error, age };
   if (!result.available || !result.lineup) {
     return { state: 'waiting', label: 'Belum rilis', detail: 'Biasanya rilis 30–60 menit sebelum kickoff. Dicek tiap menit.', age };

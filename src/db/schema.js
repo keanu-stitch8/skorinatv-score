@@ -29,7 +29,7 @@ export const matches = pgTable('matches', {
   scoreSource: text().notNull().default('manual'),
   /** espn | milklife | asean | betsapi | ileague, or null for no stats */
   statsSource: text(),
-  /** betsapi | asean, or null for no line-up. Reuses the ID picked for score or stats. */
+  /** betsapi | asean | ileague, or null for no line-up. Reuses the ID picked for score or stats. */
   lineupSource: text(),
   /** Live reaction hosts in order, `[{name, ig}]`, at most 4. IG without "@". */
   hosts: jsonb().notNull().default([]),
@@ -90,3 +90,18 @@ export const scoreboards = pgTable('scoreboards', {
   quota: jsonb(),
   updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });
+
+/**
+ * Final stats and line-up of a match. `finished_at` is when a read first saw the match over; an hour later the last
+ * read is saved (`saved_at`, `data`) and the source is no longer asked. `source_key` is `{source}:{id}`: a record of
+ * another source or match ID does not count.
+ */
+export const matchFinals = pgTable('match_finals', {
+  matchId: uuid().notNull().references(() => matches.id, { onDelete: 'cascade' }),
+  /** stats | lineup */
+  kind: text().notNull(),
+  sourceKey: text().notNull(),
+  finishedAt: timestamp({ withTimezone: true }).notNull(),
+  data: jsonb(),
+  savedAt: timestamp({ withTimezone: true }),
+}, (table) => [primaryKey({ columns: [table.matchId, table.kind] })]);

@@ -36,6 +36,9 @@ export const needs = {
   },
 };
 
+/** The one rule for every stats and line-up source (`finals/lib/final-step.js`). */
+const settleNote = 'Dibaca sampai 1 jam setelah FT, lalu disimpan dan tidak dicek lagi.';
+
 /** What each provider gives, under the picker on the right. */
 const notes = {
   score: {
@@ -129,12 +132,14 @@ function Picker({ need, form, set, suggested }) {
       <CardHeading icon={LinkIcon} title={title} className="mb-0">
         {suggested && <StatusBadge tone="cool" icon={SparklesIcon}>Disarankan</StatusBadge>}
       </CardHeading>
-      {need !== 'lineup' && notes[need]?.[kind] !== undefined && <p className="m-0 -mt-1 text-sm text-muted-foreground">{notes[need][kind]}</p>}
+      {need !== 'lineup' && notes[need]?.[kind] !== undefined && (
+        <p className="m-0 -mt-1 text-sm text-muted-foreground">{notes[need][kind]}{need === 'stats' && kind ? ` ${settleNote}` : ''}</p>
+      )}
 
       {need === 'lineup' && (
         <p className="m-0 text-sm text-foreground/85">
           {kind
-            ? `Lineup memakai laga ${providerLabel[kind]} yang dipilih untuk skor atau statistik${form[idField[kind]] ? '' : ' (belum ada, pilih dulu di baris itu)'}. Starter, cadangan dan pelatih dicek tiap menit selama dashboard terbuka.`
+            ? `Lineup memakai laga ${providerLabel[kind]} yang dipilih untuk skor atau statistik${form[idField[kind]] ? '' : ' (belum ada, pilih dulu di baris itu)'}. Starter, cadangan dan pelatih dicek tiap menit selama dashboard terbuka. ${settleNote}`
             : '/lineup menulis "Lineup belum tersedia".'}
         </p>
       )}

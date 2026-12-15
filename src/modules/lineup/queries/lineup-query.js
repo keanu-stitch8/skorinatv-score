@@ -2,6 +2,7 @@ import 'server-only';
 
 import { providerLabel, publicMatch } from '../../config/lib/match';
 import { getActiveMatch } from '../../config/queries/config-query';
+import { knownFinal, loadFinal, settleFinal } from '../../finals/queries/final-query';
 import { fetchAseanPage } from '../../score/api/asean';
 import { fetchBetsEvent, fetchBetsLineup, hasBetsToken } from '../../score/api/betsapi';
 import { fetchIleaguePage } from '../../stats/api/ileague';
@@ -45,18 +46,28 @@ const loaders = {
 };
 const idOf = { betsapi: (match) => match.betsapiEventId, asean: (match) => match.aseanMatchId, ileague: (match) => match.ileagueMatchId };
 
-/** One read per source and match per minute and server instance. A failed read keeps the last line-up that worked. */
+const fromFinal = (record) => ({ lineup: record.data ?? null, error: null, final: true, savedAt: record.savedAt });
+
+/**
+ * One read per source and match per minute and server instance. A failed read keeps the last line-up that worked.
+ * An hour after full-time the last line-up is saved and served from the store; the source is not read again.
+ */
 function cachedLineup(source, match) {
   const key = `${source}:${idOf[source](match)}`;
+  const known = knownFinal('lineup', match.id, key);
+  if (known) return Promise.resolve(fromFinal(known));
   const cache = (globalThis[cacheKey] ??= new Map());
   const cached = cache.get(key);
   if (cached && Date.now() - cached.at < cacheMs) return cached.result;
-  const result = loaders[source](match)
-    .catch(() => ({ lineup: null, error: `${providerLabel[source]} belum bisa dihubungi.` }))
-    .then(async (value) => {
-      if (!value.error) (globalThis[successKey] ??= new Map()).set(key, new Date().toISOString());
-      return value.error ? { ...value, lineup: (await cached?.result)?.lineup ?? null } : value;
-    });
+  const result = (async () => {
+    const stored = await loadFinal('lineup', match.id, key);
+    if (stored) return fromFinal(stored);
+    const value = await loaders[source](match).catch(() => ({ lineup: null, error: `${providerLabel[source]} belum bisa dihubungi.` }));
+    if (!value.error) (globalThis[successKey] ??= new Map()).set(key, new Date().toISOString());
+    const shown = value.error ? { ...value, lineup: (await cached?.result)?.lineup ?? null } : value;
+    await settleFinal('lineup', match, key, shown.lineup, { canSave: !value.error || Boolean(shown.lineup) });
+    return shown;
+  })();
   cache.set(key, { at: Date.now(), result });
   return result;
 }
@@ -65,16 +76,19 @@ function cachedLineup(source, match) {
  * Line-ups of the active match from its line-up source: BetsAPI, aseanutdfc.com (Shopee Cup, where BetsAPI has none)
  * or ileague.id (BRI Super League, the same page as its stats), with coaches from BetsAPI when the site has none and the
  * match has a BetsAPI event.
- * `successAt` is when the source last answered without error (ISO), for the dashboard.
+ * `successAt` is when the source last answered without error (ISO), for the dashboard. `final` (with `savedAt`) once the
+ * line-up is saved after full-time.
  * @returns {Promise<{match: ReturnType<typeof publicMatch>, source: 'betsapi' | 'asean' | 'ileague' | null, available: boolean,
- *   lineup: import('../mappers/betsapi-lineup.js').Lineup | null, error: string | null, successAt?: string | null}>}
+ *   lineup: import('../mappers/betsapi-lineup.js').Lineup | null, error: string | null, successAt?: string | null,
+ *   final?: boolean, savedAt?: string}>}
  */
 export async function getLineup() {
   const active = await getActiveMatch();
   const match = publicMatch(active);
   const source = loaders[active?.lineupSource] && idOf[active.lineupSource](active) ? active.lineupSource : null;
   if (!source) return { match, source: null, available: false, lineup: null, error: null };
-  const { lineup, error } = await cachedLineup(source, active);
+  const { lineup, error, final, savedAt } = await cachedLineup(source, active);
+  if (final) return { match, source, available: Boolean(lineup), lineup, error: null, successAt: savedAt, final, savedAt };
   const successAt = globalThis[successKey]?.get(`${source}:${idOf[source](active)}`) ?? null;
   return { match, source, available: Boolean(lineup), lineup, error, successAt };
 }
