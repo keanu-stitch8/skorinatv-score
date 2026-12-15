@@ -1,5 +1,5 @@
 import { cn } from 'cn';
-import { ChartColumnIcon, ListIcon, MonitorIcon, TrophyIcon, UsersIcon, VideoIcon } from 'lucide-react';
+import { ChartColumnIcon, ListIcon, MonitorIcon, SettingsIcon, TrophyIcon, UsersIcon, VideoIcon } from 'lucide-react';
 import Link from 'next/link';
 
 const items = [
@@ -9,6 +9,7 @@ const items = [
   { key: 'score-graphic', href: '/score', label: 'Grafik skor (tab baru)', icon: MonitorIcon, external: true },
   { key: 'lineup', href: '/lineup', label: 'Lineup (tab baru)', icon: UsersIcon, external: true },
   { key: 'reaction', href: '/reaction', label: 'Live reaction (tab baru)', icon: VideoIcon, external: true },
+  { key: 'global', href: '/config/global', label: 'Pengaturan global (Saweria, URL vMix)', icon: SettingsIcon },
 ];
 
 export function Sidebar({ current }) {

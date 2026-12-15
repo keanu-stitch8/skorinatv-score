@@ -1,15 +1,11 @@
 'use client';
 
-import { BarChart3Icon, CopyPlusIcon, RadioIcon, Trash2Icon } from 'lucide-react';
-import { useState } from 'react';
+import { BarChart3Icon, RadioIcon } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/shadcn/button';
-import { GlassCard } from '@/components/shell/glass-card';
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/components/shadcn/dialog';
 import { cn } from 'cn';
 import { defaultColors, idField, kickoffParts, matchTitle, providerLabel, statsSources } from '../lib/match';
-import { ArtworkCard } from './artwork-card';
-import { ConfirmButton } from './confirm-button';
-import { LogoCard } from './logo-card';
-import { ReactionCard } from './reaction-card';
 import { ScheduleStep } from './schedule-step';
 import { SourceStep } from './source-step';
 import { LineupSource, lineupFor } from './lineup-source';
@@ -117,10 +113,39 @@ function Stepper({ step, reachable, onStep }) {
   );
 }
 
-/** Create or edit a match in three steps: schedule, score source, stats source. `match` is null for a new one. */
-export function MatchWizard({ match, active, onSaved, onDeleted, onActivate }) {
+const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/** Asks, when a saved match gets other team names, whether to keep it and save a new match instead. */
+function RenameDialog({ match, data, onClose, onCreate, onOverwrite, pending }) {
+  return (
+    <Dialog open={Boolean(data)} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent>
+        <DialogTitle>Nama tim berubah</DialogTitle>
+        <DialogDescription>
+          {data && `${matchTitle(match)} menjadi ${matchTitle({ homeName: data.homeName.trim(), awayName: data.awayName.trim() })}. `}
+          Untuk laga lain, simpan sebagai laga baru supaya laga ini beserta logo, artwork, dan host-nya tetap ada.
+        </DialogDescription>
+        <div className="flex flex-wrap justify-end gap-2">
+          <DialogClose asChild><Button variant="ghost" className="rounded-full">Batal</Button></DialogClose>
+          <Button variant="outline" className="rounded-full" disabled={pending} onClick={onOverwrite}>Timpa laga ini</Button>
+          <Button className="rounded-full" disabled={pending} onClick={onCreate}>Simpan sebagai laga baru</Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/**
+ * Create or edit a match in three steps: schedule, score source, stats source. `match` is null for a new one.
+ * `onDirtyChange` hears whether the form differs from what is saved.
+ */
+export function MatchWizard({ match, onSaved, onDirtyChange }) {
   const editing = Boolean(match);
   const [form, setForm] = useState(() => initialForm(match));
+  const [baseline, setBaseline] = useState(form);
+  const [renaming, setRenaming] = useState(null);
+  const dirty = JSON.stringify(form) !== JSON.stringify(baseline);
+  useEffect(() => onDirtyChange?.(dirty), [dirty, onDirtyChange]);
   const [step, setStep] = useState(0);
   const [visited, setVisited] = useState(editing ? 2 : 0);
   const [picked, setPicked] = useState(null);
@@ -130,9 +155,8 @@ export function MatchWizard({ match, active, onSaved, onDeleted, onActivate }) {
   const save = useConfigAction((data) => (match
     ? sendJson(`/api/config/matches/${match.id}`, 'PATCH', data)
     : sendJson('/api/config/matches', 'POST', data)));
-  const duplicate = useConfigAction(() => sendJson(`/api/config/matches/${match.id}/duplicate`, 'POST'));
-  const remove = useConfigAction(() => sendJson(`/api/config/matches/${match.id}`, 'DELETE'));
-  const errors = save.error?.fields ?? {};
+  const create = useConfigAction((data) => sendJson('/api/config/matches', 'POST', data));
+  const errors = save.error?.fields ?? create.error?.fields ?? {};
 
   function go(index) {
     setLocalError(null);
@@ -157,9 +181,22 @@ export function MatchWizard({ match, active, onSaved, onDeleted, onActivate }) {
       }
     }
     setLocalError(null);
-    save.mutate(data, {
-      onSuccess: (body) => onSaved(body.match),
+    if (editing && (!sameName(data.homeName, match.homeName) || !sameName(data.awayName, match.awayName))) {
+      return setRenaming(data);
+    }
+    store(save, data, input);
+  }
+
+  /** Saves with `action` (PATCH of this match, or POST of a new one) and opens the match that comes back. */
+  function store(action, data, input = form) {
+    action.mutate(data, {
+      onSuccess: (body) => {
+        setRenaming(null);
+        setBaseline(input);
+        onSaved(body.match);
+      },
       onError: (error) => {
+        setRenaming(null);
         const target = stepOf(error.fields, data);
         if (target !== null) go(target);
       },
@@ -179,7 +216,7 @@ export function MatchWizard({ match, active, onSaved, onDeleted, onActivate }) {
   return (
     <div className="grid gap-4">
       <form onSubmit={(event) => { event.preventDefault(); submit(); }} className="grid gap-4" aria-label={match ? `Edit ${matchTitle(match)}` : 'Pertandingan baru'}>
-        <h1 className="m-0 text-2xl font-semibold tracking-tight">{match ? matchTitle(match) : 'Pertandingan baru'}</h1>
+        {match ? <h2 className="sr-only">Data {matchTitle(match)}</h2> : <h1 className="m-0 text-2xl font-semibold tracking-tight">Pertandingan baru</h1>}
         <Stepper step={step} reachable={(index) => editing || index <= visited} onStep={go} />
 
         {step === 0 && (
@@ -226,38 +263,12 @@ export function MatchWizard({ match, active, onSaved, onDeleted, onActivate }) {
         )}
 
         {step === 0 && localError && <p className="m-0 text-sm text-destructive" role="alert">{localError}</p>}
-        {save.error && !save.error.fields && <p className="m-0 text-sm text-destructive" role="alert">{save.error.message}</p>}
+        {[save.error, create.error].map((error) => error && !error.fields && <p key={error.message} className="m-0 text-sm text-destructive" role="alert">{error.message}</p>)}
 
         <div className="flex flex-wrap items-center gap-2">
           {step > 0 && <Button type="button" variant="outline" className="rounded-full" onClick={() => go(step - 1)}>Kembali</Button>}
           {!editing && !last && <Button type="button" className="rounded-full" onClick={next}>Lanjut</Button>}
           {editing && !last && <Button type="button" variant="outline" className="rounded-full" onClick={() => go(step + 1)}>Langkah berikutnya</Button>}
-          {match && !active && (
-            <ConfirmButton
-              title={`Jadikan ${matchTitle(match)} aktif?`}
-              description="Videotron, grafik statistik, dan overlay live reaction langsung pindah ke laga ini."
-              confirmLabel="Jadikan aktif"
-              onConfirm={() => onActivate(match.id)}
-            >
-              Jadikan aktif
-            </ConfirmButton>
-          )}
-          {match && (
-            <Button type="button" variant="outline" className="rounded-full" disabled={duplicate.isPending} onClick={() => duplicate.mutate(undefined, { onSuccess: (body) => onSaved(body.match) })}>
-              <CopyPlusIcon aria-hidden="true" />Duplikat
-            </Button>
-          )}
-          {match && !active && (
-            <ConfirmButton
-              variant="destructive"
-              title={`Hapus ${matchTitle(match)}?`}
-              description="Pengaturan, artwork, dan skor laga ini dihapus permanen."
-              confirmLabel="Hapus"
-              onConfirm={() => remove.mutateAsync().then(onDeleted)}
-            >
-              <Trash2Icon aria-hidden="true" />Hapus
-            </ConfirmButton>
-          )}
           {!editing && last && (
             <div className="ml-auto flex flex-wrap items-center gap-2">
               <Button type="button" variant="outline" className="rounded-full" disabled={save.isPending} onClick={() => { set({ statsSource: '' }); submit({ ...form, statsSource: '' }); }}>
@@ -266,22 +277,24 @@ export function MatchWizard({ match, active, onSaved, onDeleted, onActivate }) {
               <Button type="submit" className="rounded-full" disabled={save.isPending}>Buat pertandingan</Button>
             </div>
           )}
-          {editing && <Button type="submit" className="ml-auto rounded-full" disabled={save.isPending}>Simpan</Button>}
+          {editing && (
+            <div className="ml-auto flex items-center gap-3">
+              {dirty && <span className="text-sm text-muted-foreground" role="status">Belum disimpan</span>}
+              <Button type="submit" className="rounded-full" disabled={save.isPending || !dirty}>Simpan</Button>
+            </div>
+          )}
         </div>
-        {duplicate.error && <p className="m-0 text-sm text-destructive" role="alert">{duplicate.error.message}</p>}
       </form>
-
-      {match
-        ? (
-          <>
-            <LogoCard match={match} />
-            <ArtworkCard match={match} kind="score" />
-            <ArtworkCard match={match} />
-            <ArtworkCard match={match} kind="lineup" />
-            <ReactionCard key={match.id} match={match} />
-          </>
-        )
-        : <GlassCard><p className="m-0 text-sm text-muted-foreground">Simpan pertandingan dulu untuk meng-upload logo tim dan artwork, serta mengisi host live reaction.</p></GlassCard>}
+      {match && (
+        <RenameDialog
+          match={match}
+          data={renaming}
+          pending={save.isPending || create.isPending}
+          onClose={() => setRenaming(null)}
+          onOverwrite={() => store(save, renaming)}
+          onCreate={() => store(create, renaming)}
+        />
+      )}
     </div>
   );
 }

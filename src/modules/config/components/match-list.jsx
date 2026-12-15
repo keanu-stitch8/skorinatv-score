@@ -1,15 +1,22 @@
 'use client';
 
 import { cn } from 'cn';
-import { ListIcon, PlusIcon } from 'lucide-react';
+import { ListIcon, PlusIcon, RadioIcon } from 'lucide-react';
 import { Badge } from '@/components/shadcn/badge';
 import { Button } from '@/components/shadcn/button';
 import { CardHeading, GlassCard } from '@/components/shell/glass-card';
-import { listKickoffLabel, matchTitle, providerLabel } from '../lib/match';
-import { ConfirmButton } from './confirm-button';
+import { kickoffParts, matchTitle } from '../lib/match';
+import { groupMatches } from '../lib/readiness';
 
-/** Every match shows its state: the active one a badge, the others a button that makes them active. */
-export function MatchList({ matches, activeId, selectedId, onSelect, onActivate }) {
+const dayFormat = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', year: 'numeric' });
+
+/** "17 Des 2026 · 19.00" */
+function rowLabel(kickoffAt) {
+  return `${dayFormat.format(new Date(kickoffAt))} · ${kickoffParts(kickoffAt).time.replace(':', '.')}`;
+}
+
+/** Matches by day: today, upcoming and earlier. A click only opens the match; activating is done in its header. */
+export function MatchList({ matches, activeId, selectedId, onSelect }) {
   return (
     <GlassCard className="self-start">
       <CardHeading icon={ListIcon} title="Pertandingan">
@@ -17,47 +24,40 @@ export function MatchList({ matches, activeId, selectedId, onSelect, onActivate 
           <PlusIcon aria-hidden="true" />Baru
         </Button>
       </CardHeading>
-      <ul className="m-0 grid list-none gap-1.5 p-0">
-        {matches.map((match) => (
-          <li key={match.id} className="relative">
-            <button
-              type="button"
-              aria-current={match.id === selectedId ? 'true' : undefined}
-              onClick={() => onSelect(match.id)}
-              className={cn(
-                'w-full rounded-2xl border border-transparent px-3 py-2.5 text-left transition-colors hover:bg-secondary',
-                match.id === selectedId && 'border-border bg-secondary',
-              )}
-            >
-              <span className="block truncate pr-14 text-sm font-semibold">{listKickoffLabel(match.kickoffAt)}</span>
-              {match.competition && <span className="mt-0.5 block text-xs break-words text-pretty text-muted-foreground">{match.competition}</span>}
-              <span className="mt-0.5 block text-sm break-words text-pretty">{matchTitle(match)}</span>
-              <span className="mt-0.5 grid text-xs text-muted-foreground">
-                <span>API Skor: {providerLabel[match.scoreSource] ?? 'Manual'}</span>
-                <span>API Statistik: {providerLabel[match.statsSource] ?? '–'}</span>
-              </span>
-            </button>
-            {/* Beside the row button, not inside it: a button cannot contain another. */}
-            <span className="absolute top-2 right-3">
-              {match.id === activeId ? (
-                <Badge>Aktif</Badge>
-              ) : (
-                // Sized like the badge: same pill, outlined until the match is active.
-                <ConfirmButton
-                  className="h-auto gap-1 border-border px-2 py-0.5 text-xs font-medium"
-                  label={`Jadikan ${matchTitle(match)} aktif`}
-                  title={`Jadikan ${matchTitle(match)} aktif?`}
-                  description="Videotron, grafik statistik, dan overlay live reaction langsung pindah ke laga ini."
-                  confirmLabel="Jadikan aktif"
-                  onConfirm={() => onActivate(match.id)}
-                >
-                  Aktif
-                </ConfirmButton>
-              )}
-            </span>
-          </li>
-        ))}
-      </ul>
+      {matches.length === 0 && <p className="m-0 text-sm text-muted-foreground">Belum ada laga. Tekan Baru untuk membuat yang pertama.</p>}
+      {groupMatches(matches).map((group) => (
+        <section key={group.label} className="mt-3 first:mt-0">
+          <h3 className="m-0 mb-1.5 px-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">{group.label}</h3>
+          <ul className="m-0 grid list-none gap-1.5 p-0">
+            {group.matches.map((match) => {
+              const active = match.id === activeId;
+              return (
+                <li key={match.id}>
+                  <button
+                    type="button"
+                    aria-current={match.id === selectedId ? 'true' : undefined}
+                    aria-label={`${matchTitle(match)}${active ? ' (aktif)' : ''}`}
+                    onClick={() => onSelect(match.id)}
+                    className={cn(
+                      'w-full rounded-2xl border border-transparent px-3 py-2.5 text-left transition-colors hover:bg-secondary',
+                      match.id === selectedId && 'border-border bg-secondary',
+                      active && 'border-primary/50',
+                    )}
+                  >
+                    <span className="flex items-center justify-between gap-2">
+                      <span className="truncate text-xs text-muted-foreground tabular-nums">{rowLabel(match.kickoffAt)}</span>
+                      {active && <Badge className="shrink-0 gap-1 px-2 py-0 text-[0.7rem]"><RadioIcon className="size-3" aria-hidden="true" />AKTIF</Badge>}
+                    </span>
+                    <span className="mt-1 block text-sm font-semibold break-words text-pretty">{match.homeName}</span>
+                    <span className="block text-sm font-semibold break-words text-pretty">{match.awayName}</span>
+                    {match.competition && <span className="mt-0.5 block text-xs break-words text-pretty text-muted-foreground">{match.competition}</span>}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
     </GlassCard>
   );
 }

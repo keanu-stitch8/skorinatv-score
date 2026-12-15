@@ -25,11 +25,17 @@ npm run studio
 
 `npm run studio` membuat build produksi lalu menjalankannya di port `3030`. Gunakan `npm start` untuk menjalankan ulang build yang sudah ada, dan `npm run dev` untuk pengembangan kode.
 
-Buka `http://127.0.0.1:3030/config/baru`, buat pertandingan, lalu tekan **Jadikan aktif**.
+Buka `http://127.0.0.1:3030/config/baru`, buat pertandingan, lalu tekan **Aktifkan** di header laga.
 
 ## Atur pertandingan
 
-Halaman `/config` berisi daftar pertandingan di kiri dan form 3 langkah di kanan. Semua output selalu mengikuti **satu pertandingan aktif**.
+Halaman `/config` berisi daftar pertandingan di kiri (dikelompokkan **Hari ini**, **Akan datang**, **Sebelumnya**) dan laga yang dibuka di kanan. Semua output selalu mengikuti **satu pertandingan aktif**, yang namanya tertulis di top bar ("Output aktif").
+
+- **Header laga**: logo, tim, kompetisi, kickoff, lalu badge **AKTIF** atau tombol **Aktifkan** (dengan konfirmasi), **Duplikat**, dan menu ⋯ berisi **Hapus** (hanya laga nonaktif).
+- **Siap siaran n/m**: Skor, Statistik, Lineup, Logo (dua tim), Artwork (skor dan statistik), Host. Statistik atau lineup yang sengaja tidak dipakai tampil "Tanpa" dan tidak dihitung. Klik item untuk membuka tab yang memperbaikinya.
+- Tab **Data** (form 3 langkah di bawah), **Tampilan** (logo tim dan tiga artwork), dan **Live reaction** (host). Tab tersimpan di URL (`?tab=tampilan`, `?tab=reaction`). Isian Data yang belum disimpan tetap ada saat pindah tab; pindah ke laga lain atau menutup halaman meminta konfirmasi dulu.
+- Menyimpan laga dengan nama tim yang diubah menawarkan **Simpan sebagai laga baru**, supaya laga lama beserta logo, artwork, dan host-nya tidak tertimpa.
+- QR Saweria dan URL vMix ada di **Pengaturan global** (`/config/global`, ikon roda gigi di sidebar).
 
 **Langkah 1, Jadwal.** Cari laga lewat tab di kartu **Cari jadwal**, lalu periksa **Detail laga**.
 
@@ -76,17 +82,18 @@ Setiap laga punya alamat yang bisa dibaca dan dibagikan ke operator lain.
 | --- | --- |
 | `/config` | Laga aktif (atau laga pertama bila belum ada yang aktif) |
 | `/config/baru` | Form laga baru |
+| `/config/global` | QR Saweria dan URL vMix |
 | `/config/{ddmmyyyy}/{kompetisi}/{kandang}-vs-{tamu}` | Laga itu, misalnya `/config/25112026/afc-champions-league-two/persib-bandung-vs-fc-seoul` |
 
 Alamat dihitung dari tanggal kickoff WIB, kompetisi, dan nama tim: huruf kecil, aksen dibuang, karakter lain jadi `-`, dan kompetisi kosong jadi `tanpa-kompetisi`. Alamat tidak disimpan, jadi ikut berubah setelah laga diedit. Laga kembar mendapat akhiran `-2`, `-3` menurut urutan dibuat. Alamat yang tidak dikenal dialihkan ke `/config`, begitu juga tautan lama `?match=<id>` (ke alamat laganya) dan `?new=1` (ke `/config/baru`).
 
-Kartu **URL vMix** di bagian bawah `/config` berisi semua URL output (termasuk `/reaction` dan `/api/reaction?format=vmix`) dengan tombol salin, plus daftar kolom GT.
+Kartu **URL vMix** di `/config/global` berisi semua URL output (termasuk `/reaction` dan `/api/reaction?format=vmix`) dengan tombol salin, plus daftar kolom GT.
 
 ## Panel operator
 
 `http://127.0.0.1:3030/` adalah dashboard skor untuk laga aktif.
 
-- Tekan `1` atau `2` untuk menambah gol kandang atau tamu. Tombol `3` dan `4` mengoreksi skor. Tombol skor dan status langsung mengaktifkan mode manual.
+- Tekan `1` atau `2` untuk menambah gol kandang atau tamu. Tombol `3` dan `4` mengoreksi skor. Di mode manual tombol skor dan status langsung berlaku. Di mode otomatis tombol skor terkunci, dan tombol status perlu diklik dua kali dalam 4 detik sebelum skor pindah ke manual. Jam dari BetsAPI atau MilkLife tetap berjalan di mode manual sampai status diganti.
 - Dashboard hanya menampilkan kartu API yang dipakai laga aktif. Kartu **Feed SportAPI/ESPN/MilkLife/ASEAN United FC/BetsAPI** menampilkan nama laga dari sumber skor, ID-nya, dan waktu cek terakhir. Switch di kartu itu menyalakan atau menghentikan polling. Kartu kuota muncul untuk sumber skor SportAPI (harian) dan BetsAPI (per jam). Laga manual hanya menampilkan kontrol skor dan tautan **Buka pengaturan laga**.
 - **Kembali ke otomatis** tersedia setelah sumber skor mengirim data laga yang valid.
 - Tombol **+** di pojok kanan bawah setiap halaman operator membuka `/config/baru`.
@@ -163,7 +170,7 @@ Overlay menampilkan nama dan IG host laga aktif di bawah tiap kotak kamera, logo
 
 Running text di pita merah bawah menampilkan nama dan nominal hingga 20 donasi Saweria terbaru, termasuk saat belum ada laga aktif. Teks tambahan dari pengaturan widget Running Text di dashboard Saweria (`text1`, pisahkan antaritem dengan `|`) tampil setelah donasi. Opsi `no_amount` menyembunyikan nominal donasi. Perubahan di dashboard Saweria tampil dalam sekitar 30 detik. Salin nilai parameter `streamKey=` dari URL widget di dashboard Saweria, lalu simpan sebagai `SAWERIA_STREAM_KEY` di `.env.local` dan di Environment Variables Vercel untuk deployment. Pita kosong jika belum ada donasi maupun teks tambahan, atau jika key belum diatur.
 
-Urutan layer vMix dari bawah ke atas adalah empat kamera, `/reaction` (dengan running text), lalu `/reaction/saweria` sebagai Web Browser input transparan untuk kartu QR. Unggah gambar QR dari kartu Saweria di `/config`.
+Urutan layer vMix dari bawah ke atas adalah empat kamera, `/reaction` (dengan running text), lalu `/reaction/saweria` sebagai Web Browser input transparan untuk kartu QR. Unggah gambar QR dari kartu Saweria di `/config/global`.
 
 Data laga dan host juga tersedia untuk title GT lewat data source JSON. Nama kolomnya nama layer ditambah `.Text` untuk teks dan `.Source` untuk gambar, sehingga **Column: Auto** memasang tiap field berdasarkan nama:
 
@@ -284,7 +291,7 @@ Nama layer sama di semua sumber, jadi satu title GT bisa dipakai lintas laga sel
 
 `Skorina-Statistik.psd` (1920×1080, 8-bit) berisi artwork sebagai satu layer gambar dan layer teks asli. Satu title bisa dipakai untuk semua laga karena nama layernya generik. Import teks sebagai field data memerlukan vMix edisi Advanced atau lebih tinggi. Font teks adalah Arial Bold dan Arial Black (skor), yang tersedia di Windows dan macOS.
 
-Tambahkan data source JSON berikut di vMix. Nama kolomnya sama dengan nama field GT, yaitu nama layer (huruf kecil dengan tanda hubung) ditambah `.Text`: `home-name.Text`, `away-name.Text`, `home-score.Text`, `away-score.Text`, lalu `home-<layer>.Text` dan `away-<layer>.Text` untuk setiap layer sumber statistik laga aktif (tabel di atas), misalnya `home-tembakan.Text`. Dengan begitu **Column: Auto** memasang semua field berdasarkan nama, apa pun urutan layer di PSD. Layer PSD tetap bernama tanpa `.Text` (`home-tembakan`), karena vMix menambahkannya sendiri. `/api/score?format=vmix` memakai `home-score.Text` dan `away-score.Text` yang sama. Laga ESPN mengirim 50 kolom, laga MilkLife 38, dan laga tanpa statistik hanya nama dan skor. `Umpan` kini angka saja, tanpa umpan sukses dalam kurung. Kolom GT untuk laga aktif juga tercantum di kartu **URL vMix** di `/config`.
+Tambahkan data source JSON berikut di vMix. Nama kolomnya sama dengan nama field GT, yaitu nama layer (huruf kecil dengan tanda hubung) ditambah `.Text`: `home-name.Text`, `away-name.Text`, `home-score.Text`, `away-score.Text`, lalu `home-<layer>.Text` dan `away-<layer>.Text` untuk setiap layer sumber statistik laga aktif (tabel di atas), misalnya `home-tembakan.Text`. Dengan begitu **Column: Auto** memasang semua field berdasarkan nama, apa pun urutan layer di PSD. Layer PSD tetap bernama tanpa `.Text` (`home-tembakan`), karena vMix menambahkannya sendiri. `/api/score?format=vmix` memakai `home-score.Text` dan `away-score.Text` yang sama. Laga ESPN mengirim 50 kolom, laga MilkLife 38, dan laga tanpa statistik hanya nama dan skor. `Umpan` kini angka saja, tanpa umpan sukses dalam kurung. Kolom GT untuk laga aktif juga tercantum di kartu **URL vMix** di `/config/global`.
 
 ```text
 https://skorina-tv.vercel.app/api/stats?format=vmix
