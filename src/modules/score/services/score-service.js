@@ -347,6 +347,8 @@ export function toSnapshot(state, match, storageError = null) {
     score: (mode === 'manual' ? state.manual : live) ?? blankScore(),
     live,
     checkedAt: state.checkedAt,
+    // Polling is over: an hour has passed since the source first read the match as over.
+    settled: Boolean(scoreSource(match)) && matchFinished(state, match) && !recheckDue(state),
     quota: sourceQuota(state.quota, match),
     source: scoreSource(match)?.kind ?? null,
     interval: liveInterval(scoreSource(match)?.kind),
@@ -367,6 +369,7 @@ export function noMatchSnapshot() {
     score: blankScore(),
     live: null,
     checkedAt: null,
+    settled: false,
     quota: null,
     source: null,
     interval: liveInterval(),

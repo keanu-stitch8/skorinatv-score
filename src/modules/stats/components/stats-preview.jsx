@@ -91,7 +91,7 @@ export function StatsPreview({ initialScore, initialStats, className }) {
         <h2 className="m-0 text-[22px] font-bold tracking-[-0.01em]">Statistik utama</h2>
         {source && health && (
           <StatusBadge tone={connectionError ? 'error' : ageTone[health.state]} icon={ClockIcon}>
-            {health.age ? `Data ${health.age}` : health.label}{source ? ` · ${providerLabel[source]}` : ''}
+            {health.stamp ?? (health.age ? `Data ${health.age}` : health.label)}{source ? ` · ${providerLabel[source]}` : ''}
           </StatusBadge>
         )}
         <div className="ml-auto flex gap-1">

@@ -11,7 +11,7 @@ import { seedMatch } from '../src/modules/config/lib/match.js';
 import { finalStep, savedFinal, settleMs } from '../src/modules/finals/lib/final-step.js';
 import { createFileFinalStore } from '../src/modules/finals/stores/file-store.js';
 import { createPostgresFinalStore } from '../src/modules/finals/stores/postgres-store.js';
-import { lineupHealth, statsHealth } from '../src/modules/score/lib/source-health.js';
+import { lineupHealth, scoreHealth, statsHealth } from '../src/modules/score/lib/source-health.js';
 
 const key = 'ileague:BRI_SUPER_LEAGUE_2026-27/2026-12-14/PERSIB_BANDUNG/PSS_SLEMAN_';
 const ft = Date.parse('2026-12-14T13:55:00.000Z');
@@ -50,10 +50,16 @@ test('the hour runs from the score source\'s full-time, so an old match is saved
 
 test('the dashboard shows a saved final as stored', () => {
   const savedAt = new Date(ft + settleMs).toISOString();
-  const stats = statsHealth({ source: 'ileague', available: true, final: true, successAt: savedAt }, { status: 'FT' }, ft + settleMs);
-  assert.deepEqual([stats.state, stats.label], ['final', 'Tersimpan']);
-  const lineup = lineupHealth({ source: 'ileague', available: true, final: true, successAt: savedAt, lineup: null }, ft + settleMs);
-  assert.deepEqual([lineup.state, lineup.label], ['final', 'Tersimpan']);
+  // A fixed time, not a growing "1 mnt lalu" that looks like polling. 14:55 UTC is 21.55 WIB.
+  const stats = statsHealth({ source: 'ileague', available: true, final: true, successAt: savedAt, savedAt }, { status: 'FT' }, ft + 2 * settleMs);
+  assert.deepEqual([stats.state, stats.label, stats.stamp, stats.age], ['final', 'Tersimpan', 'Disimpan 21.55', null]);
+  const lineup = lineupHealth({ source: 'ileague', available: true, final: true, successAt: savedAt, savedAt, lineup: null }, ft + 2 * settleMs);
+  assert.deepEqual([lineup.state, lineup.label, lineup.stamp], ['final', 'Tersimpan', 'Disimpan 21.55']);
+  const score = scoreHealth({ source: 'betsapi', polling: true, error: null, checkedAt: savedAt, interval: 5, settled: true, score: { status: 'FT' } }, ft + 2 * settleMs);
+  assert.deepEqual([score.state, score.label, score.stamp], ['final', 'Selesai', 'Terakhir dicek 21.55']);
+  // Within the hour the score is still read, so the age stays.
+  const reading = scoreHealth({ source: 'betsapi', polling: true, error: null, checkedAt: savedAt, interval: 5, settled: false, score: { status: 'FT' } }, ft + settleMs + 5000);
+  assert.deepEqual([reading.label, reading.age, reading.stamp], ['Selesai', '5 dtk lalu', undefined]);
 });
 
 async function postgresStore() {

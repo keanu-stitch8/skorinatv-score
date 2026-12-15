@@ -48,7 +48,7 @@ function Row({ title, source, health }) {
         <StatusBadge tone={tone} icon={icon}>{health.label}</StatusBadge>
       </div>
       <div className="flex flex-wrap justify-between gap-x-3 text-[15px] text-muted-foreground">
-        <span>{health.age ? `Berhasil ${health.age}` : health.state === 'off' ? '' : 'Belum pernah berhasil'}</span>
+        <span>{health.stamp ?? (health.age ? `Berhasil ${health.age}` : health.state === 'off' ? '' : 'Belum pernah berhasil')}</span>
         {health.detail && health.state !== 'error' && <span>{health.detail}</span>}
       </div>
       {health.state === 'error' && (

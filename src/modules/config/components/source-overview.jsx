@@ -66,7 +66,7 @@ function Status({ health, idle }) {
   const label = health.state === 'ok' ? style.label : health.label;
   const detail = health.state === 'error'
     ? health.detail
-    : health.age ? `${health.state === 'waiting' ? 'Respons' : 'Dicek'} ${health.age}` : health.detail;
+    : health.stamp ?? (health.age ? `${health.state === 'waiting' ? 'Respons' : 'Dicek'} ${health.age}` : health.detail);
   return (
     <div className="min-w-0">
       <StatusBadge tone={style.tone} icon={style.icon}>{label}</StatusBadge>
