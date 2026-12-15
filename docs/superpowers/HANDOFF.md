@@ -2,15 +2,25 @@
 
 Dokumen ini untuk melanjutkan pekerjaan di chat baru. **Perbarui setiap kali satu task selesai**: status di tabel, commit, catatan, dan "Langkah berikutnya".
 
-Terakhir diperbarui: 15 Des 2026 (sesi "cek semua mockup"): panel operator, `/config`, dashboard, `/score`, dan `/stats` disamakan dengan mockup review UX (`ac8ceb2`..README). Sebelumnya (sesi "gas semua"): urutan kerja 2–5 dari review UX. Semua **belum di-push dan belum di-deploy** (commit `4fc192a`..): bug jam/statistik laga lama, `/config` fase 1 (header, checklist Siap siaran, tab, `/config/global`), Lineup langkah 4, panel `/stats` baru, Status sumber di dashboard, pencarian per tanggal ileague.id/aseanutdfc.com. Menunggu keputusan user: bagian atas mockup `/stats` di atas artwork (lihat langkah 3), dan robots.txt aseanutdfc.com yang melarang `/*/live/` (lihat 4a). Deploy terakhir `skorina-q9n4ntg21` (I.League + lineup, migrasi sampai 0012). Dev server user yang sudah jalan perlu di-restart setiap kali store berubah.
+Terakhir diperbarui: 15 Des 2026 malam. Ringkasan untuk chat baru:
+
+- **Semua UI operator dan grafik sudah disamakan dengan mockup review UX** (top bar/sidebar, `/config` beserta laga baru 2 langkah, Duplikat, Tampilan, Live reaction, `/config/global`, dashboard "Kontrol siaran", `/score`, `/stats`). Halaman videotron `/scoreboard` sudah dihapus.
+- **20 commit belum di-push dan belum di-deploy** (`4fc192a`..commit handoff terakhir, di atas `origin/feat/configurable-matches` = `7942f14`). Produksi masih `skorina-q9n4ntg21` (tampilan lama). Tidak ada migrasi baru sejak 0012, jadi deploy tidak mengubah database.
+- **Pertanyaan yang belum dijawab user:** (1) boleh push + deploy? (perubahan `/score` dan `/stats` langsung terlihat di siaran laga aktif; input `/scoreboard` di vMix harus dihapus manual); (2) bagian atas `/stats` versi mockup di atas artwork (butuh artwork statistik baru tanpa kotak skor dan judul); (3) robots.txt aseanutdfc.com (lihat 4a).
+- Laga penting berikutnya: **Persib vs JDT, Rabu 17 Des 19.00 WIB** (lihat langkah 1).
 
 ## Cara melanjutkan di chat baru
 
-1. Baca "Langkah berikutnya" di bawah dan entri **Log 15 Des** (paling bawah). Untuk konteks UX, baca `docs/ux-review/REVIEW.md` dan `docs/ux-review/config/CONFIG-UX.md`. Mockup HTML-nya ada di `docs/ux-review/mockups/` dan `docs/ux-review/config/`; render dengan headless Chrome (1920×1080 untuk on-air, 1440×900 untuk panel, satu frame per 900 px).
-2. Pastikan di branch `feat/configurable-matches`. `git status` seharusnya hanya menampilkan `docs/ux-review-brief.md` dan `docs/ux-review/` sebagai untracked (sengaja belum di-commit, ±9 MB). Migrasi terakhir **0012**; migrasi berikutnya 0013.
-3. Spec dan plan terbaru: `docs/superpowers/specs/2026-12-15-ileague-stats-design.md`, `docs/superpowers/plans/2026-12-15-ileague-stats.md`, `docs/superpowers/specs/2026-12-15-lineup-source-design.md`. Pekerjaan baru: brainstorming → spec singkat → plan singkat → `superpowers:executing-plans` inline (tanpa subagent; user menilai subagent boros).
+1. Baca ringkasan di atas, "Langkah berikutnya" di bawah, dan entri **Log 15 Des** paling bawah. Konteks UX: `docs/ux-review/REVIEW.md` dan `docs/ux-review/config/CONFIG-UX.md`; mockup HTML di `docs/ux-review/mockups/` dan `docs/ux-review/config/` (render dengan headless Chrome: 1920×1080 untuk grafik on-air, 1440×900 untuk panel).
+2. Pastikan di branch `feat/configurable-matches`. `git status` seharusnya hanya menampilkan `docs/ux-review-brief.md` dan `docs/ux-review/` sebagai untracked (sengaja tidak di-commit, ±9 MB; tanyakan user sebelum commit/hapus). Migrasi terakhir **0012**; migrasi berikutnya 0013.
+3. Peta kode UI baru:
+   - Shell: `src/components/shell/` (`operator-shell.jsx` selebar layar, `top-bar.jsx`, `sidebar.jsx`, `status-badge.jsx`, `glass-card.jsx`); palet di `src/app/globals.css` (`--ok`, `--warn`, `--cool`).
+   - `/config`: `src/modules/config/components/` — `config-page.jsx` (daftar + header + tab), `match-list.jsx`, `match-header.jsx` + `activate-dialog.jsx`, `match-wizard.jsx` (laga baru/edit/duplikat; view `schedule`/`sources`/ringkasan), `schedule-step.jsx`, `sources-step.jsx`, `source-overview.jsx` (tab Data laga tersimpan), `logo-card.jsx`, `artwork-card.jsx` (`ArtworkGallery`), `reaction-card.jsx`, `reuse-card.jsx` + `duplicate-page.jsx`, `global-settings.jsx`, `saweria-card.jsx`, `vmix-card.jsx`, `team-crest.jsx`.
+   - Route baru: `src/app/pratinjau/[id]/[kind]/page.js` (output asli tanpa polling, `PreviewProvider` di `src/components/output/preview-context.js`), `src/app/(operator)/config/duplikat/[id]/page.js`. API duplicate menerima body `{match, copy}` (`duplicateWith` di `config-service.js`).
+   - Dashboard: `score/components/score-controller.jsx`, `stats/components/stats-preview.jsx`, `components/dashboard/source-status.jsx`, `score/components/quota-card.jsx`.
+   - Grafik: `score/components/score-graphic.js` + `score/lib/score-layout.js`, `stats/components/stats-graphic.js` + `generic-background.js` + `stats/lib/stats-layout.js`, `components/output/crest.js` (perisai inisial, `ResultBadge`, `resultFor`), `components/output/event-name.js` (prop `date`).
 4. Sebelum menulis route atau page Next.js, cek `node_modules/next/dist/docs/` (aturan `AGENTS.md`). Next 16: `params` dan `searchParams` berupa Promise.
-5. Cara uji tanpa mengganggu dev server user (3030): `npm run build`, lalu dari `<scratchpad>/run3033` jalankan `node_modules/.bin/next start --port 3033 /Users/riski/Repo/skorina-tv` (`.scoreboard` terpisah; port 3032 kadang dipakai proses lain). Buat laga lewat `POST /api/config/matches` dan aktifkan lewat `PUT /api/config/active` dengan `{"matchId": …}` (lokal tanpa login). Render dengan headless Chrome `--window-size=1920,1080 --screenshot=…`. Hentikan server sendiri setelahnya.
+5. Cara uji tanpa mengganggu dev server user (3030): `npm run build`, lalu dari `<scratchpad>/run3033` jalankan `node_modules/.bin/next start --port 3033 /Users/riski/Repo/skorina-tv` (`.scoreboard` terpisah). Screenshot dengan skrip CDP kecil (headless Chrome, `Page.captureScreenshot`) di 1440×900 atau 1920×1080. Restart server setiap selesai build. Hentikan server sendiri setelahnya. `npm test` butuh ±2 menit (jalankan dengan timeout panjang).
 6. Setelah task selesai: test, commit, perbarui dokumen ini (Log + Langkah berikutnya), commit. Deploy produksi: `git push origin feat/configurable-matches` lalu `vercel --prod --yes`, **hanya bila user setuju**.
 
 ## Fase 3: template Live Reaction (selesai di branch)
@@ -46,139 +56,28 @@ Aset:
 | 14 | Kartu QR Saweria terpisah | ✅ | lihat log | Tab merah berlabel SAWERIA tetap menyatu dengan pita merah bawah di `background.png`. Kartu QR putih tampil di posisi aslinya pada overlay transparan `/reaction/saweria`, yang dipasang di vMix di atas running text. QR diunggah dari kartu Saweria di `/config` dan berlaku untuk semua laga (tabel `site_images`, migrasi 0008, penyimpanan `.scoreboard/images/`, dan `/api/config/saweria`). Overlay mengecek `/api/reaction/saweria` tiap 15 detik dan kosong jika belum ada QR. 151 test. |
 | 15 | Running text donasi Saweria | ✅ | perubahan ini | `/reaction` menampilkan hingga 20 donasi terbaru di pita bawah, termasuk tanpa laga aktif. Teks tambahan dari widget Running Text di dashboard Saweria (`text1`, dipisahkan dengan `\|`) tampil setelah donasi. Opsi `no_amount` menyembunyikan nominal. Perubahan di Saweria tampil dalam sekitar 30 detik. `/api/reaction/donations` mempertahankan data terakhir dari masing-masing endpoint saat endpoint tersebut gagal. Atur `SAWERIA_STREAM_KEY` di lingkungan server. |
 
-### Langkah berikutnya (per 15 Des 2026)
+### Langkah berikutnya (per 15 Des 2026 malam)
 
 **Pembagian sumber yang disepakati user:** BetsAPI untuk skor, jam, dan babak; situs resmi untuk statistik (BRI Super League → **I.League** ileague.id, Shopee Cup → **ASEAN United FC** aseanutdfc.com); lineup dari BetsAPI (Super League) atau ASEAN United FC (Shopee Cup). Alasannya: BetsAPI tidak mengirim pelanggaran, offside, penyelamatan, dan total tembakan untuk Super League, dan tidak punya lineup Shopee Cup.
 
-**1. Persib vs JDT, 17 Des 19.00 WIB (dikerjakan user di `/config` produksi).** Buat **laga baru** (laga JDT lama id `3d812f8d-…` sudah diedit user menjadi Persib vs PSS dan sekarang aktif; jangan ubah laga aktif produksi tanpa izin user): Jadwal dari BetsAPI 17 Des, event `12169692`; Skor BetsAPI; Statistik ASEAN United FC dengan URL `https://aseanutdfc.com/asean-club-championship/match/d34y19ave05569ypdwt2gsyl0/details` (judul "Persib Bandung vs Johor Darul Ta'zim FC", kickoff 17 Des 12.00 UTC); Lineup ASEAN United FC (otomatis bila statistik ASEAN). Per 15 Des tab lineups masih "no data available". Upload logo dan artwork dari `~/Desktop/Skorina-artwork-tanpa-logo/` (laga aktif produksi masih memakai artwork lama dengan logo tertanam, jadi `/score` dan `/stats` tampil dobel sampai artwork baru di-upload). Lineup kini langkah 4 tersendiri di tab Data (`1b64701`), sudah dicek di browser lokal. Statistik ASEAN dan I.League kini bisa dicari per tanggal (tombol **Cari laga**) selain tempel URL.
+**0. Push + deploy (menunggu izin user).** 20 commit lokal (lihat ringkasan). Setelah deploy: cek produksi `/login`, `/`, `/config`, `/config/global`, `/score`, `/stats`, `/lineup`, `/reaction`, `/api/score`, `/api/stats`; ingatkan user menghapus input `/scoreboard` di vMix.
 
-**2. `/config` sesuai mockup: selesai 15 Des (`839fe4d`)**, lihat Log. Sisa dari CONFIG-UX: layar state (bandingkan kandidat laga, tinjau perubahan sumber saat laga aktif), pratinjau lokal sebelum upload, pengaman draf untuk ⌘K.
+**1. Persib vs JDT, 17 Des 19.00 WIB (dikerjakan user di `/config` produksi).** Buat **laga baru** (laga JDT lama id `3d812f8d-…` sudah diedit user menjadi Persib vs PSS dan sekarang aktif; jangan ubah laga aktif produksi tanpa izin user): Jadwal dari BetsAPI 17 Des, event `12169692`; Skor BetsAPI; Statistik ASEAN United FC (cari tanggal 17 Des atau URL `https://aseanutdfc.com/asean-club-championship/match/d34y19ave05569ypdwt2gsyl0/details`); Lineup ASEAN United FC (otomatis bila statistik ASEAN). Per 15 Des tab lineups masih "no data available". Upload logo dan artwork dari `~/Desktop/Skorina-artwork-tanpa-logo/` (artwork lama punya logo tertanam, jadi `/score` dan `/stats` tampil dobel). Setelah deploy, **Duplikat** dari laga Persib vs PSS bisa dipakai (logo Persib ikut, logo lawan dikosongkan).
 
-**3. Tampilan `/stats` baru: isi panel selesai 15 Des (`26375b6`), bagian atas sebagian (`5bd82e7`)**, lihat Log. Kotak skor berwarna + pita "STATISTIK PERTANDINGAN" hanya dipakai di latar generik (laga tanpa artwork); di atas artwork, kotak skor dan judul "DATA STATISTIC HASIL PERTANDINGAN" milik artwork tetap. Tanya user: perlu artwork statistik baru tanpa kotak/judul supaya versi mockup dipakai di semua laga? Pengisian 0 di `buildLayers` (ESPN/MilkLife, "– berbeda dari nol" di review) sengaja tidak diubah karena memengaruhi kolom GT.
+**2. Sisa dari mockup `/config` (CONFIG-UX):** layar state "bandingkan kandidat laga" dan "tinjau perubahan sumber saat laga aktif", pratinjau lokal sebelum upload, pengaman draf untuk ⌘K. Di Duplikat, pencarian jadwal belum diisi otomatis dengan nama tim.
 
-**4. Dashboard status sumber dan pencarian otomatis: selesai 15 Des (`332fe0b`, `10b3bdb`)**, lihat Log.
+**3. Bagian atas `/stats` (menunggu keputusan user).** Kotak skor berwarna + pita "STATISTIK PERTANDINGAN" hanya dipakai di latar generik (laga tanpa artwork); di atas artwork, kotak skor dan judul "DATA STATISTIC HASIL PERTANDINGAN" milik artwork tetap. Untuk versi mockup di semua laga perlu artwork statistik baru tanpa kotak/judul, lalu kotak digambar kode (geometri di `stats-layout.js` → `header`). Pengisian 0 di `buildLayers` (ESPN/MilkLife) sengaja tidak diubah karena memengaruhi kolom GT.
 
 **4a. Temuan robots.txt aseanutdfc.com (15 Des, belum ditindaklanjuti):** robots.txt situs itu kini memuat `Disallow: /*/live` dan `/*/live/` (juga `/*/liveData`). Sumber ASEAN yang berjalan sejak 10 Des membaca `/{turnamen}/match/{id}/live/scores` (skor tiap 5 detik) dan `/live/timeline` (tembakan/kartu tiap 15 detik), yang masuk pola itu. Tab `details`, `stats`, `lineups`, dan halaman `/matches` tidak dilarang. Tanyakan user: tetap, atau kembali ke tab `stats` + `details` saja (skor bisa telat hingga 5 menit karena cache Cloudflare, tanpa menit).
 
-**5. Calon bug dari review Codex: selesai 15 Des (`4fc192a`)**, lihat Log. Calon bug "ID BetsAPI dibuang bila hanya untuk lineup" ternyata sudah tidak berlaku (`parseMatchInput` menyimpan ID yang dipakai skor, statistik, atau lineup).
-
-**6. Sisa lama:** uji live BetsAPI (HT, babak 2, FT) dan tampilan di vMix asli; upload QR Saweria di produksi; I.League hanya untuk statistik (skor di halamannya tidak live), update angka kira-kira tiap 1–2 menit, tidak ada penyelamatan.
-
-Langkah sebelumnya: Fase 3 sudah di-push ke `feat/configurable-matches` dan di-deploy (`skorina-gl7h75d6n`, migrasi 0006–0008 jalan di Neon produksi). Sisa: upload QR Saweria di `/config` produksi, cek di vMix asli (transparansi Browser input di atas kamera, dengan urutan `/reaction` beserta running text lalu `/reaction/saweria` di atasnya), PSD GT reaction bila dibutuhkan (di luar cakupan).
-
-## Tujuan
-
-App scoreboard Skorina (Next.js, vMix) yang tadinya khusus Persib vs FC Seoul dibuat reusable untuk semua episode podcast live reaction. Operator membuat pertandingan di `/config`, memilih satu yang aktif, lalu `/`, `/scoreboard`, `/stats`, dan endpoint JSON vMix mengikuti laga aktif tersebut.
-
-Kasus pertama: Timnas Putri Indonesia vs Bhutan di Kudus (FIFA Match Day, "Garuda Championship Series"). Laganya tidak ada di SportAPI maupun ESPN, tetapi **ada di API milklifesoccer.com**. Itu yang dikerjakan di Fase 2.
-
-## Fase 1: pertandingan configurable (selesai)
-
-### Keputusan yang sudah disepakati user
-
-- Satu pertandingan aktif. URL vMix tetap sama.
-- Tiga modul: `config` (pertandingan + API), `score` (controller, API, output videotron), `stats` (tanpa controller, API, output grafik). Dependensi satu arah: `stats → score → config`.
-- Artwork statistik di-upload per laga dan disimpan di Neon (bytea). Mode lokal menyimpannya di `.scoreboard/artwork/`. Laga tanpa artwork memakai latar generik.
-- Kolom GT vMix generik: `Nama_Home`, `Nama_Away`, `Skor_Home`, `Skor_Away`, `Home_<Field>`, `Away_<Field>`.
-- Sumber data opsional. Tombol **Cari** menampilkan laga SportAPI (1 kuota per pencarian) dan ESPN (`soccer/all`, cukup event ID).
-- Tanpa ESPN, statistik tampil "–". Tidak ada input statistik manual.
-- UI operator bergaya dashboard **Havena** (tata letak dan gaya kaca; warnanya sejak 27 Nov mengikuti skorina.id, lihat "Tema skorina.id") (`https://demo.codeandchill.store/havena/`): kaca cokelat hangat, aksen oranye, Urbanist, sidebar ikon melayang, pil laga di bawah, toggle Light/Dark, ⌘K, lonceng notifikasi. Itu template berbayar: tiru gayanya saja, jangan salin kode atau asetnya.
-- Persib vs FC Seoul menjadi laga pertama dan aktif lewat migrasi 0002 (ID `00000000-0000-4000-8000-000000002511`).
-- `/api/sportapi` tetap ada sebagai alias `/api/score`.
-
-Spec: `docs/superpowers/specs/2026-11-26-configurable-matches-design.md`. Plan: `docs/superpowers/plans/2026-11-26-configurable-matches.md`.
-
-### Status task
-
-| # | Task | Status | Commit | Catatan |
-| --- | --- | --- | --- | --- |
-| 1 | Pecah `scoreboard` → `score` + `stats` | ✅ | `7c621f3` | Modul dipindah, 20 test lulus, build OK. |
-| 2 | `config/lib/match.js` | ✅ | `f0ea75e` | 6 test lulus. |
-| 3 | `config/lib/artwork.js` | ✅ | `5de6c10` | 2 test lulus. |
-| 4 | Schema + migrasi 0002/0003, store skor per match ID | ⚠️ | `cc38ad4` | 30 test lulus. 0003 diurutkan ulang manual: DROP match_date dulu, baru ADD PRIMARY KEY (urutan drizzle-kit gagal karena PK ganda). |
-| 5 | Store config (Postgres + file) | ✅ | `b00f89d` | 13 test lulus. |
-| 6 | Config service + query | ✅ | `de6eaa0` | 46 test lulus total. |
-| 7 | Score service per laga | ✅ | `2be15b7` | 52 test lulus. |
-| 8 | Score query laga aktif, `/api/score`, route guard | ✅ | `cde365f` | 52 test, build OK. |
-| 9 | Statistik laga aktif, kolom vMix generik | ✅ | `d7f0a64` | 52 test lulus. ESPN lewat soccer/all, kolom vMix Home/Away. |
-| 10 | Pencarian SportAPI/ESPN | ✅ | `a8e8e6d` | 4 test lulus. |
-| 11 | API config | ✅ | `061e961` | Build OK, smoke test lengkap. |
-| 12 | Tema Havena, primitives, shell operator | ✅ | `74da67f` | Build OK. |
-| 13 | Controller skor di `/` | ✅ | `a5356fd` | Dicek di browser: tema gelap/terang, shortcut 1–4. |
-| 14 | Halaman `/config` | ⚠️ | `b198541` | Menyimpang dari plan: Urbanist dan skrip tema dipindah ke root layout (next/script beforeInteractive, melewati /scoreboard dan /stats); (operator)/layout.js dihapus. Error hydration 'cz-shortcut-listen' berasal dari ekstensi ColorZilla. |
-| 15 | Output mengikuti laga aktif | ✅ | `f7537e4` | 56 test. /scoreboard dan /stats ikut laga aktif. |
-| 16 | PSD GT generik | ✅ | `a1c4a48` | dist/Skorina-Statistik.psd: 22 layer Skor_/Home_/Away_. |
-| 17 | Docs, env, verifikasi akhir | ✅ | `d08f5b1` | 56 test lulus, build OK. |
-
-Legenda: ⬜ belum · 🔄 sedang dikerjakan · ✅ selesai · ⚠️ selesai dengan catatan
-
-## Tema skorina.id dan gauge kuota (selesai, 27 Nov)
-
-Permintaan user di tengah brainstorming Fase 2, dikerjakan langsung sebagai commit kecil:
-
-| Commit | Isi |
-| --- | --- |
-| `31f5b38` | Aksen merah Skorina: light `#d00024` (persis `--accent` skorina.id), dark `#ff243b`. |
-| `e552d1b` | Dark mengikuti `skorina.id/business/game-management-system`: latar gray-950 `#030712` → gray-900 `#101828` (gradien di `operator-shell`), kartu `white/8`, border gray-800, muted gray-400. |
-| `227a565` | Light: kartu `#fff` di atas gray-100 `#f3f4f6`, teks gray-900, muted gray-500. |
-| `1a6f4e4` | Kartu Kuota jadi dial 270° (digantikan `bf42446`). |
-| `d177efd` | Mode otomatis: tombol +1/−1 dan shortcut 1–4 nonaktif, tombol "Tahan skor" jadi **Manual**. Endpoint control tidak berubah (adjust di mode auto tetap pindah ke manual). |
-| `bf42446` | Kartu **Kuota harian SportAPI** meniru dashboard sportapi.ai (tanpa tombol upgrade): cincin "% terpakai" + titik, baris Terpakai/Batas per key/Sisa, bar "Bulan ini", badge "Paket Free" kalau header bulanan ada. `score/components/quota-card.jsx`, lebar 4 kolom (baris atas 4/4/4). Semua header kuota dibaca `readQuota()` ke satu kolom `scoreboards.quota jsonb` `{limit, remaining, monthLimit, monthRemaining, monthResetAt}`; kolom `remaining` dihapus. **Migrasi `0004_sportapi_quota`** (menggantikan `0004_quota_limit` yang belum pernah di-deploy; dibuat dua langkah lalu digabung untuk menghindari prompt rename). 58 test lulus, build OK. |
-
-Header SportAPI yang terkonfirmasi (27 Nov): `x-ratelimit-limit` 2000/hari (Free, turun ke 1000 mulai 1 Des), `x-ratelimit-remaining`, `x-ratelimit-reset`, dan `x-ratelimit-month-*` (14000/bulan). Output `/scoreboard` dan `/stats` punya warna sendiri dan tidak ikut berubah.
-
-## Fase 2: sumber per laga, form 3 langkah, URL ramah (siap dikerjakan)
-
-Brainstorming selesai 27 Nov. Semua keputusan ada di spec; ringkasnya:
-- Form `/config` 3 langkah: (1) cari jadwal lewat tab ESPN / SportAPI / MilkLife (tempel ID) / Isi manual, (2) sumber skor SportAPI / ESPN / MilkLife / Manual, (3) statistik ESPN / MilkLife / lewati. Edit laga memakai stepper yang sama, langkah bebas diklik.
-- Kolom baru `score_source`, `stats_source`, `milklife_match_id`, `milklife_label` (migrasi **0005**; 0004 sudah dipakai kuota).
-- Statistik SportAPI **tidak** dipakai (terbatas, tidak live, makan kuota).
-- Statistik = katalog layer per sumber (ESPN 23, MilkLife 17, nama layer sama lintas sumber). vMix menerima semua layer sumbernya. GT **teks saja**, bar dinamis tidak dipakai; artwork beda tiap laga, desainer bebas memilih layer. Foto contoh dari user (grafik SMC) hanya contoh.
-- Controller hanya menampilkan kartu API yang dipakai laga.
-- URL ramah `/config/{ddmmyyyy}/{kompetisi}/{home}-vs-{away}`, `/config/baru`; semua halaman noindex + `robots.txt` disallow.
-- Animasi UI operator jadi task terakhir (boleh ditunda).
-
-| # | Task | Status | Commit | Catatan |
-| --- | --- | --- | --- | --- |
-| 1 | Migrasi 0005 + kolom sumber | ✅ | `b4701fb` | 62 test lulus. File store membaca config lama dengan aturan backfill yang sama. |
-| 2 | Validasi + `publicMatch` | ✅ | `340eefe` | 65 test. Form tanpa `scoreSource`/`statsSource` (form lama) menurunkan sumber dari ID. Duplikat = manual. Daftar laga menampilkan sumber skor + statistik. |
-| 3 | Adapter skor ESPN | ✅ | `04e45ce` | 70 test. Fixture dipangkas ke header + boxscore (19 KB). POSTPONED → Cancelled sesuai spec. `LiveFixture.id` kini number atau string. |
-| 4 | Adapter skor MilkLife | ✅ | `9c16d5e` | 75 test. `fetchMilklifeMatch(id, {venue})` menambah `?collect=lapangan`. Laga 29 Nov kini `hidden: 0`, kategori "women's", roundKat "Semi Final". |
-| 5 | `score-service` multi-sumber | ✅ | `4b08182` | 81 test, build OK, smoke test ESPN + MilkLife asli. `pollableKey(match)` dipakai `score-query`. Interval live juga berlaku saat HT (semua sumber). `currentLive` cukup mencocokkan `live.id`. Snapshot `interval` per sumber. |
-| 6 | Controller: hanya API yang dipakai | ✅ | `41068e3` | Dicek di browser (build di port 3031): SportAPI 4/4/4, MilkLife 6/6 (tersambung API asli), manual 12 + tautan pengaturan di kartu Laga. Notifikasi memakai label sumber skor + statistik. **Dev server 3030 yang sudah jalan perlu di-restart**: config store di `globalThis` masih versi lama, sehingga laga tampil manual. |
-| 7 | Katalog statistik + mapper | ✅ | `efbb161` | 86 test. ESPN punya **23** layer (tabel spec memetakan 23 stat; angka 22 sebelumnya salah hitung), MilkLife 17. Mapper baru `mapEspnLayers` sementara berdampingan dengan `mapEspnStats` lama (dihapus di Task 8). Logika "–" sebelum kickoff / 0 setelah kickoff / possession 100 ada di `buildLayers` (catalog.js). |
-| 8 | `stats-query`, vMix, `/stats` | ✅ | `6d68df5` | 86 test, build OK. Dicek: Persib vMix 50 kolom (ESPN 23 layer), laga sementara MilkLife SMC 38 kolom + `/stats` 9 baris tanpa Tekel. `mapEspnStats`, `espnTeams`, `gtFields`, `emptyStats` dihapus; `statRows` memakai `layer`. Kartu vMix di `/config` menampilkan kolom GT sesuai sumber statistik laga aktif. `build.mjs` hanya disesuaikan minimal (ditulis ulang di Task 13). |
-| 9 | Pencarian MilkLife + `rankByTeams` | ✅ | `0f0ad94` | 89 test, build OK. Route dicek ke API asli: 200 (dua laga MilkLife), 404, 400. Kompetisi otomatis "Fifa Match Day · Semi Final · Women's" (operator bisa edit). `teamTokens` membuang fc/sc/cf/club/women/putri/wanita/timnas/uNN. |
-| 10 | Form 3 langkah | ✅ | `23a9a58` | 91 test, build OK. Dicek di browser (build di 3031): Indonesia vs Bhutan via tab MilkLife → skor + statistik MilkLife (tabel 17 layer) tersimpan; Persib diganti skor ESPN → `/api/score` source espn, ID SportAPI dibuang; validasi "Isi nama kedua tim dulu.". State `.scoreboard` lokal dikembalikan ke semula setelah uji. Tambahan: `scheduleFromResult`/`sourceFromResult` (lib/match.js), `labelField` diekspor; tab awal langkah 1 saat edit = sumber skor laga (tidak memuat ESPN yang tak relevan). |
-| 11 | URL ramah `/config` | ✅ | `e16565e` | 95 test, build OK. Dicek di build 3031: redirect `?new=1` → `/config/baru`, `?match=` → path laga, path asing → `/config`; duplikat dapat `-2`, pindah laga/Baru/back/hapus memperbarui URL. `resolveConfigPath` (lib/match.js) dipakai page. Beda dari plan: tidak ada `publicMatch.configPath`; tautan controller cukup ke `/config` (selalu laga aktif), jadi score-service tidak perlu daftar laga. |
-| 12 | Noindex | ✅ | `5a3328c` | 97 test, build OK. Dicek di 3031: `X-Robots-Tag: noindex, nofollow, noarchive` di `/scoreboard`, `/config`, `/api/score`, `/robots.txt`; robots.txt `Disallow: /`; meta `robots` + `googlebot` di HTML. |
-| 13 | Template PSD per sumber | ⬜ | | |
-| 14 | Docs | ✅ | lihat log | 97 test, build OK. README: form 3 langkah, tabel sumber skor, tabel 26 layer ESPN/MilkLife (dicek otomatis terhadap `catalog.js`), URL ramah, noindex, field `/api/score` baru (`source`, `interval`, `quota`), polling per sumber. Bagian PSD masih menjelaskan PSD sekarang (satu file, baris `/stats`); perbarui setelah Task 13. `.env.example`: `ESPN_POLL_SECONDS`, `MILKLIFE_POLL_SECONDS`. `docs/data-flow.md` belum disentuh (di luar plan). |
-| 15 | Animasi UI operator | ⬜ | | Detail preset ada di HANDOFF lama `git show 8b62c9b:docs/superpowers/HANDOFF.md` ("Bagian 5, Animasi"). |
-
-### Laga MilkLife
-
-| Laga | MilkLife match ID | Kickoff (WIB) | team1 (kandang) |
-| --- | --- | --- | --- |
-| Indonesia vs Bhutan | `4bbc36d4-78ac-4e26-9638-b2d87c5cb625` | **29 Nov 2026 19.30** | INDONESIA |
-| Bhutan vs Indonesia | `85041da9-3b71-4bb9-aa85-e44b376a390c` | **2 Des 2026 15.30** | BHUTAN |
-
-Event `fifa-match-day`, U-17, venue "Supersoccer Arena". Laga 29 Nov `hidden: 1` (tidak muncul di `/match/schedule`), tetapi `vpertandingan/{id}` bisa dibaca.
-
-### Fakta API (dicek 26–27 Nov)
-
-- **MilkLife** (publik, tanpa key/kuota), base `https://milklifesoccer.com/competition/api`, envelope `{status, code, data}`.
-  - Skor `GET /vpertandingan/{id}` (`?collect=lapangan` untuk venue): `uid`, `team1_player`, `team2_player`, `team1score`, `team2score`, `team1_penalty_score`, `team2_penalty_score`, `status` (`0` belum, `5` Running, `6` Finished), `isBreak`, `plandate` (UTC ISO), `roundKat`, `kategori`, `lapangan.nama`. `minutes`/`seconds` selalu 0.
-  - Statistik `GET /match/statistik?where[match]={id}&where[name][!]=substitute` (**filter `name` wajib**, tanpa itu 400). `curl -G --data-urlencode`. Hasil `[{keterangan, tim1, tim2}]`; `[]` sebelum kickoff. Label: ACCURATE PASSES, INACCURATE PASSES, TOTAL PASSES, PASS ACCURACY ("84%"), POSSESSION ("64%"), SHOTS ON TARGET, SHOTS OFF TARGET, SHOTS BLOCK, TOTAL SHOOTS, CORNERS, OFFSIDES, KEEPER SAVES, CLEARANCES, INTERCEPTION, FOULS, YELLOWCARD, REDCARD (+ SWITCHPLAYER, STARTMATCH, GOAL, HALFTIME, FULLTIME yang diabaikan). Contoh laga: `ea76a59f-633e-4684-bffd-2c212cf89845`.
-- **ESPN** `site.api.espn.com/apis/site/v2/sports/soccer/all/summary?event={id}`: `header.competitions[0].status.type.{name,state,completed}`, `competitors[].{homeAway,score,team.displayName}`, `boxscore.teams[].statistics[].{name,displayValue}` (possession `36.5`, persen lain pecahan `0.9`). Menit (`displayClock`) di summary belum terlihat saat live.
-- **SportAPI** (`sportapi.ai/api`, header `X-Api-Key`): fixture punya `kickoff_utc`, `league_name`; `/fixtures/date/{date}` tanpa filter liga/tim; `/fixtures/{id}/stats` terbatas (tanpa possession/corners/red) dan kemungkinan baru ada ±1 jam setelah laga. Tidak ada endpoint cek kuota; setiap panggilan (termasuk error) = 1 request. Kuota Free 2000/hari (1000 mulai 1 Des), 14000/bulan.
+**5. Sisa lama:** uji live BetsAPI (HT, babak 2, FT) dan tampilan baru di vMix asli; upload QR Saweria di produksi; I.League hanya untuk statistik (skor di halamannya tidak live), update angka kira-kira tiap 1–2 menit, tidak ada penyelamatan; hapus env `SPORTAPI_FIXTURE_ID` di Vercel bila tidak dipakai.
 
 ## Kondisi repo
 
-- Branch `feat/configurable-matches`, di-push ke GitHub sampai `7942f14` (15 Des); commit sesudahnya (`4fc192a`..) belum di-push. Vercel tidak terhubung ke git: deploy produksi lewat `vercel --prod --yes` (terakhir `skorina-q9n4ntg21`, 15 Des, migrasi sampai 0012 jalan di Neon produksi).
+- Branch `feat/configurable-matches`. Di GitHub sampai `7942f14`; lokal 20 commit di atasnya, belum di-push. `main` jauh tertinggal dan belum diperbarui. Vercel tidak terhubung ke git: deploy produksi lewat `vercel --prod --yes` (terakhir `skorina-q9n4ntg21`, 15 Des, migrasi sampai 0012 jalan di Neon produksi).
 - 232 test lolos, build OK.
 - Untracked dengan sengaja: `docs/ux-review-brief.md`, `docs/ux-review/` (review dan mockup Codex, ±9 MB karena gambar base64). Tanyakan user sebelum meng-commit atau menghapus.
-- Sisa dari rencana deploy lama: hapus env `SPORTAPI_FIXTURE_ID` di Vercel bila sudah tidak dipakai (belum dihapus).
+- Dev server user (3030) memakai `.scoreboard/` lokal; restart bila store berubah. `/scoreboard` di 3030 kini 404.
 
 ## Hal yang perlu diingat
 
