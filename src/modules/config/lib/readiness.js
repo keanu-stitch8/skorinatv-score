@@ -40,20 +40,24 @@ export function readiness(match) {
 }
 
 /**
- * Matches for the /config list by WIB kickoff day: today's (by time), upcoming (soonest first), earlier (latest
- * first). Empty groups are left out.
- * @template {{kickoffAt: string}} T
+ * Matches for the /config list: the active one first in its own group, then the rest by WIB kickoff day: today's (by
+ * time), upcoming (soonest first), earlier (latest first). Empty groups are left out.
+ * @template {{id: string, kickoffAt: string}} T
  * @param {T[]} matches
+ * @param {Date} [now]
+ * @param {string | null} [activeId]
  * @returns {Array<{label: string, matches: T[]}>}
  */
-export function groupMatches(matches, now = new Date()) {
+export function groupMatches(matches, now = new Date(), activeId = null) {
   const today = kickoffParts(now).date;
   const time = (match) => Date.parse(match.kickoffAt);
   const day = (match) => kickoffParts(match.kickoffAt).date;
+  const rest = matches.filter((match) => match.id !== activeId);
   const groups = [
-    { label: 'Hari ini', matches: matches.filter((match) => day(match) === today).sort((a, b) => time(a) - time(b)) },
-    { label: 'Akan datang', matches: matches.filter((match) => day(match) > today).sort((a, b) => time(a) - time(b)) },
-    { label: 'Sebelumnya', matches: matches.filter((match) => day(match) < today).sort((a, b) => time(b) - time(a)) },
+    { label: 'Aktif', matches: matches.filter((match) => match.id === activeId) },
+    { label: 'Hari ini', matches: rest.filter((match) => day(match) === today).sort((a, b) => time(a) - time(b)) },
+    { label: 'Akan datang', matches: rest.filter((match) => day(match) > today).sort((a, b) => time(a) - time(b)) },
+    { label: 'Sebelumnya', matches: rest.filter((match) => day(match) < today).sort((a, b) => time(b) - time(a)) },
   ];
   return groups.filter((group) => group.matches.length);
 }

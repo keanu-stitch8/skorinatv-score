@@ -62,3 +62,19 @@ test('matches are grouped by WIB day: today, upcoming (soonest first), earlier (
   ]);
   assert.deepEqual(groupMatches([at('old', '2026-11-25T12:15:00.000Z')], now).map((group) => group.label), ['Sebelumnya']);
 });
+
+test('the active match leads the list in its own group, out of its day group', () => {
+  const now = new Date('2026-12-17T03:00:00.000Z'); // 17 Des 10.00 WIB
+  const at = (id, kickoffAt) => ({ id, kickoffAt });
+  const matches = [
+    at('old', '2026-11-25T12:15:00.000Z'),
+    at('yesterday', '2026-12-16T12:00:00.000Z'),
+    at('tomorrow', '2026-12-18T12:00:00.000Z'),
+  ];
+  assert.deepEqual(groupMatches(matches, now, 'old').map((group) => [group.label, group.matches.map((match) => match.id)]), [
+    ['Aktif', ['old']],
+    ['Akan datang', ['tomorrow']],
+    ['Sebelumnya', ['yesterday']],
+  ]);
+  assert.deepEqual(groupMatches(matches, now, 'missing').map((group) => group.label), ['Akan datang', 'Sebelumnya']);
+});

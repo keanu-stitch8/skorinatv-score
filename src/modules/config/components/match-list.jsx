@@ -29,12 +29,12 @@ function Team({ match, side, url }) {
 }
 
 /**
- * Matches by day: today, upcoming and earlier (the three latest, then "Lihat semua laga"). A click only opens the
- * match; activating is done in its header.
+ * The active match on top, then matches by day: today, upcoming and earlier (the three latest, then "Lihat semua
+ * laga"). A click only opens the match; activating is done in its header.
  */
 export function MatchList({ matches, activeId, selectedId, onSelect }) {
   const [all, setAll] = useState(false);
-  const groups = groupMatches(matches);
+  const groups = groupMatches(matches, new Date(), activeId);
   const hidden = groups.find((group) => group.label === 'Sebelumnya')?.matches.length - recent;
 
   return (
