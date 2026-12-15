@@ -70,7 +70,7 @@ export default function ScoreGraphic({ initial }) {
   const scale = useCanvasScale(canvas);
   const { match, score } = snapshot;
   const now = useClockNow(score);
-  const statusText = match ? scoreStatus(score, match.kickoffLabel, now) : '';
+  const statusText = match ? scoreStatus(score, now) : '';
   const colors = { home: match?.homeColor ?? defaultColors.home, away: match?.awayColor ?? defaultColors.away };
 
   return (

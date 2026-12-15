@@ -62,13 +62,14 @@ test('the reaction clock shows seconds as "mm : ss" when the clock start is know
   assert.equal(clock('1', '08:50:43').clock, '00 : 09');
 });
 
-test('scoreStatus shows the kickoff, the running period and the final status', () => {
-  assert.equal(scoreStatus({ status: 'Scheduled' }, '10 Desember 2026 · 18.30 WIB'), '10 Desember 2026 · 18.30 WIB');
-  assert.equal(scoreStatus({ status: 'LIVE', minute: "67'" }, 'x'), "second half · 67'");
-  assert.equal(scoreStatus({ status: 'LIVE', minute: '45+2' }, 'x'), "first half · 45' +2");
+test('scoreStatus is empty before kickoff, then shows the running period and the final status', () => {
+  // The kickoff date and time are already under the competition name.
+  assert.equal(scoreStatus({ status: 'Scheduled' }), '');
+  assert.equal(scoreStatus({ status: 'LIVE', minute: "67'" }), "second half · 67'");
+  assert.equal(scoreStatus({ status: 'LIVE', minute: '45+2' }), "first half · 45' +2");
   const clockStart = '2026-12-10T11:00:00.000Z';
-  assert.equal(scoreStatus({ status: 'LIVE', minute: '46', clockStart }, 'x', Date.parse(clockStart) + 47 * 60_000), 'second half · 47 : 00');
-  assert.equal(scoreStatus({ status: 'LIVE', minute: null }, 'x'), 'live');
-  assert.equal(scoreStatus({ status: 'HT' }, 'x'), 'half-time');
-  assert.equal(scoreStatus({ status: 'FT' }, 'x'), 'full-time');
+  assert.equal(scoreStatus({ status: 'LIVE', minute: '46', clockStart }, Date.parse(clockStart) + 47 * 60_000), 'second half · 47 : 00');
+  assert.equal(scoreStatus({ status: 'LIVE', minute: null }), 'live');
+  assert.equal(scoreStatus({ status: 'HT' }), 'half-time');
+  assert.equal(scoreStatus({ status: 'FT' }), 'full-time');
 });

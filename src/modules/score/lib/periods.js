@@ -66,13 +66,13 @@ export function reactionClock(score, now = null) {
 export const manualPeriods = ['Scheduled', 'LIVE', 'HT', 'FT'];
 
 /**
- * Status line under the /score digits: the kickoff before the match, then the period with its clock
+ * Status line under the /score digits: empty before the match (its date and time are already under the competition
+ * name), then the period with its clock
  * ("first half · 67 : 12 +2:15"), "half-time", "full-time" and so on. Outputs show it in capitals.
  * @param {{status: string, minute?: string | null, clockStart?: string | null}} score
- * @param {string | null | undefined} kickoffLabel
  */
-export function scoreStatus(score, kickoffLabel, now = null) {
-  if (score.status === 'Scheduled') return kickoffLabel ?? '';
+export function scoreStatus(score, now = null) {
+  if (score.status === 'Scheduled') return '';
   const { period, clock, additionalTime } = reactionClock(score, now);
   return [period, [clock, additionalTime].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
 }

@@ -115,7 +115,7 @@ export default function StatsGraphic({ initial, initialStats }) {
   const { match, score } = snapshot;
   const positions = groupPositions(rows);
   const now = useClockNow(score);
-  const statusText = match ? scoreStatus(score, match.kickoffLabel, now) : '';
+  const statusText = match ? scoreStatus(score, now) : '';
   const colors = { home: match?.homeColor ?? defaultColors.home, away: match?.awayColor ?? defaultColors.away };
   const leader = score.home != null && score.away != null && score.home !== score.away ? (score.home > score.away ? 'home' : 'away') : null;
   const generic = !match?.artworkUrl;
