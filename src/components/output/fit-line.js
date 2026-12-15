@@ -6,7 +6,7 @@ import { montserratBaseline } from '@/modules/score/lib/score-layout';
 /**
  * One line of white Montserrat ExtraBold capitals centred on `x`, standing on `spec.baseline`. Wider than
  * `spec.maxWidth` it is squeezed with scaleX (`offsetWidth` ignores transforms, so measuring stays stable).
- * Used for the match status on /score and /stats, and the team names on /score.
+ * Used for the match status on /score and /stats.
  * @param {{spec: {baseline: number, fontSize: number, maxWidth: number, faux: number}, x?: number, children: React.ReactNode}} props
  */
 export default function FitLine({ spec, x = 960, children }) {

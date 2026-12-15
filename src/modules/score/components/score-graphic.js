@@ -3,6 +3,7 @@
 import Crest from '@/components/output/crest';
 import EventName from '@/components/output/event-name';
 import FitLine from '@/components/output/fit-line';
+import TeamNames from '@/components/output/team-names';
 import { useCanvasScale } from '@/components/output/use-canvas-scale';
 import { scoreStatus } from '../lib/periods';
 import { defaultColors } from '../../config/lib/match';
@@ -85,11 +86,9 @@ export default function ScoreGraphic({ initial }) {
             ? <img src={match.scoreArtworkUrl} alt="" className="absolute inset-0 h-full w-full" />
             : <GenericBackground match={match} />}
           <EventName text={match.competition} date={match.kickoffLabel} />
+          <TeamNames home={match.homeName ?? ''} away={match.awayName ?? ''} x={teamX} spec={names} />
           {['home', 'away'].map((side) => (
-            <div key={side}>
-              <FitLine spec={names} x={teamX[side]}>{match[`${side}Name`]}</FitLine>
-              <Crest url={match[`${side}LogoUrl`]} name={match[`${side}Name`]} color={colors[side]} x={teamX[side]} {...logo} />
-            </div>
+            <Crest key={side} url={match[`${side}LogoUrl`]} name={match[`${side}Name`]} color={colors[side]} x={teamX[side]} {...logo} />
           ))}
           <ScorePanel />
           <Digit value={score.home} side="home" />

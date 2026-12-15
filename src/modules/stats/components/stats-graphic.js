@@ -3,6 +3,7 @@
 import Crest from '@/components/output/crest';
 import EventName from '@/components/output/event-name';
 import FitLine from '@/components/output/fit-line';
+import TeamNames from '@/components/output/team-names';
 import { useCanvasScale } from '@/components/output/use-canvas-scale';
 import { useClockNow } from '../../score/components/use-live-clock';
 import { useScore } from '../../score/components/use-score';
@@ -96,17 +97,6 @@ function ScoreDigit({ value, centre, color = 'white' }) {
   );
 }
 
-/** Crest beside the panel (initials shield without a logo) and the team name above it, beside the score. */
-function Team({ match, side, color }) {
-  const name = match[`${side}Name`];
-  return (
-    <>
-      <Crest url={match[`${side}LogoUrl`]} name={name} color={color} {...logo} x={logo.x[side]} />
-      <FitLine spec={teamName} x={logo.x[side]}>{name}</FitLine>
-    </>
-  );
-}
-
 /** @param {{initial: import('../../score/types/scoreboard.js').ScoreboardSnapshot, initialStats: Awaited<ReturnType<typeof import('../queries/stats-query.js').getStats>>}} props */
 export default function StatsGraphic({ initial, initialStats }) {
   const { snapshot } = useScore(initial);
@@ -133,8 +123,9 @@ export default function StatsGraphic({ initial, initialStats }) {
             : <img src={match.artworkUrl} alt="" className="absolute inset-0 h-full w-full" />}
           <EventName text={match.competition} date={match.kickoffLabel} />
 
-          <Team match={match} side="home" color={colors.home} />
-          <Team match={match} side="away" color={colors.away} />
+          <Crest url={match.homeLogoUrl} name={match.homeName} color={colors.home} {...logo} x={logo.x.home} />
+          <Crest url={match.awayLogoUrl} name={match.awayName} color={colors.away} {...logo} x={logo.x.away} />
+          <TeamNames home={match.homeName ?? ''} away={match.awayName ?? ''} x={logo.x} spec={teamName} />
           <ScoreDigit value={score.home} centre={scoreBoxes.left} color={generic && leader === 'home' ? leadInk : 'white'} />
           <ScoreDigit value={score.away} centre={scoreBoxes.right} color={generic && leader === 'away' ? leadInk : 'white'} />
           {statusText && <FitLine spec={status}><span role="status">{statusText}</span></FitLine>}
