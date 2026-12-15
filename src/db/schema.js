@@ -107,3 +107,10 @@ export const matchFinals = pgTable('match_finals', {
   data: jsonb(),
   savedAt: timestamp({ withTimezone: true }),
 }, (table) => [primaryKey({ columns: [table.matchId, table.kind] })]);
+
+/** Settings shared by every match, one JSON value per key (`polling`). */
+export const settings = pgTable('settings', {
+  key: text().primaryKey(),
+  value: jsonb().notNull(),
+  updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});

@@ -2,7 +2,9 @@ import 'server-only';
 
 import { after } from 'next/server';
 import { getDb } from '../../../db/client';
+import { settleMsOf } from '../../config/lib/polling';
 import { getActiveMatch } from '../../config/queries/config-query';
+import { getPolling } from '../../config/queries/polling-query';
 import { matchFinished, noMatchSnapshot, pollableKey, pollFixture, scoreSource, toSnapshot } from '../services/score-service';
 import { createFileStore } from '../stores/file-store';
 import { createPostgresStore } from '../stores/postgres-store';
@@ -33,19 +35,20 @@ export async function getScore() {
 
   const store = storeFor(match.id);
   const key = pollableKey(match);
-  const claimed = key ? await store.claimPoll(key, Date.now()) : null;
+  const polling = await getPolling();
+  const claimed = key ? await store.claimPoll(key, Date.now(), { settleMs: settleMsOf(polling) }) : null;
 
   if (claimed) {
     after(async () => {
       try {
-        await store.savePoll(await pollFixture(claimed, match));
+        await store.savePoll(await pollFixture(claimed, match, undefined, polling));
       } catch (error) {
         console.error('Gagal menyimpan hasil polling skor.', error);
       }
     });
   }
 
-  return toSnapshot(claimed ?? await store.load(), match, store.storageError?.() ?? null);
+  return toSnapshot(claimed ?? await store.load(), match, store.storageError?.() ?? null, polling);
 }
 
 /**
@@ -65,5 +68,5 @@ export async function updateScore(action) {
   if (!match) return { error: 'Belum ada pertandingan aktif. Buat laga di menu Pertandingan.' };
   const store = storeFor(match.id);
   const result = await store.control(action, match);
-  return result.error ? result : toSnapshot(result.state, match, store.storageError?.() ?? null);
+  return result.error ? result : toSnapshot(result.state, match, store.storageError?.() ?? null, await getPolling());
 }

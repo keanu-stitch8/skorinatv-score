@@ -22,7 +22,7 @@ const clock = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour:
 export const clockLabel = (at) => (at ? clock.format(new Date(at)) : null);
 
 const stopped = (label, detail, at, verb) => ({ state: 'final', label, detail, age: null, ...(at && { stamp: `${verb} ${clockLabel(at)}` }) });
-const afterFt = 'Dicek sampai 1 jam setelah FT.';
+const afterFt = 'Masih dicek sampai batas setelah FT (tab Polling).';
 
 /** The score status during which a source is read at its live interval. Before kickoff the polls are slower. */
 const isOn = (score) => score?.status === 'LIVE' || score?.status === 'HT';
@@ -40,7 +40,7 @@ export function scoreHealth(snapshot, now = Date.now()) {
   const score = snapshot.live ?? snapshot.score;
   const age = ageLabel(checkedAt, now);
   if (!source) return { state: 'off', label: 'Manual', detail: 'Skor diisi operator.', age: null };
-  if (snapshot.settled) return stopped('Selesai', 'Polling berhenti 1 jam setelah FT.', checkedAt, 'Terakhir dicek');
+  if (snapshot.settled) return stopped('Selesai', 'Polling sudah berhenti setelah FT.', checkedAt, 'Terakhir dicek');
   if (!polling) return { state: 'paused', label: 'Berhenti', detail: 'Polling dimatikan; skor tidak diperbarui.', age };
   if (error) return { state: 'error', label: 'Error', detail: error, age };
   if (!checkedAt) return { state: 'waiting', label: 'Menunggu', detail: 'Belum ada bacaan.', age: null };

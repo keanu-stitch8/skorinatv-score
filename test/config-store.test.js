@@ -40,6 +40,16 @@ const hosts = [
 const art = { content: new Uint8Array([1, 2, 3, 4]), contentType: 'image/png', width: 1670, height: 941 };
 
 for (const [name, create] of Object.entries(stores)) {
+  test(`${name}: keeps a global setting such as polling`, async () => {
+    const store = await create();
+    assert.equal(await store.setting('polling'), null);
+    const polling = { scheduledSeconds: 45, scoreSeconds: null, statsSeconds: 15, lineupSeconds: 60, afterFtMinutes: 30 };
+    assert.deepEqual(await store.saveSetting('polling', polling), polling);
+    assert.deepEqual(await store.setting('polling'), polling);
+    await store.saveSetting('polling', { ...polling, afterFtMinutes: 0 });
+    assert.equal((await store.setting('polling')).afterFtMinutes, 0);
+  });
+
   test(`${name}: starts with Persib active`, async () => {
     const store = await create();
     const matches = await store.list();

@@ -1,6 +1,5 @@
 'use client';
 
-import { cn } from 'cn';
 import { DatabaseIcon, ImageIcon, VideoIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
@@ -14,6 +13,7 @@ import { MatchHeader } from './match-header';
 import { MatchList } from './match-list';
 import { MatchWizard } from './match-wizard';
 import { ReactionCard } from './reaction-card';
+import { SettingsTabs, TabPanel } from './settings-tabs';
 import { sendJson, useConfigAction, useMatches } from './use-matches';
 
 export const tabs = [
@@ -25,40 +25,6 @@ export const tabs = [
 /** `?tab=` of the URL, `data` when missing or unknown. */
 export function tabOf(value) {
   return tabs.some((tab) => tab.key === value) ? value : 'data';
-}
-
-function MatchTabs({ tab, onTab }) {
-  return (
-    <div role="tablist" aria-label="Bagian pengaturan laga" className="flex h-16 gap-7 overflow-x-auto overflow-y-hidden border-b border-border px-1">
-      {tabs.map(({ key, label, icon: Icon }) => (
-        <button
-          key={key}
-          type="button"
-          role="tab"
-          id={`tab-${key}`}
-          aria-controls={`panel-${key}`}
-          aria-selected={tab === key}
-          onClick={() => onTab(key)}
-          className={cn(
-            'relative flex items-center gap-2.5 px-2 pt-1 text-base font-bold whitespace-nowrap transition-colors',
-            "after:absolute after:inset-x-0 after:-bottom-px after:h-[3px] after:rounded after:content-['']",
-            tab === key ? 'text-foreground after:bg-primary [&_svg]:text-[#ff6173]' : 'text-muted-foreground hover:text-foreground',
-          )}
-        >
-          <Icon className="size-[18px]" aria-hidden="true" />{label}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-/** A tab's content stays mounted while hidden, so an unsaved form survives a look at another tab. */
-function TabPanel({ name, tab, children }) {
-  return (
-    <div role="tabpanel" id={`panel-${name}`} aria-labelledby={`tab-${name}`} hidden={tab !== name} className="grid gap-4">
-      {children}
-    </div>
-  );
 }
 
 function DiscardDialog({ open, onCancel, onDiscard }) {
@@ -185,7 +151,7 @@ export function ConfigPage({ initialMatches, selection, initialTab }) {
           }}
           onOpenTab={showTab}
         />
-        <MatchTabs tab={tab} onTab={showTab} />
+        <SettingsTabs tabs={tabs} tab={tab} onTab={showTab} label="Bagian pengaturan laga" />
         <TabPanel name="data" tab={tab}>
           <MatchWizard key={selected.id} match={selected} active={selected.id === data.activeId} onSaved={open} onDirtyChange={onDirtyChange} />
         </TabPanel>

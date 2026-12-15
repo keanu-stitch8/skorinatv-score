@@ -1,6 +1,6 @@
 import { and, asc, eq, getTableColumns, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
-import { activeMatch, matchArtwork, matchLogos, matches, siteImages } from '../../../db/schema.js';
+import { activeMatch, matchArtwork, matchLogos, matches, settings, siteImages } from '../../../db/schema.js';
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const isUuid = (id) => typeof id === 'string' && uuidPattern.test(id);
@@ -197,6 +197,18 @@ export function createPostgresConfigStore(db) {
 
     async removeSiteImage(key) {
       await db.delete(siteImages).where(eq(siteImages.key, key));
+    },
+
+    /** A global setting's JSON value, or null. */
+    async setting(key) {
+      const [row] = await db.select({ value: settings.value }).from(settings).where(eq(settings.key, key));
+      return row?.value ?? null;
+    },
+
+    async saveSetting(key, value) {
+      await db.insert(settings).values({ key, value })
+        .onConflictDoUpdate({ target: settings.key, set: { value, updatedAt: new Date() } });
+      return value;
     },
   };
 }

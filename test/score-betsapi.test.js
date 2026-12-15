@@ -128,6 +128,11 @@ test('score and stats share one in-flight event and reuse it for four seconds wi
   assert.equal(requests.length, 2);
   assert.equal(half.nextCheckAt, time + 8000);
   assert.equal(half.live.status, 'HT');
+  // The global Polling setting wins over the source's own interval.
+  time += 5000;
+  const set = await pollFixture(emptyState(), match, undefined, { scoreSeconds: 12, scheduledSeconds: 45 });
+  assert.equal(set.nextCheckAt, time + 12_000);
+  delete process.env.BETSAPI_POLL_SECONDS;
 });
 
 test('BetsAPI keeps rechecking after FT, every 30 seconds, for an hour', async () => {
@@ -139,6 +144,8 @@ test('BetsAPI keeps rechecking after FT, every 30 seconds, for an hour', async (
   assert.equal(recheckDue(poll, now + 59 * 60_000), true);
   assert.equal(recheckDue(poll, now + 60 * 60_000), false);
   assert.equal(poll.nextCheckAt, now + 30_000);
+  // After full-time the "Jadwal" setting applies.
+  assert.equal((await pollFixture(emptyState(), ended, undefined, { scheduledSeconds: 45 })).nextCheckAt, now + 45_000);
   // A later read keeps the first time.
   const later = await pollFixture({ ...poll }, ended);
   assert.equal(later.finishedAt, poll.finishedAt);

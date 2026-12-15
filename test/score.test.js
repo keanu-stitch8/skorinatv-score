@@ -212,6 +212,8 @@ for (const [name, create] of Object.entries(scoreStores)) {
     await store.savePoll({ ...again, nextCheckAt: now + 60 * 60_000 });
     // An hour after the final result the fixture is no longer checked.
     assert.equal(await store.claimPoll(key, now + 61 * 60_000), null);
+    // A longer Polling setting keeps it checked.
+    assert.ok(await store.claimPoll(key, now + 61 * 60_000, { settleMs: 90 * 60_000 }));
     await store.savePoll({ ...again, finished: false, finishedAt: null, nextCheckAt: now + 65_000 });
     assert.equal(matchFinished(await store.load(), seedMatch), false);
   });

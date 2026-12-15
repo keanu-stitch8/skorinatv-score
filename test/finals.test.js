@@ -31,6 +31,14 @@ test('a source is read until an hour after full-time, then saved', () => {
   assert.equal(savedFinal(saved, 'ileague:OTHER'), null);
 });
 
+test('the time after full-time follows the Polling setting', () => {
+  const at = new Date(ft).toISOString();
+  // 0 minutes: saved on the first read after full-time.
+  assert.deepEqual(finalStep({ record: null, key, finished: true, now: ft, settleMs: 0 }), { mark: true, save: true, at });
+  assert.deepEqual(finalStep({ record: marked, key, finished: true, now: ft + 29 * 60_000, settleMs: 30 * 60_000 }), { at });
+  assert.deepEqual(finalStep({ record: marked, key, finished: true, now: ft + 30 * 60_000, settleMs: 30 * 60_000 }), { save: true, at });
+});
+
 test('a full-time read by mistake, or another source, starts over', () => {
   // The score said FT, then went back to live: the noted time is dropped.
   assert.deepEqual(finalStep({ record: marked, key, finished: false, now: ft + settleMs }), { clear: true });

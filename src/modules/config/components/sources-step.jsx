@@ -37,7 +37,7 @@ export const needs = {
 };
 
 /** The one rule for every stats and line-up source (`finals/lib/final-step.js`). */
-const settleNote = 'Dibaca sampai 1 jam setelah FT, lalu disimpan dan tidak dicek lagi.';
+const settleNote = 'Setelah FT dibaca sesuai Pengaturan global › Polling (default 1 jam), lalu disimpan.';
 
 /** What each provider gives, under the picker on the right. */
 const notes = {

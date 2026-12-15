@@ -99,6 +99,13 @@
       "when": 1797337488886,
       "tag": "0013_match_finals",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797338173280,
+      "tag": "0014_settings",
+      "breakpoints": true
     }
   ]
 }

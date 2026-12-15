@@ -2,6 +2,7 @@ import 'server-only';
 
 import { providerLabel, publicMatch } from '../../config/lib/match';
 import { getActiveMatch } from '../../config/queries/config-query';
+import { getPolling } from '../../config/queries/polling-query';
 import { knownFinal, loadFinal, settleFinal } from '../../finals/queries/final-query';
 import { fetchAseanPage } from '../../score/api/asean';
 import { fetchBetsEvent, fetchBetsLineup, hasBetsToken } from '../../score/api/betsapi';
@@ -12,8 +13,6 @@ import { parseIleagueLineup } from '../mappers/ileague-lineup';
 
 const cacheKey = Symbol.for('skorina-tv.lineup');
 const successKey = Symbol.for('skorina-tv.lineup.success');
-/** Line-ups come out about 30–60 minutes before kickoff and rarely change after that. */
-const cacheMs = 60_000;
 
 /** Coaches from BetsAPI event/view (shared with the score poll), when the match has a BetsAPI event. */
 async function betsCoaches(id) {
@@ -49,10 +48,10 @@ const idOf = { betsapi: (match) => match.betsapiEventId, asean: (match) => match
 const fromFinal = (record) => ({ lineup: record.data ?? null, error: null, final: true, savedAt: record.savedAt });
 
 /**
- * One read per source and match per minute and server instance. A failed read keeps the last line-up that worked.
+ * One read per source and match per `cacheMs` (a minute by default) and server instance. A failed read keeps the last line-up that worked.
  * An hour after full-time the last line-up is saved and served from the store; the source is not read again.
  */
-function cachedLineup(source, match) {
+function cachedLineup(source, match, cacheMs) {
   const key = `${source}:${idOf[source](match)}`;
   const known = knownFinal('lineup', match.id, key);
   if (known) return Promise.resolve(fromFinal(known));
@@ -87,7 +86,9 @@ export async function getLineup() {
   const match = publicMatch(active);
   const source = loaders[active?.lineupSource] && idOf[active.lineupSource](active) ? active.lineupSource : null;
   if (!source) return { match, source: null, available: false, lineup: null, error: null };
-  const { lineup, error, final, savedAt } = await cachedLineup(source, active);
+  // Line-ups come out about 30–60 minutes before kickoff and rarely change after that: once a minute by default.
+  const { lineupSeconds } = await getPolling();
+  const { lineup, error, final, savedAt } = await cachedLineup(source, active, lineupSeconds * 1000);
   if (final) return { match, source, available: Boolean(lineup), lineup, error: null, successAt: savedAt, final, savedAt };
   const successAt = globalThis[successKey]?.get(`${source}:${idOf[source](active)}`) ?? null;
   return { match, source, available: Boolean(lineup), lineup, error, successAt };

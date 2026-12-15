@@ -1,6 +1,6 @@
 import { and, eq, gt, lte, or, sql } from 'drizzle-orm';
 import { scoreboards } from '../../../db/schema.js';
-import { settleMs } from '../../finals/lib/final-step.js';
+import { settleMsOf } from '../../config/lib/polling.js';
 import { applyControl, emptyState, pollLeaseMs } from '../services/score-service.js';
 
 function toState(row) {
@@ -45,9 +45,9 @@ export function createPostgresStore(db, matchId) {
     /**
      * Takes the poll lease atomically. Only one instance gets a row back per due check, none while polling is
      * stopped. A fixture that differs from the stored one is due at once, even if the old one had finished.
-     * A finished fixture is checked again until an hour after it was first read as over.
+     * A finished fixture is checked again until `settleMs` (an hour by default) after it was first read as over.
      */
-    async claimPoll(fixtureId, now = Date.now()) {
+    async claimPoll(fixtureId, now = Date.now(), { settleMs = settleMsOf(null) } = {}) {
       if (!fixtureId) return null;
       await ensureRow();
       const switched = sql`${scoreboards.fixtureId} is distinct from ${fixtureId}`;

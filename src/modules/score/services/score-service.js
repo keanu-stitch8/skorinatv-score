@@ -1,5 +1,5 @@
 import { idField, providerLabel, publicMatch } from '../../config/lib/match.js';
-import { settleMs } from '../../finals/lib/final-step.js';
+import { settleMsOf } from '../../config/lib/polling.js';
 import { fetchEspnSummary } from '../../stats/api/espn.js';
 import { fetchAseanPage } from '../api/asean.js';
 import { fetchBetsEvent, hasBetsToken } from '../api/betsapi.js';
@@ -61,7 +61,7 @@ export function sourceKey(match) {
  * same rule as stats and line-ups. Sources can report a final status by mistake (MilkLife sent "finished" before
  * kickoff on 2 Dec 2026) or correct a score after the whistle.
  */
-export function recheckDue(state, now = Date.now()) {
+export function recheckDue(state, now = Date.now(), settleMs = settleMsOf(null)) {
   return !state.finished || (Boolean(state.finishedAt) && now - Date.parse(state.finishedAt) < settleMs);
 }
 
@@ -106,15 +106,21 @@ const intervalSettings = {
   betsapi: ['BETSAPI_POLL_SECONDS', 5],
 };
 
-/** Seconds between checks while the match is live or at half-time. */
-function liveInterval(kind = 'sportapi') {
+/**
+ * Seconds between checks while the match is live or at half-time: the global setting, else the source's own.
+ * @param {import('../../config/lib/polling.js').Polling | null} [polling]
+ */
+function liveInterval(kind = 'sportapi', polling = null) {
+  if (polling?.scoreSeconds) return polling.scoreSeconds;
   const [name, fallback] = intervalSettings[kind] ?? intervalSettings.sportapi;
   const seconds = Number(process.env[name] || fallback);
   return Number.isSafeInteger(seconds) && seconds > 0 ? seconds : fallback;
 }
 
-function nextCheck(kind, status) {
-  return Date.now() + (status === 'LIVE' || status === 'HT' ? liveInterval(kind) : 30) * 1000;
+/** Live and HT at the live interval; before kickoff and after full-time at the "Jadwal" setting (30 seconds). */
+function nextCheck(kind, status, polling) {
+  const seconds = status === 'LIVE' || status === 'HT' ? liveInterval(kind, polling) : polling?.scheduledSeconds ?? 30;
+  return Date.now() + seconds * 1000;
 }
 
 const knownScore = (live) => live.home !== null && live.away !== null;
@@ -164,8 +170,9 @@ function sourceQuota(quota, match) {
 /**
  * Checks the match's score source once and returns the new feed fields. Mode and manual score are never
  * touched, so a store can save the result without overwriting an operator change made during the request.
+ * `polling` is the global polling settings (null for the defaults).
  */
-export async function pollFixture(state, match, key = sportApiKey()) {
+export async function pollFixture(state, match, key = sportApiKey(), polling = null) {
   const source = scoreSource(match);
   const poll = {
     live: currentLive(state, match),
@@ -178,13 +185,13 @@ export async function pollFixture(state, match, key = sportApiKey()) {
   };
 
   if (!source) return { ...poll, error: null, finishedAt: null };
-  const result = await pollers[source.kind](poll, source.id, key);
+  const result = await pollers[source.kind](poll, source.id, key, polling);
   // The first read as over starts the hour; a read back to live clears it.
   const finishedAt = result.finished ? (state.finished && state.finishedAt) || new Date(Date.now()).toISOString() : null;
   return { ...result, finishedAt };
 }
 
-async function pollSportApi(poll, fixtureId, key) {
+async function pollSportApi(poll, fixtureId, key, polling) {
   try {
     const response = await fetchFixture(fixtureId, key);
 
@@ -219,7 +226,7 @@ async function pollSportApi(poll, fixtureId, key) {
         Number.isSafeInteger(fixture.home_score) && fixture.home_score >= 0 &&
         Number.isSafeInteger(fixture.away_score) && fixture.away_score >= 0),
       error: null,
-      nextCheckAt: nextCheck('sportapi', live.status),
+      nextCheckAt: nextCheck('sportapi', live.status, polling),
     };
   } catch {
     return { ...poll, error: 'SportAPI belum bisa dihubungi. Skor terakhir tetap tampil.' };
@@ -228,7 +235,7 @@ async function pollSportApi(poll, fixtureId, key) {
 
 /** ESPN and MilkLife: no key and no quota, so only the HTTP status and the payload can fail. */
 function keylessPoller(kind, label, request, map) {
-  return async (poll, id) => {
+  return async (poll, id, _key, polling) => {
     try {
       const response = await request(id);
       if (!response.ok) {
@@ -242,7 +249,7 @@ function keylessPoller(kind, label, request, map) {
         checkedAt: new Date().toISOString(),
         finished: isFinished(live),
         error: null,
-        nextCheckAt: nextCheck(kind, live.status),
+        nextCheckAt: nextCheck(kind, live.status, polling),
       };
     } catch {
       return { ...poll, error: `${label} belum bisa dihubungi. Skor terakhir tetap tampil.` };
@@ -257,7 +264,7 @@ const aseanBackoffMs = 300_000;
  * aseanutdfc.com: score, status and minute from the uncached `live/scores` JSON, team names from the details page
  * (read at most once a minute, see `fetchAseanPage`). A refused request is not retried for 5 minutes.
  */
-async function pollAsean(poll, id) {
+async function pollAsean(poll, id, _key, polling) {
   try {
     const [scoresPage, detailsPage] = await Promise.all([
       fetchAseanPage(id, 'live/scores'),
@@ -282,14 +289,14 @@ async function pollAsean(poll, id) {
       checkedAt: new Date().toISOString(),
       finished: isFinished(live),
       error: null,
-      nextCheckAt: nextCheck('asean', live.status),
+      nextCheckAt: nextCheck('asean', live.status, polling),
     };
   } catch {
     return { ...poll, error: 'ASEAN United FC belum bisa dihubungi. Skor terakhir tetap tampil.' };
   }
 }
 
-async function pollBetsapi(poll, id) {
+async function pollBetsapi(poll, id, _key, polling) {
   try {
     const result = await fetchBetsEvent(id);
     poll.quota = result.quota ?? poll.quota;
@@ -302,7 +309,7 @@ async function pollBetsapi(poll, id) {
       checkedAt: new Date(result.receivedAt).toISOString(),
       finished: isFinished(live),
       error: null,
-      nextCheckAt: nextCheck('betsapi', live.status),
+      nextCheckAt: nextCheck('betsapi', live.status, polling),
     };
   } catch {
     return { ...poll, error: 'BetsAPI belum bisa dihubungi. Skor terakhir tetap tampil.' };
@@ -336,7 +343,7 @@ function feedError(state, match) {
 }
 
 /** @returns {import('../types/scoreboard.js').ScoreboardSnapshot} */
-export function toSnapshot(state, match, storageError = null) {
+export function toSnapshot(state, match, storageError = null, polling = null) {
   const live = currentLive(state, match);
   const mode = effectiveMode(state, match);
   return {
@@ -348,10 +355,10 @@ export function toSnapshot(state, match, storageError = null) {
     live,
     checkedAt: state.checkedAt,
     // Polling is over: an hour has passed since the source first read the match as over.
-    settled: Boolean(scoreSource(match)) && matchFinished(state, match) && !recheckDue(state),
+    settled: Boolean(scoreSource(match)) && matchFinished(state, match) && !recheckDue(state, Date.now(), settleMsOf(polling)),
     quota: sourceQuota(state.quota, match),
     source: scoreSource(match)?.kind ?? null,
-    interval: liveInterval(scoreSource(match)?.kind),
+    interval: liveInterval(scoreSource(match)?.kind, polling),
     error: feedError(state, match),
     storageError,
     revision: state.revision,

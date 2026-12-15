@@ -1,6 +1,8 @@
 import 'server-only';
 
 import { getDb } from '../../../db/client';
+import { settleMsOf } from '../../config/lib/polling';
+import { getPolling } from '../../config/queries/polling-query';
 import { matchFinish } from '../../score/queries/score-query';
 import { finalStep, savedFinal } from '../lib/final-step';
 import { createFileFinalStore } from '../stores/file-store';
@@ -40,8 +42,10 @@ export async function loadFinal(kind, matchId, key) {
 export async function settleFinal(kind, match, key, data, { canSave = true } = {}) {
   try {
     const store = getFinalStore();
-    const [record, end] = await Promise.all([store.get(match.id, kind), matchFinish(match).catch(() => ({ finished: false }))]);
-    const step = finalStep({ record, key, ...end });
+    const [record, end, polling] = await Promise.all([
+      store.get(match.id, kind), matchFinish(match).catch(() => ({ finished: false })), getPolling(),
+    ]);
+    const step = finalStep({ record, key, ...end, settleMs: settleMsOf(polling) });
     if (step.clear) await store.clear(match.id, kind);
     if (step.mark) await store.mark(match.id, kind, key, new Date(step.at));
     if (step.save && canSave) {

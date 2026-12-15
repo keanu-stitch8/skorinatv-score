@@ -2,6 +2,7 @@ import 'server-only';
 
 import { idField, providerLabel } from '../../config/lib/match';
 import { getActiveMatch } from '../../config/queries/config-query';
+import { getPolling } from '../../config/queries/polling-query';
 import { knownFinal, loadFinal, settleFinal } from '../../finals/queries/final-query';
 import { fetchAseanPage } from '../../score/api/asean';
 import { fetchBetsEvent } from '../../score/api/betsapi';
@@ -83,14 +84,17 @@ async function activeStats(match) {
   if (!id) return result(null);
 
   const key = `${source}:${id}`;
+  // The global "Statistik" setting, else the source's own interval.
+  const polling = await getPolling();
+  const intervalMs = polling.statsSeconds ? polling.statsSeconds * 1000 : adapters[source].cacheMs ?? cacheMs;
   // When the source last answered without error, and how often it is read: the dashboard shows the age of the data.
-  const health = () => ({ successAt: globalThis[successKey]?.get(key) ?? null, intervalMs: adapters[source].cacheMs ?? cacheMs });
+  const health = () => ({ successAt: globalThis[successKey]?.get(key) ?? null, intervalMs });
   const saved = (record) => ({ ...record.data, error: null, final: true, savedAt: record.savedAt, successAt: record.savedAt, intervalMs: null });
   const known = knownFinal('stats', match.id, key);
   if (known) return saved(known);
   const cache = (globalThis[cacheKey] ??= new Map());
   const cached = cache.get(key);
-  if (cached && Date.now() - cached.at < (adapters[source].cacheMs ?? cacheMs)) return { ...(await cached.result), ...health() };
+  if (cached && Date.now() - cached.at < intervalMs) return { ...(await cached.result), ...health() };
   // Checked only when the cache is stale.
   const stored = await loadFinal('stats', match.id, key);
   if (stored) return saved(stored);

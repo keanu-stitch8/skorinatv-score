@@ -222,6 +222,17 @@ export function createFileConfigStore(directory = join(process.cwd(), '.scoreboa
       return view(record);
     },
 
+    /** A global setting's JSON value, or null: `settings` in config.json. */
+    async setting(key) {
+      return data.settings?.[key] ?? null;
+    },
+
+    async saveSetting(key, value) {
+      data.settings = { ...data.settings, [key]: value };
+      persist();
+      return value;
+    },
+
     async siteImageInfo(key) {
       const metadata = imageMetadata(key);
       return metadata ? { updatedAt: metadata.updatedAt } : null;
