@@ -4,6 +4,8 @@ Dokumen ini untuk melanjutkan pekerjaan di chat baru. **Perbarui setiap kali sat
 
 Terakhir diperbarui: 15 Des 2026 malam. Ringkasan untuk chat baru:
 
+- **Belum di-deploy:** urutan grafik (`5f4765b`) dan **sumber lineup MilkLife** (`4fb699e`). Tanpa migrasi baru.
+
 - **Produksi** `https://skorina-tv.vercel.app` = deploy `skorina-835p9czsa` (15 Des malam) = branch sampai `46678bd` = `main`: semua pekerjaan sudah di-deploy, termasuk sumber ASEAN tanpa tab `/live` (skor dari `details`, statistik dari tab `stats` + baris kosong diisi BetsAPI). Migrasi sampai **0014** sudah jalan di Neon produksi.
 - **Laga penting berikutnya: Persib vs JDT, Rabu 17 Des 19.00 WIB** (langkah 1). Laga aktif produksi masih Persib vs PSS.
 - **Keputusan user 15 Des** (sudah dijalankan): skor, jam, dan jadwal Shopee Cup dari BetsAPI; statistik dari tab `stats` aseanutdfc.com, baris yang tidak ada diisi BetsAPI; artwork v2 (`~/Desktop/Skorina-artwork-tanpa-logo/artwork-{skor,statistik,lineup}-v2-1920x1080.png`) jadi artwork standar, bagian atas `/stats` versi mockup tidak dikerjakan; review UX Codex (`docs/ux-review*`) dihapus ke Trash; `main` di-merge (fast-forward).
@@ -71,7 +73,7 @@ Aset:
 ## Kondisi repo
 
 - Branch `feat/configurable-matches`, di-push ke GitHub; `main` di-fast-forward ke branch ini (15 Des malam). Vercel tidak terhubung ke git: deploy lewat `vercel --prod --yes` (terakhir `skorina-835p9czsa`).
-- Test lolos semua (251 per commit terakhir), build terakhir OK lewat deploy.
+- Test lolos semua (257 per `4fb699e`), build OK.
 - Tidak ada file untracked yang sengaja dibiarkan (review UX Codex sudah dihapus ke Trash atas permintaan user).
 - Dev server user (3030) memakai `.scoreboard/` lokal; restart bila store berubah.
 
@@ -199,3 +201,4 @@ Aset:
   - Input `/scoreboard` di vMix dan sisa lama (uji live BetsAPI, QR Saweria produksi, env `SPORTAPI_FIXTURE_ID`, GT PSD) dinyatakan beres oleh user. `docs/ux-review/` + `docs/ux-review-brief.md` dipindah ke Trash. Artwork v2 jadi standar. HANDOFF dirapikan (ringkasan, peta kode, langkah berikutnya, kondisi repo); `HANDOFF.md` di root (catatan SportAPI awal) diganti penunjuk ke dokumen ini. `main` di-fast-forward ke branch. 251 test.
 - **15 Des 2026**: atas izin user ("push deploy"), `main` di-fast-forward ke `46678bd` di GitHub dan semua perubahan di-deploy `vercel --prod --yes` (`skorina-835p9czsa`): sumber ASEAN tanpa `/live`, preview dashboard teks saja, nama tim dua baris di `/reaction` + `/lineup`. Produksi `/login`, `/score`, `/stats`, `/lineup`, `/lineup/cadangan`, `/reaction`, `/api/score`, `/api/stats`, `/api/lineup` 200; laga aktif produksi masih Persib vs PSS (statistik BetsAPI tersimpan).
 - **15 Des 2026**: atas permintaan user, **urutan grafik jadi Live reaction, Skor, Statistik, Lineup** (`5f4765b`) di sidebar, menu Pratinjau grafik dashboard, dan tabel URL vMix `/config/global` (termasuk daftar kolom GT). Dicek di 3030. Belum di-push dan belum di-deploy.
+- **15 Des 2026**: atas permintaan user ("lineup di api milklife jg ada kan?" → "yes"), **MilkLife jadi sumber lineup** (`4fb699e`). Endpoint ditemukan dari kode halaman detail laga milklifesoccer.com (robots.txt kosong): `GET /competition/api/dspmatch?collect=playerID&matchID={id}&limit=100`, satu baris per pemain (`playerType` `inti`/`cadangan`, `clubTeamID` dicocokkan ke `team1_player_id`/`team2_player_id` dari `vpertandingan`, `isCaptain`, posisi terdaftar `posisi` PG/BK/TG/DP). Tanpa pelatih (diisi BetsAPI bila ada event). `playerID` memuat data pribadi pemain (alamat, tanggal lahir, sekolah): yang dipakai hanya nama, nomor, posisi; fixture `test/fixtures/milklife-lineup-indonesia-bhutan.json` dipangkas. Mapper `lineup/mappers/milklife-lineup.js` (nama di-`titleCase`, cadangan ikut berposisi, urut posisi lalu nomor), `fetchMilklifeLineup` di `score/api/milklife.js`, loader `milklife` di `lineup-query.js`, opsi **MilkLife** di baris Lineup `/config`, default laga baru bila skor/statistik MilkLife dan tidak ada event BetsAPI (`lineupFor`). Laga MilkLife lama (lokal: Indonesia vs Bhutan, Bhutan vs Indonesia) tetap tanpa lineup sampai dipilih di `/config`. Dicek: API asli kedua laga Bhutan (11+10/11+10, 11+12/11+10, kandang ikut team1), `next start` 3033 dengan `.scoreboard` salinan: `/api/lineup` source milklife, GT 162 kolom, screenshot `/lineup` + `/lineup/cadangan` rapi (nama terpanjang muat). 257 test, build OK. Belum di-push dan belum di-deploy.
