@@ -39,10 +39,15 @@ test('players are grouped by position, unknown ones last', () => {
   assert.deepEqual(sizes([]), []);
 });
 
-test('both teams share the row height of the longer list', () => {
-  assert.equal(rowHeight([11, 11]), 64);
-  assert.equal(rowHeight([11, 15]), 48);
-  assert.equal(rowHeight([0, 0]), 64);
+test('both teams share the row height of the longer list, after their position headings', () => {
+  const team = (...sizes) => sizes.map(([label, count]) => ({ label, players: Array(count).fill({}) }));
+  const xi = team(['Kiper', 1], ['Bek', 4], ['Gelandang', 3], ['Penyerang', 3]);
+  // 720 − 4 headings × 36 = 576 for 11 rows.
+  assert.equal(rowHeight([xi, xi]), 52);
+  // A bench without positions has no headings: 15 rows share all 720.
+  assert.equal(rowHeight([team(['', 9]), team(['', 15])]), 48);
+  assert.equal(rowHeight([team(['', 9]), team(['', 9])]), 56);
+  assert.equal(rowHeight([[], []]), 56);
 });
 
 test('the vMix row always has every column', () => {

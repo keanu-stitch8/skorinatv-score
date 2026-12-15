@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import EventName from '@/components/output/event-name';
 import { useCanvasScale } from '@/components/output/use-canvas-scale';
-import { artwork as canvas, columns, header, panel, rowHeight, title, type } from '../lib/lineup-layout';
+import { artwork as canvas, columns, header, panel, rowHeight, rows, title, type } from '../lib/lineup-layout';
 import { groupByPosition } from '../lib/positions';
 import { useLineup } from './use-lineup';
 
@@ -39,12 +39,16 @@ function Line({ size, className = '', children }) {
   );
 }
 
-/** Players of one position, with the label beside them. Dividers are drawn inside the rows, so they add no height. */
+/** Players of one position under its label, with a divider above every group but the first. A bench has no label. */
 function PositionGroup({ group, row, first }) {
   return (
-    <section className="flex" style={{ boxShadow: first ? undefined : 'inset 0 2px rgba(255, 255, 255, .55)' }}>
-      <h2 className="m-0 flex shrink-0 items-center font-extrabold text-[#ffd8d8] uppercase" style={{ width: columns.label, fontSize: type.label }}>{group.label}</h2>
-      <ul className="m-0 min-w-0 flex-1 list-none p-0">
+    <section style={{ boxShadow: first ? undefined : 'inset 0 2px rgba(255, 255, 255, .55)' }}>
+      {group.label && (
+        <h2 className="m-0 flex items-end font-extrabold text-[#ffd8d8] uppercase" style={{ height: rows.heading, paddingBottom: 2, fontSize: type.label, lineHeight: 1 }}>
+          {group.label}
+        </h2>
+      )}
+      <ul className="m-0 list-none p-0">
         {group.players.map((player, i) => (
           <li key={i} className="flex items-center" style={{ height: row, gap: columns.gap, boxShadow: i ? 'inset 0 1px rgba(255, 255, 255, .16)' : undefined }}>
             <span className="shrink-0 text-right leading-none tabular-nums" style={{ width: columns.number, fontSize: type.number, fontFamily: 'var(--font-bebas)' }}>
@@ -58,7 +62,7 @@ function PositionGroup({ group, row, first }) {
   );
 }
 
-function TeamPanel({ name, logoUrl, coach, players, row, empty }) {
+function TeamPanel({ name, logoUrl, coach, groups, row, empty }) {
   return (
     <section
       aria-label={name}
@@ -72,10 +76,10 @@ function TeamPanel({ name, logoUrl, coach, players, row, empty }) {
           {coach && <Line size={header.coach} className="font-semibold text-[#e5dcdc]">{`Pelatih: ${coach}`}</Line>}
         </div>
       </header>
-      {players?.length
+      {groups.length
         ? (
           <div style={{ paddingTop: 10 }}>
-            {groupByPosition(players).map((group, i) => <PositionGroup key={group.label} group={group} row={row} first={!i} />)}
+            {groups.map((group, i) => <PositionGroup key={group.label} group={group} row={row} first={!i} />)}
           </div>
         )
         : <p className="m-0 grid flex-1 place-items-center text-center font-semibold text-white/80" style={{ fontSize: type.name }}>{empty}</p>}
@@ -92,8 +96,8 @@ export default function LineupGraphic({ initial, page }) {
   const { match, lineup } = useLineup(initial);
   const scale = useCanvasScale(canvas);
   const { group, title: heading, empty } = pages[page];
-  const players = (side) => lineup?.[side][group] ?? [];
-  const row = rowHeight([players('home').length, players('away').length]);
+  const groups = { home: groupByPosition(lineup?.home[group] ?? []), away: groupByPosition(lineup?.away[group] ?? []) };
+  const row = rowHeight([groups.home, groups.away]);
   const artworkUrl = match?.lineupArtworkUrl ?? match?.scoreArtworkUrl;
 
   return (
@@ -116,7 +120,7 @@ export default function LineupGraphic({ initial, page }) {
           <h1 className="absolute inset-x-0 m-0 text-center leading-none font-black uppercase" style={{ top: title.top, fontSize: title.size }}>{heading}</h1>
           <div className="absolute flex" style={{ top: panel.top, bottom: panel.bottom, left: panel.side, right: panel.side, gap: panel.gap }}>
             {['home', 'away'].map((side) => (
-              <TeamPanel key={side} name={match[`${side}Name`]} logoUrl={match[`${side}LogoUrl`]} coach={lineup?.[side].coach} players={players(side)} row={row} empty={empty} />
+              <TeamPanel key={side} name={match[`${side}Name`]} logoUrl={match[`${side}LogoUrl`]} coach={lineup?.[side].coach} groups={groups[side]} row={row} empty={empty} />
             ))}
           </div>
         </main>
