@@ -4,8 +4,7 @@ Dokumen ini untuk melanjutkan pekerjaan di chat baru. **Perbarui setiap kali sat
 
 Terakhir diperbarui: 15 Des 2026 malam. Ringkasan untuk chat baru:
 
-- **Produksi** `https://skorina-tv.vercel.app` = deploy `skorina-gihfk4f6j` (15 Des malam): grafik `/score` dan `/stats` terbaru sampai nama tim kotak dua baris (`270c43c`). Migrasi sampai **0014** sudah jalan di Neon produksi.
-- **Sesudah deploy itu, di branch (belum di-deploy):** sumber ASEAN tanpa tab `/live` (skor dari `details`, statistik dari tab `stats` + baris kosong diisi BetsAPI), preview statistik dashboard teks saja, latar generik `/stats` tanpa kotak putih tim unggul, nama tim dua baris di `/reaction` dan `/lineup`. Lihat Log paling bawah.
+- **Produksi** `https://skorina-tv.vercel.app` = deploy `skorina-835p9czsa` (15 Des malam) = branch sampai `46678bd` = `main`: semua pekerjaan sudah di-deploy, termasuk sumber ASEAN tanpa tab `/live` (skor dari `details`, statistik dari tab `stats` + baris kosong diisi BetsAPI). Migrasi sampai **0014** sudah jalan di Neon produksi.
 - **Laga penting berikutnya: Persib vs JDT, Rabu 17 Des 19.00 WIB** (langkah 1). Laga aktif produksi masih Persib vs PSS.
 - **Keputusan user 15 Des** (sudah dijalankan): skor, jam, dan jadwal Shopee Cup dari BetsAPI; statistik dari tab `stats` aseanutdfc.com, baris yang tidak ada diisi BetsAPI; artwork v2 (`~/Desktop/Skorina-artwork-tanpa-logo/artwork-{skor,statistik,lineup}-v2-1920x1080.png`) jadi artwork standar, bagian atas `/stats` versi mockup tidak dikerjakan; review UX Codex (`docs/ux-review*`) dihapus ke Trash; `main` di-merge (fast-forward).
 
@@ -63,7 +62,7 @@ Aset:
 
 **1. Persib vs JDT, 17 Des 19.00 WIB.** Di lokal laga ini sudah ada (`facfe85e-…`, skor BetsAPI event `12169692`, statistik + lineup ASEAN `asean-club-championship/d34y19ave05569ypdwt2gsyl0`, artwork v2). Di produksi belum dicek apakah user sudah membuatnya (butuh login operator); laga aktif produksi masih Persib vs PSS. Jangan ubah laga aktif produksi tanpa izin user. Logo dan artwork dari `~/Desktop/Skorina-artwork-tanpa-logo/` (pakai versi v2). Per 15 Des tab lineups situs masih "no data available".
 
-**2. Deploy perubahan sesudah `270c43c`** (sumber ASEAN patuh robots.txt, preview dashboard, `/reaction` + `/lineup`) sebelum laga JDT, bila user setuju. Statistik ASEAN + BetsAPI baru teruji dengan fixture (HT Lion City vs Persib, FT Persib vs Shan), belum di laga live.
+**2. Pantau statistik ASEAN + BetsAPI saat laga JDT:** sudah di-deploy, tapi baru teruji dengan fixture (HT Lion City vs Persib, FT Persib vs Shan), belum di laga live.
 
 **3. Sisa dari mockup `/config` (CONFIG-UX, dokumennya sudah dihapus):** layar "bandingkan kandidat laga" dan "tinjau perubahan sumber saat laga aktif", pratinjau lokal sebelum upload, pengaman draf untuk ⌘K. Di Duplikat, pencarian jadwal belum diisi otomatis dengan nama tim.
 
@@ -71,7 +70,7 @@ Aset:
 
 ## Kondisi repo
 
-- Branch `feat/configurable-matches`, di-push ke GitHub; `main` di-fast-forward ke branch ini (15 Des malam). Vercel tidak terhubung ke git: deploy lewat `vercel --prod --yes` (terakhir `skorina-gihfk4f6j`).
+- Branch `feat/configurable-matches`, di-push ke GitHub; `main` di-fast-forward ke branch ini (15 Des malam). Vercel tidak terhubung ke git: deploy lewat `vercel --prod --yes` (terakhir `skorina-835p9czsa`).
 - Test lolos semua (251 per commit terakhir), build terakhir OK lewat deploy.
 - Tidak ada file untracked yang sengaja dibiarkan (review UX Codex sudah dihapus ke Trash atas permintaan user).
 - Dev server user (3030) memakai `.scoreboard/` lokal; restart bila store berubah.
@@ -198,3 +197,4 @@ Aset:
   - **Preview statistik dashboard teks saja** seperti `/stats` (`5489f8d`); `statBars`/`statLeader`/`statShare` dihapus. Latar generik `/stats` tanpa kotak putih tim unggul.
   - **Nama tim dua baris di `/reaction` dan `/lineup`** (`f3037db`): `/reaction` kotak 560 px dalam pita merah (`teamNameBox`, Bebas 74 px, line-height 0.95; satu baris tetap di cap top PSD y 1844); header `/lineup` membungkus nama (2 baris + pelatih = 117 px dari 120). Nama host dan nama pemain tetap satu baris (tidak ada ruang) dan hanya dipadatkan bila tidak muat. Dicek di 3030 dengan nama panjang disimulasikan di DOM.
   - Input `/scoreboard` di vMix dan sisa lama (uji live BetsAPI, QR Saweria produksi, env `SPORTAPI_FIXTURE_ID`, GT PSD) dinyatakan beres oleh user. `docs/ux-review/` + `docs/ux-review-brief.md` dipindah ke Trash. Artwork v2 jadi standar. HANDOFF dirapikan (ringkasan, peta kode, langkah berikutnya, kondisi repo); `HANDOFF.md` di root (catatan SportAPI awal) diganti penunjuk ke dokumen ini. `main` di-fast-forward ke branch. 251 test.
+- **15 Des 2026**: atas izin user ("push deploy"), `main` di-fast-forward ke `46678bd` di GitHub dan semua perubahan di-deploy `vercel --prod --yes` (`skorina-835p9czsa`): sumber ASEAN tanpa `/live`, preview dashboard teks saja, nama tim dua baris di `/reaction` + `/lineup`. Produksi `/login`, `/score`, `/stats`, `/lineup`, `/lineup/cadangan`, `/reaction`, `/api/score`, `/api/stats`, `/api/lineup` 200; laga aktif produksi masih Persib vs PSS (statistik BetsAPI tersimpan).
