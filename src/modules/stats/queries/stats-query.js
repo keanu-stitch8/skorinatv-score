@@ -9,17 +9,25 @@ import {
 } from '../../score/mappers/asean-page';
 import { isMatchFinished } from '../../score/queries/score-query';
 import { fetchEspnSummary } from '../api/espn';
+import { fetchIleaguePage } from '../api/ileague';
 import { fetchMilklifeStats } from '../api/milklife';
 import { mapAseanStats } from '../mappers/asean-stats';
 import { mapBetsapiStats } from '../mappers/betsapi-stats';
 import { mapEspnLayers } from '../mappers/espn-stats';
+import { parseIleagueStats } from '../mappers/ileague-page';
+import { mapIleagueStats } from '../mappers/ileague-stats';
 import { mapMilklifeStats } from '../mappers/milklife-stats';
 import { toStatsLayers } from '../mappers/vmix-stats';
 
 const cacheKey = Symbol.for('skorina-tv.stats');
+const lastKey = Symbol.for('skorina-tv.stats.last');
 const cacheMs = 20_000;
 
-/** `read` turns a fetch Response into the mapper's input. `cacheMs` overrides the 20 seconds. */
+/**
+ * `read` turns a fetch Response into the mapper's input. `cacheMs` overrides the 20 seconds. `keepLast` sends the last
+ * successful layers (with the error) when a read fails, so one slow page does not blank the graphic.
+ * `keepReading` skips the freeze after full-time for a source that catches up after the score source says FT.
+ */
 const json = (response) => response.json();
 const adapters = {
   betsapi: { request: fetchBetsEvent, read: ({ event }) => event, map: mapBetsapiStats },
@@ -44,6 +52,11 @@ const adapters = {
     map: mapAseanStats,
     cacheMs: 15_000,
   },
+  // ileague.id updates its stats every minute or two, also for a few minutes after full-time; one ~250 KB page every
+  // 30 seconds is plenty.
+  ileague: {
+    request: fetchIleaguePage, read: ({ html }) => parseIleagueStats(html), map: mapIleagueStats, cacheMs: 30_000, keepLast: true, keepReading: true,
+  },
 };
 
 function result(source, fields = {}) {
@@ -54,7 +67,7 @@ function result(source, fields = {}) {
  * Statistics of the active match from its stats source, cached for 20 seconds (ASEAN: 15) per source and ID and
  * server instance. Concurrent requests share one fetch. Without a source there are no layers. Once the match
  * is over the source is read one last time and that result is kept, like the score stops polling after FT.
- * @returns {Promise<{source: 'espn' | 'milklife' | 'asean' | 'betsapi' | null, available: boolean, connected: boolean, error: string | null,
+ * @returns {Promise<{source: 'espn' | 'milklife' | 'asean' | 'betsapi' | 'ileague' | null, available: boolean, connected: boolean, error: string | null,
  *   layers: Array<{layer: string, label: string, percent: boolean, home: number | null, away: number | null}>}>}
  */
 export async function getStats() {
@@ -69,19 +82,31 @@ export async function getStats() {
   if (cached && Date.now() - cached.at < (adapters[source].cacheMs ?? cacheMs)) return cached.result;
 
   // Checked only when the cache is stale, so a finished match costs one score read per 20 seconds.
-  const finished = await isMatchFinished(match).catch(() => false);
+  const finished = !adapters[source].keepReading && await isMatchFinished(match).catch(() => false);
   if (finished && cached?.final) {
     cached.at = Date.now();
     return cached.result;
   }
 
-  const loading = loadStats(source, id);
+  const loading = loadStats(source, id).then((value) => withLast(source, key, value));
   cache.set(key, { at: Date.now(), result: loading, final: finished });
   // A failed load is retried on the next request instead of being kept for 20 seconds.
   loading.then((value) => {
     if (value.error && cache.get(key)?.result === loading) cache.delete(key);
   });
   return loading;
+}
+
+/** For a `keepLast` source: remembers a result with data, and answers a failed read with that result plus the error. */
+function withLast(source, key, value) {
+  if (!adapters[source].keepLast) return value;
+  const last = (globalThis[lastKey] ??= new Map());
+  if (!value.error) {
+    if (value.available) last.set(key, value);
+    return value;
+  }
+  const kept = last.get(key);
+  return kept ? { ...kept, error: value.error } : value;
 }
 
 async function loadStats(source, id) {
