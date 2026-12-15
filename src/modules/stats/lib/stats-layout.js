@@ -24,8 +24,15 @@ export const status = { baseline: 333, fontSize: 24, maxWidth: 480, faux: 1 };
 /** Team crest boxes on both sides of the panel, the same size as on /score. */
 export const logo = { ...crestSize, x: { home: 300, away: 1620 }, y: 610 };
 
-/** Stands in for a missing crest. */
-export const teamName = { baseline: 630, fontSize: 52, maxWidth: 480, faux: 1 };
+/** Team name under the crest, and the MENANG/UNGGUL pill under that (mockup). */
+export const teamName = { baseline: 902, fontSize: 44, maxWidth: 480, faux: 1 };
+export const result = { top: 924, fontSize: 22 };
+
+/**
+ * Top of the generic background (no artwork), after the mockup: a box in each team colour with the team's initials,
+ * a white box behind the digit of the side ahead, and a dark ribbon between with the heading. The artwork draws its own.
+ */
+export const header = { top: 195, height: 123, outer: 240, digitBox: { width: 134, height: 112 }, ribbon: { left: 710, right: 1210, bottom: 345 } };
 
 /** Nunito Sans' baseline in a `line-height: 1` box, in em (ascent 1.011, descent 0.353). */
 export const nunitoBaseline = 0.829;

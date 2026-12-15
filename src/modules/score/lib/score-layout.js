@@ -27,7 +27,17 @@ export const panel = { left: 680, top: 386, width: 560, height: 296, radius: 44,
 export const digits = { x: { home: 813, away: 1107 }, baseline: 624, fontSize: 246, faux: 3 };
 
 /** The two squares between the numbers. */
-export const colon = { x: 960, y: [487, 581], size: 46, radius: 8 };
+export const colon = { x: 960, y: [487, 581], size: 34, radius: 7 };
+
+/**
+ * Mockup look of the panel (docs/ux-review/mockups/score.html): the side ahead sits in a white box with a dark digit,
+ * each digit has a bar in its team colour under it.
+ */
+export const leadBox = { inset: 20, width: 226, radius: 22 };
+export const underline = { width: 180, height: 10, top: 634 };
+
+/** "MENANG"/"UNGGUL" under the crest. */
+export const result = { top: 830, fontSize: 26 };
 
 /** Match status under the panel: kickoff, period and clock, half-time, full-time. */
 export const status = { baseline: 735, fontSize: 30, maxWidth: 640, faux: 1 };

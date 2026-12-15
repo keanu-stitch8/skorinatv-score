@@ -1,6 +1,6 @@
 'use client';
 
-import Crest from '@/components/output/crest';
+import Crest, { ResultBadge, resultFor } from '@/components/output/crest';
 import EventName from '@/components/output/event-name';
 import FitLine from '@/components/output/fit-line';
 import { useCanvasScale } from '@/components/output/use-canvas-scale';
@@ -10,9 +10,9 @@ import { scoreStatus } from '../../score/lib/periods';
 import { defaultColors } from '../../config/lib/match';
 import { statText as display, statBars, statLeader, statsView } from '../lib/stats';
 import {
-  artwork as canvas, group, groupPositions, logo, look, nunitoBaseline, panel, scoreBoxes, status, teamName,
+  artwork as canvas, group, groupPositions, logo, look, nunitoBaseline, panel, result, scoreBoxes, status, teamName,
 } from '../lib/stats-layout';
-import { GenericBackground } from './generic-background';
+import { GenericBackground, leadInk } from './generic-background';
 import { useStats } from './use-stats';
 
 /**
@@ -23,7 +23,6 @@ import { useStats } from './use-stats';
  * Score digits match the mockup's Photoshop faux bold with `faux` px of stroke and letter spacing.
  */
 const cardColors = { yellow: '#fed11f', red: '#f0161f' };
-const faux = (px) => ({ letterSpacing: px, WebkitTextStroke: `${px}px white` });
 const track = 'rgba(255, 255, 255, 0.16)';
 
 /** Fades to transparent at both ends, as the mockup's dividers do. */
@@ -120,8 +119,8 @@ function StatRow({ row, index, position, left, right, colors }) {
   );
 }
 
-/** Solid white Nunito Sans Black, centred in its score box. */
-function ScoreDigit({ value, centre }) {
+/** Solid Nunito Sans Black, centred in its score box: white, or dark on the generic background's white box. */
+function ScoreDigit({ value, centre, color = 'white' }) {
   return (
     <span
       className="absolute -translate-x-1/2 leading-none tabular-nums"
@@ -131,7 +130,9 @@ function ScoreDigit({ value, centre }) {
         fontFamily: 'var(--font-nunito)',
         fontWeight: 900,
         fontSize: scoreBoxes.fontSize,
-        ...faux(2),
+        color,
+        letterSpacing: 2,
+        WebkitTextStroke: `2px ${color}`,
       }}
     >
       {value ?? '–'}
@@ -139,11 +140,16 @@ function ScoreDigit({ value, centre }) {
   );
 }
 
-/** Crest beside the panel, or the team name when the match has no logo (the generic background already names the teams). */
-function Team({ match, side }) {
-  const url = match[`${side}LogoUrl`];
-  if (url) return <Crest url={url} {...logo} x={logo.x[side]} />;
-  return match.artworkUrl ? <FitLine spec={teamName} x={logo.x[side]}>{match[`${side}Name`]}</FitLine> : null;
+/** Crest beside the panel (initials shield without a logo), the team name under it and MENANG/UNGGUL under that. */
+function Team({ match, side, score, color }) {
+  const name = match[`${side}Name`];
+  return (
+    <>
+      <Crest url={match[`${side}LogoUrl`]} name={name} color={color} {...logo} x={logo.x[side]} />
+      <FitLine spec={teamName} x={logo.x[side]}>{name}</FitLine>
+      <ResultBadge label={resultFor(score, side)} x={logo.x[side]} top={result.top} color={color} size={result.fontSize} />
+    </>
+  );
 }
 
 /** @param {{initial: import('../../score/types/scoreboard.js').ScoreboardSnapshot, initialStats: Awaited<ReturnType<typeof import('../queries/stats-query.js').getStats>>}} props */
@@ -156,6 +162,8 @@ export default function StatsGraphic({ initial, initialStats }) {
   const now = useClockNow(score);
   const statusText = match ? scoreStatus(score, match.kickoffLabel, now) : '';
   const colors = { home: match?.homeColor ?? defaultColors.home, away: match?.awayColor ?? defaultColors.away };
+  const leader = score.home != null && score.away != null && score.home !== score.away ? (score.home > score.away ? 'home' : 'away') : null;
+  const generic = !match?.artworkUrl;
 
   return (
     <div className="fixed inset-0 flex items-center justify-center overflow-hidden bg-black">
@@ -165,19 +173,15 @@ export default function StatsGraphic({ initial, initialStats }) {
           style={{ width: canvas.width, height: canvas.height, transform: `scale(${scale})` }}
           aria-label={`Statistik ${match.homeName} vs ${match.awayName}`}
         >
-          {match.artworkUrl
-            ? (
-              <>
-                <img src={match.artworkUrl} alt="" className="absolute inset-0 h-full w-full" />
-                <EventName text={match.competition} />
-              </>
-            )
-            : <GenericBackground match={match} />}
+          {generic
+            ? <GenericBackground match={{ ...match, ...{ homeColor: colors.home, awayColor: colors.away } }} leader={leader} />
+            : <img src={match.artworkUrl} alt="" className="absolute inset-0 h-full w-full" />}
+          <EventName text={match.competition} date={match.kickoffLabel} />
 
-          <Team match={match} side="home" />
-          <Team match={match} side="away" />
-          <ScoreDigit value={score.home} centre={scoreBoxes.left} />
-          <ScoreDigit value={score.away} centre={scoreBoxes.right} />
+          <Team match={match} side="home" score={score} color={colors.home} />
+          <Team match={match} side="away" score={score} color={colors.away} />
+          <ScoreDigit value={score.home} centre={scoreBoxes.left} color={generic && leader === 'home' ? leadInk : 'white'} />
+          <ScoreDigit value={score.away} centre={scoreBoxes.right} color={generic && leader === 'away' ? leadInk : 'white'} />
           {statusText && <FitLine spec={status}><span role="status">{statusText}</span></FitLine>}
 
           <section className="absolute inset-0">

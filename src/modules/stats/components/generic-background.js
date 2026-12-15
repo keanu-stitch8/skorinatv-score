@@ -1,48 +1,58 @@
-import { cn } from 'cn';
-import { artwork, panel, scoreBoxes } from '../lib/stats-layout';
+import { shortTeam } from '../../config/lib/match';
+import { header, panel, scoreBoxes } from '../lib/stats-layout';
 
-const { box } = scoreBoxes;
-const nameGap = 28;
-const sideMargin = 69;
+const ink = '#0b0f1c';
 
-function TeamName({ name, color, align }) {
-  const edge = align === 'right'
-    ? { left: sideMargin, right: artwork.width - (scoreBoxes.left - box.width / 2 - nameGap) }
-    : { left: scoreBoxes.right + box.width / 2 + nameGap, right: sideMargin };
+/** A team's box: its colour from the outer edge to the ribbon, the initials on the outer half. */
+function TeamBox({ side, name, color, lead }) {
+  const home = side === 'home';
+  const centre = home ? scoreBoxes.left : scoreBoxes.right;
+  const left = home ? header.ribbon.left - header.outer : header.ribbon.right;
+  const { digitBox } = header;
   return (
-    <p
-      className={cn(
-        'absolute m-0 flex items-center font-display text-[50px] leading-[1.02] font-black text-white uppercase',
-        align === 'right' ? 'justify-end border-r-[12px] pr-6 text-right' : 'border-l-[12px] pl-6',
+    <>
+      <span
+        className="absolute"
+        style={{ left, top: header.top, width: header.outer, height: header.height, background: color, borderRadius: home ? '26px 0 0 26px' : '0 26px 26px 0' }}
+      />
+      {lead && (
+        <span className="absolute rounded-[14px] bg-white" style={{ left: centre - digitBox.width / 2, top: header.top + (header.height - digitBox.height) / 2, width: digitBox.width, height: digitBox.height }} />
       )}
-      style={{ ...edge, top: scoreBoxes.y - 50, height: 100, borderColor: color }}
-    >
-      {name}
-    </p>
+      <span
+        className="absolute -translate-x-1/2 font-display text-[34px] font-black text-white uppercase"
+        style={{ left: home ? left + 58 : left + header.outer - 58, top: header.top + header.height / 2 - 21, lineHeight: '42px' }}
+      >
+        {shortTeam(name).slice(0, 3)}
+      </span>
+    </>
   );
 }
 
 /** Stand-in artwork for a match without an upload: same geometry, so scores and the panel land in place. */
-export function GenericBackground({ match }) {
+export function GenericBackground({ match, leader }) {
+  const { ribbon } = header;
   return (
     <div
       className="absolute inset-0 overflow-hidden"
       style={{
-        background: `radial-gradient(ellipse at 15% 45%, ${match.homeColor}55, transparent 55%),
-          radial-gradient(ellipse at 85% 45%, ${match.awayColor}55, transparent 55%),
+        background: `radial-gradient(ellipse at 15% 55%, ${match.homeColor}55, transparent 55%),
+          radial-gradient(ellipse at 85% 55%, ${match.awayColor}55, transparent 55%),
           linear-gradient(180deg, #0b0f1c, #05070d)`,
       }}
       aria-hidden="true"
     >
-      <p className="absolute inset-x-0 top-[50px] m-0 text-center text-[25px] font-semibold tracking-[.2em] text-white/70 uppercase">{match.competition}</p>
-      <p className="absolute inset-x-0 top-[97px] m-0 text-center font-display text-[53px] font-black text-white uppercase">Statistik Pertandingan</p>
-      <p className="absolute inset-x-0 top-[160px] m-0 text-center text-[28px] font-semibold text-white/80">{match.kickoffLabel}</p>
-      <TeamName name={match.homeName} color={match.homeColor} align="right" />
-      <TeamName name={match.awayName} color={match.awayColor} align="left" />
-      {[scoreBoxes.left, scoreBoxes.right].map((x) => (
-        <span key={x} className="absolute rounded-[16px] border-2 border-white/25 bg-black/60" style={{ left: x - box.width / 2, top: scoreBoxes.y - box.height / 2, width: box.width, height: box.height }} />
-      ))}
-      <span className="absolute rounded-[36px] border-2 border-white/15 bg-black/55" style={panel} />
+      <TeamBox side="home" name={match.homeName} color={match.homeColor} lead={leader === 'home'} />
+      <TeamBox side="away" name={match.awayName} color={match.awayColor} lead={leader === 'away'} />
+      <span className="absolute" style={{ left: ribbon.left, top: header.top, width: ribbon.right - ribbon.left, height: ribbon.bottom - header.top, background: ink, borderRadius: '0 0 26px 26px' }} />
+      <p
+        className="absolute m-0 text-center font-display text-[44px] leading-[42px] font-black text-white uppercase"
+        style={{ left: ribbon.left, width: ribbon.right - ribbon.left, top: header.top + 20 }}
+      >
+        Statistik<br />Pertandingan
+      </p>
+      <span className="absolute rounded-[36px] border-2 border-white/15" style={{ ...panel, background: 'rgba(11,15,28,.82)' }} />
     </div>
   );
 }
+
+export const leadInk = ink;
