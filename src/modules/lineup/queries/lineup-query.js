@@ -4,8 +4,10 @@ import { providerLabel, publicMatch } from '../../config/lib/match';
 import { getActiveMatch } from '../../config/queries/config-query';
 import { fetchAseanPage } from '../../score/api/asean';
 import { fetchBetsEvent, fetchBetsLineup, hasBetsToken } from '../../score/api/betsapi';
+import { fetchIleaguePage } from '../../stats/api/ileague';
 import { parseAseanLineup } from '../mappers/asean-lineup';
 import { mapBetsapiLineup } from '../mappers/betsapi-lineup';
+import { parseIleagueLineup } from '../mappers/ileague-lineup';
 
 const cacheKey = Symbol.for('skorina-tv.lineup');
 const successKey = Symbol.for('skorina-tv.lineup.success');
@@ -32,8 +34,16 @@ const loaders = {
     if (!page.ok) return { lineup: null, error: `ASEAN United FC mengembalikan HTTP ${page.status}.` };
     return { lineup: parseAseanLineup(page.html, coaches), error: null };
   },
+  async ileague(match) {
+    const [page, coaches] = await Promise.all([fetchIleaguePage(match.ileagueMatchId), betsCoaches(match.betsapiEventId)]);
+    if (!page.ok) return { lineup: null, error: `I.League mengembalikan HTTP ${page.status}.` };
+    const lineup = parseIleagueLineup(page.html);
+    // The site writes "-" for a coach it does not know; BetsAPI fills that in when the match has an event there.
+    for (const side of ['home', 'away']) if (lineup && !lineup[side].coach) lineup[side].coach = coaches[side] ?? null;
+    return { lineup, error: null };
+  },
 };
-const idOf = { betsapi: (match) => match.betsapiEventId, asean: (match) => match.aseanMatchId };
+const idOf = { betsapi: (match) => match.betsapiEventId, asean: (match) => match.aseanMatchId, ileague: (match) => match.ileagueMatchId };
 
 /** One read per source and match per minute and server instance. A failed read keeps the last line-up that worked. */
 function cachedLineup(source, match) {
@@ -52,10 +62,11 @@ function cachedLineup(source, match) {
 }
 
 /**
- * Line-ups of the active match from its line-up source: BetsAPI, or aseanutdfc.com (Shopee Cup, where BetsAPI has
- * none) with coaches from BetsAPI when the match has a BetsAPI event.
+ * Line-ups of the active match from its line-up source: BetsAPI, aseanutdfc.com (Shopee Cup, where BetsAPI has none)
+ * or ileague.id (BRI Super League, the same page as its stats), with coaches from BetsAPI when the site has none and the
+ * match has a BetsAPI event.
  * `successAt` is when the source last answered without error (ISO), for the dashboard.
- * @returns {Promise<{match: ReturnType<typeof publicMatch>, source: 'betsapi' | 'asean' | null, available: boolean,
+ * @returns {Promise<{match: ReturnType<typeof publicMatch>, source: 'betsapi' | 'asean' | 'ileague' | null, available: boolean,
  *   lineup: import('../mappers/betsapi-lineup.js').Lineup | null, error: string | null, successAt?: string | null}>}
  */
 export async function getLineup() {

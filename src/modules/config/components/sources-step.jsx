@@ -32,7 +32,7 @@ export const needs = {
   },
   lineup: {
     title: 'Lineup', icon: UsersIcon, field: 'lineupSource',
-    options: [['betsapi', 'BetsAPI'], ['asean', 'aseanutdfc.com'], ['', 'Tanpa lineup']],
+    options: [['ileague', 'ileague.id'], ['asean', 'aseanutdfc.com'], ['betsapi', 'BetsAPI'], ['', 'Tanpa lineup']],
   },
 };
 

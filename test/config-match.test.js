@@ -273,3 +273,12 @@ test('the line-up source reuses the BetsAPI or ASEAN match picked for score or s
   assert.deepEqual([lineupOnly.betsapiEventId, lineupOnly.lineupSource], ['12169692', 'betsapi']);
   assert.equal(publicMatch({ ...seedMatch, lineupSource: 'asean' }).lineupSource, 'asean');
 });
+
+test('the line-up source can be the ileague.id match picked for stats', () => {
+  const id = 'BRI_SUPER_LEAGUE_2026-27/2026-12-14/PERSIB_BANDUNG/PSS_SLEMAN_';
+  const persib = { ...valid, scoreSource: 'betsapi', betsapiEventId: '12391490', statsSource: 'ileague', ileagueMatchId: id };
+  assert.equal(parseMatchInput({ ...persib, lineupSource: 'ileague' }).value.lineupSource, 'ileague');
+  assert.equal(parseMatchInput({ ...valid, lineupSource: 'ileague' }).errors.lineupSource, 'Pilih laga I.League dulu di sumber skor atau statistik.');
+  const lineupOnly = parseMatchInput({ ...valid, scoreSource: 'manual', lineupSource: 'ileague', ileagueMatchId: id, ileagueLabel: 'PERSIB BANDUNG vs PSS SLEMAN' }).value;
+  assert.deepEqual([lineupOnly.ileagueMatchId, lineupOnly.lineupSource], [id, 'ileague']);
+});

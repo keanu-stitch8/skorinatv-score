@@ -38,7 +38,7 @@ export const scoreSources = ['manual', 'sportapi', 'espn', 'milklife', 'asean', 
 /** I.League (ileague.id) serves stats only: its page score is not live. */
 export const statsSources = ['espn', 'milklife', 'asean', 'betsapi', 'ileague'];
 /** Line-ups reuse the match picked for score or stats, so they have no search of their own. */
-export const lineupSources = ['betsapi', 'asean'];
+export const lineupSources = ['betsapi', 'asean', 'ileague'];
 export const providerLabel = { sportapi: 'SportAPI', espn: 'ESPN', milklife: 'MilkLife', asean: 'ASEAN United FC', betsapi: 'BetsAPI', ileague: 'I.League' };
 export const idField = { sportapi: 'sportapiFixtureId', espn: 'espnEventId', milklife: 'milklifeMatchId', asean: 'aseanMatchId', betsapi: 'betsapiEventId', ileague: 'ileagueMatchId' };
 export const labelField = { sportapi: 'sportapiLabel', espn: 'espnLabel', milklife: 'milklifeLabel', asean: 'aseanLabel', betsapi: 'betsapiLabel', ileague: 'ileagueLabel' };
