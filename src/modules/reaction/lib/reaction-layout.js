@@ -56,8 +56,24 @@ export function teamNameBox(side, spec = text.teamName) {
   return { left, top: capCentre - line / 2 - capCentreInLine, width: maxWidth, height: 2 * line };
 }
 
-/** Crest boxes, centred on x/y; images keep their ratio inside. */
-export const logo = { width: 187, height: 230, y: 1842, x: { home: 928, away: 2902 } };
+/**
+ * The red bar is symmetric about the canvas centre; at its mid-height (y 1866) its slanted ends are this far from it
+ * (x 1078 and 2762).
+ */
+const barHalfSpan = 842;
+
+/**
+ * Crest boxes, centred on x/y; square crests fill the width and keep their ratio. 15% larger than the PSD (187×230).
+ * Mirrored about the canvas centre with the box's inner edge `logoGap` px outside the bar's end, so both sides sit the
+ * same distance from the bar whatever the logo: any further gap is the logo's own transparent margin.
+ */
+const logoWidth = 215;
+const logoGap = 12;
+const logoOffset = barHalfSpan + logoGap + logoWidth / 2;
+export const logo = {
+  width: logoWidth, height: 265, y: 1842,
+  x: { home: canvas.width / 2 - logoOffset, away: canvas.width / 2 + logoOffset },
+};
 
 /** Saweria card bounds measured from the original artwork, in canvas pixels from the top-left. */
 export const saweria = {
