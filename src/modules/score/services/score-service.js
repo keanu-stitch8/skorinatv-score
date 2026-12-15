@@ -417,19 +417,23 @@ export function applyControl(state, action, match) {
   let manual = { ...state.manual };
   if (mode === 'auto') {
     const live = currentLive(state, match);
+    // A running clock (BetsAPI, MilkLife) keeps ticking in manual mode. A bare feed minute would freeze, so it goes.
+    const clock = live?.status === 'LIVE' && live.clockStart ? { minute: live.minute ?? null, clockStart: live.clockStart } : null;
     manual = {
       home: live?.home ?? 0,
       away: live?.away ?? 0,
       status: manualPeriods.includes(live?.status) ? live.status : 'Scheduled',
-      minute: null,
+      minute: clock?.minute ?? null,
+      clockStart: clock?.clockStart ?? null,
     };
   }
 
   if (action.type === 'adjust') {
     manual[action.side] = Math.max(0, manual[action.side] + action.delta);
     if (action.delta > 0 && manual.status === 'Scheduled') manual.status = 'LIVE';
-  } else if (action.type === 'period') {
-    manual.status = action.status;
+  } else if (action.type === 'period' && action.status !== manual.status) {
+    // The clock belongs to the half it was taken from: a new status (HT, then LIVE for the second half) drops it.
+    manual = { ...manual, status: action.status, minute: null, clockStart: null };
   }
 
   return { mode: 'manual', manual, polling: state.polling, changed: true };

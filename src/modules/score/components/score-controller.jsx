@@ -3,7 +3,7 @@
 import { cn } from 'cn';
 import { CalendarDaysIcon, CircleAlertIcon, KeyboardIcon, LockIcon, RadioIcon, TrophyIcon } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Badge } from '@/components/shadcn/badge';
 import { Button } from '@/components/shadcn/button';
 import { Switch } from '@/components/shadcn/switch';
@@ -188,9 +188,35 @@ function FeedCard({ snapshot, connectionError, busy, send, className }) {
   );
 }
 
+/**
+ * In auto mode a status button takes the score off the feed, so it asks for a second click within 4 seconds: one stray
+ * click must not stop following the feed.
+ */
+function useArmed() {
+  const [armed, setArmed] = useState(null);
+  useEffect(() => {
+    if (!armed) return undefined;
+    const timer = setTimeout(() => setArmed(null), 4000);
+    return () => clearTimeout(timer);
+  }, [armed]);
+  return [armed, setArmed];
+}
+
 function StatusCard({ snapshot, busy, send, className }) {
   const { score, mode } = snapshot;
+  const auto = mode === 'auto';
   const selected = manualPeriods.includes(score.status) ? score.status : null;
+  const [armed, setArmed] = useArmed();
+
+  function choose(period) {
+    if (auto && armed !== period) {
+      setArmed(period);
+      return;
+    }
+    setArmed(null);
+    send({ type: 'period', status: period });
+  }
+
   return (
     <GlassCard className={className}>
       <CardHeading icon={TrophyIcon} title="Status">
@@ -203,17 +229,22 @@ function StatusCard({ snapshot, busy, send, className }) {
             type="button"
             disabled={busy}
             aria-pressed={selected === period}
-            onClick={() => send({ type: 'period', status: period })}
-            className={cn('rounded-xl px-2 py-2 text-sm transition-colors', selected === period ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}
+            onClick={() => choose(period)}
+            className={cn(
+              'rounded-xl px-2 py-2 text-sm transition-colors',
+              armed === period ? 'bg-destructive text-white' : selected === period ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
+            )}
           >
-            {periods[period]}
+            {armed === period ? 'Klik lagi' : periods[period]}
           </button>
         ))}
       </div>
-      <p className="m-0 mt-3 text-xs text-muted-foreground">
-        {mode === 'auto'
-          ? `Status mengikuti ${providerLabel[snapshot.source]}. Memilih status sendiri mengaktifkan mode manual.`
-          : 'Status dipilih operator.'}
+      <p className="m-0 mt-3 text-xs text-muted-foreground" role={armed ? 'status' : undefined}>
+        {armed
+          ? `Klik "${periods[armed]}" sekali lagi untuk pindah ke manual: skor tidak lagi mengikuti ${providerLabel[snapshot.source]} sampai "Kembali ke otomatis".`
+          : auto
+            ? `Status mengikuti ${providerLabel[snapshot.source]}. Mengubah status butuh dua klik dan memindahkan skor ke mode manual.`
+            : `Status dipilih operator.${score.clockStart ? ' Jam dari feed tetap berjalan sampai status diganti.' : ''}`}
       </p>
     </GlassCard>
   );

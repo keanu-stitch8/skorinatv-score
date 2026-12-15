@@ -39,3 +39,21 @@ test('statText adds the detail layer and statShare splits a bar', () => {
   assert.deepEqual(statShare(3, 1), [0.75, 0.25]);
   assert.deepEqual(statShare(0, null), [0, 0]);
 });
+
+test('statsForMatch keeps stats of the shown match and blanks stats of another match', async () => {
+  const { statsForMatch } = await import('../src/modules/stats/lib/stats.js');
+  const layers = toStatsLayers('milklife', { home: { Tembakan: 9 }, away: { Tembakan: 4 } });
+  const stats = { source: 'milklife', layers, available: true, connected: true, error: null, matchId: 'a' };
+  assert.equal(statsForMatch(stats, 'a'), stats);
+
+  // After the active match changes, the score shows match "b" while the last stats are still those of "a".
+  const pending = statsForMatch(stats, 'b');
+  assert.equal(pending.pending, true);
+  assert.equal(pending.available, false);
+  assert.equal(pending.matchId, 'b');
+  const { rows, stats: values } = statsView(pending);
+  assert.equal(rows.length, 10);
+  assert.equal(statText(rows[1], values.home), '–');
+
+  assert.equal(statsForMatch(undefined, 'b').pending, true);
+});

@@ -18,6 +18,18 @@ export const statRows = [
 ];
 
 /**
+ * The stats result when it belongs to the match on screen, else an empty pending result (every row "–"). Stats poll
+ * every 15 seconds and the score every 2, so after the active match changes the last stats can still be those of
+ * the previous match.
+ * @param {{matchId?: string | null} | undefined} stats
+ * @param {string | null | undefined} matchId
+ */
+export function statsForMatch(stats, matchId) {
+  if (stats && stats.matchId === matchId) return stats;
+  return { source: null, layers: [], available: false, connected: false, error: null, matchId, pending: true };
+}
+
+/**
  * `{home, away}` values keyed by layer plus the rows to draw, from a stats result (`getStats()`).
  * Rows whose layer the source does not serve are left out unless marked `always`; without a stats source every
  * row stays. Missing values show "–".

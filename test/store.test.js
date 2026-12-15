@@ -68,7 +68,7 @@ for (const [name, create] of Object.entries(stores)) {
     const snapshot = toSnapshot(await store.load(), match);
     assert.equal(calls, 1);
     assert.equal(snapshot.mode, 'manual');
-    assert.deepEqual(snapshot.score, { home: 0, away: 1, status: 'LIVE', minute: null });
+    assert.deepEqual(snapshot.score, { home: 0, away: 1, status: 'LIVE', minute: null, clockStart: null });
     assert.deepEqual(snapshot.live, { id: fixture.id, home: 1, away: 0, status: 'LIVE', minute: '12', homeTeam: 'Persib Bandung', awayTeam: 'FC Seoul' });
     assert.deepEqual(snapshot.quota, {
       limit: 2000, remaining: 99, monthLimit: 14000, monthRemaining: 12983, monthResetAt: '2026-12-01T00:00:00.000Z',

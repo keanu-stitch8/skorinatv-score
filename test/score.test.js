@@ -234,3 +234,27 @@ test('a response without quota headers keeps the last quota', () => {
   assert.equal(readQuota(new Headers(), last), last);
   assert.equal(readQuota(new Headers({ 'x-ratelimit-remaining': 'abc', 'x-ratelimit-limit': '2000' }), last), last);
 });
+
+test('taking over from the feed keeps a running clock until the operator changes the status', () => {
+  const clockStart = '2026-12-17T12:00:00.000Z';
+  const state = { ...emptyState(), mode: 'auto', polling: true, live: { id: 18612737, home: 1, away: 0, status: 'LIVE', minute: '67', clockStart } };
+
+  const held = applyControl(state, { type: 'hold' }, seedMatch);
+  assert.deepEqual(held.manual, { home: 1, away: 0, status: 'LIVE', minute: '67', clockStart });
+
+  // Picking LIVE again, or a goal, keeps the clock; another status stops it.
+  assert.equal(applyControl(state, { type: 'period', status: 'LIVE' }, seedMatch).manual.clockStart, clockStart);
+  const goal = applyControl({ ...state, mode: 'manual', manual: held.manual }, { type: 'adjust', side: 'away', delta: 1 }, seedMatch);
+  assert.equal(goal.manual.clockStart, clockStart);
+  const ht = applyControl(state, { type: 'period', status: 'HT' }, seedMatch);
+  assert.deepEqual([ht.manual.minute, ht.manual.clockStart], [null, null]);
+  const resumed = applyControl({ ...state, mode: 'manual', manual: ht.manual }, { type: 'period', status: 'LIVE' }, seedMatch);
+  assert.deepEqual([resumed.manual.minute, resumed.manual.clockStart], [null, null]);
+});
+
+test('a feed minute without a clock is not frozen into the manual score', () => {
+  const state = { ...emptyState(), mode: 'auto', polling: true, live: { id: 18612737, home: 0, away: 0, status: 'LIVE', minute: '67' } };
+  const held = applyControl(state, { type: 'hold' }, seedMatch);
+  assert.equal(held.manual.minute, null);
+  assert.equal(held.manual.clockStart, null);
+});

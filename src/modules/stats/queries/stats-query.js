@@ -67,11 +67,16 @@ function result(source, fields = {}) {
  * Statistics of the active match from its stats source, cached for 20 seconds (ASEAN: 15) per source and ID and
  * server instance. Concurrent requests share one fetch. Without a source there are no layers. Once the match
  * is over the source is read one last time and that result is kept, like the score stops polling after FT.
- * @returns {Promise<{source: 'espn' | 'milklife' | 'asean' | 'betsapi' | 'ileague' | null, available: boolean, connected: boolean, error: string | null,
+ * @returns {Promise<{matchId: string | null, source: 'espn' | 'milklife' | 'asean' | 'betsapi' | 'ileague' | null, available: boolean, connected: boolean, error: string | null,
  *   layers: Array<{layer: string, label: string, percent: boolean, home: number | null, away: number | null}>}>}
  */
 export async function getStats() {
   const match = await getActiveMatch();
+  // The match ID lets a page that also polls the score drop stats of a match that is no longer active.
+  return { ...(await activeStats(match)), matchId: match?.id ?? null };
+}
+
+async function activeStats(match) {
   const source = adapters[match?.statsSource] ? match.statsSource : null;
   const id = source ? match[idField[source]] : null;
   if (!id) return result(null);

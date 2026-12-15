@@ -71,6 +71,7 @@ function StatRow({ row, home, away, colors }) {
 }
 
 function stateOf(stats, connectionError) {
+  if (stats.pending) return { label: 'Memuat', tone: 'text-muted-foreground' };
   if (connectionError || stats.error) return { label: 'Perlu dicek', tone: 'text-destructive' };
   if (stats.available) return { label: 'Tersambung', tone: 'text-emerald-500' };
   return { label: 'Menunggu kickoff', tone: 'text-muted-foreground' };
@@ -82,7 +83,7 @@ function stateOf(stats, connectionError) {
  */
 export function StatsPreview({ initialScore, initialStats, className }) {
   const { snapshot } = useScore(initialScore, { pauseWhenHidden: true });
-  const { stats, connectionError } = useStats(initialStats, { pauseWhenHidden: true });
+  const { stats, connectionError } = useStats(initialStats, { matchId: snapshot.match?.id, pauseWhenHidden: true });
   const { match } = snapshot;
   if (!match) return null;
 
@@ -105,7 +106,7 @@ export function StatsPreview({ initialScore, initialStats, className }) {
         </Button>
       </CardHeading>
 
-      {!source ? (
+      {!source && !stats.pending ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-secondary px-4 py-3">
           <p className="m-0 text-sm text-muted-foreground">Laga ini belum punya sumber statistik. Pilih ESPN, MilkLife, ASEAN United FC, atau BetsAPI di pengaturan laga.</p>
           <Button asChild variant="outline" size="sm" className="rounded-full"><Link href="/config">Atur sumber</Link></Button>
@@ -121,7 +122,7 @@ export function StatsPreview({ initialScore, initialStats, className }) {
               ? <Possession key={row.layer} row={row} home={values.home[row.layer]} away={values.away[row.layer]} colors={colors} />
               : <StatRow key={row.layer} row={row} home={values.home} away={values.away} colors={colors} />))}
           </div>
-          {!stats.available && !error && (
+          {source && !stats.available && !error && (
             <p className="m-0 mt-4 text-xs text-muted-foreground">Statistik {providerLabel[source]} muncul setelah kickoff. Sebelum itu semua nilai tampil &quot;–&quot;.</p>
           )}
           {error && (

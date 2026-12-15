@@ -92,7 +92,7 @@ function Team({ match, side }) {
 /** @param {{initial: import('../../score/types/scoreboard.js').ScoreboardSnapshot, initialStats: Awaited<ReturnType<typeof import('../queries/stats-query.js').getStats>>}} props */
 export default function StatsGraphic({ initial, initialStats }) {
   const { snapshot } = useScore(initial);
-  const { stats, rows } = statsView(useStats(initialStats).stats);
+  const { stats, rows } = statsView(useStats(initialStats, { matchId: snapshot.match?.id }).stats);
   const scale = useCanvasScale(canvas);
   const { match, score } = snapshot;
   const positions = groupPositions(rows);
