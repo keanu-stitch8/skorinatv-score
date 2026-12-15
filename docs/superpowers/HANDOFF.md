@@ -4,7 +4,7 @@ Dokumen ini untuk melanjutkan pekerjaan di chat baru. **Perbarui setiap kali sat
 
 Terakhir diperbarui: 15 Des 2026 malam. Ringkasan untuk chat baru:
 
-- **Deploy terakhir** `skorina-of3vz7srw` (15 Des) = branch sampai `843315e`: urutan grafik, **sumber lineup MilkLife**, kotak skor `/stats` generik tanpa singkatan, laga aktif di atas daftar `/config`, logo `/reaction` lebih besar dan simetris di ujung bar. `main` belum di-fast-forward ke commit ini.
+- **Deploy terakhir** `skorina-q0lhbdltb` (15 Des malam) = branch sampai `2f97b71`: halaman laga pindah ke **`/matches`** (URL `/config/...` lama dialihkan), `/config` = Pengaturan global (tab Umum, Polling, **Host**), daftar host di tabel `hosts` (**migrasi 0015**, jalan di Neon produksi), rapikan tombol dan spacing dari Codex. `main` belum di-fast-forward ke commit ini.
 
 - **Produksi** `https://skorina-tv.vercel.app` = deploy `skorina-835p9czsa` (15 Des malam) = branch sampai `46678bd` = `main`: semua pekerjaan sudah di-deploy, termasuk sumber ASEAN tanpa tab `/live` (skor dari `details`, statistik dari tab `stats` + baris kosong diisi BetsAPI). Migrasi sampai **0014** sudah jalan di Neon produksi.
 - **Laga penting berikutnya: Persib vs JDT, Rabu 17 Des 19.00 WIB** (langkah 1). Laga aktif produksi masih Persib vs PSS.
@@ -13,7 +13,7 @@ Terakhir diperbarui: 15 Des 2026 malam. Ringkasan untuk chat baru:
 ## Cara melanjutkan di chat baru
 
 1. Baca ringkasan di atas, "Langkah berikutnya" di bawah, dan entri Log 15 Des paling bawah.
-2. Pastikan di branch `feat/configurable-matches`; `git status` seharusnya bersih. Migrasi terakhir **0014**; migrasi berikutnya 0015.
+2. Pastikan di branch `feat/configurable-matches`; `git status` seharusnya bersih. Migrasi terakhir **0015**; migrasi berikutnya 0016.
 3. Peta kode:
    - Shell: `src/components/shell/` (`operator-shell.jsx`, `top-bar.jsx`, `sidebar.jsx`, `status-badge.jsx`, `glass-card.jsx`); palet di `src/app/globals.css` (`--ok`, `--warn`, `--cool`).
    - `/config`: `src/modules/config/components/` — `config-page.jsx` (daftar + header + tab), `match-list.jsx`, `match-header.jsx` + `activate-dialog.jsx`, `match-wizard.jsx` (laga baru/edit/duplikat), `schedule-step.jsx`, `sources-step.jsx`, `source-overview.jsx`, `logo-card.jsx`, `artwork-card.jsx`, `reaction-card.jsx`, `reuse-card.jsx` + `duplicate-page.jsx`, `global-settings.jsx` (tab Umum/Polling, `settings-tabs.jsx`), `saweria-card.jsx`, `vmix-card.jsx`, `team-crest.jsx`.
@@ -72,8 +72,8 @@ Aset:
 
 ## Kondisi repo
 
-- Branch `feat/configurable-matches`, di-push ke GitHub; `main` di-fast-forward ke branch ini (15 Des malam). Vercel tidak terhubung ke git: deploy lewat `vercel --prod --yes` (terakhir `skorina-of3vz7srw`).
-- Test lolos semua (257 per `4fb699e`), build OK.
+- Branch `feat/configurable-matches`, di-push ke GitHub; `main` di-fast-forward ke branch ini (15 Des malam). Vercel tidak terhubung ke git: deploy lewat `vercel --prod --yes` (terakhir `skorina-q0lhbdltb`).
+- Test lolos semua (262 per `2f97b71`), build OK.
 - Tidak ada file untracked yang sengaja dibiarkan (review UX Codex sudah dihapus ke Trash atas permintaan user).
 - Dev server user (3030) memakai `.scoreboard/` lokal; restart bila store berubah.
 
@@ -208,3 +208,4 @@ Aset:
 - **15 Des 2026**: atas permintaan user, **laga aktif di daftar `/config` pindah ke paling atas** dalam grup sendiri "Aktif" (`9ac2d64`, `groupMatches(matches, now, activeId)`); laga itu keluar dari grup tanggalnya, jadi tidak terhitung di tiga laga "Sebelumnya". Dicek dengan screenshot 3030 (Persib vs FC Seoul 25 Nov di atas). 258 test lulus. Belum di-push dan belum di-deploy.
 - **15 Des 2026**: atas permintaan user, **logo tim `/reaction` diperbesar 15% dan dirapatkan ke bar merah** (`reaction-layout.js` `logo`): kotak 187×230 → 215×265 (y tetap 1842). Posisi **global, tidak disetel per logo**: bar simetris di sumbu x 1920 dan di tengah tingginya (y 1866) ujung miringnya 842 px dari sumbu (`barHalfSpan`, x 1078 dan 2762, diukur dari `background.png`); kotak logo dicerminkan terhadap sumbu itu dengan tepi dalam 12 px di luar ujung bar (`logoGap`, permintaan user; pusat x 958.5 / 2881.5). Jarak yang terlihat jadi bergantung pada padding transparan PNG tiap logo (Persib berjarak, FC Seoul hampir menempel) — itu disengaja atas arahan user. Percobaan awal yang menyetel posisi per logo dibuang. Dicek dengan screenshot 3030 (Persib vs FC Seoul). Commit `27c3e4b`.
 - **15 Des 2026**: atas izin user ("push dan deplo"), branch di-push sampai `843315e` dan di-deploy `vercel --prod --yes` (`skorina-of3vz7srw`, tanpa migrasi). Produksi `/login`, `/score`, `/stats`, `/lineup`, `/reaction`, `/api/score`, `/api/stats`, `/api/lineup` 200; HTML `/reaction` memuat kotak logo baru (215×265, left 851 / 2774). `main` belum di-fast-forward.
+- **15 Des 2026**: atas izin user ("commit push dan deploy"), perubahan Codex yang belum di-commit dijadikan `2f97b71`: halaman laga di `/matches` (redirect `/config/:path+` → `/matches/:path+`, `/config/global` → `/config`, `/config?tab=…`/`?new=1`/`?match=` → `/matches` di `next.config.mjs`), `/config` = Pengaturan global dengan tab Host (`host-directory.jsx`, `/api/config/hosts`), tabel `hosts` (migrasi 0015, diisi dari host laga yang ada), serta tombol dan spacing. 262 test, build OK. Di-push dan di-deploy `vercel --prod --yes` (`skorina-q0lhbdltb`, migrasi 0015 jalan di build). Produksi `/login`, `/score`, `/stats`, `/lineup`, `/reaction`, `/api/score`, `/api/stats`, `/api/lineup` 200; `/config` dan `/matches` 307 ke login; `/config/global` 308 ke `/config`. UI baru belum dicek Claude di browser.
