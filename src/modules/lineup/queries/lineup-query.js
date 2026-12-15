@@ -6,10 +6,12 @@ import { getPolling } from '../../config/queries/polling-query';
 import { knownFinal, loadFinal, settleFinal } from '../../finals/queries/final-query';
 import { fetchAseanPage } from '../../score/api/asean';
 import { fetchBetsEvent, fetchBetsLineup, hasBetsToken } from '../../score/api/betsapi';
+import { fetchMilklifeLineup, fetchMilklifeMatch } from '../../score/api/milklife';
 import { fetchIleaguePage } from '../../stats/api/ileague';
 import { parseAseanLineup } from '../mappers/asean-lineup';
 import { mapBetsapiLineup } from '../mappers/betsapi-lineup';
 import { parseIleagueLineup } from '../mappers/ileague-lineup';
+import { mapMilklifeLineup } from '../mappers/milklife-lineup';
 
 const cacheKey = Symbol.for('skorina-tv.lineup');
 const successKey = Symbol.for('skorina-tv.lineup.success');
@@ -42,8 +44,21 @@ const loaders = {
     for (const side of ['home', 'away']) if (lineup && !lineup[side].coach) lineup[side].coach = coaches[side] ?? null;
     return { lineup, error: null };
   },
+  async milklife(match) {
+    const id = match.milklifeMatchId;
+    // The match says which club is team1 (home); MilkLife has no coaches, BetsAPI fills them in when the match has an event there.
+    const [game, rows, coaches] = await Promise.all([fetchMilklifeMatch(id), fetchMilklifeLineup(id), betsCoaches(match.betsapiEventId)]);
+    const failed = [game, rows].find((response) => !response.ok);
+    if (failed) return { lineup: null, error: `MilkLife mengembalikan HTTP ${failed.status}.` };
+    const [gameBody, rowsBody] = await Promise.all([game.json(), rows.json()]);
+    if (gameBody?.status !== 'success' || gameBody.data?.uid !== id) return { lineup: null, error: 'Laga MilkLife tidak ditemukan.' };
+    return { lineup: mapMilklifeLineup(rowsBody, gameBody.data, coaches), error: null };
+  },
 };
-const idOf = { betsapi: (match) => match.betsapiEventId, asean: (match) => match.aseanMatchId, ileague: (match) => match.ileagueMatchId };
+const idOf = {
+  betsapi: (match) => match.betsapiEventId, asean: (match) => match.aseanMatchId, ileague: (match) => match.ileagueMatchId,
+  milklife: (match) => match.milklifeMatchId,
+};
 
 const fromFinal = (record) => ({ lineup: record.data ?? null, error: null, final: true, savedAt: record.savedAt });
 
@@ -72,12 +87,12 @@ function cachedLineup(source, match, cacheMs) {
 }
 
 /**
- * Line-ups of the active match from its line-up source: BetsAPI, aseanutdfc.com (Shopee Cup, where BetsAPI has none)
- * or ileague.id (BRI Super League, the same page as its stats), with coaches from BetsAPI when the site has none and the
+ * Line-ups of the active match from its line-up source: BetsAPI, aseanutdfc.com (Shopee Cup, where BetsAPI has none),
+ * ileague.id (BRI Super League, the same page as its stats) or MilkLife (the match picked for score or stats), with coaches from BetsAPI when the site has none and the
  * match has a BetsAPI event.
  * `successAt` is when the source last answered without error (ISO), for the dashboard; `intervalMs` how often it is read. `final` (with `savedAt`) once the
  * line-up is saved after full-time.
- * @returns {Promise<{match: ReturnType<typeof publicMatch>, source: 'betsapi' | 'asean' | 'ileague' | null, available: boolean,
+ * @returns {Promise<{match: ReturnType<typeof publicMatch>, source: 'betsapi' | 'asean' | 'ileague' | 'milklife' | null, available: boolean,
  *   lineup: import('../mappers/betsapi-lineup.js').Lineup | null, error: string | null, successAt?: string | null,
  *   intervalMs?: number, final?: boolean, savedAt?: string}>}
  */

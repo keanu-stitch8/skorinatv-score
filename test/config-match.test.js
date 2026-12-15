@@ -282,3 +282,11 @@ test('the line-up source can be the ileague.id match picked for stats', () => {
   const lineupOnly = parseMatchInput({ ...valid, scoreSource: 'manual', lineupSource: 'ileague', ileagueMatchId: id, ileagueLabel: 'PERSIB BANDUNG vs PSS SLEMAN' }).value;
   assert.deepEqual([lineupOnly.ileagueMatchId, lineupOnly.lineupSource], [id, 'ileague']);
 });
+
+test('the line-up source can be the MilkLife match picked for score or stats', () => {
+  const id = '4bbc36d4-78ac-4e26-9638-b2d87c5cb625';
+  const bhutan = { ...valid, scoreSource: 'milklife', milklifeMatchId: id, statsSource: 'milklife' };
+  assert.equal(parseMatchInput({ ...bhutan, lineupSource: 'milklife' }).value.lineupSource, 'milklife');
+  assert.equal(parseMatchInput({ ...valid, lineupSource: 'milklife' }).errors.lineupSource, 'Pilih laga MilkLife dulu di sumber skor atau statistik.');
+  assert.equal(publicMatch({ ...seedMatch, lineupSource: 'milklife' }).lineupSource, 'milklife');
+});

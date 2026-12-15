@@ -9,3 +9,9 @@ export function fetchMilklifeMatch(id, { venue = false } = {}) {
   const query = venue ? '?collect=lapangan' : '';
   return fetch(`${milklifeBase}/vpertandingan/${encodeURIComponent(id)}${query}`, options());
 }
+
+/** Line-ups of one match, the call the match page on milklifesoccer.com makes: one row per player with the player record. */
+export function fetchMilklifeLineup(id) {
+  const query = new URLSearchParams({ collect: 'playerID', matchID: id, limit: '100' });
+  return fetch(`${milklifeBase}/dspmatch?${query}`, options());
+}
