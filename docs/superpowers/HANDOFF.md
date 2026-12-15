@@ -47,7 +47,7 @@ Aset:
 
 ### Langkah berikutnya (per 15 Des 2026)
 
-**0. Sumber statistik I.League** (lihat Log 15 Des) selesai di branch, belum di-push/deploy. Deploy butuh migrasi 0011 (jalan otomatis di `vercel-build`). Setelah deploy, laga Super League: skor BetsAPI, statistik I.League (tempel URL laga dari Jadwal ileague.id). Persib vs JDT (Shopee Cup) tetap statistik BetsAPI.
+**0. Sumber statistik I.League** (lihat Log 15 Des) selesai di branch, belum di-push/deploy. Deploy butuh migrasi 0011 (jalan otomatis di `vercel-build`). Setelah deploy, laga Super League: skor BetsAPI, statistik I.League (tempel URL laga dari Jadwal ileague.id). Persib vs JDT (Shopee Cup): skor BetsAPI, statistik **ASEAN United FC** (Opta, tiap 15 detik), halaman `https://aseanutdfc.com/asean-club-championship/match/d34y19ave05569ypdwt2gsyl0/details` (judul "Persib Bandung vs Johor Darul Ta'zim FC", kickoff 17 Des 12.00 UTC, dicek 15 Des).
 
 **1. Upload gambar baru di `/config` produksi.** Kode sudah di-deploy 14 Des 20.34 WIB, tetapi laga aktif masih memakai artwork lama (logo Lion City dan Persib, kotak, dan titik dua menyatu di gambar), jadi `/score` menampilkan elemen dobel sampai artwork tanpa logo di-upload. Semua gambar ada di `~/Desktop/Skorina-artwork-tanpa-logo/` (1920×1080; ada versi 1 dan `-v2`). Upload di kartu Logo tim, Artwork skor, Artwork statistik, dan Artwork lineup.
 
