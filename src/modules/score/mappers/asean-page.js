@@ -38,8 +38,8 @@ export function aseanUrl(id, tab, fresh) {
 
 const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 
-/** Tag-free, entity-decoded, whitespace-collapsed text. */
-function text(html) {
+/** Tag-free, entity-decoded, whitespace-collapsed text. Shared with the ileague.id parser. */
+export function text(html) {
   return String(html ?? '')
     .replace(/<(script|style|noscript)[^>]*>[\s\S]*?<\/\1>/gi, ' ')
     .replace(/<[^>]+>/g, ' ')
