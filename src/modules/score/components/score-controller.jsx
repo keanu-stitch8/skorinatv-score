@@ -1,14 +1,18 @@
 'use client';
 
 import { cn } from 'cn';
-import { CalendarDaysIcon, CircleAlertIcon, KeyboardIcon, LockIcon, RadioIcon, TrophyIcon } from 'lucide-react';
+import {
+  ChevronDownIcon, CircleAlertIcon, KeyboardIcon, LockIcon, MinusIcon, MonitorPlayIcon, PencilIcon, PlusIcon, RotateCcwIcon,
+} from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { Badge } from '@/components/shadcn/badge';
 import { Button } from '@/components/shadcn/button';
+import { Kbd } from '@/components/shadcn/kbd';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/shadcn/popover';
 import { Switch } from '@/components/shadcn/switch';
-import { ScoreButton } from '@/components/shadcn-extend/operator-controls';
-import { CardHeading, GlassCard } from '@/components/shell/glass-card';
+import { GlassCard } from '@/components/shell/glass-card';
+import { StatusBadge } from '@/components/shell/status-badge';
+import { TeamCrest } from '../../config/components/team-crest';
 import { defaultColors, providerLabel } from '../../config/lib/match';
 import { manualPeriods, periods } from '../lib/periods';
 import { QuotaCard } from './quota-card';
@@ -48,143 +52,45 @@ const feedNote = {
   asean: 'Skor dicek tiap 5 detik. Tanpa menit, dan HT/FT dari situs bisa telat hingga 5 menit: tekan HT/FT sendiri bila perlu.',
 };
 
-function StatusPill({ score }) {
-  const live = score.status === 'LIVE';
-  return (
-    <span className={cn('inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-medium', live ? 'bg-primary/15 text-primary' : 'bg-secondary text-muted-foreground')}>
-      {live && (
-        <span className="relative flex size-2" aria-hidden="true">
-          <span className="absolute inline-flex size-full animate-ping rounded-full bg-current opacity-60 motion-reduce:animate-none" />
-          <span className="relative inline-flex size-2 rounded-full bg-current" />
-        </span>
-      )}
-      {periods[score.status] ?? score.status}
-    </span>
-  );
-}
+const halfNames = { '1ST': 'Babak pertama', '2ND': 'Babak kedua', ET1: 'Perpanjangan 1', ET2: 'Perpanjangan 2' };
 
-function LiveClock({ score }) {
+/** Match clock under the score: "67:12" and the half, or the status when the ball is not rolling. */
+function ClockBlock({ score }) {
   const clock = useLiveClock(score);
-  if (!clock) return null;
   return (
-    <p className="m-0 flex items-baseline gap-2">
-      <span className="text-sm text-muted-foreground">{clock.half}</span>
-      <span className="text-xl font-semibold tabular-nums">{clock.time}</span>
-      {clock.added && <span className="text-base font-semibold text-primary tabular-nums">{clock.added}</span>}
-    </p>
-  );
-}
-
-function TeamSide({ name, color, label, plus, minus, side, busy, locked, send, align }) {
-  const right = align === 'right';
-  return (
-    <div className={cn('flex min-w-0 flex-col gap-3', right ? 'items-end text-right' : 'items-start')}>
-      <div className={cn('flex min-w-0 items-center gap-2.5', right && 'flex-row-reverse')}>
-        <span className="h-9 w-1.5 shrink-0 rounded-full" style={{ background: color }} aria-hidden="true" />
-        <div className="min-w-0">
-          <h2 className="m-0 line-clamp-2 text-lg leading-tight font-semibold sm:text-xl">{name}</h2>
-          <p className="m-0 text-xs text-muted-foreground">{label}</p>
-        </div>
-      </div>
-      <div className={cn('grid w-full max-w-56 grid-cols-2 gap-2', right && 'justify-self-end')}>
-        <ScoreButton label={`Kurangi skor ${name}`} shortcut={minus} disabled={busy || locked} onClick={() => send({ type: 'adjust', side, delta: -1 })} />
-        <ScoreButton increment label={`Tambah gol ${name}`} shortcut={plus} disabled={busy || locked} onClick={() => send({ type: 'adjust', side, delta: 1 })} />
-      </div>
+    <div className="grid justify-items-center gap-1">
+      {clock && (
+        <p className="m-0 flex items-baseline gap-1.5 text-[30px] leading-none font-bold tabular-nums">
+          {clock.time}{clock.added && <span className="text-lg text-primary">{clock.added}</span>}
+        </p>
+      )}
+      <p className="m-0 text-[13px] font-bold tracking-[0.12em] text-muted-foreground uppercase">
+        {clock ? halfNames[clock.half] ?? clock.half : periods[score.status] ?? score.status}
+      </p>
     </div>
   );
 }
 
-/** The score as the viewer reads it, home on the left, with the score controls under each team. */
-function ScoreboardCard({ snapshot, busy, send }) {
-  const { match, score, mode, canAuto, source } = snapshot;
-  const auto = mode === 'auto';
-  const teams = {
-    home: { name: match.homeName, color: match.homeColor ?? defaultColors.home, label: 'Kandang' },
-    away: { name: match.awayName, color: match.awayColor ?? defaultColors.away, label: 'Tandang' },
-  };
-
+function AdjustButton({ label, shortcut, plus, disabled, onClick }) {
+  const Icon = plus ? PlusIcon : MinusIcon;
   return (
-    <GlassCard className="bg-[linear-gradient(135deg,color-mix(in_oklab,var(--primary)_16%,transparent),var(--card)_55%)]">
-      <div className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-        <CalendarDaysIcon className="size-4 text-primary" aria-hidden="true" />
-        <span className="font-semibold text-foreground">{match.competition || 'Pertandingan'}</span>
-        <span>{match.kickoffLabel}</span>
-      </div>
-
-      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 sm:gap-6">
-        <TeamSide side="home" plus="1" minus="3" busy={busy} locked={auto} send={send} {...teams.home} />
-        <div className="flex flex-col items-center gap-3">
-          <div className="flex items-center gap-2 text-[clamp(3.5rem,8vw,6.5rem)] leading-none font-semibold tabular-nums sm:gap-4" aria-live="polite" aria-label={`${match.homeName} ${score.home ?? '–'}, ${match.awayName} ${score.away ?? '–'}`}>
-            <span>{score.home ?? '–'}</span>
-            <span className="text-[0.5em] text-muted-foreground" aria-hidden="true">–</span>
-            <span>{score.away ?? '–'}</span>
-          </div>
-          <StatusPill score={score} />
-          <LiveClock score={score} />
-        </div>
-        <TeamSide side="away" plus="2" minus="4" align="right" busy={busy} locked={auto} send={send} {...teams.away} />
-      </div>
-
-      <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-border pt-4 text-sm">
-        {!source ? (
-          <>
-            <KeyboardIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-            <p className="m-0 flex-1 text-muted-foreground">Skor diisi manual. Tombol 1/2 menambah gol, 3/4 mengurangi.</p>
-            <Button asChild variant="outline" size="sm" className="rounded-full"><Link href="/config">Pengaturan laga</Link></Button>
-          </>
-        ) : auto ? (
-          <>
-            <LockIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-            <p className="m-0 flex-1 text-muted-foreground">Skor mengikuti {providerLabel[source]}. Tombol skor dan shortcut terkunci.</p>
-            <Button type="button" variant="outline" size="sm" className="rounded-full" disabled={busy} onClick={() => send({ type: 'hold' })}>Ubah manual</Button>
-          </>
-        ) : (
-          <>
-            <KeyboardIcon className="size-4 shrink-0 text-primary" aria-hidden="true" />
-            <p className="m-0 flex-1 text-muted-foreground">Mode manual: skor tidak lagi mengikuti {providerLabel[source]}. Tombol 1/2 menambah gol, 3/4 mengurangi.</p>
-            <Button type="button" size="sm" className="rounded-full" disabled={busy || !canAuto} onClick={() => send({ type: 'auto' })}>Kembali ke otomatis</Button>
-          </>
-        )}
-      </div>
-    </GlassCard>
+    <Button type="button" variant="outline" className="h-11 gap-3 rounded-xl px-4" aria-label={label} aria-keyshortcuts={shortcut} disabled={disabled} onClick={onClick}>
+      <Icon aria-hidden="true" />
+      <Kbd aria-hidden="true" className="border border-border bg-transparent text-foreground">{shortcut}</Kbd>
+    </Button>
   );
 }
 
-function FeedCard({ snapshot, connectionError, busy, send, className }) {
-  const { live, polling, checkedAt, interval, error, source } = snapshot;
-  const label = providerLabel[source];
-  const feedError = connectionError || (polling ? error : null);
-  const state = connectionError ? 'Offline' : !polling ? 'Berhenti' : error ? 'Perlu dicek' : checkedAt ? 'Tersambung' : 'Menunggu';
-
+function TeamSide({ name, logo, color, plus, minus, side, busy, locked, send }) {
   return (
-    <GlassCard className={className}>
-      <CardHeading icon={RadioIcon} title={`Feed ${label}`}>
-        <Switch checked={polling} disabled={busy} onCheckedChange={(enabled) => send({ type: 'polling', enabled })} aria-label={`Polling ${label}`} />
-      </CardHeading>
-      <Badge variant="outline" className={cn('gap-1.5', feedError ? 'text-destructive' : polling && checkedAt && 'text-emerald-500')}>
-        <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />{state}
-      </Badge>
-      <dl className="m-0 mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
-        <div className="col-span-2"><dt className="text-xs text-muted-foreground">Laga di {label}</dt><dd className="m-0 mt-0.5 font-medium">{live?.homeTeam ? `${live.homeTeam} vs ${live.awayTeam}` : '—'}</dd></div>
-        <div><dt className="text-xs text-muted-foreground">Cek terakhir</dt><dd className="m-0 mt-0.5 font-medium tabular-nums">{checkedAt ? `${timeFormat.format(new Date(checkedAt))} WIB` : '—'}</dd></div>
-        <div><dt className="text-xs text-muted-foreground">Interval live</dt><dd className="m-0 mt-0.5 font-medium">{interval} detik</dd></div>
-        {/* has_lineup speaks for BetsAPI's own line-up only; an aseanutdfc.com line-up is checked on /lineup. */}
-        {source === 'betsapi' && snapshot.match?.lineupSource === 'betsapi' && (
-          <div className="col-span-2"><dt className="text-xs text-muted-foreground">Lineup</dt><dd className="m-0 mt-1">
-            <Badge variant="outline" className={cn('gap-1.5', live?.lineup && 'text-emerald-500')}>
-              <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />{live?.lineup ? 'Available' : live?.lineup === false ? 'Not available' : '—'}
-            </Badge>
-          </dd></div>
-        )}
-        <div className="col-span-2"><dt className="text-xs text-muted-foreground">{idLabel[source]}</dt><dd className="m-0 mt-0.5 truncate font-mono text-xs text-muted-foreground" title={live?.id ? String(live.id) : undefined}>{live?.id ?? '—'}</dd></div>
-      </dl>
-      {feedNote[source] && <p className="m-0 mt-3 text-xs text-muted-foreground">{feedNote[source]}</p>}
-      {feedError && (
-        <p className="m-0 mt-3 flex gap-2 text-sm text-destructive" role="status">
-          <CircleAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />{feedError}
-        </p>
-      )}
-    </GlassCard>
+    <div className="grid min-w-0 justify-items-center gap-3 text-center">
+      <TeamCrest url={logo} name={name} color={color} size={56} />
+      <h2 className="m-0 line-clamp-2 text-[22px] leading-tight font-bold">{name}</h2>
+      <div className="flex gap-2">
+        <AdjustButton label={`Kurangi skor ${name}`} shortcut={minus} disabled={busy || locked} onClick={() => send({ type: 'adjust', side, delta: -1 })} />
+        <AdjustButton plus label={`Tambah gol ${name}`} shortcut={plus} disabled={busy || locked} onClick={() => send({ type: 'adjust', side, delta: 1 })} />
+      </div>
+    </div>
   );
 }
 
@@ -202,7 +108,7 @@ function useArmed() {
   return [armed, setArmed];
 }
 
-function StatusCard({ snapshot, busy, send, className }) {
+function PeriodSegment({ snapshot, busy, send }) {
   const { score, mode } = snapshot;
   const auto = mode === 'auto';
   const selected = manualPeriods.includes(score.status) ? score.status : null;
@@ -218,11 +124,8 @@ function StatusCard({ snapshot, busy, send, className }) {
   }
 
   return (
-    <GlassCard className={className}>
-      <CardHeading icon={TrophyIcon} title="Status">
-        <Badge variant={mode === 'manual' ? 'default' : 'secondary'}>{mode === 'manual' ? 'Manual' : 'Otomatis'}</Badge>
-      </CardHeading>
-      <div className="grid grid-cols-2 gap-1 rounded-2xl bg-secondary p-1 sm:grid-cols-4" role="group" aria-label="Status pertandingan">
+    <div className="grid gap-2">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Status pertandingan">
         {manualPeriods.map((period) => (
           <button
             key={period}
@@ -231,22 +134,153 @@ function StatusCard({ snapshot, busy, send, className }) {
             aria-pressed={selected === period}
             onClick={() => choose(period)}
             className={cn(
-              'rounded-xl px-2 py-2 text-sm transition-colors',
-              armed === period ? 'bg-destructive text-white' : selected === period ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
+              'h-[34px] rounded-lg border px-3.5 text-sm font-semibold transition-colors disabled:opacity-50',
+              armed === period ? 'border-destructive bg-destructive text-white'
+                : selected === period ? 'border-foreground/25 bg-foreground/12 text-foreground'
+                  : 'border-border text-muted-foreground hover:text-foreground',
             )}
           >
             {armed === period ? 'Klik lagi' : periods[period]}
           </button>
         ))}
       </div>
-      <p className="m-0 mt-3 text-xs text-muted-foreground" role={armed ? 'status' : undefined}>
-        {armed
-          ? `Klik "${periods[armed]}" sekali lagi untuk pindah ke manual: skor tidak lagi mengikuti ${providerLabel[snapshot.source]} sampai "Kembali ke otomatis".`
-          : auto
-            ? `Status mengikuti ${providerLabel[snapshot.source]}. Mengubah status butuh dua klik dan memindahkan skor ke mode manual.`
-            : `Status dipilih operator.${score.clockStart ? ' Jam dari feed tetap berjalan sampai status diganti.' : ''}`}
-      </p>
+      {armed && (
+        <p className="m-0 text-xs text-warn" role="status">
+          Klik &quot;{periods[armed]}&quot; sekali lagi untuk pindah ke manual: skor tidak lagi mengikuti {providerLabel[snapshot.source]} sampai &quot;Kembali ke otomatis&quot;.
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** The score as the viewer reads it, home on the left, with the score controls under each team and the status below. */
+function ScoreboardCard({ snapshot, busy, send }) {
+  const { match, score, mode, canAuto, source } = snapshot;
+  const auto = mode === 'auto';
+  const label = providerLabel[source];
+  const teams = {
+    home: { name: match.homeName, logo: match.homeLogoUrl, color: match.homeColor ?? defaultColors.home },
+    away: { name: match.awayName, logo: match.awayLogoUrl, color: match.awayColor ?? defaultColors.away },
+  };
+
+  return (
+    <GlassCard className="p-[26px] dark:[background:radial-gradient(70%_90%_at_50%_0%,rgb(59_130_246/0.08),transparent),linear-gradient(120deg,rgb(255_255_255/0.02),transparent),var(--card)]">
+      <div className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-[15px]">
+        <span className="font-bold">{match.competition || 'Pertandingan'}</span>
+        <span className="text-muted-foreground">{match.kickoffLabel}</span>
+        <span className="ml-auto">
+          {!source ? <StatusBadge tone="off" icon={KeyboardIcon}>Manual</StatusBadge>
+            : auto ? <StatusBadge tone="ok" icon={LockIcon}>Otomatis · {label}</StatusBadge>
+              : <StatusBadge tone="warn" icon={PencilIcon}>Manual · {label} dijeda</StatusBadge>}
+        </span>
+      </div>
+
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-4">
+        <TeamSide side="home" plus="1" minus="3" busy={busy} locked={auto} send={send} {...teams.home} />
+        <div className="grid justify-items-center gap-3 pt-1">
+          <div className="flex items-center gap-4 text-[clamp(4rem,8vw,6.5rem)] leading-none font-extrabold tabular-nums" aria-live="polite" aria-label={`${match.homeName} ${score.home ?? '–'}, ${match.awayName} ${score.away ?? '–'}`}>
+            <span>{score.home ?? '–'}</span>
+            <span className="h-2 w-8 rounded-full bg-muted-foreground/60" aria-hidden="true" />
+            <span>{score.away ?? '–'}</span>
+          </div>
+          <ClockBlock score={score} />
+        </div>
+        <TeamSide side="away" plus="2" minus="4" busy={busy} locked={auto} send={send} {...teams.away} />
+      </div>
+
+      <div className="mt-6 grid gap-4 border-t border-border pt-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="min-w-0 flex-1">
+            {!source ? (
+              <p className="m-0 text-[15px] font-semibold"><KeyboardIcon className="mr-2 inline size-4 align-[-2px]" aria-hidden="true" />Skor diisi manual</p>
+            ) : auto ? (
+              <p className="m-0 text-[15px] font-semibold"><LockIcon className="mr-2 inline size-4 align-[-2px]" aria-hidden="true" />Tombol 1–4 dan babak terkunci</p>
+            ) : (
+              <p className="m-0 text-[15px] font-semibold text-warn"><KeyboardIcon className="mr-2 inline size-4 align-[-2px]" aria-hidden="true" />Mode manual</p>
+            )}
+            <p className="m-0 mt-0.5 text-sm text-muted-foreground">
+              {!source ? 'Tombol 1/2 menambah gol, 3/4 mengurangi.'
+                : auto ? `Skor dan babak mengikuti ${label}. Koreksi manual membuka tombol skor.`
+                  : `Skor tidak lagi mengikuti ${label}. Tombol 1/2 menambah gol, 3/4 mengurangi.`}
+            </p>
+          </div>
+          {!source ? (
+            <Button asChild variant="outline"><Link href="/config">Pengaturan laga</Link></Button>
+          ) : auto ? (
+            <Button type="button" variant="outline" className="dark:border-white dark:bg-white dark:text-slate-950 dark:hover:bg-white/90" disabled={busy} onClick={() => send({ type: 'hold' })}>
+              <PencilIcon aria-hidden="true" />Koreksi manual
+            </Button>
+          ) : (
+            <Button type="button" disabled={busy || !canAuto} onClick={() => send({ type: 'auto' })}><RotateCcwIcon aria-hidden="true" />Kembali ke otomatis</Button>
+          )}
+        </div>
+        <PeriodSegment snapshot={snapshot} busy={busy} send={send} />
+      </div>
     </GlassCard>
+  );
+}
+
+/** Polling switch and what the score feed last read. Smaller than the mockup's cards: it is only touched to stop the feed. */
+function FeedCard({ snapshot, connectionError, busy, send }) {
+  const { live, polling, checkedAt, interval, error, source } = snapshot;
+  const label = providerLabel[source];
+  const feedError = connectionError || (polling ? error : null);
+  const state = connectionError ? ['error', 'Offline'] : !polling ? ['warn', 'Berhenti'] : error ? ['error', 'Perlu dicek'] : checkedAt ? ['ok', 'Tersambung'] : ['off', 'Menunggu'];
+
+  return (
+    <GlassCard className="grid gap-3 p-[22px]">
+      <div className="flex items-center gap-3">
+        <h2 className="m-0 flex-1 text-[19px] font-bold">Feed skor · {label}</h2>
+        <StatusBadge tone={state[0]}>{state[1]}</StatusBadge>
+        <Switch checked={polling} disabled={busy} onCheckedChange={(enabled) => send({ type: 'polling', enabled })} aria-label={`Polling ${label}`} />
+      </div>
+      <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+        <div className="col-span-2"><dt className="text-muted-foreground">Laga di {label}</dt><dd className="m-0 font-semibold">{live?.homeTeam ? `${live.homeTeam} vs ${live.awayTeam}` : '—'}</dd></div>
+        <div><dt className="text-muted-foreground">Cek terakhir</dt><dd className="m-0 font-semibold tabular-nums">{checkedAt ? `${timeFormat.format(new Date(checkedAt))} WIB` : '—'}</dd></div>
+        <div><dt className="text-muted-foreground">{idLabel[source]}</dt><dd className="m-0 truncate font-mono text-xs leading-5" title={live?.id ? String(live.id) : undefined}>{live?.id ?? '—'}</dd></div>
+      </dl>
+      {feedNote[source] && <p className="m-0 text-xs text-muted-foreground">{feedNote[source]} Interval live {interval} detik.</p>}
+      {feedError && (
+        <p className="m-0 flex gap-2 text-sm text-destructive" role="status">
+          <CircleAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />{feedError}
+        </p>
+      )}
+    </GlassCard>
+  );
+}
+
+const outputs = [
+  ['Grafik skor', '/score'], ['Statistik', '/stats'], ['Starting XI', '/lineup'], ['Cadangan', '/lineup/cadangan'],
+  ['Live reaction', '/reaction'], ['Videotron', '/scoreboard'],
+];
+
+function PageHeader({ match, score }) {
+  const live = score.status === 'LIVE';
+  return (
+    <div className="flex flex-wrap items-center gap-3 px-0.5">
+      <h1 className="m-0 text-[28px] font-bold tracking-[-0.025em]">Kontrol siaran</h1>
+      {live && (
+        <span className="inline-flex h-7 items-center gap-1.5 rounded-md bg-rose-500/15 px-2.5 text-[13px] font-bold tracking-[0.1em] text-[#ff6173]">
+          <span className="size-2 rounded-full bg-current motion-safe:animate-pulse" aria-hidden="true" />LIVE
+        </span>
+      )}
+      <span className="sr-only">{match.homeName} vs {match.awayName}</span>
+      <div className="ml-auto flex gap-2">
+        <Button asChild variant="outline"><Link href="/config"><PencilIcon aria-hidden="true" />Pengaturan laga</Link></Button>
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button type="button" variant="outline"><MonitorPlayIcon aria-hidden="true" />Pratinjau grafik<ChevronDownIcon aria-hidden="true" /></Button>
+          </PopoverTrigger>
+          <PopoverContent align="end" className="w-56 p-1.5">
+            {outputs.map(([label, path]) => (
+              <a key={path} href={path} target="_blank" rel="noreferrer" className="flex items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold hover:bg-secondary">
+                {label}<span className="font-mono text-xs text-muted-foreground">{path}</span>
+              </a>
+            ))}
+          </PopoverContent>
+        </Popover>
+      </div>
+    </div>
   );
 }
 
@@ -278,18 +312,19 @@ export function ScoreController({ initial, stats, status }) {
   const controlError = actionError || storageError;
 
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-12">
-      <h1 className="sr-only">Kontrol skor {match.homeName} vs {match.awayName}</h1>
-      <div className="flex min-w-0 flex-col gap-4 lg:col-span-8">
-        <StatusCard snapshot={snapshot} busy={busy} send={send} />
-        <ScoreboardCard snapshot={snapshot} busy={busy} send={send} />
-        {controlError && <p className="m-0 text-sm text-destructive" role="status">{controlError}</p>}
-        {stats}
-      </div>
-      <div className="flex min-w-0 flex-col gap-4 lg:col-span-4">
-        {status}
-        {(snapshot.source === 'sportapi' || snapshot.source === 'betsapi') && <QuotaCard snapshot={snapshot} />}
-        {snapshot.source && <FeedCard snapshot={snapshot} connectionError={connectionError} busy={busy} send={send} />}
+    <div className="grid gap-5">
+      <PageHeader match={match} score={snapshot.score} />
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <div className="flex min-w-0 flex-col gap-5">
+          <ScoreboardCard snapshot={snapshot} busy={busy} send={send} />
+          {controlError && <p className="m-0 text-sm text-destructive" role="status">{controlError}</p>}
+          {stats}
+        </div>
+        <div className="flex min-w-0 flex-col gap-5">
+          {status}
+          {(snapshot.source === 'sportapi' || snapshot.source === 'betsapi') && <QuotaCard snapshot={snapshot} />}
+          {snapshot.source && <FeedCard snapshot={snapshot} connectionError={connectionError} busy={busy} send={send} />}
+        </div>
       </div>
     </div>
   );
