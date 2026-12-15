@@ -29,12 +29,6 @@ export const digits = { x: { home: 813, away: 1107 }, baseline: 624, fontSize: 2
 /** The two squares between the numbers. */
 export const colon = { x: 960, y: [487, 581], size: 34, radius: 7 };
 
-/** The side ahead sits in a white box with a dark digit (mockup docs/ux-review/mockups/score.html). */
-export const leadBox = { inset: 20, width: 226, radius: 22 };
-
-/** "MENANG"/"UNGGUL" under the crest. */
-export const result = { top: 850, fontSize: 26 };
-
 /** Match status under the panel: kickoff, period and clock, half-time, full-time. */
 export const status = { baseline: 735, fontSize: 30, maxWidth: 640, faux: 1 };
 

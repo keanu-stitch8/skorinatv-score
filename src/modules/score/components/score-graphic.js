@@ -1,22 +1,19 @@
 'use client';
 
-import Crest, { ResultBadge, resultFor } from '@/components/output/crest';
+import Crest from '@/components/output/crest';
 import EventName from '@/components/output/event-name';
 import FitLine from '@/components/output/fit-line';
 import { useCanvasScale } from '@/components/output/use-canvas-scale';
 import { scoreStatus } from '../lib/periods';
 import { defaultColors } from '../../config/lib/match';
 import {
-  artwork as canvas, bebasBaseline, colon, digits, leadBox, logo, names, panel, result, status, teamX,
+  artwork as canvas, bebasBaseline, colon, digits, logo, names, panel, status, teamX,
 } from '../lib/score-layout';
 import { useClockNow } from './use-live-clock';
 import { useScore } from './use-score';
 
-const ink = '#0b0f1c';
-
-/** Bebas Neue number centred in its half of the panel: white, or dark on the white box of the side ahead. Photoshop's faux bold is matched with stroke. */
-function Digit({ value, side, lead }) {
-  const color = lead ? ink : 'white';
+/** Bebas Neue number in solid white, centred in its half of the panel. Photoshop's faux bold is matched with stroke. */
+function Digit({ value, side }) {
   return (
     <span
       className="absolute -translate-x-1/2 leading-none tabular-nums"
@@ -25,8 +22,8 @@ function Digit({ value, side, lead }) {
         top: digits.baseline - bebasBaseline * digits.fontSize,
         fontFamily: 'var(--font-bebas)',
         fontSize: digits.fontSize,
-        color,
-        WebkitTextStroke: `${digits.faux}px ${color}`,
+        color: 'white',
+        WebkitTextStroke: `${digits.faux}px white`,
       }}
     >
       {value ?? '–'}
@@ -34,9 +31,8 @@ function Digit({ value, side, lead }) {
   );
 }
 
-/** Border (no fill), colon and the white box of the side ahead, drawn here so artworks stay plain backgrounds. */
-function ScorePanel({ leader }) {
-  const boxHeight = panel.height - 2 * leadBox.inset;
+/** Border (no fill) and colon, drawn here so artworks stay plain backgrounds. Both sides look the same whoever is ahead. */
+function ScorePanel() {
   return (
     <div aria-hidden="true">
       <span
@@ -46,15 +42,6 @@ function ScorePanel({ leader }) {
           borderColor: 'rgba(255,255,255,.55)',
         }}
       />
-      {leader && (
-        <span
-          className="absolute bg-white"
-          style={{
-            left: leader === 'home' ? panel.left + leadBox.inset : panel.left + panel.width - leadBox.inset - leadBox.width,
-            top: panel.top + leadBox.inset, width: leadBox.width, height: boxHeight, borderRadius: leadBox.radius,
-          }}
-        />
-      )}
       {colon.y.map((y) => (
         <span key={y} className="absolute -translate-1/2" style={{ left: colon.x, top: y, width: colon.size, height: colon.size, borderRadius: colon.radius, background: '#d5d8e0' }} />
       ))}
@@ -84,7 +71,6 @@ export default function ScoreGraphic({ initial }) {
   const { match, score } = snapshot;
   const now = useClockNow(score);
   const statusText = match ? scoreStatus(score, match.kickoffLabel, now) : '';
-  const leader = score.home != null && score.away != null && score.home !== score.away ? (score.home > score.away ? 'home' : 'away') : null;
   const colors = { home: match?.homeColor ?? defaultColors.home, away: match?.awayColor ?? defaultColors.away };
 
   return (
@@ -103,12 +89,11 @@ export default function ScoreGraphic({ initial }) {
             <div key={side}>
               <FitLine spec={names} x={teamX[side]}>{match[`${side}Name`]}</FitLine>
               <Crest url={match[`${side}LogoUrl`]} name={match[`${side}Name`]} color={colors[side]} x={teamX[side]} {...logo} />
-              <ResultBadge label={resultFor(score, side)} x={teamX[side]} top={result.top} color={colors[side]} size={result.fontSize} />
             </div>
           ))}
-          <ScorePanel leader={leader} />
-          <Digit value={score.home} side="home" lead={leader === 'home'} />
-          <Digit value={score.away} side="away" lead={leader === 'away'} />
+          <ScorePanel />
+          <Digit value={score.home} side="home" />
+          <Digit value={score.away} side="away" />
           {statusText && <FitLine spec={status}><span role="status">{statusText}</span></FitLine>}
         </main>
       )}

@@ -50,7 +50,7 @@ Halaman `/config` berisi daftar pertandingan di kiri (dikelompokkan **Hari ini**
 
 Di ESPN, SportAPI, dan BetsAPI, gunakan tombol ‹ › untuk pindah satu hari dan **Filter tim atau liga** untuk menyaring daftar. Jika nama tim sudah diisi di **Detail laga**, laga yang paling mirip muncul di atas dengan tanda **Paling cocok**. Klik baris laga untuk memilihnya.
 
-Memilih laga mengisi nama tim, kompetisi, serta tanggal dan jam kickoff (WIB), lalu menjadikan API itu sumber skor dan statistiknya jika tersedia. Semua isian tetap bisa diubah. Tim kandang di kiri, tamu di kanan. Warna tim diatur di tab **Tampilan** (badge MENANG/UNGGUL di `/score`, perisai pengganti logo, dan latar generik).
+Memilih laga mengisi nama tim, kompetisi, serta tanggal dan jam kickoff (WIB), lalu menjadikan API itu sumber skor dan statistiknya jika tersedia. Semua isian tetap bisa diubah. Tim kandang di kiri, tamu di kanan. Warna tim diatur di tab **Tampilan** (perisai pengganti logo dan latar generik).
 
 **Hubungkan sumber: skor.**
 
@@ -120,7 +120,7 @@ Kolomnya `home-score.Text` dan `away-score.Text`, persis nama field GT title (na
 
 ## Grafik skor
 
-`/score` menggambar semua isi grafik di atas artwork skor laga aktif (1920×1080, bisa diperbesar ke ukuran input berapa pun): kompetisi dan tanggal kickoff di kiri atas, nama tim di atas logonya di kiri dan kanan, dan kotak skor bergaris tepi tanpa warna latar di tengah, dengan angka tim yang unggul di kotak putih. Logo digambar di kotak persegi 530×530 (logo berupa artboard persegi 1024×1024), sama dengan `/stats`. Badge **UNGGUL** muncul di bawah logo tim yang unggul saat laga berjalan dan **MENANG** setelah FT. Nama yang terlalu panjang dipadatkan. Status di bawah kotak berisi jadwal kickoff sebelum laga, lalu babak dan jam ("SECOND HALF · 67 : 12 +2:15"), "HALF-TIME", atau "FULL-TIME", dengan istilah yang sama seperti overlay live reaction. Angka memakai Bebas Neue, nama dan status Montserrat ExtraBold. Geometrinya ada di `src/modules/score/lib/score-layout.js`. Sebelum kickoff skor tampil "–". Pasang di vMix sebagai Web Browser input:
+`/score` menggambar semua isi grafik di atas artwork skor laga aktif (1920×1080, bisa diperbesar ke ukuran input berapa pun): kompetisi dan tanggal kickoff di kiri atas, nama tim di atas logonya di kiri dan kanan, dan kotak skor bergaris tepi tanpa warna latar di tengah. Kedua angka putih, tanpa sorotan untuk tim yang unggul. Logo digambar di kotak persegi 530×530 (logo berupa artboard persegi 1024×1024), sama dengan `/stats`. Nama yang terlalu panjang dipadatkan. Status di bawah kotak berisi jadwal kickoff sebelum laga, lalu babak dan jam ("SECOND HALF · 67 : 12 +2:15"), "HALF-TIME", atau "FULL-TIME", dengan istilah yang sama seperti overlay live reaction. Angka memakai Bebas Neue, nama dan status Montserrat ExtraBold. Geometrinya ada di `src/modules/score/lib/score-layout.js`. Sebelum kickoff skor tampil "–". Pasang di vMix sebagai Web Browser input:
 
 ```text
 http://127.0.0.1:3030/score
