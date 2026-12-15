@@ -8,14 +8,17 @@ async function fetchLineup({ signal }) {
   return response.json();
 }
 
-/** Line-ups of the active match, refreshed every 15 seconds. The server asks BetsAPI at most once a minute. */
-export function useLineup(initial) {
+/**
+ * Line-ups of the active match, refreshed every 15 seconds. The server asks its source at most once a minute.
+ * `pauseWhenHidden` stops polling while the operator tab is in the background.
+ */
+export function useLineup(initial, { pauseWhenHidden = false } = {}) {
   return useQuery({
     queryKey: ['lineup'],
     queryFn: fetchLineup,
     initialData: initial,
     refetchInterval: 15_000,
-    refetchIntervalInBackground: true,
+    refetchIntervalInBackground: !pauseWhenHidden,
     refetchOnWindowFocus: false,
     networkMode: 'always',
     retry: false,

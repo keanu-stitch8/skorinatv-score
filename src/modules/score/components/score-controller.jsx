@@ -262,10 +262,11 @@ function EmptyState() {
 
 /**
  * Operator home: match status, the scoreboard with its controls and the statistics preview (`stats`, rendered
- * by the page so this module does not depend on the stats module) on the left; quota and feed on the right.
- * @param {{initial: import('../types/scoreboard.js').ScoreboardSnapshot, stats?: import('react').ReactNode}} props
+ * by the page so this module does not depend on the stats module) on the left; the source status (`status`, also
+ * from the page), quota and feed on the right.
+ * @param {{initial: import('../types/scoreboard.js').ScoreboardSnapshot, stats?: import('react').ReactNode, status?: import('react').ReactNode}} props
  */
-export function ScoreController({ initial, stats }) {
+export function ScoreController({ initial, stats, status }) {
   const { snapshot, connectionError } = useScore(initial, { pauseWhenHidden: true });
   const { send, busy, actionError } = useScoreControl();
   const { match, mode, storageError } = snapshot;
@@ -279,18 +280,17 @@ export function ScoreController({ initial, stats }) {
   return (
     <div className="grid items-start gap-4 lg:grid-cols-12">
       <h1 className="sr-only">Kontrol skor {match.homeName} vs {match.awayName}</h1>
-      <div className={cn('flex min-w-0 flex-col gap-4', snapshot.source ? 'lg:col-span-8' : 'lg:col-span-12')}>
+      <div className="flex min-w-0 flex-col gap-4 lg:col-span-8">
         <StatusCard snapshot={snapshot} busy={busy} send={send} />
         <ScoreboardCard snapshot={snapshot} busy={busy} send={send} />
         {controlError && <p className="m-0 text-sm text-destructive" role="status">{controlError}</p>}
         {stats}
       </div>
-      {snapshot.source && (
-        <div className="flex min-w-0 flex-col gap-4 lg:col-span-4">
-          {(snapshot.source === 'sportapi' || snapshot.source === 'betsapi') && <QuotaCard snapshot={snapshot} />}
-          <FeedCard snapshot={snapshot} connectionError={connectionError} busy={busy} send={send} />
-        </div>
-      )}
+      <div className="flex min-w-0 flex-col gap-4 lg:col-span-4">
+        {status}
+        {(snapshot.source === 'sportapi' || snapshot.source === 'betsapi') && <QuotaCard snapshot={snapshot} />}
+        {snapshot.source && <FeedCard snapshot={snapshot} connectionError={connectionError} busy={busy} send={send} />}
+      </div>
     </div>
   );
 }

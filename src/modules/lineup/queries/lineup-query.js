@@ -8,6 +8,7 @@ import { parseAseanLineup } from '../mappers/asean-lineup';
 import { mapBetsapiLineup } from '../mappers/betsapi-lineup';
 
 const cacheKey = Symbol.for('skorina-tv.lineup');
+const successKey = Symbol.for('skorina-tv.lineup.success');
 /** Line-ups come out about 30–60 minutes before kickoff and rarely change after that. */
 const cacheMs = 60_000;
 
@@ -42,7 +43,10 @@ function cachedLineup(source, match) {
   if (cached && Date.now() - cached.at < cacheMs) return cached.result;
   const result = loaders[source](match)
     .catch(() => ({ lineup: null, error: `${providerLabel[source]} belum bisa dihubungi.` }))
-    .then(async (value) => (value.error ? { ...value, lineup: (await cached?.result)?.lineup ?? null } : value));
+    .then(async (value) => {
+      if (!value.error) (globalThis[successKey] ??= new Map()).set(key, new Date().toISOString());
+      return value.error ? { ...value, lineup: (await cached?.result)?.lineup ?? null } : value;
+    });
   cache.set(key, { at: Date.now(), result });
   return result;
 }
@@ -50,8 +54,9 @@ function cachedLineup(source, match) {
 /**
  * Line-ups of the active match from its line-up source: BetsAPI, or aseanutdfc.com (Shopee Cup, where BetsAPI has
  * none) with coaches from BetsAPI when the match has a BetsAPI event.
+ * `successAt` is when the source last answered without error (ISO), for the dashboard.
  * @returns {Promise<{match: ReturnType<typeof publicMatch>, source: 'betsapi' | 'asean' | null, available: boolean,
- *   lineup: import('../mappers/betsapi-lineup.js').Lineup | null, error: string | null}>}
+ *   lineup: import('../mappers/betsapi-lineup.js').Lineup | null, error: string | null, successAt?: string | null}>}
  */
 export async function getLineup() {
   const active = await getActiveMatch();
@@ -59,5 +64,6 @@ export async function getLineup() {
   const source = loaders[active?.lineupSource] && idOf[active.lineupSource](active) ? active.lineupSource : null;
   if (!source) return { match, source: null, available: false, lineup: null, error: null };
   const { lineup, error } = await cachedLineup(source, active);
-  return { match, source, available: Boolean(lineup), lineup, error };
+  const successAt = globalThis[successKey]?.get(`${source}:${idOf[source](active)}`) ?? null;
+  return { match, source, available: Boolean(lineup), lineup, error, successAt };
 }
