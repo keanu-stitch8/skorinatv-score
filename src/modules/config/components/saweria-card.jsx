@@ -45,7 +45,7 @@ export function SaweriaCard({ initial }) {
       <div className="grid justify-items-center gap-3 rounded-2xl border border-border bg-black/10 p-5">
         <div className="grid aspect-square w-full max-w-[204px] place-items-center overflow-hidden rounded-xl bg-white p-2">
           {url
-            ? <img src={url} alt="QR Saweria" className="max-h-full max-w-full object-contain" />
+            ? <img src={url} alt="QR Saweria" className="size-full min-h-0 object-contain" />
             : <span className="text-center text-xs text-slate-500">Belum ada QR Saweria</span>}
         </div>
         <p className="m-0 text-[13px] text-muted-foreground">{url ? 'QR yang tampil di siaran' : 'Upload QR dari dashboard Saweria'}</p>

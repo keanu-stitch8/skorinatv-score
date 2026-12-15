@@ -48,7 +48,7 @@ function TeamRow({ match, side }) {
     <div className="grid gap-2 rounded-2xl border border-border p-3">
       <div className="flex items-center gap-4">
         <div className="grid size-[74px] shrink-0 place-items-center overflow-hidden rounded-xl p-1.5" style={{ background: checker }}>
-          {url ? <img src={url} alt={`Logo ${team}`} className="max-h-full max-w-full object-contain" /> : <span className="text-center text-[11px] text-muted-foreground">Belum ada logo</span>}
+          {url ? <img src={url} alt={`Logo ${team}`} className="size-full min-h-0 object-contain" /> : <span className="text-center text-[11px] text-muted-foreground">Belum ada logo</span>}
         </div>
         <div className="min-w-0 flex-1">
           <p className="m-0 text-[13px] text-muted-foreground">{side === 'home' ? 'Kandang · Kiri' : 'Tamu · Kanan'}</p>
