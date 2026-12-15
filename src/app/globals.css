@@ -31,22 +31,29 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--primary);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-cool: var(--cool);
 }
 
 /* Colors after skorina.id: dark on Tailwind gray-950/900, light on white cards over gray-100, Skorina red accent. */
 :root,
 [data-theme=dark] {
   --background: #030712;
-  --foreground: #ffffff;
-  --card: rgb(255 255 255 / 0.08);
-  --popover: #101828;
+  --foreground: #f8fafc;
+  --card: rgb(25 34 50 / 0.75);
+  --popover: #151d2c;
   --primary: #ff243b;
   --primary-foreground: #ffffff;
-  --secondary: rgb(255 255 255 / 0.08);
-  --muted-foreground: #99a1af;
-  --destructive: #ff7262;
-  --border: #1e2939;
-  --input: #364153;
+  --secondary: rgb(255 255 255 / 0.06);
+  --muted-foreground: #adb7ca;
+  --destructive: #ff8e96;
+  --border: rgb(255 255 255 / 0.11);
+  --input: rgb(255 255 255 / 0.16);
+  /* Status tones of the operator panel (badges, checklist, source rows). */
+  --ok: #65e7bb;
+  --warn: #ffd084;
+  --cool: #91c4ff;
 }
 
 [data-theme=light] {
@@ -61,4 +68,7 @@
   --destructive: #d4402f;
   --border: #e5e7eb;
   --input: #d1d5dc;
+  --ok: #047857;
+  --warn: #b45309;
+  --cool: #1d4ed8;
 }

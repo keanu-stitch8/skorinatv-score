@@ -39,7 +39,7 @@ export function Notifications({ snapshot, connectionError }) {
         <button
           type="button"
           aria-label={`Notifikasi, ${warnings.length} peringatan`}
-          className="relative grid size-10 shrink-0 place-items-center rounded-full border border-border bg-secondary"
+          className="relative grid size-[39px] shrink-0 place-items-center rounded-full border border-border bg-secondary"
         >
           <BellIcon className="size-4" aria-hidden="true" />
           {warnings.length > 0 && (

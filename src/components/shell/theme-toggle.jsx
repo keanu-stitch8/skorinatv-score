@@ -14,8 +14,8 @@ function subscribe(callback) {
 const currentTheme = () => document.documentElement.dataset.theme ?? 'dark';
 
 const options = [
-  { value: 'light', label: 'Light', icon: SunIcon },
-  { value: 'dark', label: 'Dark', icon: MoonIcon },
+  { value: 'light', label: 'Terang', icon: SunIcon },
+  { value: 'dark', label: 'Gelap', icon: MoonIcon },
 ];
 
 export function ThemeToggle() {
@@ -33,7 +33,7 @@ export function ThemeToggle() {
   }
 
   return (
-    <div className="flex rounded-full border border-border bg-secondary p-1" role="group" aria-label="Tema tampilan">
+    <div className="flex shrink-0 items-center rounded-full border border-border bg-secondary p-[3px]" role="group" aria-label="Tema tampilan">
       {options.map(({ value, label, icon: Icon }) => (
         <button
           key={value}
@@ -41,8 +41,8 @@ export function ThemeToggle() {
           aria-pressed={theme === value}
           onClick={() => choose(value)}
           className={cn(
-            'flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm transition-colors',
-            theme === value ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
+            'flex h-[31px] items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold transition-colors',
+            theme === value ? 'bg-primary text-white dark:bg-[#d71831]' : 'text-muted-foreground hover:text-foreground',
           )}
         >
           <Icon className="size-3.5" aria-hidden="true" />

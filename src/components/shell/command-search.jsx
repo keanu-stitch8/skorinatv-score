@@ -39,12 +39,12 @@ export function CommandSearch({ matches }) {
       <DialogTrigger asChild>
         <button
           type="button"
-          className="flex h-10 items-center gap-2 rounded-full border border-border bg-secondary px-4 text-sm text-muted-foreground md:w-72"
+          className="flex h-[39px] shrink-0 items-center gap-2 rounded-full border border-border bg-black/10 pr-2 pl-4 text-sm font-medium text-muted-foreground md:w-[265px]"
           aria-label="Cari pertandingan"
         >
           <SearchIcon className="size-4" aria-hidden="true" />
           <span className="hidden flex-1 text-left md:inline">Cari pertandingan</span>
-          <Kbd className="hidden md:inline-flex">⌘K</Kbd>
+          <Kbd className="hidden md:inline-flex">Ctrl K</Kbd>
         </button>
       </DialogTrigger>
       <DialogContent className="max-w-md gap-3">
