@@ -7,6 +7,7 @@ import { CardHeading, GlassCard } from '@/components/shell/glass-card';
 import { cn } from 'cn';
 import { idField, labelField, providerLabel, sourceFromResult } from '../lib/match';
 import { AseanLookup } from './asean-lookup';
+import { IleagueLookup } from './ileague-lookup';
 import { MatchSearch } from './match-search';
 import { MilklifeLookup } from './milklife-lookup';
 
@@ -73,6 +74,7 @@ export function SourceStep({ title, icon, options, value, onSelect, form, set, e
           <p className="m-0 text-sm">Pilih laga di {providerLabel[provider]}:</p>
           {provider === 'milklife' && <MilklifeLookup initialId={form.milklifeMatchId} onPick={pick} />}
           {provider === 'asean' && <AseanLookup initialId={form.aseanMatchId} onPick={pick} />}
+          {provider === 'ileague' && <IleagueLookup initialId={form.ileagueMatchId} onPick={pick} />}
           {(provider === 'espn' || provider === 'sportapi' || provider === 'betsapi') && (
             <MatchSearch
               key={provider} kind={provider} initialDate={searchDate ?? form.date} onDateChange={setSearchDate}

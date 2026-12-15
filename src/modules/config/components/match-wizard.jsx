@@ -31,6 +31,7 @@ const statsOptions = [
   { value: 'milklife', label: 'MilkLife', note: '17 statistik, mulai kickoff.' },
   { value: 'asean', label: 'ASEAN United FC', note: '12 statistik (Opta), tiap 5 detik.' },
   { value: 'betsapi', label: 'BetsAPI', note: 'Hingga 11 statistik. Berbagi kuota per jam dengan skor.' },
+  { value: 'ileague', label: 'I.League', note: '14 statistik dari ileague.id (Super League), termasuk pelanggaran dan offside. Tiap 30 detik.' },
   { value: '', label: 'Tanpa statistik', note: 'Grafik hanya nama tim dan skor.' },
 ];
 
