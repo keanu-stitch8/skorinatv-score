@@ -13,7 +13,7 @@ import { statText as display, statsView } from '../lib/stats';
 import {
   artwork as canvas, group, groupPositions, logo, look, nunitoBaseline, panel, scoreBoxes, status, teamName,
 } from '../lib/stats-layout';
-import { GenericBackground, leadInk } from './generic-background';
+import { GenericBackground } from './generic-background';
 import { useStats } from './use-stats';
 
 /**
@@ -76,8 +76,9 @@ function StatRow({ row, index, position, left, right }) {
   );
 }
 
-/** Solid Nunito Sans Black, centred in its score box: white, or dark on the generic background's white box. */
-function ScoreDigit({ value, centre, color = 'white' }) {
+/** Solid white Nunito Sans Black, centred in its score box. */
+function ScoreDigit({ value, centre }) {
+  const color = 'white';
   return (
     <span
       className="absolute -translate-x-1/2 leading-none tabular-nums"
@@ -107,7 +108,6 @@ export default function StatsGraphic({ initial, initialStats }) {
   const now = useClockNow(score);
   const statusText = match ? scoreStatus(score, now) : '';
   const colors = { home: match?.homeColor ?? defaultColors.home, away: match?.awayColor ?? defaultColors.away };
-  const leader = score.home != null && score.away != null && score.home !== score.away ? (score.home > score.away ? 'home' : 'away') : null;
   const generic = !match?.artworkUrl;
 
   return (
@@ -119,15 +119,15 @@ export default function StatsGraphic({ initial, initialStats }) {
           aria-label={`Statistik ${match.homeName} vs ${match.awayName}`}
         >
           {generic
-            ? <GenericBackground match={{ ...match, ...{ homeColor: colors.home, awayColor: colors.away } }} leader={leader} />
+            ? <GenericBackground match={{ ...match, homeColor: colors.home, awayColor: colors.away }} />
             : <img src={match.artworkUrl} alt="" className="absolute inset-0 h-full w-full" />}
           <EventName text={match.competition} date={match.kickoffLabel} />
 
           <Crest url={match.homeLogoUrl} name={match.homeName} color={colors.home} {...logo} x={logo.x.home} />
           <Crest url={match.awayLogoUrl} name={match.awayName} color={colors.away} {...logo} x={logo.x.away} />
           <TeamNames home={match.homeName ?? ''} away={match.awayName ?? ''} x={logo.x} spec={teamName} />
-          <ScoreDigit value={score.home} centre={scoreBoxes.left} color={generic && leader === 'home' ? leadInk : 'white'} />
-          <ScoreDigit value={score.away} centre={scoreBoxes.right} color={generic && leader === 'away' ? leadInk : 'white'} />
+          <ScoreDigit value={score.home} centre={scoreBoxes.left} />
+          <ScoreDigit value={score.away} centre={scoreBoxes.right} />
           {statusText && <FitLine spec={status}><span role="status">{statusText}</span></FitLine>}
 
           <section className="absolute inset-0">

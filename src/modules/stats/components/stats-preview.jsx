@@ -10,45 +10,25 @@ import { StatusBadge } from '@/components/shell/status-badge';
 import { defaultColors, providerLabel } from '../../config/lib/match';
 import { useScore } from '../../score/components/use-score';
 import { statsHealth } from '../../score/lib/source-health';
-import { statBars, statLeader, statShare, statText, statsView } from '../lib/stats';
+import { statText, statsView } from '../lib/stats';
 import { useStats } from './use-stats';
 
 const cardColors = { yellow: '#ffd21f', red: '#ff1f2d' };
 
 const shown = 5;
 
-/** One side's bar, growing from the middle of the card outwards. */
-function Bar({ share, color, side }) {
+/** Same as the /stats graphic: text only, home value left aligned, away right aligned, the label between. */
+function StatRow({ row, values }) {
+  const leftText = statText(row, values.home);
+  const rightText = statText(row, values.away);
   return (
-    <div className={cn('flex h-1.5 overflow-hidden rounded-full bg-foreground/10', side === 'home' && 'justify-end')} aria-hidden="true">
-      {share > 0 && <span className="h-full rounded-full transition-[width] duration-700 motion-reduce:transition-none" style={{ width: `${share * 100}%`, background: color }} />}
-    </div>
-  );
-}
-
-/** Same rules as the /stats graphic: `statBars` for the bars, `statLeader` for the bolder side. */
-function StatRow({ row, values, colors }) {
-  const split = row.kind === 'split';
-  const home = split ? values.home[row.layer] : values.home;
-  const away = split ? values.away[row.layer] : values.away;
-  const known = home != null && away != null;
-  const [homeShare, awayShare] = split
-    ? (known ? statShare(home, away) : [0, 0])
-    : (() => { const bars = statBars(row, home, away); return bars ? [bars.home, bars.away] : [0, 0]; })();
-  const leftText = split ? (known ? `${home}%` : '–') : statText(row, home);
-  const rightText = split ? (known ? `${away}%` : '–') : statText(row, away);
-  const leader = split ? (known && home !== away ? (home > away ? 'home' : 'away') : null) : statLeader(row, home, away);
-
-  return (
-    <li className="grid grid-cols-[minmax(0,1fr)_52px_minmax(0,1.3fr)_52px_minmax(0,1fr)] items-center gap-3 border-t border-border py-2.5" aria-label={`${row.label}: ${leftText} lawan ${rightText}`}>
-      {row.icon ? <span /> : <Bar share={homeShare} color={colors.home} side="home" />}
-      <span className={cn('text-center text-lg tabular-nums', leader === 'home' ? 'font-extrabold' : 'font-semibold text-foreground/85')} aria-hidden="true">{leftText}</span>
-      <span className="flex items-center justify-center gap-1.5 truncate text-center text-[15px]" aria-hidden="true">
-        {row.icon && <span className="inline-block h-3.5 w-2.5 rounded-[2px]" style={{ background: cardColors[row.icon] }} />}
-        {row.label}
+    <li className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.8fr)_minmax(0,1fr)] items-center gap-3 border-t border-border py-2.5" aria-label={`${row.label}: ${leftText} lawan ${rightText}`}>
+      <span className="text-left text-lg font-bold tabular-nums" aria-hidden="true">{leftText}</span>
+      <span className="flex items-center justify-center gap-1.5 truncate text-center text-[15px] font-semibold uppercase tracking-[0.02em]" aria-hidden="true">
+        {row.icon && <span className="inline-block h-3.5 w-2.5 shrink-0 rotate-[8deg] rounded-[2px]" style={{ background: cardColors[row.icon] }} />}
+        {row.icon ? row.label : row.short ?? row.label}
       </span>
-      <span className={cn('text-center text-lg tabular-nums', leader === 'away' ? 'font-extrabold' : 'font-semibold text-foreground/85')} aria-hidden="true">{rightText}</span>
-      {row.icon ? <span /> : <Bar share={awayShare} color={colors.away} side="away" />}
+      <span className="text-right text-lg font-bold tabular-nums" aria-hidden="true">{rightText}</span>
     </li>
   );
 }
@@ -119,7 +99,7 @@ export function StatsPreview({ initialScore, initialStats, className }) {
             <span className="flex min-w-0 items-center justify-end gap-2"><span className="truncate">{match.awayName}</span><span className="size-3 shrink-0 rounded-[3px]" style={{ background: colors.away }} aria-hidden="true" /></span>
           </div>
           <ul className="m-0 list-none p-0">
-            {(all ? rows : rows.slice(0, shown)).map((row) => <StatRow key={row.layer} row={row} values={values} colors={colors} />)}
+            {(all ? rows : rows.slice(0, shown)).map((row) => <StatRow key={row.layer} row={row} values={values} />)}
           </ul>
           {error && (
             <p className="m-0 mt-3 flex gap-2 text-sm text-destructive" role="status">

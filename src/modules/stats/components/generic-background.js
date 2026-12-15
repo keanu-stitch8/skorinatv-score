@@ -1,23 +1,18 @@
 import { shortTeam } from '../../config/lib/match';
-import { header, panel, scoreBoxes } from '../lib/stats-layout';
+import { header, panel } from '../lib/stats-layout';
 
 const ink = '#0b0f1c';
 
 /** A team's box: its colour from the outer edge to the ribbon, the initials on the outer half. */
-function TeamBox({ side, name, color, lead }) {
+function TeamBox({ side, name, color }) {
   const home = side === 'home';
-  const centre = home ? scoreBoxes.left : scoreBoxes.right;
   const left = home ? header.ribbon.left - header.outer : header.ribbon.right;
-  const { digitBox } = header;
   return (
     <>
       <span
         className="absolute"
         style={{ left, top: header.top, width: header.outer, height: header.height, background: color, borderRadius: home ? '26px 0 0 26px' : '0 26px 26px 0' }}
       />
-      {lead && (
-        <span className="absolute rounded-[14px] bg-white" style={{ left: centre - digitBox.width / 2, top: header.top + (header.height - digitBox.height) / 2, width: digitBox.width, height: digitBox.height }} />
-      )}
       <span
         className="absolute -translate-x-1/2 font-display text-[34px] font-black text-white uppercase"
         style={{ left: home ? left + 58 : left + header.outer - 58, top: header.top + header.height / 2 - 21, lineHeight: '42px' }}
@@ -29,7 +24,7 @@ function TeamBox({ side, name, color, lead }) {
 }
 
 /** Stand-in artwork for a match without an upload: same geometry, so scores and the panel land in place. */
-export function GenericBackground({ match, leader }) {
+export function GenericBackground({ match }) {
   const { ribbon } = header;
   return (
     <div
@@ -41,8 +36,8 @@ export function GenericBackground({ match, leader }) {
       }}
       aria-hidden="true"
     >
-      <TeamBox side="home" name={match.homeName} color={match.homeColor} lead={leader === 'home'} />
-      <TeamBox side="away" name={match.awayName} color={match.awayColor} lead={leader === 'away'} />
+      <TeamBox side="home" name={match.homeName} color={match.homeColor} />
+      <TeamBox side="away" name={match.awayName} color={match.awayColor} />
       <span className="absolute" style={{ left: ribbon.left, top: header.top, width: ribbon.right - ribbon.left, height: ribbon.bottom - header.top, background: ink, borderRadius: '0 0 26px 26px' }} />
       <p
         className="absolute m-0 text-center font-display text-[44px] leading-[42px] font-black text-white uppercase"
@@ -54,5 +49,3 @@ export function GenericBackground({ match, leader }) {
     </div>
   );
 }
-
-export const leadInk = ink;

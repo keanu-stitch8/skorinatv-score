@@ -33,9 +33,9 @@ export const teamName = { centreY: 255, fontSize: 38, maxWidth: 400, lineHeight:
 
 /**
  * Top of the generic background (no artwork), after the mockup: a box in each team colour with the team's initials,
- * a white box behind the digit of the side ahead, and a dark ribbon between with the heading. The artwork draws its own.
+ * and a dark ribbon between with the heading. The artwork draws its own.
  */
-export const header = { top: 195, height: 123, outer: 240, digitBox: { width: 134, height: 112 }, ribbon: { left: 710, right: 1210, bottom: 345 } };
+export const header = { top: 195, height: 123, outer: 240, ribbon: { left: 710, right: 1210, bottom: 345 } };
 
 /** Nunito Sans' baseline in a `line-height: 1` box, in em (ascent 1.011, descent 0.353). */
 export const nunitoBaseline = 0.829;

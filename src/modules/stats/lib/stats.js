@@ -2,17 +2,17 @@
  * Rows of the /stats preview graphic, in screen order, by catalog layer, as in the designer's GT title
  * (DATA STATISTIC 1920x1080 GT.psd). A row whose layer the stats source does not serve is left out, except
  * `always` rows (the cards), which show "–" instead: ASEAN United FC lists cards as "unavailable".
- * Broadcasts use the GT title, which can bind any layer. `short` is the label on the /stats graphic. `positive` rows mark
- * the side ahead (`statLeader`); fouls, offsides, saves and cards do not.
+ * Broadcasts use the GT title, which can bind any layer. `short` is the label on the /stats graphic and the dashboard
+ * preview.
  */
 export const statRows = [
-  { layer: 'PenguasaanBola', label: 'Penguasaan Bola', kind: 'split', positive: true },
-  { layer: 'Tembakan', label: 'Tembakan', short: 'Total Tembakan', positive: true },
-  { layer: 'TepatSasaran', label: 'Tembakan Tepat Sasaran', short: 'Tepat Sasaran', positive: true },
+  { layer: 'PenguasaanBola', label: 'Penguasaan Bola', kind: 'split' },
+  { layer: 'Tembakan', label: 'Tembakan', short: 'Total Tembakan' },
+  { layer: 'TepatSasaran', label: 'Tembakan Tepat Sasaran', short: 'Tepat Sasaran' },
   { layer: 'Penyelamatan', label: 'Penyelamatan' },
-  { layer: 'SepakPojok', label: 'Tendangan Sudut', positive: true },
+  { layer: 'SepakPojok', label: 'Tendangan Sudut' },
   { layer: 'Pelanggaran', label: 'Pelanggaran' },
-  { layer: 'AkurasiUmpan', label: 'Akurasi Umpan', percent: true, positive: true },
+  { layer: 'AkurasiUmpan', label: 'Akurasi Umpan', percent: true },
   { layer: 'Offside', label: 'Offside' },
   { layer: 'KartuKuning', label: 'Kartu Kuning', icon: 'yellow', always: true },
   { layer: 'KartuMerah', label: 'Kartu Merah', icon: 'red', always: true },
@@ -52,39 +52,4 @@ export function statText(row, side) {
   if (value == null) return '–';
   if (row.kind === 'split' || row.percent) return `${value}%`;
   return row.detail && Object.hasOwn(side, row.detail) ? `${value}(${side[row.detail] ?? '–'})` : String(value);
-}
-
-/** Shares of a two-sided bar; [0, 0] when neither side has anything yet. */
-export function statShare(a, b) {
-  const total = (a ?? 0) + (b ?? 0);
-  return total > 0 ? [(a ?? 0) / total, (b ?? 0) / total] : [0, 0];
-}
-
-const both = (row, home, away) => {
-  const a = home[row.layer];
-  const b = away[row.layer];
-  return a == null || b == null ? null : [a, b];
-};
-
-/**
- * Comparison bar of a row, or null without data on both sides ("–" is not 0), with nothing on either side, or for
- * cards. Possession is one bar split at the home share; percentages fill each half 0–100; counts fill each half
- * against the larger side (16–8 → 1 and 0.5).
- * @returns {{split: number} | {home: number, away: number} | null}
- */
-export function statBars(row, home, away) {
-  const values = !row.icon && both(row, home, away);
-  if (!values) return null;
-  const [a, b] = values;
-  if (row.kind === 'split') return a + b > 0 ? { split: a / (a + b) } : null;
-  if (row.percent) return { home: Math.min(a, 100) / 100, away: Math.min(b, 100) / 100 };
-  const max = Math.max(a, b);
-  return max > 0 ? { home: a / max, away: b / max } : null;
-}
-
-/** The side ahead in a `positive` row: 'home', 'away', or null when level, unknown or not a metric to lead in. */
-export function statLeader(row, home, away) {
-  const values = row.positive && both(row, home, away);
-  if (!values || values[0] === values[1]) return null;
-  return values[0] > values[1] ? 'home' : 'away';
 }
