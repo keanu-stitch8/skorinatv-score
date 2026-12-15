@@ -18,7 +18,7 @@ test('parses a manual match and stores kickoff as WIB', () => {
     competition: 'FIFA Matchday', kickoffAt: '2026-11-29T12:00:00.000Z',
     sportapiFixtureId: null, sportapiLabel: null, espnEventId: null, espnLabel: null,
     milklifeMatchId: null, milklifeLabel: null, aseanMatchId: null, aseanLabel: null,
-    betsapiEventId: null, betsapiLabel: null, ileagueMatchId: null, ileagueLabel: null, scoreSource: 'manual', statsSource: null,
+    betsapiEventId: null, betsapiLabel: null, ileagueMatchId: null, ileagueLabel: null, scoreSource: 'manual', statsSource: null, lineupSource: null,
   });
 });
 
@@ -109,7 +109,7 @@ test('public match carries what the outputs need', () => {
   assert.deepEqual(publicMatch(match), {
     id: 'm1', homeName: 'A', awayName: 'B', homeColor: '#111111', awayColor: '#222222', competition: 'C',
     kickoffAt: match.kickoffAt, kickoffLabel: '29 November 2026 · 19.00 WIB',
-    scoreSource: 'sportapi', statsSource: null, sportapi: true, espn: false, milklife: false, asean: false, betsapi: false,
+    scoreSource: 'sportapi', statsSource: null, lineupSource: null, sportapi: true, espn: false, milklife: false, asean: false, betsapi: false,
     artworkUrl: `/api/config/matches/m1/artwork?v=${Date.parse(match.artworkUpdatedAt)}`,
     scoreArtworkUrl: null,
     lineupArtworkUrl: null,
@@ -256,4 +256,20 @@ test('an I.League stats source keeps the ileague.id path with its capitals', () 
   assert.equal(parseMatchInput({ ...valid, scoreSource: 'ileague' }).errors.scoreSource, 'Pilih sumber skor.');
   const unused = parseMatchInput({ ...valid, statsSource: '', ileagueMatchId: id, ileagueLabel: 'x' }).value;
   assert.deepEqual([unused.ileagueMatchId, unused.ileagueLabel], [null, null]);
+});
+
+test('the line-up source reuses the BetsAPI or ASEAN match picked for score or stats', () => {
+  const aseanId = 'asean-club-championship/d34y19ave05569ypdwt2gsyl0';
+  const jdt = { ...valid, scoreSource: 'betsapi', betsapiEventId: '12169692', statsSource: 'asean', aseanMatchId: aseanId };
+  assert.equal(parseMatchInput({ ...jdt, lineupSource: 'asean' }).value.lineupSource, 'asean');
+  assert.equal(parseMatchInput({ ...jdt, lineupSource: '' }).value.lineupSource, null);
+  // Forms from before the line-up source read BetsAPI when score or stats use it.
+  assert.equal(parseMatchInput(jdt).value.lineupSource, 'betsapi');
+  assert.equal(parseMatchInput({ ...valid }).value.lineupSource, null);
+  assert.equal(parseMatchInput({ ...valid, lineupSource: 'asean' }).errors.lineupSource, 'Pilih laga ASEAN United FC dulu di sumber skor atau statistik.');
+  assert.equal(parseMatchInput({ ...valid, lineupSource: 'espn' }).errors.lineupSource, 'Pilih sumber lineup.');
+  // An ID used only for the line-up is kept.
+  const lineupOnly = parseMatchInput({ ...valid, scoreSource: 'manual', lineupSource: 'betsapi', betsapiEventId: '12169692', betsapiLabel: 'Persib vs JDT' }).value;
+  assert.deepEqual([lineupOnly.betsapiEventId, lineupOnly.lineupSource], ['12169692', 'betsapi']);
+  assert.equal(publicMatch({ ...seedMatch, lineupSource: 'asean' }).lineupSource, 'asean');
 });

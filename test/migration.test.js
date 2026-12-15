@@ -96,3 +96,14 @@ test('adds channel-wide site images to a live-reaction database', async () => {
   assert.ok(image.updated_at);
   await assert.rejects(db.execute(insert));
 });
+
+test('backfills the line-up source from the BetsAPI event ID', async () => {
+  const db = drizzle({ client: new PGlite(), casing: 'snake_case' });
+  await migrateUpTo(db, 12);
+  await db.execute(sql`insert into matches (home_name, away_name, kickoff_at, betsapi_event_id) values ('Persib', 'JDT', now(), '12169692')`);
+
+  await migrate(db, { migrationsFolder: folder });
+
+  const rows = (await db.execute(sql`select home_name, lineup_source from matches order by home_name`)).rows;
+  assert.deepEqual(rows, [{ home_name: 'Persib', lineup_source: 'betsapi' }, { home_name: 'Persib Bandung', lineup_source: null }]);
+});

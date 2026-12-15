@@ -168,7 +168,8 @@ function FeedCard({ snapshot, connectionError, busy, send, className }) {
         <div className="col-span-2"><dt className="text-xs text-muted-foreground">Laga di {label}</dt><dd className="m-0 mt-0.5 font-medium">{live?.homeTeam ? `${live.homeTeam} vs ${live.awayTeam}` : '—'}</dd></div>
         <div><dt className="text-xs text-muted-foreground">Cek terakhir</dt><dd className="m-0 mt-0.5 font-medium tabular-nums">{checkedAt ? `${timeFormat.format(new Date(checkedAt))} WIB` : '—'}</dd></div>
         <div><dt className="text-xs text-muted-foreground">Interval live</dt><dd className="m-0 mt-0.5 font-medium">{interval} detik</dd></div>
-        {source === 'betsapi' && (
+        {/* has_lineup speaks for BetsAPI's own line-up only; an aseanutdfc.com line-up is checked on /lineup. */}
+        {source === 'betsapi' && snapshot.match?.lineupSource === 'betsapi' && (
           <div className="col-span-2"><dt className="text-xs text-muted-foreground">Lineup</dt><dd className="m-0 mt-1">
             <Badge variant="outline" className={cn('gap-1.5', live?.lineup && 'text-emerald-500')}>
               <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />{live?.lineup ? 'Available' : live?.lineup === false ? 'Not available' : '—'}

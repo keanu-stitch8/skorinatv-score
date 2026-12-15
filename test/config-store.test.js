@@ -76,6 +76,7 @@ for (const [name, create] of Object.entries(stores)) {
     const fields = {
       betsapiEventId: '12391490', betsapiLabel: 'Persib vs PSS', scoreSource: 'betsapi', statsSource: 'ileague',
       ileagueMatchId: 'BRI_SUPER_LEAGUE_2026-27/2026-12-14/PERSIB_BANDUNG/PSS_SLEMAN_', ileagueLabel: 'PERSIB BANDUNG vs PSS SLEMAN',
+      lineupSource: 'betsapi',
     };
     const created = await store.create({ ...indonesia, ...fields });
     const stored = await store.get(created.id);

@@ -43,6 +43,7 @@ export async function duplicateMatch(store, id) {
     ileagueLabel: null,
     scoreSource: 'manual',
     statsSource: null,
+    lineupSource: null,
     hosts: source.hosts ?? [],
   });
   return { match };

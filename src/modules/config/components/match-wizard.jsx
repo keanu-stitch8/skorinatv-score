@@ -12,10 +12,11 @@ import { LogoCard } from './logo-card';
 import { ReactionCard } from './reaction-card';
 import { ScheduleStep } from './schedule-step';
 import { SourceStep } from './source-step';
+import { LineupSource, lineupFor } from './lineup-source';
 import { StatsLayers } from './stats-layers';
 import { sendJson, useConfigAction } from './use-matches';
 
-const steps = ['Jadwal', 'Skor', 'Statistik'];
+const steps = ['Jadwal', 'Skor', 'Statistik & lineup'];
 
 const scoreOptions = [
   { value: 'sportapi', label: 'SportAPI', note: 'Ada menit. Memakai kuota harian.' },
@@ -29,7 +30,7 @@ const scoreOptions = [
 const statsOptions = [
   { value: 'espn', label: 'ESPN', note: 'Hingga 23 statistik.' },
   { value: 'milklife', label: 'MilkLife', note: '17 statistik, mulai kickoff.' },
-  { value: 'asean', label: 'ASEAN United FC', note: '12 statistik (Opta), tiap 5 detik.' },
+  { value: 'asean', label: 'ASEAN United FC', note: '12 statistik (Opta), tiap 15 detik.' },
   { value: 'betsapi', label: 'BetsAPI', note: 'Hingga 11 statistik. Berbagi kuota per jam dengan skor.' },
   { value: 'ileague', label: 'I.League', note: '14 statistik dari ileague.id (Super League), termasuk pelanggaran dan offside. Tiap 30 detik.' },
   { value: '', label: 'Tanpa statistik', note: 'Grafik hanya nama tim dan skor.' },
@@ -59,6 +60,8 @@ function initialForm(match) {
     ileagueLabel: match?.ileagueLabel ?? '',
     scoreSource: match?.scoreSource ?? 'manual',
     statsSource: match?.statsSource ?? '',
+    // null until the operator picks: a new match then follows its sources (lineupFor).
+    lineupSource: match ? match.lineupSource ?? '' : null,
   };
 }
 
@@ -82,6 +85,10 @@ function stepError(step, form) {
   }
   if (step === 2 && form.statsSource && !form[idField[form.statsSource]]) {
     return `Pilih laga ${providerLabel[form.statsSource]} untuk sumber statistik.`;
+  }
+  const lineup = lineupFor(form);
+  if (step === 2 && lineup && !form[idField[lineup]]) {
+    return `Pilih laga ${providerLabel[lineup]} dulu di sumber skor atau statistik untuk lineup.`;
   }
   return null;
 }
@@ -139,7 +146,8 @@ export function MatchWizard({ match, active, onSaved, onDeleted, onActivate }) {
     go(step + 1);
   }
 
-  function submit(data = form) {
+  function submit(input = form) {
+    const data = { ...input, lineupSource: lineupFor(input) };
     // A new match is checked step by step; an edit can jump anywhere, so check every step.
     for (const index of [0, 1, 2]) {
       const error = stepError(index, data);
@@ -208,6 +216,12 @@ export function MatchWizard({ match, active, onSaved, onDeleted, onActivate }) {
             error={sourceError('statsSource')}
           >
             <StatsLayers source={form.statsSource || null} />
+            <LineupSource
+              form={form}
+              value={lineupFor(form)}
+              onSelect={(value) => { set({ lineupSource: value }); setLocalError(null); }}
+              error={errors.lineupSource}
+            />
           </SourceStep>
         )}
 

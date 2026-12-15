@@ -41,6 +41,7 @@ function toMatch(row) {
     ileagueLabel: row.ileagueLabel,
     scoreSource: row.scoreSource,
     statsSource: row.statsSource,
+    lineupSource: row.lineupSource,
     hosts: row.hosts,
     artworkUpdatedAt: row.artworkUpdatedAt?.toISOString() ?? null,
     scoreArtworkUpdatedAt: row.scoreArtworkUpdatedAt?.toISOString() ?? null,

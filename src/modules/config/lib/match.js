@@ -27,6 +27,7 @@ export const seedMatch = {
   ileagueLabel: null,
   scoreSource: 'sportapi',
   statsSource: 'espn',
+  lineupSource: null,
 };
 
 const hexColor = /^#[0-9a-f]{6}$/i;
@@ -36,6 +37,8 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const scoreSources = ['manual', 'sportapi', 'espn', 'milklife', 'asean', 'betsapi'];
 /** I.League (ileague.id) serves stats only: its page score is not live. */
 export const statsSources = ['espn', 'milklife', 'asean', 'betsapi', 'ileague'];
+/** Line-ups reuse the match picked for score or stats, so they have no search of their own. */
+export const lineupSources = ['betsapi', 'asean'];
 export const providerLabel = { sportapi: 'SportAPI', espn: 'ESPN', milklife: 'MilkLife', asean: 'ASEAN United FC', betsapi: 'BetsAPI', ileague: 'I.League' };
 export const idField = { sportapi: 'sportapiFixtureId', espn: 'espnEventId', milklife: 'milklifeMatchId', asean: 'aseanMatchId', betsapi: 'betsapiEventId', ileague: 'ileagueMatchId' };
 export const labelField = { sportapi: 'sportapiLabel', espn: 'espnLabel', milklife: 'milklifeLabel', asean: 'aseanLabel', betsapi: 'betsapiLabel', ileague: 'ileagueLabel' };
@@ -137,9 +140,17 @@ export function parseMatchInput(input) {
   else if (statsSource && !rawId(statsSource)) {
     errors.statsSource = `Pilih laga ${providerLabel[statsSource]} untuk sumber statistik.`;
   }
+  // Forms from before the line-up source read BetsAPI when score or stats use it: line-ups then came from that event.
+  const lineupSource = source.lineupSource === undefined
+    ? (scoreSource === 'betsapi' || statsSource === 'betsapi' ? 'betsapi' : null)
+    : clean(source.lineupSource) || null;
+  if (lineupSource && !lineupSources.includes(lineupSource)) errors.lineupSource = 'Pilih sumber lineup.';
+  else if (lineupSource && !rawId(lineupSource)) {
+    errors.lineupSource = `Pilih laga ${providerLabel[lineupSource]} dulu di sumber skor atau statistik.`;
+  }
 
   // An ID that neither source uses is dropped, together with its label.
-  const used = (kind) => kind === scoreSource || kind === statsSource;
+  const used = (kind) => kind === scoreSource || kind === statsSource || kind === lineupSource;
   const ids = {};
   for (const kind of Object.keys(idField)) {
     const id = used(kind) ? rawId(kind) : null;
@@ -158,7 +169,7 @@ export function parseMatchInput(input) {
       aseanMatchId: ids.asean, aseanLabel: label('asean'),
       betsapiEventId: ids.betsapi, betsapiLabel: label('betsapi'),
       ileagueMatchId: ids.ileague, ileagueLabel: label('ileague'),
-      scoreSource, statsSource,
+      scoreSource, statsSource, lineupSource,
     },
   };
 }
@@ -211,6 +222,7 @@ export function publicMatch(match) {
     kickoffLabel: kickoffLabel(match.kickoffAt),
     scoreSource: match.scoreSource,
     statsSource: match.statsSource,
+    lineupSource: match.lineupSource ?? null,
     sportapi: match.scoreSource === 'sportapi',
     espn: match.statsSource === 'espn',
     milklife: match.scoreSource === 'milklife' || match.statsSource === 'milklife',

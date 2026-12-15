@@ -7,7 +7,7 @@ const publicFields = [
   'id', 'homeName', 'awayName', 'homeColor', 'awayColor', 'competition', 'kickoffAt',
   'sportapiFixtureId', 'sportapiLabel', 'espnEventId', 'espnLabel', 'milklifeMatchId', 'milklifeLabel',
   'aseanMatchId', 'aseanLabel', 'betsapiEventId', 'betsapiLabel', 'ileagueMatchId', 'ileagueLabel',
-  'scoreSource', 'statsSource', 'hosts', 'artworkUpdatedAt', 'scoreArtworkUpdatedAt', 'lineupArtworkUpdatedAt',
+  'scoreSource', 'statsSource', 'lineupSource', 'hosts', 'artworkUpdatedAt', 'scoreArtworkUpdatedAt', 'lineupArtworkUpdatedAt',
   'homeLogoUpdatedAt', 'awayLogoUpdatedAt',
 ];
 const logoFields = { homeLogoType: null, homeLogoUpdatedAt: null, awayLogoType: null, awayLogoUpdatedAt: null };
@@ -18,13 +18,14 @@ const artworkFields = {
   lineup: { type: 'lineupArtworkType', updatedAt: 'lineupArtworkUpdatedAt', suffix: '-lineup' },
 };
 
-/** Configs written before sources (or hosts) existed get them the way migrations 0005 and 0007 backfill Postgres. */
+/** Configs written before sources (or hosts) existed get them the way migrations 0005, 0007 and 0012 backfill Postgres. */
 function withSources(record) {
   return {
     ...record,
     hosts: record.hosts ?? [],
     scoreSource: record.scoreSource ?? (record.sportapiFixtureId ? 'sportapi' : 'manual'),
     statsSource: record.statsSource !== undefined ? record.statsSource : (record.espnEventId ? 'espn' : null),
+    lineupSource: record.lineupSource !== undefined ? record.lineupSource : (record.betsapiEventId ? 'betsapi' : null),
   };
 }
 
