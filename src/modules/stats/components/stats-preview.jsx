@@ -8,7 +8,7 @@ import { Button } from '@/components/shadcn/button';
 import { CardHeading, GlassCard } from '@/components/shell/glass-card';
 import { defaultColors, providerLabel } from '../../config/lib/match';
 import { useScore } from '../../score/components/use-score';
-import { statShare, statText, statsView } from '../lib/stats';
+import { statBars, statLeader, statShare, statText, statsView } from '../lib/stats';
 import { useStats } from './use-stats';
 
 const cardColors = { yellow: '#ffd21f', red: '#ff1f2d' };
@@ -45,22 +45,23 @@ function Possession({ row, home, away, colors }) {
   );
 }
 
+/** Same rules as the /stats graphic: `statBars` for the bar, `statLeader` for the tinted side. */
 function StatRow({ row, home, away, colors }) {
-  const left = home[row.layer];
-  const right = away[row.layer];
-  const [ls, rs] = statShare(left, right);
+  const bars = statBars(row, home, away);
+  const [ls, rs] = bars ? [bars.home, bars.away] : [0, 0];
+  const leader = statLeader(row, home, away);
   const leftText = statText(row, home);
   const rightText = statText(row, away);
 
   return (
     <div aria-label={`${row.label}: ${leftText} lawan ${rightText}`}>
       <div className="flex items-center gap-2" aria-hidden="true">
-        <Value text={leftText} lead={ls > rs} color={colors.home} />
+        <Value text={leftText} lead={leader === 'home'} color={colors.home} />
         <span className="flex min-w-0 flex-1 items-center justify-center gap-1.5 truncate text-center text-xs text-muted-foreground">
           {row.icon && <span className="inline-block h-3 w-2 rounded-[2px]" style={{ background: cardColors[row.icon] }} />}
           {row.label}
         </span>
-        <Value text={rightText} lead={rs > ls} color={colors.away} align="right" />
+        <Value text={rightText} lead={leader === 'away'} color={colors.away} align="right" />
       </div>
       {!row.icon && <div className="relative mt-1 h-1.5 rounded-full bg-secondary" aria-hidden="true">
         {ls > 0 && <span className="absolute top-0 right-[calc(50%+2px)] h-full rounded-full transition-[width] duration-700 motion-reduce:transition-none" style={{ width: `calc(${ls * 50}% - 2px)`, background: colors.home }} />}

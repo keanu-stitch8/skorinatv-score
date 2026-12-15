@@ -52,6 +52,23 @@ export const group = {
   swatch: { width: 57, height: 26 },
 };
 
+/**
+ * The web graphic's look inside the panel (the GT title keeps `group`'s Arial). Per row: Nunito Sans Black values (37 px
+ * for the first three rows, 33 px after), a Montserrat label above a 7 px comparison bar (x 782–1138, a 4 px gap in
+ * the middle), a 6×28 marker outside the value of the side ahead, and a darker panel behind it all.
+ */
+export const look = {
+  valueSize: { lead: 37, rest: 33, leadRows: 3 },
+  /** The value's baseline sits this far under the row baseline. */
+  valueDrop: 2,
+  label: { size: 23, raise: 10 },
+  bar: { left: 782, right: 1138, gap: 4, height: 7, drop: 0 },
+  marker: { x: { home: 636, away: 1284 }, width: 6, height: 28 },
+  card: { width: 17, height: 23 },
+  /** Inside the artwork's white border. */
+  shade: { inset: 4, radius: 38, color: 'rgba(4, 6, 12, 0.58)' },
+};
+
 /** Arial's baseline in a `line-height: 1` box, in em ((ascent 0.905 + descent 0.212 − 1) / 2 below the ascent). */
 export const arialBaseline = 0.8465;
 
