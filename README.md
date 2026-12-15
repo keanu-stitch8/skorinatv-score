@@ -134,7 +134,7 @@ http://127.0.0.1:3030/lineup
 http://127.0.0.1:3030/lineup/cadangan
 ```
 
-Datanya otomatis dari BetsAPI, jadi laga harus memakai BetsAPI sebagai sumber skor atau statistik. Server mengecek paling sering sekali per menit. Lineup biasanya masuk sekitar 30 menit sebelum kickoff; sebelum itu layar menulis "Lineup belum tersedia". BetsAPI tidak punya lineup untuk semua laga (Shopee Cup Lion City vs Persib tidak ada) dan tidak mengirim formasi. Tidak ada input manual.
+Sumbernya dipilih per laga di langkah **Statistik & lineup** `/config`: **BetsAPI** atau **ASEAN United FC** (tab lineups aseanutdfc.com, data Opta, untuk Shopee Cup yang lineup-nya tidak ada di BetsAPI), atau tanpa lineup. Lineup tidak punya pencarian sendiri: ia memakai laga BetsAPI atau ASEAN yang sudah dipilih untuk skor atau statistik, jadi pilihan tanpa laga itu nonaktif. Laga baru otomatis memakai ASEAN bila statistiknya dari ASEAN, selain itu BetsAPI bila ada laga BetsAPI. Server mengecek paling sering sekali per menit. Lineup biasanya masuk 30–60 menit sebelum kickoff; sebelum itu layar menulis "Lineup belum tersedia". aseanutdfc.com tidak menyebut pelatih (diambil dari BetsAPI bila laga punya event BetsAPI) dan tidak menulis posisi pemain cadangan, jadi cadangan tampil tanpa label posisi. Tidak ada formasi dan tidak ada input manual.
 
 Untuk title GT, tambahkan Data Source JSON:
 
