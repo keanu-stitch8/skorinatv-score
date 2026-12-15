@@ -7,7 +7,7 @@ import { fetchMilklifeMatch } from '../api/milklife.js';
 import { fetchFixture } from '../api/sportapi.js';
 import { manualPeriods } from '../lib/periods.js';
 import { mapAseanMatch } from '../mappers/asean-match.js';
-import { parseAseanDetails, parseAseanScores } from '../mappers/asean-page.js';
+import { parseAseanDetails } from '../mappers/asean-page.js';
 import { mapBetsapiMatch } from '../mappers/betsapi-match.js';
 import { mapEspnMatch } from '../mappers/espn-match.js';
 import { mapFixture } from '../mappers/fixture.js';
@@ -102,7 +102,7 @@ const intervalSettings = {
   sportapi: ['SPORTAPI_POLL_SECONDS', 6],
   espn: ['ESPN_POLL_SECONDS', 10],
   milklife: ['MILKLIFE_POLL_SECONDS', 5],
-  asean: ['ASEAN_POLL_SECONDS', 5],
+  asean: ['ASEAN_POLL_SECONDS', 15],
   betsapi: ['BETSAPI_POLL_SECONDS', 5],
 };
 
@@ -261,27 +261,25 @@ function keylessPoller(kind, label, request, map) {
 const aseanBackoffMs = 300_000;
 
 /**
- * aseanutdfc.com: score, status and minute from the uncached `live/scores` JSON, team names from the details page
- * (read at most once a minute, see `fetchAseanPage`). A refused request is not retried for 5 minutes.
+ * aseanutdfc.com: score, status, minute (when the page shows one) and team names from the details page, read past
+ * the site's cache at most every 15 seconds (see `fetchAseanPage`). The live tab is disallowed by the site's
+ * robots.txt, so a minute that the details page does not show stays empty. A refused request is not retried for
+ * 5 minutes.
  */
 async function pollAsean(poll, id, _key, polling) {
   try {
-    const [scoresPage, detailsPage] = await Promise.all([
-      fetchAseanPage(id, 'live/scores'),
-      fetchAseanPage(id, 'details').catch(() => null),
-    ]);
-    if (!scoresPage.ok) {
-      const refused = scoresPage.status === 403 || scoresPage.status === 429;
+    const detailsPage = await fetchAseanPage(id, 'details');
+    if (!detailsPage.ok) {
+      const refused = detailsPage.status === 403 || detailsPage.status === 429;
       return {
         ...poll,
         nextCheckAt: Date.now() + (refused ? aseanBackoffMs : 30_000),
         error: refused
-          ? `ASEAN United FC menolak request (HTTP ${scoresPage.status}). Dicoba lagi 5 menit lagi; pakai skor manual.`
-          : `ASEAN United FC mengembalikan HTTP ${scoresPage.status}.`,
+          ? `ASEAN United FC menolak request (HTTP ${detailsPage.status}). Dicoba lagi 5 menit lagi; pakai skor manual.`
+          : `ASEAN United FC mengembalikan HTTP ${detailsPage.status}.`,
       };
     }
-    const details = detailsPage?.ok ? parseAseanDetails(detailsPage.html) : null;
-    const live = mapAseanMatch(parseAseanScores(scoresPage.html), details, id, poll.live);
+    const live = mapAseanMatch(parseAseanDetails(detailsPage.html), id, poll.live);
     if (!live) return { ...poll, error: 'Halaman ASEAN United FC tidak berisi skor laga ini.' };
     return {
       ...poll,

@@ -11,7 +11,7 @@ SPORTAPI_KEY=ISI_DENGAN_API_KEY_SPORTAPI
 SPORTAPI_POLL_SECONDS=6
 ESPN_POLL_SECONDS=10
 MILKLIFE_POLL_SECONDS=5
-ASEAN_POLL_SECONDS=5
+ASEAN_POLL_SECONDS=15
 BETSAPI_TOKEN=
 BETSAPI_POLL_SECONDS=5
 ```
@@ -60,10 +60,10 @@ Memilih laga mengisi nama tim, kompetisi, serta tanggal dan jam kickoff (WIB), l
 | SportAPI | Ada menit. Memakai kuota harian. |
 | ESPN | Tanpa kuota. Menit kadang kosong saat live. |
 | MilkLife | Tanpa kuota. Menit dan detik dihitung dari jam mulai tiap babak, bisa selisih sedikit dari jam wasit. Jam PC yang membuka halaman harus tepat. Tekan **HT** bila HT tidak terbaca. |
-| ASEAN United FC | Tanpa kuota. Skor dicek tiap 5 detik dari tab statistik aseanutdfc.com. Situsnya meng-cache tab itu 5 menit, jadi app menambahkan query acak (`?_=`) agar tiap cek langsung ke server situs. Status diambil dari halaman laga yang di-cache situsnya 5 menit, jadi HT dan FT bisa telat sampai 5 menit; tekan **HT**/**FT** sendiri bila perlu. Tanpa menit (saat live situsnya hanya menulis "Playing"). Bila situs menolak (HTTP 403/429), app berhenti mencoba selama 5 menit. |
+| ASEAN United FC | Tanpa kuota. Skor, status, dan nama tim dicek tiap 15 detik dari halaman laga (`/details`) aseanutdfc.com. Situsnya meng-cache halaman itu 5 menit, jadi app menambahkan query acak (`?_=`) agar tiap cek langsung ke server situs. Menit hanya tampil bila halamannya menulis menit (saat live situsnya bisa hanya menulis "Playing"); tekan **HT**/**FT** sendiri bila perlu. Tab live situs (`/live/...`) tidak dibaca karena dilarang robots.txt situsnya. Bila situs menolak (HTTP 403/429), app berhenti mencoba selama 5 menit. Untuk Shopee Cup, skor dan jam sebaiknya dari BetsAPI. |
 | Manual | Operator mengisi skor sendiri. |
 
-**Hubungkan sumber: statistik.** ESPN (hingga 23 statistik), MilkLife (17 statistik, mulai kickoff), ASEAN United FC (12 statistik dari Opta, tiap 5 detik; kartu tidak dipakai karena situsnya menulis "unavailable"), BetsAPI (hingga 11 statistik; untuk BRI Super League tanpa pelanggaran, offside, dan penyelamatan), I.League (14 statistik dari situs resmi ileague.id, termasuk pelanggaran dan offside, dibaca tiap 30 detik; situsnya sendiri memperbarui angka kira-kira tiap satu sampai dua menit dan tidak punya penyelamatan; pilih tanggal lalu **Cari laga** (membaca Jadwal ileague.id per pekan, laga dengan nama tim yang mirip form tampil paling atas), atau tempel URL halaman laga lalu tekan **Cek**; skor di halaman itu tidak live, jadi I.League hanya untuk statistik), atau **Tanpa statistik** (grafik hanya nama tim dan skor). Statistik SportAPI tidak dipakai karena terbatas, tidak live, dan memakai kuota. Baris statistik juga menampilkan nama layer vMix yang tersedia dari sumber terpilih (**Layer vMix GT**), dengan tombol salin.
+**Hubungkan sumber: statistik.** ESPN (hingga 23 statistik), MilkLife (17 statistik, mulai kickoff), ASEAN United FC (statistik resmi Opta dari tab `/stats`, tiap 15 detik; saat live tab itu belum punya tepat sasaran dan penyelamatan, dan baris kartu kadang tidak ada, jadi baris yang tidak ada diisi dari event BetsAPI laga itu bila ada; penguasaan bola tidak pernah dari BetsAPI), BetsAPI (hingga 11 statistik; untuk BRI Super League tanpa pelanggaran, offside, dan penyelamatan), I.League (14 statistik dari situs resmi ileague.id, termasuk pelanggaran dan offside, dibaca tiap 30 detik; situsnya sendiri memperbarui angka kira-kira tiap satu sampai dua menit dan tidak punya penyelamatan; pilih tanggal lalu **Cari laga** (membaca Jadwal ileague.id per pekan, laga dengan nama tim yang mirip form tampil paling atas), atau tempel URL halaman laga lalu tekan **Cek**; skor di halaman itu tidak live, jadi I.League hanya untuk statistik), atau **Tanpa statistik** (grafik hanya nama tim dan skor). Statistik SportAPI tidak dipakai karena terbatas, tidak live, dan memakai kuota. Baris statistik juga menampilkan nama layer vMix yang tersedia dari sumber terpilih (**Layer vMix GT**), dengan tombol salin.
 
 **Hubungkan sumber: lineup.** BetsAPI, ASEAN United FC, atau tanpa lineup, memakai laga yang sudah dipilih untuk skor atau statistik (lihat "Lineup" di bawah).
 
@@ -209,7 +209,7 @@ Versi online membuat vMix cukup membaca URL HTTPS. PC vMix tidak perlu Node.js a
    | `BETSAPI_POLL_SECONDS` | Opsional. Bawaan `5`. |
    | `SAWERIA_STREAM_KEY` | Opsional. Stream key dari URL widget di dashboard Saweria. |
    | `SPORTAPI_POLL_SECONDS` | `6` |
-   | `ESPN_POLL_SECONDS`, `MILKLIFE_POLL_SECONDS`, `ASEAN_POLL_SECONDS` | Opsional. Bawaan `10`, `5`, dan `5`. |
+   | `ESPN_POLL_SECONDS`, `MILKLIFE_POLL_SECONDS`, `ASEAN_POLL_SECONDS` | Opsional. Bawaan `10`, `5`, dan `15`. |
 
 4. Deploy. Script `vercel-build` menjalankan migrasi sebelum `next build`. Build gagal bila `DATABASE_URL` belum diisi.
 5. Tempel URL ini di **Data Sources Manager → Add → JSON** vMix. Panel operator ada di `https://<nama-project>.vercel.app` dan meminta password.
@@ -334,7 +334,7 @@ Pencarian BetsAPI menggabungkan jadwal dari dua tanggal UTC yang mencakup satu h
 
 Skor serta statistik berbagi satu permintaan `/v1/event/view` per ID laga pada instance server yang sama. Hasil yang berhasil dipakai ulang selama 4 detik. Saat kuota habis, server menunggu waktu reset dari BetsAPI. Jika token ditolak, server mencoba lagi setelah 60 detik.
 
-ESPN dibaca dari `site.api.espn.com/apis/site/v2/sports/soccer/all/summary?event=<id>`, MilkLife dari `https://milklifesoccer.com/competition/api/vpertandingan/<id>`. Keduanya publik dan tidak resmi. ASEAN United FC dibaca dari `https://aseanutdfc.com/<turnamen>/match/<id>/live/scores` (JSON skor, status, dan menit), HTML `/live/timeline` (tembakan, penyelamatan, kartu), `/stats` (statistik lain), dan `/details` (nama tim).
+ESPN dibaca dari `site.api.espn.com/apis/site/v2/sports/soccer/all/summary?event=<id>`, MilkLife dari `https://milklifesoccer.com/competition/api/vpertandingan/<id>`. Keduanya publik dan tidak resmi. ASEAN United FC dibaca dari HTML `https://aseanutdfc.com/<turnamen>/match/<id>/details` (skor, status, nama tim), `/stats` (statistik), dan `/lineups`; `/live/...` tidak dibaca karena dilarang robots.txt situsnya.
 
 ## Mesin pencari
 

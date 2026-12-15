@@ -6,13 +6,11 @@ import { getPolling } from '../../config/queries/polling-query';
 import { knownFinal, loadFinal, settleFinal } from '../../finals/queries/final-query';
 import { fetchAseanPage } from '../../score/api/asean';
 import { fetchBetsEvent } from '../../score/api/betsapi';
-import {
-  parseAseanScores, parseAseanStats, parseAseanTimeline, withAseanTimeline,
-} from '../../score/mappers/asean-page';
+import { parseAseanStats } from '../../score/mappers/asean-page';
 import { fetchEspnSummary } from '../api/espn';
 import { fetchIleaguePage } from '../api/ileague';
 import { fetchMilklifeStats } from '../api/milklife';
-import { mapAseanStats } from '../mappers/asean-stats';
+import { mapAseanStats, withBetsapiStats } from '../mappers/asean-stats';
 import { mapBetsapiStats } from '../mappers/betsapi-stats';
 import { mapEspnLayers } from '../mappers/espn-stats';
 import { parseIleagueStats } from '../mappers/ileague-page';
@@ -34,22 +32,18 @@ const adapters = {
   betsapi: { request: fetchBetsEvent, read: ({ event }) => event, map: mapBetsapiStats },
   espn: { request: fetchEspnSummary, read: json, map: mapEspnLayers },
   milklife: { request: fetchMilklifeStats, read: json, map: mapMilklifeStats },
-  // Every 15 seconds (gentle with the site): the stats tab (past the site's cache), with shots, saves and cards from the live timeline and
-  // goals from the live scores JSON (shared with the score poll). Without those two the stats tab alone is used.
+  // Every 15 seconds (gentle with the site): the stats tab (past the site's cache). Rows it leaves out while live (shots
+  // on target, saves, cards) come from the match's BetsAPI event, shared with the score poll; the site's live tab has
+  // them but its robots.txt disallows it. Without a BetsAPI event the stats tab alone is used.
   asean: {
-    request: async (id) => {
-      const [stats, timeline, scores] = await Promise.all([
+    request: async (id, match) => {
+      const [stats, bets] = await Promise.all([
         fetchAseanPage(id, 'stats'),
-        fetchAseanPage(id, 'live/timeline').catch(() => null),
-        fetchAseanPage(id, 'live/scores').catch(() => null),
+        match?.betsapiEventId ? fetchBetsEvent(match.betsapiEventId).catch(() => null) : null,
       ]);
-      return { ok: stats.ok, status: stats.status, stats, timeline, scores };
+      return { ok: stats.ok, status: stats.status, stats, bets };
     },
-    read: async ({ stats, timeline, scores }) => withAseanTimeline(
-      parseAseanStats(stats.html),
-      timeline?.ok ? parseAseanTimeline(timeline.html) : null,
-      scores?.ok ? parseAseanScores(scores.html) : null,
-    ),
+    read: async ({ stats, bets }) => withBetsapiStats(parseAseanStats(stats.html), bets?.ok ? bets.event : null),
     map: mapAseanStats,
     cacheMs: 15_000,
   },
@@ -99,7 +93,7 @@ async function activeStats(match) {
   const stored = await loadFinal('stats', match.id, key);
   if (stored) return saved(stored);
 
-  const loading = loadStats(source, id).then(async (value) => {
+  const loading = loadStats(source, id, match).then(async (value) => {
     if (!value.error) (globalThis[successKey] ??= new Map()).set(key, new Date().toISOString());
     const shown = withLast(source, key, value);
     // A failed read is saved only when an earlier read had numbers: those are what the graphic shows.
@@ -126,11 +120,11 @@ function withLast(source, key, value) {
   return kept ? { ...kept, error: value.error } : value;
 }
 
-async function loadStats(source, id) {
+async function loadStats(source, id, match) {
   const label = providerLabel[source];
   const { request, read, map } = adapters[source];
   try {
-    const response = await request(id);
+    const response = await request(id, match);
     if (!response.ok) return result(source, { connected: true, error: response.error ?? `${label} mengembalikan HTTP ${response.status}.` });
 
     const stats = map(await read(response));

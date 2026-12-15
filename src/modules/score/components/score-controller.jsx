@@ -49,7 +49,7 @@ const feedNote = {
   betsapi: 'Detik mengikuti jam BetsAPI. Saat jam berhenti, hanya menit yang tampil.',
   espn: 'Menit dari ESPN bisa kosong saat live.',
   milklife: 'Menit dan detik dihitung dari jam mulai babak di MilkLife, bisa selisih sedikit dari jam wasit. Tekan HT bila HT tidak terbaca.',
-  asean: 'Skor dicek tiap 5 detik. Tanpa menit, dan HT/FT dari situs bisa telat hingga 5 menit: tekan HT/FT sendiri bila perlu.',
+  asean: 'Skor dicek tiap 15 detik dari halaman laga. Menit hanya bila situs menulisnya: tekan HT/FT sendiri bila perlu.',
 };
 
 const halfNames = { '1ST': 'Babak pertama', '2ND': 'Babak kedua', ET1: 'Perpanjangan 1', ET2: 'Perpanjangan 2' };
