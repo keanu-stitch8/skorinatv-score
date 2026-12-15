@@ -8,17 +8,34 @@ import { Input } from '@/components/shadcn/input';
 import { aseanMatchId } from '@/modules/score/mappers/asean-page';
 import { periods } from '@/modules/score/lib/periods';
 import { kickoffLabel } from '../lib/match';
+import { DaySearch } from './day-search';
 import { getJson } from './use-matches';
 
 /** Stored `{tournament}/{match}` back to the page URL, so an edited match shows what was pasted. */
 const pageUrl = (id) => (id ? `https://aseanutdfc.com/${id.replace('/', '/match/')}/details` : '');
 
 /**
- * aseanutdfc.com has no date search, so the operator pastes the match page URL and checks it. The found match is
- * shown with a Pilih button.
- * @param {{initialId?: string, onPick: (result: object) => void}} props
+ * The operator picks the match from the day's list of the Shopee Cup (ASEAN Club Championship) on aseanutdfc.com,
+ * or pastes the match page URL of any tournament there and checks it; the found match is shown with a Pilih button.
+ * @param {{initialId?: string, date?: string, home?: string, away?: string, onPick: (result: object) => void}} props
  */
-export function AseanLookup({ initialId = '', onPick }) {
+export function AseanLookup({ initialId = '', date = '', home = '', away = '', onPick }) {
+  const [choosing, setChoosing] = useState(false);
+  const [chooseError, setChooseError] = useState(null);
+
+  /** A match from the day's list: its page is read like a pasted URL, then picked. */
+  async function choose(matchId) {
+    setChoosing(true);
+    setChooseError(null);
+    try {
+      onPick(await getJson(`/api/config/search/asean?url=${encodeURIComponent(matchId)}`));
+    } catch (error) {
+      setChooseError(error.message);
+    } finally {
+      setChoosing(false);
+    }
+  }
+
   const [input, setInput] = useState(pageUrl(initialId));
   const [id, setId] = useState('');
   const query = useQuery({
@@ -41,6 +58,11 @@ export function AseanLookup({ initialId = '', onPick }) {
 
   return (
     <div className="grid gap-2">
+      <p className="m-0 text-sm font-medium">Cari per tanggal</p>
+      <DaySearch kind="asean" site="aseanutdfc.com" date={date} home={home} away={away} busy={choosing} onChoose={choose} />
+      {choosing && <p className="m-0 text-sm text-muted-foreground">Memeriksa halaman laga…</p>}
+      {chooseError && <p className="m-0 text-sm text-destructive" role="alert">{chooseError}</p>}
+      <p className="m-0 mt-2 text-sm font-medium">Atau tempel URL</p>
       <div className="flex flex-wrap gap-2">
         <Input
           value={input}
@@ -55,7 +77,7 @@ export function AseanLookup({ initialId = '', onPick }) {
           <SearchIcon aria-hidden="true" />Cek
         </Button>
       </div>
-      <p className="m-0 text-xs text-muted-foreground">Tanpa kuota. Buka laga di aseanutdfc.com (Shopee Cup, Hyundai Cup, dst.) lalu salin URL-nya.</p>
+      <p className="m-0 text-xs text-muted-foreground">Tanpa kuota. Pencarian tanggal membaca jadwal Shopee Cup. Untuk turnamen lain (Hyundai Cup, dst.), buka laganya di aseanutdfc.com lalu salin URL-nya.</p>
       <div aria-live="polite">
         {invalid && <p className="m-0 text-sm text-destructive">Tempel URL halaman laga aseanutdfc.com.</p>}
         {query.isFetching && <p className="m-0 text-sm text-muted-foreground">Memeriksa…</p>}

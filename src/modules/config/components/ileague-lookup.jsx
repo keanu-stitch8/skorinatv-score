@@ -7,14 +7,31 @@ import { Button } from '@/components/shadcn/button';
 import { Input } from '@/components/shadcn/input';
 import { ileagueMatchId, ileagueUrl } from '@/modules/stats/mappers/ileague-page';
 import { kickoffLabel } from '../lib/match';
+import { DaySearch } from './day-search';
 import { getJson } from './use-matches';
 
 /**
- * ileague.id is read for stats only, so the operator pastes the match page URL (from the league's fixtures) and checks
- * it. The found match is shown with a Pilih button.
- * @param {{initialId?: string, onPick: (result: object) => void}} props
+ * ileague.id is read for stats only. The operator picks the match from the day's fixtures, or pastes the match page
+ * URL and checks it; the found match is shown with a Pilih button.
+ * @param {{initialId?: string, date?: string, home?: string, away?: string, onPick: (result: object) => void}} props
  */
-export function IleagueLookup({ initialId = '', onPick }) {
+export function IleagueLookup({ initialId = '', date = '', home = '', away = '', onPick }) {
+  const [choosing, setChoosing] = useState(false);
+  const [chooseError, setChooseError] = useState(null);
+
+  /** A match from the day's list: its page is read like a pasted URL, then picked. */
+  async function choose(matchId) {
+    setChoosing(true);
+    setChooseError(null);
+    try {
+      onPick(await getJson(`/api/config/search/ileague?url=${encodeURIComponent(matchId)}`));
+    } catch (error) {
+      setChooseError(error.message);
+    } finally {
+      setChoosing(false);
+    }
+  }
+
   const [input, setInput] = useState(initialId ? ileagueUrl(initialId) : '');
   const [id, setId] = useState('');
   const query = useQuery({
@@ -37,6 +54,11 @@ export function IleagueLookup({ initialId = '', onPick }) {
 
   return (
     <div className="grid gap-2">
+      <p className="m-0 text-sm font-medium">Cari per tanggal</p>
+      <DaySearch kind="ileague" site="ileague.id" date={date} home={home} away={away} busy={choosing} onChoose={choose} />
+      {choosing && <p className="m-0 text-sm text-muted-foreground">Memeriksa halaman laga…</p>}
+      {chooseError && <p className="m-0 text-sm text-destructive" role="alert">{chooseError}</p>}
+      <p className="m-0 mt-2 text-sm font-medium">Atau tempel URL</p>
       <div className="flex flex-wrap gap-2">
         <Input
           value={input}

@@ -85,7 +85,9 @@ export function ScheduleStep({ form, errors, set, picked, onPicked, initialTab =
             />
           )}
           {tab === 'milklife' && <MilklifeLookup initialId={form.milklifeMatchId} onPick={(result) => pick('milklife', result)} />}
-          {tab === 'asean' && <AseanLookup initialId={form.aseanMatchId} onPick={(result) => pick('asean', result)} />}
+          {tab === 'asean' && (
+            <AseanLookup initialId={form.aseanMatchId} date={searchDate ?? form.date} home={form.homeName} away={form.awayName} onPick={(result) => pick('asean', result)} />
+          )}
           {tab === 'manual' && (
             <p className="m-0 text-sm text-muted-foreground">Isi tim, kompetisi, dan jadwal langsung di Detail laga di bawah.</p>
           )}

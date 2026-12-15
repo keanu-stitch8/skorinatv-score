@@ -1,0 +1,2416 @@
+<!DOCTYPE html>
+<html lang="id" data-site-lang="indonesian">
+<head>
+<script>
+(function() {
+var pathSegments = window.location.pathname.split('/').filter(Boolean);
+if (pathSegments[0] === 'index.php') {
+pathSegments.shift();
+}
+var competitionControllers = [
+'fixtures', 'table', 'clubs', 'home', 'news', 'press', 'sisilain',
+'photo', 'video', 'podcast', 'matchreport', 'transfer', 'calendar'
+];
+var controller = pathSegments[0] || '';
+var method = pathSegments[1] || '';
+var competitionSlug = pathSegments[2] || '';
+// Tetap simpan kompetisi dari URL walaupun halaman HTML sedang cache
+// hit dan controller PHP tidak dieksekusi.
+if (method === 'index' && competitionControllers.indexOf(controller) !== -1 &&
+competitionSlug && !/^\d+$/.test(competitionSlug)) {
+document.cookie = 'site_competition=' + encodeURIComponent(competitionSlug) +
+'; path=/; max-age=2592000; SameSite=Lax';
+}
+var match = document.cookie.match(/(?:^|; )site_lang=([^;]*)/);
+var cookieLang = match ? decodeURIComponent(match[1]).toLowerCase() : '';
+var expectedLang = ['en', 'eng', 'english'].indexOf(cookieLang) !== -1 ? 'english' :
+['id', 'ina', 'indonesian'].indexOf(cookieLang) !== -1 ? 'indonesian' : '';
+function syncLanguageSwitcherFlag(language) {
+var isEnglish = language === 'english';
+var flagSrc = isEnglish ? 'https://flagcdn.com/w40/gb.png' : 'https://flagcdn.com/w40/id.png';
+var flagAlt = isEnglish ? 'English' : 'Indonesia';
+document.querySelectorAll('[data-site-language-flag]').forEach(function (flag) {
+flag.src = flagSrc;
+flag.alt = flagAlt;
+});
+}
+function setSiteLanguage(language) {
+document.cookie = 'site_lang=' + encodeURIComponent(language) +
+'; path=/; max-age=86400; SameSite=Lax';
+}
+document.addEventListener('DOMContentLoaded', function () {
+if (expectedLang) {
+syncLanguageSwitcherFlag(expectedLang);
+}
+document.querySelectorAll('[data-site-language-switch]').forEach(function (link) {
+link.addEventListener('click', function (event) {
+event.preventDefault();
+var language = link.getAttribute('data-site-language-switch');
+setSiteLanguage(language);
+syncLanguageSwitcherFlag(language);
+// Jangan melewati URL saat ini via endpoint redirect yang dapat ter-cache.
+var url = new URL(window.location.href);
+url.searchParams.set('lang', language);
+url.searchParams.set('_lang_refresh', Date.now().toString());
+window.location.assign(url.toString());
+});
+});
+});
+var renderedLang = document.documentElement.getAttribute('data-site-lang');
+if (!expectedLang || expectedLang === renderedLang) {
+return;
+}
+// Respons cache dibuat untuk bahasa lain. Coba sekali dengan URL cache-key
+// khusus bahasa agar halaman tidak perlu menunggu masa cache berakhir.
+var retryKey = 'site_lang_cache_retry:' + location.pathname + ':' + expectedLang;
+if (sessionStorage.getItem(retryKey)) {
+return;
+}
+sessionStorage.setItem(retryKey, '1');
+var url = new URL(window.location.href);
+url.searchParams.set('lang', expectedLang);
+url.searchParams.set('_lang_refresh', Date.now().toString());
+window.location.replace(url.toString());
+})();
+</script>
+<!-- Basic -->
+<meta charset="utf-8">
+<title>ILeague - Jadwal dan Hasil Pertandingan Lengkap BRI SUPER LEAGUE 2026-27</title>
+<meta name="keywords" content="pertandingan BRI SUPER LEAGUE 2026-27, klub BRI SUPER LEAGUE 2026-27, jadwal BRI SUPER LEAGUE 2026-27, hasil BRI SUPER LEAGUE 2026-27, liga BRI SUPER LEAGUE 2026-27, jadwal pertandingan BRI SUPER LEAGUE 2026-27, liga indonesia baru" />
+<meta name="description" content="Kumpulan jadwal dan hasil pertandingan terkini dari klub klub besar Indonesia di BRI SUPER LEAGUE 2026-27 dan pemain pemain terbaik indonesia dan internasional yang bermain di BRI SUPER LEAGUE 2026-27">
+<meta name="author" content="ILeague">
+
+<meta property="og:title" content="Jadwal dan Hasil Pertandingan Lengkap BRI SUPER LEAGUE 2026-27">
+<meta property="og:description" content="Kumpulan jadwal dan hasil pertandingan terkini dari klub klub besar Indonesia di BRI SUPER LEAGUE 2026-27 dan pemain pemain terbaik indonesia dan internasional yang bermain di BRI SUPER LEAGUE 2026-27..">
+<meta property="og:image" content="https://assets.ileague.id/uploads/images/logo/logo-color-ver.png">
+<meta property="og:url" content="https://www.ileague.id/fixtures/BRI SUPER LEAGUE 2026-27">
+<!-- <link rel="icon" type="image/png" sizes="16x16" href="https://assets.ileague.id/uploads/images/logo/lib-2022.png">
+<link rel="shortcut icon" href="https://assets.ileague.id/uploads/images/logo/lib-2022.png"> -->
+<link rel="icon" type="image/png" sizes="16x16" href="https://assets.ileague.id/uploads/images/logo/logo-color-ver.png">
+<link rel="shortcut icon" href="https://assets.ileague.id/uploads/images/logo/logo-color-ver.png">
+<link rel="canonical" href="https://www.ileague.id/fixtures/BRI SUPER LEAGUE 2026-27">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<!-- Mobile Metas -->
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!--meta name="google-site-verification" content="b2j3SP9F_13TvvqRW9crvq-vf3A2r74jr8r3eZBs7F8" /-->
+<!-- Google tag (gtag.js) -->
+<!-- <script async src="https://www.googletagmanager.com/gtag/js?id=AW-10937906482">
+</script>
+<script>
+window.dataLayer = window.dataLayer || [];
+
+function gtag() {
+dataLayer.push(arguments);
+}
+gtag('js', new Date());
+
+gtag('config', 'AW-10937906482');
+</script> -->
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0XWDYMXT8E"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+
+gtag('config', 'G-0XWDYMXT8E');
+</script>
+<!-- Theme CSS -->
+<link href="https://www.ileague.id/assets/css/main.css" rel="stylesheet" media="screen">
+<link href="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/css/select2.min.css" rel="stylesheet">
+<style>
+:root {
+--competition-select-color: #0857c3;
+}
+.select2-container {
+width: 100% !important;
+font-family: 'iLeague', 'Roboto', Arial, sans-serif;
+}
+.select2-container--default .select2-selection--single {
+height: 42px;
+border: 1px solid #c4d1dc;
+border-radius: 7px;
+background: #fff;
+box-shadow: 0 2px 6px rgba(5, 38, 70, 0.08);
+ransition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+padding: 0 42px 0 14px;
+color: #0a2d4d;
+font-weight: 600;
+line-height: 40px;
+}
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+width: 42px;
+height: 40px;
+}
+.select2-container--default .select2-selection--single .select2-selection__arrow b {
+margin-left: -6px;
+border-width: 7px 6px 0;
+border-color: #0a2d4d transparent transparent;
+}
+.select2-container--default.select2-container--open .select2-selection--single {
+border-color: #1f99d5;
+box-shadow: 0 0 0 3px rgba(31, 153, 213, 0.18);
+}
+.select2-container--default.select2-container--open .select2-selection--single .select2-selection__arrow b {
+border-width: 0 6px 7px;
+border-color: transparent transparent #0a2d4d;
+}
+.select2-dropdown {
+overflow: hidden;
+border: 1px solid #c4d1dc;
+border-radius: 7px;
+box-shadow: 0 8px 20px rgba(5, 38, 70, 0.16);
+}
+.select2-search--dropdown {
+padding: 8px;
+}
+.select2-container--default .select2-search--dropdown .select2-search__field {
+height: 36px;
+border: 1px solid #c4d1dc;
+border-radius: 5px;
+outline: 0;
+}
+.select2-results__option {
+padding: 9px 14px;
+color: #0a2d4d;
+font-weight: 500;
+}
+.select2-container--default .select2-results__option--highlighted[aria-selected] {
+background: var(--competition-select-color, #113366);
+color: #fff;
+}
+.select2-container--default .select2-results__option[aria-selected=true] {
+background: var(--competition-select-color, #113366);
+color: #fff;
+}
+.gw-filter + .select2-container {
+width: 84px !important;
+}
+#dropDown + .select2-container--default .select2-selection--single {
+border-color: #113366;
+background: #113366;
+}
+#dropDown + .select2-container--default .select2-selection--single .select2-selection__rendered {
+color: #fff;
+}
+#dropDown + .select2-container--default .select2-selection--single .select2-selection__arrow b {
+border-top-color: #fff;
+}
+</style>
+
+<!-- Favicons -->
+<!--link rel="apple-touch-icon" href="https://www.ileague.id/img/icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="72x72" href="https://www.ileague.id/img/icons/apple-touch-icon-72x72.png">
+<link rel="apple-touch-icon" sizes="114x114" href="https://www.ileague.id/img/icons/apple-touch-icon-114x114.png"-->
+		<link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet">
+		<style type="text/css">
+			@font-face {
+				font-family: 'iLeague';
+				src: url('https://www.ileague.id/assets/fonts/ileague/ILEAGUE_Alpha1.8-Regular.otf') format('opentype');
+				font-weight: 400;
+				font-style: normal;
+				font-display: swap;
+			}
+			@font-face {
+				font-family: 'iLeague';
+				src: url('https://www.ileague.id/assets/fonts/ileague/ILEAGUE_Alpha1.8-Medium.otf') format('opentype');
+				font-weight: 500;
+				font-style: normal;
+				font-display: swap;
+			}
+			@font-face {
+				font-family: 'iLeague';
+				src: url('https://www.ileague.id/assets/fonts/ileague/ILEAGUE_Alpha1.8-Bold.otf') format('opentype');
+				font-weight: 700;
+				font-style: normal;
+				font-display: swap;
+			}
+			@font-face {
+				font-family: 'iLeague';
+				src: url('https://www.ileague.id/assets/fonts/ileague/ILEAGUE_Alpha1.8-ExtraBold.otf') format('opentype');
+				font-weight: 800;
+				font-style: normal;
+				font-display: swap;
+			}
+		</style>
+<style>
+:root {
+--competition-select-color: #0857c3;
+}
+</style>
+
+<style type="text/css">
+body {
+overflow-x: hidden;
+font-family: 'iLeague', 'Roboto', Arial, sans-serif;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.h1,
+.h2,
+.h3,
+.h4,
+.h5,
+.h6 {
+font-family: 'iLeague', 'Roboto', Arial, sans-serif;
+}
+
+@media(min-width:1200px) {
+.col-player {
+max-width: 20%;
+}
+
+.col-player-club {
+max-width: 25%;
+}
+}
+
+header {
+border-top: 3px solid #0857c3;
+}
+
+.headerbox {
+padding: 5px 0;
+}
+/* Hindari logo klub tampil sebagai list vertikal sebelum Slick siap. */
+.club-carousel:not(.slick-initialized) {
+display: flex;
+align-items: center;
+gap: 10px;
+height: 50px;
+margin: 0;
+padding: 0;
+overflow: hidden;
+list-style: none;
+}
+.club-carousel:not(.slick-initialized) .logo-club-carousel {
+display: flex;
+flex: 0 0 32px;
+align-items: center;
+justify-content: center;
+height: 32px;
+margin: 0;
+padding: 0;
+list-style: none;
+}
+/* Jika seluruh logo klub muat, tampilkan sebagai satu grup yang seimbang di tengah. */
+.club-carousel.club-carousel--static,
+.club-carousel.club-carousel--static:not(.slick-initialized) {
+display: flex !important;
+height: 25px;
+justify-content: center;
+}
+.club-carousel.club-carousel--static .logo-club-carousel {
+height: 25px;
+}
+/* Samakan tombol kembali ke atas dengan navigasi slider. */
+#toTop {
+width: 44px !important;
+height: 44px !important;
+right: 18px !important;
+bottom: 18px !important;
+border-radius: 50%;
+background: #d8e1e9 !important;
+box-shadow: 0 4px 12px rgba(5, 38, 70, 0.2);
+ext-indent: -9999px;
+ransition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+#toTop::after {
+content: '';
+position: absolute;
+inset: 0;
+width: 12px;
+height: 12px;
+margin: auto;
+border: solid #0a2d4d;
+border-width: 0 4px 4px 0;
+ransform: translateY(2px) rotate(-135deg);
+}
+#toTopHover {
+display: none !important;
+}
+#toTop:hover {
+background: #c4d1dc !important;
+box-shadow: 0 6px 16px rgba(5, 38, 70, 0.28);
+ransform: translateY(-2px);
+}
+#toTop:focus-visible {
+outline: 3px solid #0857c3;
+outline-offset: 3px;
+}
+@media (max-width: 576px) {
+#toTop {
+width: 40px !important;
+height: 40px !important;
+right: 14px !important;
+bottom: 14px !important;
+}
+}
+/* Native select dengan visual yang konsisten di seluruh halaman. */
+select:not([multiple]) {
+min-height: 42px;
+padding: 9px 42px 9px 14px;
+color: #0a2d4d;
+font-family: inherit;
+font-weight: 600;
+line-height: 1.35;
+border: 1px solid #c4d1dc;
+border-radius: 7px;
+background-color: #fff;
+background-image:
+linear-gradient(45deg, transparent 50%, #0a2d4d 50%),
+linear-gradient(135deg, #0a2d4d 50%, transparent 50%);
+background-position:
+calc(100% - 19px) calc(50% - 2px),
+calc(100% - 13px) calc(50% - 2px);
+background-repeat: no-repeat;
+background-size: 6px 6px, 6px 6px;
+box-shadow: 0 2px 6px rgba(5, 38, 70, 0.08);
+cursor: pointer;
+appearance: none;
+-webkit-appearance: none;
+-moz-appearance: none;
+ransition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+select:not([multiple]):hover {
+border-color: #7fa5c2;
+background-color: #f8fbfd;
+}
+select:not([multiple]):focus {
+border-color: #0857c3;
+outline: 0;
+box-shadow: 0 0 0 3px rgba(31, 153, 213, 0.18);
+}
+select:not([multiple]):disabled {
+color: #8493a0;
+background-color: #edf1f4;
+cursor: not-allowed;
+opacity: 0.8;
+}
+select:not([multiple])::-ms-expand {
+display: none;
+}
+
+.header-2 .sf-menu>li>a {
+ext-transform: uppercase;
+font-weight: 600;
+}
+
+.header-2 {
+border-bottom: 3px solid #0857c3;
+}
+
+.sf-menu li:hover,
+.sf-menu li a:hover {
+color: #0857c3;
+}
+
+.post-item h5 a {
+color: #0857c3;
+font-weight: bold;
+}
+
+.post-item {
+margin-bottom: 0px;
+padding: 40px 10px 40px;
+}
+
+.titles {
+margin-bottom: 0px;
+}
+
+.score-span {
+padding: 8px 13px;
+color: #fff;
+background-color: #00529C;
+}
+
+.card {
+border-bottom: 0px;
+border-radius: 0px;
+}
+
+#embed-klasemen {
+background-color: #00529C;
+}
+
+.item-boxed-img:before {
+background: rgba(0, 0, 0, 0.1);
+}
+
+.item-gallery,
+.item-gallery img {
+border-radius: 0px;
+background-color: #113366;
+border: #fff;
+}
+
+.item-gallery a {
+color: #fff;
+}
+
+footer .links-footer h5:hover {
+color: #0857c3;
+}
+
+footer .links-footer ul li a:hover {
+color: #00529C;
+}
+
+.header-2 .is-sticky {
+border-bottom: 3px solid #0857c3 !important;
+}
+
+.footer-down .col-md-12 {
+padding: 10px 0;
+}
+
+.section-newsletter {
+margin-top: 0px;
+padding: 50px 0px;
+}
+
+#nav-site {
+margin-top: 0px;
+}
+
+img {
+border: none;
+}
+
+body::-webkit-scrollbar {
+width: 6px;
+}
+
+body::-webkit-scrollbar-track {
+-webkit-box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.3);
+}
+
+body::-webkit-scrollbar-thumb {
+background-color: darkgrey;
+outline: 1px solid slategrey;
+}
+
+.cs::-webkit-scrollbar {
+width: 6px;
+}
+
+.cs::-webkit-scrollbar-track {
+-webkit-box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.3);
+}
+
+.cs::-webkit-scrollbar-thumb {
+background-color: darkgrey;
+outline: 1px solid slategrey;
+}
+
+div.gallery {
+margin-left: 25px;
+float: right;
+position: relative;
+}
+
+.mm-menu.mm-current {
+display: block !important;
+}
+
+.titles h4,
+.title-color {
+background: url(https://assets.ileague.id/uploads/images/banner/head-95.png);
+background-size: cover;
+background-position: center left;
+color: #fff;
+}
+
+.modal {
+display: none;
+position: fixed;
+left: 0;
+op: 0;
+width: 100%;
+height: 100%;
+background-color: rgba(0, 0, 0, 0.5);
+}
+
+.swal2-container {
+z-index: 99999 !important;
+}
+
+body.swal2-shown .swal2-container {
+pointer-events: auto !important;
+}
+
+.modal-content {
+background: #fff;
+padding: 20px;
+border-radius: 10px;
+width: 90%;
+max-width: 400px;
+margin: 10% auto;
+position: relative;
+box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+}
+
+.close {
+position: absolute;
+op: 10px;
+right: 15px;
+font-size: 24px;
+cursor: pointer;
+}
+
+.tab-buttons {
+display: flex;
+justify-content: space-around;
+margin-bottom: 15px;
+}
+
+.tab-buttons button {
+flex: 1;
+padding: 10px;
+border: none;
+background: #f0f0f0;
+cursor: pointer;
+}
+
+.tab-buttons button.active {
+background: #007bff;
+color: white;
+}
+
+.tab-form {
+display: flex;
+flex-direction: column;
+}
+
+.tab-form label {
+margin-top: 10px;
+font-size: 14px;
+}
+
+.tab-form input {
+padding: 8px;
+margin-top: 4px;
+border-radius: 5px;
+border: 1px solid #ccc;
+}
+
+.tab-form button[type="submit"] {
+margin-top: 20px;
+padding: 10px;
+background: #007bff;
+border: none;
+color: white;
+border-radius: 6px;
+cursor: pointer;
+}
+
+
+/* Selaras dengan breakpoint theme: menu desktop aktif mulai 1200px. */
+@media only screen and (max-width: 1199px) {
+div.gallery {
+display: none;
+}
+
+.mainmenu {
+display: none;
+}
+
+/* Sembunyikan markup asli sebelum mmenu selesai menginisialisasi panelnya. */
+#mobile-nav:not(.mm-menu) {
+display: none;
+}
+
+#newsletterForm .input-group-btn .btn {
+height: 40px;
+}
+
+form .form-horizontal div.form-group label {
+label: 10px 0px !important;
+}
+}
+@media only screen and (min-width: 1200px) {
+#mobile-nav {
+display: none !important;
+}
+}
+</style>
+<style>
+.btn-color {
+background-color: #00529C !important;
+color: #fff;
+}
+
+.btn-color-2 {
+background-color: #0857c3 !important;
+color: #fff;
+}
+
+.btn-color:hover {
+background-color: #00529C !important;
+color: #fff;
+}
+
+.btn-color-2:hover {
+background-color: #0857c3 !important;
+color: #fff;
+}
+
+.background-color-1 {
+background-color: #00529C !important;
+}
+
+.background-color-2 {
+background-color: #0857c3 !important;
+}
+
+.color-1 {
+color: #00529C !important;
+}
+
+.color-2 {
+color: #0857c3 !important;
+}
+
+.modal-content {
+border-radius: 1rem;
+}
+
+.nav-tabs .nav-link.active {
+background-color: #113366;
+color: #fff;
+}
+
+.nav-tabs .nav-link {
+border-radius: 0.5rem 0.5rem 0 0;
+}
+
+@media (max-width: 480px) {
+.logo-club-carousel {
+display: none !important;
+}
+}
+
+.header-2 .sf-arrows .sf-with-ul:after {
+margin-top: -4px !important;
+}
+
+header .logo img {
+max-height: 72px !important;
+}
+/* Header mobile/tablet: identitas di atas, strip klub di bawah. */
+@media (max-width: 1199px) {
+.header-2 .headerbox {
+padding: 10px 24px 8px;
+}
+.header-2 .headerbox > .container > .row {
+position: relative;
+display: grid;
+grid-template-columns: minmax(72px, 1fr) 46px minmax(72px, 1fr);
+grid-template-areas:
+"competition menu brand"
+"clubs clubs clubs";
+grid-template-rows: 66px 46px;
+align-items: center;
+row-gap: 0;
+overflow: hidden;
+}
+.header-2 .headerbox > .container > .row > .col:nth-child(1) {
+grid-area: competition;
+width: auto;
+padding: 0;
+}
+.header-2 .headerbox > .container > .row > .col:nth-child(1) .logo {
+ext-align: left !important;
+}
+.header-2 .competition-header-logo {
+display: block;
+width: 62px !important;
+height: 58px !important;
+max-height: none !important;
+margin: 0;
+object-fit: contain;
+}
+.header-2 .headerbox > .container > .row > .col:nth-child(2) {
+display: contents;
+}
+.header-2 .headerbox > .container > .row > .col:nth-child(3) {
+display: block;
+grid-area: brand;
+width: auto;
+padding: 0;
+}
+.header-2 .headerbox > .container > .row > .col:nth-child(3) .logo {
+ext-align: right !important;
+}
+.header-2 .ileague-header-logo {
+display: inline-block;
+width: 62px !important;
+height: 58px !important;
+max-height: none !important;
+object-fit: contain;
+}
+.header-2 .club-carousel,
+.header-2 .club-carousel:not(.slick-initialized) {
+grid-area: clubs;
+height: 46px;
+margin: 0;
+padding: 0;
+}
+.header-2 .club-carousel .logo-club-carousel,
+.header-2 .club-carousel:not(.slick-initialized) .logo-club-carousel {
+display: flex !important;
+align-items: center;
+justify-content: center;
+height: 46px;
+}
+.header-2 .club-carousel .logo-club-carousel img {
+width: 30px !important;
+height: 30px !important;
+object-fit: contain;
+}
+.header-2 .mobile-nav {
+position: static;
+grid-area: menu;
+justify-self: center;
+float: none;
+display: flex;
+align-items: center;
+justify-content: center;
+width: 46px;
+height: 46px;
+margin: 0;
+border-radius: 0;
+background: transparent;
+color: #00529C;
+font-size: 1.7rem;
+line-height: 1;
+}
+}
+/* @media (min-width: 1200px) {
+.conta {
+max-width: 2000px !important;
+}
+} */
+
+.container {
+padding-right: 0 !important;
+padding-left: 0 !important;
+}
+</style>
+<!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-144251490-2"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9193590792690385"
+crossorigin="anonymous"></script>
+
+<script>
+window.dataLayer = window.dataLayer || [];
+
+function gtag() {
+dataLayer.push(arguments);
+}
+gtag('js', new Date());
+
+gtag('config', 'UA-144251490-2');
+</script>
+
+<!-- Taruh di <head> atau sebelum tutup </body> -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+</script>
+
+</head>
+
+<body>
+
+<!-- layout-->
+<div id="layout">
+<!-- Header-->
+<header class="header-2">
+<!-- End headerbox-->
+<div class="headerbox">
+<div class="container">
+<div class="row justify-content-between align-items-center">
+<!-- Logo-->
+<div class="col col-xl-2">
+<div class="logo" style="text-align:center">
+<a href="https://www.ileague.id/home/index/BRI_SUPER_LEAGUE_2026-27" title="Return Home">
+<img src="https://assets.ileague.id/assets/img/competition-logo/95.png" alt="Logo Kompetisi" class="logo_img competition-header-logo">
+</a>
+</div>
+</div>
+<!-- End Logo-->
+
+<!-- Adds nav-->
+<div class="col col-xl-8">
+<ul class="club-carousel">
+<li class="logo-club-carousel">
+<a target="1" href="http://www.aremafc.com">
+<img width="25px" height="25px" src="https://assets.ileague.id/uploads/images/logo/95/h/50/32.png"
+alt="logo-AREMA FC" title="AREMA FC"
+style="line-height: 23px;">
+</a>
+</li>
+<li class="logo-club-carousel">
+<a target="1" href="http://www.baliutd.com">
+<img width="25px" height="25px" src="https://assets.ileague.id/uploads/images/logo/95/h/50/71.png"
+alt="logo-BALI UNITED FC" title="BALI UNITED FC"
+style="line-height: 23px;">
+</a>
+</li>
+<li class="logo-club-carousel">
+<a target="1" href="http://bhayangkarapresisilampungfc.com">
+<img width="25px" height="25px" src="https://assets.ileague.id/uploads/images/logo/95/h/50/30.png"
+alt="logo-BHAYANGKARA LAMPUNG FC" title="BHAYANGKARA LAMPUNG FC"
+style="line-height: 23px;">
+</a>
+</li>
+<li class="logo-club-carousel">
+<a target="1" href="http://borneofc.id">
+<img width="25px" height="25px" src="https://assets.ileague.id/uploads/images/logo/95/h/50/192.png"
+alt="logo-BORNEO FC SAMARINDA" title="BORNEO FC SAMARINDA"
+style="line-height: 23px;">
+</a>
+</li>
+<li class="logo-club-carousel">
+<a target="1" href="http://www.dewaunited.com">
+<img width="25px" height="25px" src="https://assets.ileague.id/uploads/images/logo/95/h/50/209.png"
+alt="logo-DEWA UNITED BANTEN FC" title="DEWA UNITED BANTEN FC"
+style="line-height: 23px;">
+</a>
+</li>
+<li class="logo-club-carousel">
+<a target="1" href="http://-">
+<img width="25px" height="25px" src="https://assets.ileague.id/uploads/images/logo/95/h/50/1814914856.png"
+alt="logo-GARUDAYAKSA FC" title="GARUDAYAKSA FC"
+style="line-height: 23px;">
+</a>
+</li>
+<li class="logo-club-carousel">
+<a target="1" href="http://-">
+<img width="25px" height="25px" src="https://assets.ileague.id/uploads/images/logo/95/h/50/2409755.png"
+alt="logo-ISENMULANG KALTENG FC" title="ISENMULANG KALTENG FC"
+style="line-height: 23px;">
+</a>
+</li>
+<li class="logo-club-carousel">
+<a target="1" href="http://MALUTUNITEDFC.COM">
+<img width="25px" height="25px" src="https://assets.ileague.id/uploads/images/logo/95/h/50/1819851379.png"
+alt="logo-JAVA UNITED FC" title="JAVA UNITED FC"
+style="line-height: 23px;">
+</a>
+</li>
+<li class="logo-club-carousel">
+<a target="1" href="http://maduraunitedfc.id">
+<img width="25px" height="25px" src="https://assets.ileague.id/uploads/images/logo/95/h/50/40.png"
+alt="logo-MADURA UNITED FC" title="MADURA UNITED FC"
+style="line-height: 23px;">
+</a>
+</li>
+<li class="logo-club-carousel">
+<a target="1" href="http://www.persebaya.id">
+<img width="25px" height="25px" src="https://assets.ileague.id/uploads/images/logo/95/h/50/280.png"
+alt="logo-PERSEBAYA SURABAYA" title="PERSEBAYA SURABAYA"
+style="line-height: 23px;">
+</a>
+</li>
+<li class="logo-club-carousel">
+<a target="1" href="http://PERSIB.CO.ID">
+<img width="25px" height="25px" src="https://assets.ileague.id/uploads/images/logo/95/h/50/11.png"
+alt="logo-PERSIB BANDUNG" title="PERSIB BANDUNG"
+style="line-height: 23px;">
+</a>
+</li>
+<li class="logo-club-carousel">
+<a target="1" href="http://PERSIJA.ID">
+<img width="25px" height="25px" src="https://assets.ileague.id/uploads/images/logo/95/h/50/12.png"
+alt="logo-PERSIJA JAKARTA" title="PERSIJA JAKARTA"
+style="line-height: 23px;">
+</a>
+</li>
+<li class="logo-club-carousel">
+<a target="1" href="http://persijap.id">
+<img width="25px" height="25px" src="https://assets.ileague.id/uploads/images/logo/95/h/50/21.png"
+alt="logo-PERSIJAP JEPARA" title="PERSIJAP JEPARA"
+style="line-height: 23px;">
+</a>
+</li>
+<li class="logo-club-carousel">
+<a target="1" href="http://HTTPS://WWW.PERSIKFC.ID/">
+<img width="25px" height="25px" src="https://assets.ileague.id/uploads/images/logo/95/h/50/37.png"
+alt="logo-PERSIK KEDIRI" title="PERSIK KEDIRI"
+style="line-height: 23px;">
+</a>
+</li>
+<li class="logo-club-carousel">
+<a target="1" href="http://persitafc.com">
+<img width="25px" height="25px" src="https://assets.ileague.id/uploads/images/logo/95/h/50/15.png"
+alt="logo-PERSITA" title="PERSITA"
+style="line-height: 23px;">
+</a>
+</li>
+<li class="logo-club-carousel">
+<a target="1" href="http://www.psimjogja.id">
+<img width="25px" height="25px" src="https://assets.ileague.id/uploads/images/logo/95/h/50/27.png"
+alt="logo-PSIM YOGYAKARTA" title="PSIM YOGYAKARTA"
+style="line-height: 23px;">
+</a>
+</li>
+<li class="logo-club-carousel">
+<a target="1" href="http://www.psmmakassar.co.id">
+<img width="25px" height="25px" src="https://assets.ileague.id/uploads/images/logo/95/h/50/50.png"
+alt="logo-PSM MAKASSAR" title="PSM MAKASSAR"
+style="line-height: 23px;">
+</a>
+</li>
+<li class="logo-club-carousel">
+<a target="1" href="http://pssleman.id">
+<img width="25px" height="25px" src="https://assets.ileague.id/uploads/images/logo/95/h/50/23.png"
+alt="logo-PSS SLEMAN " title="PSS SLEMAN "
+style="line-height: 23px;">
+</a>
+</li>
+</ul>
+<!-- mainmenu-->
+<nav class="mainmenu" style="z-index:1000">
+<div class="container custom-container">
+<!-- Menu-->
+<ul class="sf-menu" id="menu" style="text-align:center">
+<li class="current">
+<a
+href="https://www.ileague.id/home/index/BRI_SUPER_LEAGUE_2026-27">Beranda</a>
+</li>
+<li class="current">
+<a href="#">Kompetisi</a>
+<ul class="sub-current">
+<li>
+<a
+href="https://www.ileague.id/home/index/BRI_SUPER_LEAGUE_2026-27">BRI SUPER LEAGUE 2026-27</a>
+</li>
+<li>
+<a
+href="https://www.ileague.id/home/index/PEGADAIAN_CHAMPIONSHIP_2026-27">PEGADAIAN CHAMPIONSHIP 2026-27</a>
+</li>
+<li>
+<a
+href="https://www.ileague.id/home/index/LIGA_NUSANTARA_2026-27">LIGA NUSANTARA 2026-27</a>
+</li>
+<li>
+<a
+href="https://www.ileague.id/home/index/EPA_ONE_U20_2026-27">EPA ONE U20 2026-27</a>
+</li>
+<li>
+<a
+href="https://www.ileague.id/home/index/EPA_ONE_U18_2026-27">EPA ONE U18 2026-27</a>
+</li>
+<li>
+<a
+href="https://www.ileague.id/home/index/EPA_ONE_U16_2026-27">EPA ONE U16 2026-27</a>
+</li>
+<li>
+<a
+href="https://www.ileague.id/home/index/EPA_CHAMPIONSHIP_U19_2026">EPA CHAMPIONSHIP U19 2026</a>
+</li>
+<li>
+<a
+href="https://www.ileague.id/home/index/INDONESIA_WOMENS_LEAGUE_2026-27">INDONESIA WOMENS LEAGUE 2026-27</a>
+</li>
+<li>
+<a
+href="https://www.ileague.id/home/index/I.LEAGUE_CUP_2026-2027">I.LEAGUE CUP 2026-2027</a>
+</li>
+</ul>
+</li>
+<li class="current">
+<a href="https://www.ileague.id/fixtures/index/BRI_SUPER_LEAGUE_2026-27/15/0"
+style="color: #113366">
+Jadwal                                                </a>
+</li>
+
+<li class="current">
+<a href="https://www.ileague.id/table/index/BRI_SUPER_LEAGUE_2026-27"
+style="color:">
+Klasemen                                                </a>
+</li>
+<li class="current">
+<a href="https://www.ileague.id/clubs/index/BRI_SUPER_LEAGUE_2026-27"
+style="color:">
+Klub                                                </a>
+</li>
+<!-- <li class="current">
+<a href="#">Berita</a>
+<ul class="sub-current">
+<li>
+<a href="https://www.ileague.id/news/index/BRI_SUPER_LEAGUE_2026-27">BERITA</a>
+</li>
+<li>
+<a href="https://www.ileague.id/press/index/BRI_SUPER_LEAGUE_2026-27">RILIS</a>
+</li>
+<li>
+<a href="https://www.ileague.id/sisilain/index/BRI_SUPER_LEAGUE_2026-27">SISI LAIN</a>
+</li>
+</ul>
+</li> -->
+<li class="current">
+<!-- <a href="#">Galeri</a> -->
+<a href="#">MEDIA</a>
+<ul class="sub-current">
+<li>
+<a
+href="https://www.ileague.id/news/index/BRI_SUPER_LEAGUE_2026-27">BERITA</a>
+</li>
+<li>
+<a
+href="https://www.ileague.id/press/index/BRI_SUPER_LEAGUE_2026-27">RILIS</a>
+</li>
+<li>
+<a
+href="https://www.ileague.id/sisilain/index/BRI_SUPER_LEAGUE_2026-27">SISI LAIN</a>
+</li>
+<li>
+<a
+href="https://www.ileague.id/photo/index/BRI_SUPER_LEAGUE_2026-27">FOTO</a>
+</li>
+<li>
+<a
+href="https://www.ileague.id/video/index/BRI_SUPER_LEAGUE_2026-27">VIDEO</a>
+</li>
+<li>
+<a
+href="https://www.ileague.id/fakta_menarik/index/BRI_SUPER_LEAGUE_2026-27">BOOKLET</a>
+</li>
+<li>
+<a
+href="https://www.ileague.id/matchweek_summary/index/BRI_SUPER_LEAGUE_2026-27">LAPORAN PERTANDINGAN</a>
+</li>
+</ul>
+</li>
+<li>
+<a
+href="https://www.ileague.id/top_actions/club/BRI_SUPER_LEAGUE_2026-27">STATS</a>
+</li>
+<!-- <li class="current">
+<a href="#">CLD</a>
+<ul class="sub-current">
+<li>
+<a
+href="https://www.ileague.id/cld/news/index/BRI_SUPER_LEAGUE_2026-27">BERITA</a>
+</li>
+<li>
+<a
+href="https://www.ileague.id/cld/gallery/index/BRI_SUPER_LEAGUE_2026-27">GALERI</a>
+</li>
+<li>
+<a
+href="https://www.ileague.id/cld/document/index/BRI_SUPER_LEAGUE_2026-27">DOKUMEN</a>
+</li>
+</ul>
+</li> -->
+<li class="current">
+<a href="#">Lainnya</a>
+<ul class="sub-current">
+<li>
+<a
+href="https://www.ileague.id/referee/index/BRI_SUPER_LEAGUE_2026-27">WASIT</a>
+</li>
+<!--li>
+<a href="#">PELATIH</a>
+</li-->
+<li>
+<a
+href="https://www.ileague.id/publikasi/index">PUBLIKASI</a>
+</li>
+<li>
+<a
+href="https://www.ileague.id/history/index">RIWAYAT</a>
+</li>
+<!-- <li>
+<a href="https://www.ileague.id/livescore/index">LIVE SCORE</a>
+</li> -->
+</ul>
+</li>
+<li class="current language-switcher">
+<a href="#">
+<span
+style="display:inline-block; background:#f0f0f0; padding:0px 5px; border-radius:4px;">
+<img src="https://flagcdn.com/w40/id.png" width="20" alt="Indonesia" data-site-language-flag>
+</span>
+</a>
+<!-- <a href="#"><span style="display: inline-block; background: #f0f0f0; padding: 5px; border-radius: 4px;"><img src="https://flagcdn.com/w40/id.png" width="20" alt="English" style=""></span></a> -->
+<ul class="sub-current" style="right: 0; left: auto !important;">
+<li>
+<a href="https://www.ileague.id/welcome/switch_language/english" data-site-language-switch="english">
+<img src="https://flagcdn.com/w40/gb.png" width="20"
+alt="English" style="margin-right: 5px;"> EN
+</a>
+</li>
+<li>
+<a href="https://www.ileague.id/welcome/switch_language/indonesian" data-site-language-switch="indonesian">
+<img src="https://flagcdn.com/w40/id.png" width="20"
+alt="Indonesian" style="margin-right: 5px;"> ID
+</a>
+</li>
+</ul>
+</li>
+<!-- <li>
+<a href="#" data-bs-toggle="modal" data-bs-target="#authModal" title="Login / Sign Up">
+<i class="fa fa-user" style="font-size: 16px; color: #113366;"></i>
+</a>
+</li> -->
+
+
+<!-- <li class="current">
+<a href="#">ID</a>
+<ul class="sub-current">
+<li>
+<a href="https://www.ileague.id/welcome/switch_language/english">English</a>
+</li>
+<li>
+<a href="https://www.ileague.id/welcome/switch_language/indonesian">Bahasa</a>
+</li>
+</ul>
+</li> -->
+</ul>
+<!-- End Menu-->
+</div>
+</nav>
+<!-- End mainmenu-->
+
+<!-- Call Nav Menu-->
+<a class="mobile-nav" href="#mobile-nav" onclick="return showMobileMenu(event)"><i
+class="fa fa-bars"></i></a>
+<!-- End Call Nav Menu-->
+</div>
+<!-- End nav Header-->
+<div class="col col-xl-2" style="text-align:center">
+<div class="logo" style="text-align:center">
+<!-- <img src="https://assets.ileague.id/uploads/images/logo/logo-color-ver.png" alt="Logo" class="logo_img" style="max-width: 30%;"> -->
+<img src="https://assets.ileague.id/uploads/images/logo/logo-color-ver.png" alt="ILeague" class="logo_img ileague-header-logo">
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="modal fade" id="authModal" tabindex="-1" aria-labelledby="authModalLabel" aria-hidden="true">
+<div class="modal-dialog modal-dialog-centered">
+<div class="modal-content rounded-4 shadow-lg">
+<div class="modal-header border-0 pb-0">
+<h5 class="modal-title" id="authModalLabel">Selamat Datang!</h5>
+<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+</div>
+<div class="modal-body pt-0">
+<!-- Tabs -->
+<ul class="nav nav-tabs nav-justified mb-3" id="authTab" role="tablist">
+<li class="nav-item" role="presentation">
+<button class="nav-link active" id="login-tab" data-bs-toggle="tab"
+data-bs-target="#login" type="button" role="tab">Login</button>
+</li>
+<li class="nav-item" role="presentation">
+<button class="nav-link" id="signup-tab" data-bs-toggle="tab"
+data-bs-target="#signup" type="button" role="tab">Sign Up</button>
+</li>
+</ul>
+
+<!-- Tab Content -->
+<div class="tab-content">
+<!-- Login Form -->
+<div class="tab-pane fade show active" id="login" role="tabpanel">
+<form action="https://www.ileague.id/login" method="POST">
+<div class="mb-3">
+<label for="loginEmail" class="form-label">Email</label>
+<input type="email" class="form-control" id="loginEmail" name="email"
+required>
+</div>
+<div class="mb-3">
+<label for="loginPassword" class="form-label">Password</label>
+<input type="password" class="form-control" id="loginPassword"
+name="password" required>
+</div>
+<button type="submit" class="btn btn-primary w-100 rounded-pill">Login</button>
+</form>
+</div>
+
+<!-- Sign Up Form -->
+<div class="tab-pane fade" id="signup" role="tabpanel">
+<form id="registerForm" action="https://www.ileague.id/register" method="POST">
+<div class="mb-3">
+<label for="signupName" class="form-label">Nama Lengkap</label>
+<input type="text" class="form-control" id="signupName" name="name"
+required>
+</div>
+<div class="mb-3">
+<label for="signupEmail" class="form-label">Email</label>
+<input type="email" class="form-control" id="signupEmail" name="email"
+required>
+</div>
+<div class="mb-3">
+<label for="signupPassword" class="form-label">Password</label>
+<input type="password" class="form-control" id="signupPassword"
+name="password" required>
+</div>
+<button type="submit" class="btn btn-success w-100 rounded-pill">Sign
+Up</button>
+</form>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- End headerbox-->
+</header>
+<!-- End Header-->
+
+
+<!-- Mobile Nav-->
+<div id="mobile-nav">
+<!-- Menu-->
+<ul>
+<li class="current">
+<a href="https://www.ileague.id/home/index/BRI_SUPER_LEAGUE_2026-27">Beranda</a>
+</li>
+<li class="current">
+<a href="#">Kompetisi</a>
+<ul class="sub-current">
+<li>
+<a href="https://www.ileague.id/home/index/BRI_SUPER_LEAGUE_2026-27">BRI SUPER LEAGUE 2026-27</a>
+</li>
+<li>
+<a href="https://www.ileague.id/home/index/PEGADAIAN_CHAMPIONSHIP_2026-27">PEGADAIAN CHAMPIONSHIP 2026-27</a>
+</li>
+<li>
+<a href="https://www.ileague.id/home/index/LIGA_NUSANTARA_2026-27">LIGA NUSANTARA 2026-27</a>
+</li>
+<li>
+<a href="https://www.ileague.id/home/index/EPA_ONE_U20_2026-27">EPA ONE U20 2026-27</a>
+</li>
+<li>
+<a href="https://www.ileague.id/home/index/EPA_ONE_U18_2026-27">EPA ONE U18 2026-27</a>
+</li>
+<li>
+<a href="https://www.ileague.id/home/index/EPA_ONE_U16_2026-27">EPA ONE U16 2026-27</a>
+</li>
+<li>
+<a href="https://www.ileague.id/home/index/EPA_CHAMPIONSHIP_U19_2026">EPA CHAMPIONSHIP U19 2026</a>
+</li>
+<li>
+<a href="https://www.ileague.id/home/index/INDONESIA_WOMENS_LEAGUE_2026-27">INDONESIA WOMENS LEAGUE 2026-27</a>
+</li>
+<li>
+<a href="https://www.ileague.id/home/index/I.LEAGUE_CUP_2026-2027">I.LEAGUE CUP 2026-2027</a>
+</li>
+</ul>
+</li>
+<li class="current">
+<a href="https://www.ileague.id/fixtures/index/BRI_SUPER_LEAGUE_2026-27"
+style="color:#113366">Jadwal</a>
+</li>
+<li class="current">
+<a href="https://www.ileague.id/table/index/BRI_SUPER_LEAGUE_2026-27"
+style="color:">Klasemen</a>
+</li>
+<li class="current">
+<a href="https://www.ileague.id/clubs/index/BRI_SUPER_LEAGUE_2026-27"
+style="color:">Klub</a>
+</li>
+<!-- <li class="current">
+<a href="#">Berita</a>
+<ul class="sub-current">
+<li>
+<a href="https://www.ileague.id/news/index/BRI_SUPER_LEAGUE_2026-27">BERITA</a>
+</li>
+<li>
+<a href="https://www.ileague.id/press/index/BRI_SUPER_LEAGUE_2026-27">RILIS</a>
+</li>
+</ul>
+</li> -->
+<li class="current">
+<a href="#">Media</a>
+<!-- <ul class="sub-current">
+<li>
+<a href="https://www.ileague.id/photo/index/BRI_SUPER_LEAGUE_2026-27">FOTO</a>
+</li>
+<li>
+<a href="https://www.ileague.id/video/index/BRI_SUPER_LEAGUE_2026-27">VIDEO</a>
+</li>
+<li>
+<a href="https://www.ileague.id/fakta_menarik/index/BRI_SUPER_LEAGUE_2026-27">BOOKLET</a>
+</li>
+<li>
+<a href="https://www.ileague.id/matchweek_summary/index/BRI_SUPER_LEAGUE_2026-27">LAPORAN PERTANDINGAN</a>
+</li>
+</ul> -->
+<ul class="sub-current">
+<li>
+<a
+href="https://www.ileague.id/news/index/BRI_SUPER_LEAGUE_2026-27">BERITA</a>
+</li>
+<li>
+<a
+href="https://www.ileague.id/press/index/BRI_SUPER_LEAGUE_2026-27">RILIS</a>
+</li>
+<li>
+<a
+href="https://www.ileague.id/sisilain/index/BRI_SUPER_LEAGUE_2026-27">SISI LAIN</a>
+</li>
+<li>
+<a
+href="https://www.ileague.id/photo/index/BRI_SUPER_LEAGUE_2026-27">FOTO</a>
+</li>
+<li>
+<a
+href="https://www.ileague.id/video/index/BRI_SUPER_LEAGUE_2026-27">VIDEO</a>
+</li>
+<li>
+<a
+href="https://www.ileague.id/fakta_menarik/index/BRI_SUPER_LEAGUE_2026-27">BOOKLET</a>
+</li>
+<li>
+<a
+href="https://www.ileague.id/matchweek_summary/index/BRI_SUPER_LEAGUE_2026-27">LAPORAN PERTANDINGAN</a>
+</li>
+</ul>
+</li>
+<li class="current">
+<a
+href="https://www.ileague.id/top_actions/club/BRI_SUPER_LEAGUE_2026-27">Stats</a>
+</li>
+<!-- <li class="current">
+<a href="#">CLD</a>
+<ul class="sub-current">
+<li>
+<a
+href="https://www.ileague.id/cld/news/index/BRI_SUPER_LEAGUE_2026-27">BERITA</a>
+</li>
+<li>
+<a
+href="https://www.ileague.id/cld/gallery/index/BRI_SUPER_LEAGUE_2026-27">GALERI</a>
+</li>
+<li>
+<a
+href="https://www.ileague.id/cld/document/index/BRI_SUPER_LEAGUE_2026-27">DOKUMEN</a>
+</li>
+</ul>
+</li> -->
+<li class="current">
+<a href="#">Lainnya</a>
+<ul class="sub-current">
+<!-- <li>r -->
+<li>
+<a
+href="https://www.ileague.id/referee/index/BRI_SUPER_LEAGUE_2026-27">WASIT</a>
+</li>
+<!-- <li>
+<a href="#">PELATIH</a>
+</li> -->
+<li>
+<a href="https://www.ileague.id/publikasi/index">PUBLIKASI</a>
+</li>
+<li>
+<a href="https://www.ileague.id/history/index">RIWAYAT</a>
+</li>
+<!-- <li>
+<a href="https://www.ileague.id/livescore/index">LIVE SCORE</a>
+</li> -->
+</ul>
+</li>
+
+<li class="current language-switcher">
+<a href="#">ID</a>
+<ul class="sub-current" style="right: 0; left: auto !important;">
+<li>
+<a href="https://www.ileague.id/welcome/switch_language/english" data-site-language-switch="english">
+<img src="https://flagcdn.com/w40/gb.png" width="20" alt="English"
+style="margin-right: 5px;"> EN
+</a>
+</li>
+<li>
+<a href="https://www.ileague.id/welcome/switch_language/indonesian" data-site-language-switch="indonesian">
+<img src="https://flagcdn.com/w40/id.png" width="20" alt="Indonesian"
+style="margin-right: 5px;"> ID
+</a>
+</li>
+</ul>
+</li>
+
+<!-- <li class="current">
+<a href="#" onclick="openAuthModal()">
+<i class="fa fa-user"></i> Login
+</a>
+</li> -->
+</ul>
+<!-- End Menu-->
+</div>
+
+<!-- End Mobile Nav-->
+<style>
+.head-banner {
+background-image: url('https://assets.ileague.id/uploads/images/banner/88.png');
+background-size: contain;
+background-position: center top;
+background-repeat: no-repeat;
+padding: 0;
+height: 12rem;
+}
+
+.head-banner-link {
+display: block;
+}
+
+@media(max-width:640px) {
+.head-banner {
+background-image: url('https://assets.ileague.id/uploads/images/banner/88.png');
+}
+}
+</style>
+
+<div class="head-banner">
+<div class="container">
+<div class="row">
+<div class="col-md-12">
+<div style="padding:3rem">
+<h1 style="color:#fff;font-size:4rem;font-weight:bold">
+<!--?=ucfirst($page);?-->
+</h1>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Modal Login/Register -->
+<div id="authModal" class="modal">
+<div class="modal-content">
+<span class="close" onclick="closeAuthModal()">&times;</span>
+
+<!-- Tab Buttons -->
+<div class="tab-buttons">
+<button id="loginTab" onclick="showTab('login')">Login</button>
+<button id="registerTab" onclick="showTab('register')">Register</button>
+</div>
+
+<!-- Login Form -->
+<form id="loginForm" action="https://www.ileague.id/auth/login" method="post" class="tab-form">
+<h2>Login</h2>
+<label>Email</label>
+<input type="email" name="email" required>
+<label>Password</label>
+<input type="password" name="password" required>
+<button type="submit">Masuk</button>
+</form>
+
+<!-- Register Form -->
+<form id="registerForm" action="https://www.ileague.id/auth/register" method="post" class="tab-form"
+style="display:none;">
+<h2>Register</h2>
+<label>Nama</label>
+<input type="text" name="name" required>
+<label>Email</label>
+<input type="email" name="email" required>
+<label>Password</label>
+<input type="password" name="password" required>
+<label>Konfirmasi Password</label>
+<input type="password" name="password_confirm" required>
+<button type="submit">Daftar</button>
+</form>
+</div>
+</div>
+<style type="text/css">
+.table-hover tbody tr:hover td,
+.table-hover tbody tr:hover th {
+background-color: #FF8C00;
+color: white;
+}
+
+/*.table-row{
+		cursor:pointer;
+	}*/
+.table {
+display: table;
+}
+
+.table-row {
+display: table-row;
+cursor: pointer;
+color: black;
+margin-top: 80px;
+}
+
+.table-row:hover {
+background-color: #FF8C00;
+color: black
+}
+
+.table-cell {
+display: table-cell;
+}
+
+.noborder {
+border: none;
+}
+
+.nobordernd {
+border-left-color: white;
+border-right-color: white;
+}
+
+.gw-filter {
+width: 84px;
+min-height: 42px;
+height: 42px;
+margin: 0;
+padding-top: 7px !important;
+padding-bottom: 7px !important;
+font-size: 18px;
+ext-align: center;
+}
+.fixtures-week-picker {
+display: flex;
+justify-content: center;
+margin: 12px 0 4px;
+}
+.fixtures-week-picker form {
+display: inline-flex;
+align-items: center;
+gap: 8px;
+margin: 0;
+}
+.fixtures-week-picker .btn {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+width: 42px;
+height: 42px;
+margin: 0;
+padding: 0;
+border-radius: 7px;
+font-size: 16px;
+}
+.fixtures-week-picker .btn i {
+margin: 0;
+}
+.broadcast-logo {
+display: block;
+float: none !important;
+width: auto !important;
+height: 24px !important;
+max-width: 40px;
+margin: 0 auto !important;
+object-fit: contain;
+vertical-align: middle;
+}
+@media (max-width: 576px) {
+.fixtures-week-picker form {
+gap: 6px;
+}
+}
+</style>
+
+<!-- Section Area - Content Central -->
+<section class="content-info">
+
+<div class="panel-box">
+<div class="row">
+<div class="col-lg-12 text-center" style="margin-top: 20px">
+</div>
+
+<div class="col-lg-11"
+style="border:0;color: black;text-align: center;font-size: 15px; margin-right: auto; 	margin-left: auto;overflow: auto;">
+<div class="col-lg-12 form-group"><br>
+<h3 class="title no-margin">Jadwal dan Hasil Pertandingan                        BRI SUPER LEAGUE 2026-27</h3>
+<div class="fixtures-week-picker">
+<form method="post" action="https://www.ileague.id/fixtures/index/BRI_SUPER_LEAGUE_2026-27">
+<a href="https://www.ileague.id/fixtures/index/BRI_SUPER_LEAGUE_2026-27/13" class="btn btn-dark" role="button"><i
+class="fa fa-caret-left"></i></a>
+<select name="selectgw" class="gw-filter" data-select2-search="false">
+<option value="1" >1</option>
+<option value="2" >2</option>
+<option value="3" >3</option>
+<option value="4" >4</option>
+<option value="5" >5</option>
+<option value="6" >6</option>
+<option value="7" >7</option>
+<option value="8" >8</option>
+<option value="9" >9</option>
+<option value="10" >10</option>
+<option value="11" >11</option>
+<option value="12" >12</option>
+<option value="13" >13</option>
+<option value="14" selected>14</option>
+<option value="15" >15</option>
+<option value="16" >16</option>
+<option value="17" >17</option>
+<option value="18" >18</option>
+<option value="19" >19</option>
+<option value="20" >20</option>
+<option value="21" >21</option>
+<option value="22" >22</option>
+<option value="23" >23</option>
+<option value="24" >24</option>
+<option value="25" >25</option>
+<option value="26" >26</option>
+<option value="27" >27</option>
+<option value="28" >28</option>
+<option value="29" >29</option>
+<option value="30" >30</option>
+<option value="31" >31</option>
+<option value="32" >32</option>
+<option value="33" >33</option>
+</select>
+<button class="btn btn-info"><i class="fa fa-search"></i></button>
+<a href="https://www.ileague.id/fixtures/index/BRI_SUPER_LEAGUE_2026-27/15" class="btn btn-dark" role="button"><i
+class="fa fa-caret-right"></i></a>
+<input type="hidden" name="id_babak" value="0">
+</form>
+</div>
+
+<style>
+.btn-tab-fixtures {
+padding: 10px 20px !important;
+border-radius: 10px;
+}
+</style>
+</div>
+<div class="tab-content" id="myTabContent">
+<div class="table table-hover table-responsive col-md-12">
+<div align="left" style="margin-top:10px" class="col-md-12">
+Sabtu, 12 Desember 2026</div>
+<a class="table-row"
+href="https://www.ileague.id/result/detail/BRI_SUPER_LEAGUE_2026-27/2026-12-12/MADURA_UNITED_FC/ISENMULANG_KALTENG_FC">
+<div style="border:0" class="table-cell">
+<table class="table-striped table-hover table-responsive" style="border:0;color: black;">
+<tr height="25" class="table-row" style="kground-color: white;font-size: 14px">
+<td style="border:0" width="25%" align="right">
+<b>MADURA UNITED FC</b>
+</td>
+<td style="border:0;padding:0; margin:0;" width="2%">
+<img src="https://assets.ileague.id/uploads/images/logo/95/h/50/40.png" style="border: none;"
+width="30" alt="">
+</td>
+<td style="border:0;">
+<span class="badge badge-secondary" style="background-color: #17a2b8;color: white;font-size: 15px"><span style="font-size:14px;color:#efff00;">FT</span> 0:1</span>                    </td>
+<td style="border:0;padding:0; margin:0;" width="2%">
+<img src="https://assets.ileague.id/uploads/images/logo/95/h/50/2409755.png" style="border: none"
+width="30" alt="">
+</td>
+<td style="border:0" width="25%" align="left">
+<b>ISENMULANG KALTENG FC</b>
+</td>
+<td style="border:0" width="30%" align="left">
+Gelora Madura Ratu Pamelingan                    </td>
+<td style="border:0;" width="10%" align="center">
+<img class="broadcast-logo" src="https://assets.ileague.id/assets/img/sponsors/INDOSIAR.png" width="40" style="border: none; padding:0; margin:0;">                                            </td>
+</tr>
+</table>
+</div>
+</a>
+<a class="table-row"
+href="https://www.ileague.id/result/detail/BRI_SUPER_LEAGUE_2026-27/2026-12-12/PERSIJA_JAKARTA/BALI_UNITED_FC">
+<div style="border:0" class="table-cell">
+<table class="table-striped table-hover table-responsive" style="border:0;color: black;">
+<tr height="25" class="table-row" style="kground-color: white;font-size: 14px">
+<td style="border:0" width="25%" align="right">
+<b>PERSIJA JAKARTA</b>
+</td>
+<td style="border:0;padding:0; margin:0;" width="2%">
+<img src="https://assets.ileague.id/uploads/images/logo/95/h/50/12.png" style="border: none;"
+width="30" alt="">
+</td>
+<td style="border:0;">
+<span class="badge badge-secondary" style="background-color: #17a2b8;color: white;font-size: 15px"><span style="font-size:14px;color:#efff00;">FT</span> 3:0</span>                    </td>
+<td style="border:0;padding:0; margin:0;" width="2%">
+<img src="https://assets.ileague.id/uploads/images/logo/95/h/50/71.png" style="border: none"
+width="30" alt="">
+</td>
+<td style="border:0" width="25%" align="left">
+<b>BALI UNITED FC</b>
+</td>
+<td style="border:0" width="30%" align="left">
+Jakarta International Stadium                    </td>
+<td style="border:0;" width="10%" align="center">
+<img class="broadcast-logo" src="https://assets.ileague.id/assets/img/sponsors/INDOSIAR.png" width="40" style="border: none; padding:0; margin:0;">                                            </td>
+</tr>
+</table>
+</div>
+</a>
+<div align="left" style="margin-top:10px" class="col-md-12">
+Minggu, 13 Desember 2026</div>
+<a class="table-row"
+href="https://www.ileague.id/result/detail/BRI_SUPER_LEAGUE_2026-27/2026-12-13/JAVA_UNITED_FC/PSM_MAKASSAR">
+<div style="border:0" class="table-cell">
+<table class="table-striped table-hover table-responsive" style="border:0;color: black;">
+<tr height="25" class="table-row" style="kground-color: white;font-size: 14px">
+<td style="border:0" width="25%" align="right">
+<b>JAVA UNITED FC</b>
+</td>
+<td style="border:0;padding:0; margin:0;" width="2%">
+<img src="https://assets.ileague.id/uploads/images/logo/95/h/50/1819851379.png" style="border: none;"
+width="30" alt="">
+</td>
+<td style="border:0;">
+<span class="badge badge-secondary" style="background-color: #17a2b8;color: white;font-size: 15px"><span style="font-size:14px;color:#efff00;">FT</span> 0:1</span>                    </td>
+<td style="border:0;padding:0; margin:0;" width="2%">
+<img src="https://assets.ileague.id/uploads/images/logo/95/h/50/50.png" style="border: none"
+width="30" alt="">
+</td>
+<td style="border:0" width="25%" align="left">
+<b>PSM MAKASSAR</b>
+</td>
+<td style="border:0" width="30%" align="left">
+Jatidiri                    </td>
+<td style="border:0;" width="10%" align="center">
+<img class="broadcast-logo" src="https://assets.ileague.id/assets/img/sponsors/INDOSIAR.png" width="40" style="border: none; padding:0; margin:0;">                                            </td>
+</tr>
+</table>
+</div>
+</a>
+<a class="table-row"
+href="https://www.ileague.id/result/detail/BRI_SUPER_LEAGUE_2026-27/2026-12-13/BORNEO_FC_SAMARINDA/PERSEBAYA_SURABAYA">
+<div style="border:0" class="table-cell">
+<table class="table-striped table-hover table-responsive" style="border:0;color: black;">
+<tr height="25" class="table-row" style="kground-color: white;font-size: 14px">
+<td style="border:0" width="25%" align="right">
+<b>BORNEO FC SAMARINDA</b>
+</td>
+<td style="border:0;padding:0; margin:0;" width="2%">
+<img src="https://assets.ileague.id/uploads/images/logo/95/h/50/192.png" style="border: none;"
+width="30" alt="">
+</td>
+<td style="border:0;">
+<span class="badge badge-secondary" style="background-color: #17a2b8;color: white;font-size: 15px"><span style="font-size:14px;color:#efff00;">FT</span> 1:0</span>                    </td>
+<td style="border:0;padding:0; margin:0;" width="2%">
+<img src="https://assets.ileague.id/uploads/images/logo/95/h/50/280.png" style="border: none"
+width="30" alt="">
+</td>
+<td style="border:0" width="25%" align="left">
+<b>PERSEBAYA SURABAYA</b>
+</td>
+<td style="border:0" width="30%" align="left">
+Segiri                    </td>
+<td style="border:0;" width="10%" align="center">
+<img class="broadcast-logo" src="https://assets.ileague.id/assets/img/sponsors/INDOSIAR.png" width="40" style="border: none; padding:0; margin:0;">                                            </td>
+</tr>
+</table>
+</div>
+</a>
+<a class="table-row"
+href="https://www.ileague.id/result/detail/BRI_SUPER_LEAGUE_2026-27/2026-12-13/GARUDAYAKSA_FC/DEWA_UNITED_BANTEN_FC">
+<div style="border:0" class="table-cell">
+<table class="table-striped table-hover table-responsive" style="border:0;color: black;">
+<tr height="25" class="table-row" style="kground-color: white;font-size: 14px">
+<td style="border:0" width="25%" align="right">
+<b>GARUDAYAKSA FC</b>
+</td>
+<td style="border:0;padding:0; margin:0;" width="2%">
+<img src="https://assets.ileague.id/uploads/images/logo/95/h/50/1814914856.png" style="border: none;"
+width="30" alt="">
+</td>
+<td style="border:0;">
+<span class="badge badge-secondary" style="background-color: #17a2b8;color: white;font-size: 15px"><span style="font-size:14px;color:#efff00;">FT</span> 0:6</span>                    </td>
+<td style="border:0;padding:0; margin:0;" width="2%">
+<img src="https://assets.ileague.id/uploads/images/logo/95/h/50/209.png" style="border: none"
+width="30" alt="">
+</td>
+<td style="border:0" width="25%" align="left">
+<b>DEWA UNITED BANTEN FC</b>
+</td>
+<td style="border:0" width="30%" align="left">
+Pakansari                    </td>
+<td style="border:0;" width="10%" align="center">
+<img class="broadcast-logo" src="https://assets.ileague.id/assets/img/sponsors/VIDIO.COM.png" width="40" style="border: none; padding:0; margin:0;">                                            </td>
+</tr>
+</table>
+</div>
+</a>
+<div align="left" style="margin-top:10px" class="col-md-12">
+Senin, 14 Desember 2026</div>
+<a class="table-row"
+href="https://www.ileague.id/result/detail/BRI_SUPER_LEAGUE_2026-27/2026-12-14/PSIM_YOGYAKARTA/AREMA_FC">
+<div style="border:0" class="table-cell">
+<table class="table-striped table-hover table-responsive" style="border:0;color: black;">
+<tr height="25" class="table-row" style="kground-color: white;font-size: 14px">
+<td style="border:0" width="25%" align="right">
+<b>PSIM YOGYAKARTA</b>
+</td>
+<td style="border:0;padding:0; margin:0;" width="2%">
+<img src="https://assets.ileague.id/uploads/images/logo/95/h/50/27.png" style="border: none;"
+width="30" alt="">
+</td>
+<td style="border:0;">
+<span class="badge badge-secondary" style="background-color: #17a2b8;color: white;font-size: 15px"><span style="font-size:14px;color:#efff00;">FT</span> 2:0</span>                    </td>
+<td style="border:0;padding:0; margin:0;" width="2%">
+<img src="https://assets.ileague.id/uploads/images/logo/95/h/50/32.png" style="border: none"
+width="30" alt="">
+</td>
+<td style="border:0" width="25%" align="left">
+<b>AREMA FC</b>
+</td>
+<td style="border:0" width="30%" align="left">
+Sultan Agung                    </td>
+<td style="border:0;" width="10%" align="center">
+<img class="broadcast-logo" src="https://assets.ileague.id/assets/img/sponsors/INDOSIAR.png" width="40" style="border: none; padding:0; margin:0;">                                            </td>
+</tr>
+</table>
+</div>
+</a>
+<a class="table-row"
+href="https://www.ileague.id/result/detail/BRI_SUPER_LEAGUE_2026-27/2026-12-14/PERSITA/BHAYANGKARA_LAMPUNG_FC">
+<div style="border:0" class="table-cell">
+<table class="table-striped table-hover table-responsive" style="border:0;color: black;">
+<tr height="25" class="table-row" style="kground-color: white;font-size: 14px">
+<td style="border:0" width="25%" align="right">
+<b>PERSITA</b>
+</td>
+<td style="border:0;padding:0; margin:0;" width="2%">
+<img src="https://assets.ileague.id/uploads/images/logo/95/h/50/15.png" style="border: none;"
+width="30" alt="">
+</td>
+<td style="border:0;">
+<span class="badge badge-secondary" style="background-color: #17a2b8;color: white;font-size: 15px"><span style="font-size:14px;color:#efff00;">FT</span> 1:1</span>                    </td>
+<td style="border:0;padding:0; margin:0;" width="2%">
+<img src="https://assets.ileague.id/uploads/images/logo/95/h/50/30.png" style="border: none"
+width="30" alt="">
+</td>
+<td style="border:0" width="25%" align="left">
+<b>BHAYANGKARA LAMPUNG FC</b>
+</td>
+<td style="border:0" width="30%" align="left">
+Banten International Stadium                    </td>
+<td style="border:0;" width="10%" align="center">
+<img class="broadcast-logo" src="https://assets.ileague.id/assets/img/sponsors/VIDIO.COM.png" width="40" style="border: none; padding:0; margin:0;">                                            </td>
+</tr>
+</table>
+</div>
+</a>
+<a class="table-row"
+href="https://www.ileague.id/result/detail/BRI_SUPER_LEAGUE_2026-27/2026-12-14/PERSIK_KEDIRI/PERSIJAP_JEPARA">
+<div style="border:0" class="table-cell">
+<table class="table-striped table-hover table-responsive" style="border:0;color: black;">
+<tr height="25" class="table-row" style="kground-color: white;font-size: 14px">
+<td style="border:0" width="25%" align="right">
+<b>PERSIK KEDIRI</b>
+</td>
+<td style="border:0;padding:0; margin:0;" width="2%">
+<img src="https://assets.ileague.id/uploads/images/logo/95/h/50/37.png" style="border: none;"
+width="30" alt="">
+</td>
+<td style="border:0;">
+<span class="badge badge-secondary" style="background-color: #17a2b8;color: white;font-size: 15px"><span style="font-size:14px;color:#efff00;">FT</span> 4:1</span>                    </td>
+<td style="border:0;padding:0; margin:0;" width="2%">
+<img src="https://assets.ileague.id/uploads/images/logo/95/h/50/21.png" style="border: none"
+width="30" alt="">
+</td>
+<td style="border:0" width="25%" align="left">
+<b>PERSIJAP JEPARA</b>
+</td>
+<td style="border:0" width="30%" align="left">
+Brawijaya                    </td>
+<td style="border:0;" width="10%" align="center">
+<img class="broadcast-logo" src="https://assets.ileague.id/assets/img/sponsors/INDOSIAR.png" width="40" style="border: none; padding:0; margin:0;">                                            </td>
+</tr>
+</table>
+</div>
+</a>
+<a class="table-row"
+href="https://www.ileague.id/result/detail/BRI_SUPER_LEAGUE_2026-27/2026-12-14/PERSIB_BANDUNG/PSS_SLEMAN_">
+<div style="border:0" class="table-cell">
+<table class="table-striped table-hover table-responsive" style="border:0;color: black;">
+<tr height="25" class="table-row" style="kground-color: white;font-size: 14px">
+<td style="border:0" width="25%" align="right">
+<b>PERSIB BANDUNG</b>
+</td>
+<td style="border:0;padding:0; margin:0;" width="2%">
+<img src="https://assets.ileague.id/uploads/images/logo/95/h/50/11.png" style="border: none;"
+width="30" alt="">
+</td>
+<td style="border:0;">
+<span class="badge badge-secondary" style="background-color: #17a2b8;color: white;font-size: 15px"><span style="font-size:14px;color:#efff00;">FT</span> 4:2</span>                    </td>
+<td style="border:0;padding:0; margin:0;" width="2%">
+<img src="https://assets.ileague.id/uploads/images/logo/95/h/50/23.png" style="border: none"
+width="30" alt="">
+</td>
+<td style="border:0" width="25%" align="left">
+<b>PSS SLEMAN </b>
+</td>
+<td style="border:0" width="30%" align="left">
+Gelora Bandung Lautan Api                    </td>
+<td style="border:0;" width="10%" align="center">
+<img class="broadcast-logo" src="https://assets.ileague.id/assets/img/sponsors/EXCLUSIVE VIDIO.png" width="40" style="border: none; padding:0; margin:0;">                                            </td>
+</tr>
+</table>
+</div>
+</a>
+</div>
+</div>
+
+</div>
+</div>
+</div>
+
+</section>
+<!-- End Section Area -  Content Central -->
+<!-- footer-->
+<footer id="footer" style="padding:0px;">
+<!-- Footer Top-->
+<div class="top-footer" style="background:url('https://assets.ileague.id/uploads/images/banner/head-95.png');background-size:cover;">
+<div class="">
+<div class="container">
+<div class="row">
+<div class="col-lg-12" align="center">
+<h5 style="color:#fff;margin-top:40px;font-weight:bold">Title Partner</h5>
+<a href="https://bri.co.id/" target="_blank" rel="nofollow"><img src="https://assets.ileague.id/uploads/images/sponsors/image1788839654.png" alt="BRI" style="width:200px;margin:5px auto;"></a>
+<a href="https://bri.co.id/in/bri-kpr" target="_blank" rel="nofollow"><img src="https://assets.ileague.id/uploads/images/sponsors/image1788840004.png" alt="BRI KPR" style="width:200px;margin:5px auto;"></a>
+</div>
+<div class="col-lg-12" align="center">
+<h5 style="color:#fff;margin-top:35px;font-weight:bold">Official Host Broadcaster Partner</h5>
+<a href="https://www.indosiar.com/" target="_blank"><img src="https://assets.ileague.id/uploads/images/sponsors/image1788840390.png" alt="indosiar" style="margin:10px auto;width:200px;"></a>
+<a href="https://www.vidio.com/" target="_blank"><img src="https://assets.ileague.id/uploads/images/sponsors/image1788840457.png" alt="Video" style="margin:10px auto;width:200px;"></a>
+<a href="https://www.mynex.co.id/" target="_blank"><img src="https://assets.ileague.id/uploads/images/sponsors/image1788840598.png" alt="Next" style="margin:10px auto;width:200px;"></a>
+<a href="https://tv.sinpo.id/" target="_blank"><img src="https://assets.ileague.id/uploads/images/sponsors/image1788841494.png" alt="Sinpo Tv" style="margin:10px auto;width:200px;"></a>
+</div>
+
+
+
+
+
+<div class="col-lg-12" align="center">
+<h5 style="color:#fff;margin-top:24px;font-weight:bold">Official Match Ball & Referee Kits Partner</h5>
+<a href="https://www.adidas.co.id/id" target="_blank"><img src="https://assets.ileague.id/uploads/images/sponsors/image1788842077.png" alt="adidas" style="width:auto;margin:5px auto;width:150px"></a>
+</div>
+
+<div class="col-lg-12" align="center">
+<h5 style="color:#fff;margin-top:35px;font-weight:bold">Official Partner</h5>
+<a href="https://www.coca-cola.com/id/id" target="_blank"><img src="https://assets.ileague.id/uploads/images/sponsors/image1788842427.png" alt="Coca Cola" style="margin:10px auto;width:200px;"></a>
+<a href="https://www.coca-cola.com/id/id/brands/powerade" target="_blank"><img src="https://assets.ileague.id/uploads/images/sponsors/image1788842682.png" alt="Powerade" style="margin:10px auto;width:200px;"></a>
+<a href="https://www.garuda-indonesia.com/id/id/" target="_blank"><img src="https://assets.ileague.id/uploads/images/sponsors/image1788842517.png" alt="Garuda" style="margin:10px auto;width:200px;"></a>
+</ul>
+</div>
+<div class="col-lg-12" align="center">
+</div>
+
+</div>
+</div>
+</div>
+
+</div>
+<!-- End Footer Top-->
+
+<!-- Links Footer-->
+<div class="links-footer">
+<div class="container">
+<div class="row">
+
+<div class="col-lg-2 col-md-5 col-sm-5">
+<div class="info-links">
+<h5>LIGA INDONESIA</h5>
+<ul>
+<li><a href="https://www.ileague.id/">Beranda</a></li>
+<li><a href="https://www.ileague.id/fixtures/index/BRI_SUPER_LEAGUE_2026-27">Jadwal dan Hasil Pertandingan</a></li>
+<li><a href="https://www.ileague.id/table/index/BRI_SUPER_LEAGUE_2026-27">Klasemen</a></li>
+<li><a href="https://www.ileague.id/clubs/index/BRI_SUPER_LEAGUE_2026-27">Klub</a></li>
+</ul>
+</div>
+</div>
+
+
+<div class="col-lg-2 col-md-5 col-sm-5">
+<div class="info-links">
+<h5>MEDIA</h5>
+<ul>
+<li><a href="https://www.ileague.id/news/index/BRI_SUPER_LEAGUE_2026-27">Berita</a></li>
+<li><a href="https://www.ileague.id/press/index/BRI_SUPER_LEAGUE_2026-27">Rilis</a></li>
+<li><a href="https://www.ileague.id/photo/index/BRI_SUPER_LEAGUE_2026-27">Foto</a></li>
+<li><a href="https://www.ileague.id/video/index/BRI_SUPER_LEAGUE_2026-27">Video</a></li>
+</ul>
+</div>
+</div>
+
+
+<div class="col-lg-2 col-md-5 col-sm-5">
+<div class="info-links">
+<h5 class="text-uppercase">Stats</h5>
+<ul>
+<li><a href="https://www.ileague.id/booklet/index/BRI_SUPER_LEAGUE_2026-27">Booklet Mingguan</a></li>
+<li><a href="https://www.ileague.id/top_actions/club/index/BRI_SUPER_LEAGUE_2026-27">Aksi Top Klub</a></li>
+<li><a href="https://www.ileague.id/top_actions/player/index/BRI_SUPER_LEAGUE_2026-27">Aksi Top Pemain</a></li>
+<li><a href="https://www.ileague.id/#/">Statistik Klub</a>&nbsp;<span style="font-size:8px;color:red;padding:2px">Segera Hadir</span></li>
+<li><a href="https://www.ileague.id/#/">Statistik Pemain</a>&nbsp;<span style="font-size:8px;color:red;padding:2px">Segera Hadir</span></li>
+</ul>
+</div>
+</div>
+
+
+<div class="col-lg-2 col-md-5 col-sm-5">
+<div class="info-links">
+<h5>Media Sosial</h5>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<style>
+i.social {
+color: #828282;
+margin-right: 10px;
+}
+</style>
+</div>
+</div>
+
+
+<div class="col-lg-2 col-md-5 col-sm-5">
+<div class="info-links">
+<h5>Unduh</h5>
+<ul>
+<li><a href="https://www.ileague.id/publikasi?category=calendar">Kalender</a></li>
+<li><a href="https://www.ileague.id/publikasi?category=regulation">Regulasi</a></li>
+<li><a href="https://www.ileague.id/publikasi?category=regulation">Kode Disiplin PSSI</a></li>
+<li><a href="https://www.ileague.id/publikasi?category=fifa">FIFA Laws of The Game</a></li>
+<li><a href="https://www.ileague.id/#/">Laporan</a>&nbsp;<span style="font-size:8px;color:red;padding:2px">Segera Hadir</span></li>
+</ul>
+</div>
+</div>
+
+<div class="col-lg-2 col-md-5 col-sm-5">
+<div class="info-links">
+<h5>Kontak Kami</h5>
+<ul>
+<li>
+<span><b>PT Liga Indonesia Baru</b><br>
+<a target="_blank" href="https://goo.gl/maps/URagGy7dNQd5HCtg9">Menara Mandiri 2, Lt 19<br>
+Jl. Jend. Sudirman, Kav 54-55, Jakarta 12190</a><br><br>
+<i class="fa fa-phone"></i> &nbsp;&nbsp;&nbsp;<a href="tel:+62215266777">+62 21 526 6777</a><br>
+<i class="fa fa-fax"></i> &nbsp;&nbsp;&nbsp;<a href="tel:+62 215266747">+62 21 526 6747</a></span>
+</li>
+<li style="margin-top:10px">
+<a style="margin-right:10px" target="_blank" href="https://www.facebook.com/PTLigaindonesiabaru/"><i class="fa fa-facebook"></i></a>
+<a style="margin-right:10px" target="_blank" href="https://x.com/ileague_id"><i class="fa fa-twitter"></i></a>
+<a style="margin-right:10px" target="_blank" href="https://www.instagram.com/ileague.id"><i class="fa fa-instagram"></i></a>
+<!-- <a style="margin-right:10px" target="_blank" href="https://www.youtube.com/channel/UC6eEuoStVRDlpRogMbf2MUw"><i class="fa fa-youtube"></i></a> -->
+<a style="margin-right:10px" target="_blank" href="https://www.youtube.com/@ILeagueTV2025"><i class="fa fa-youtube"></i></a>
+</li>
+</ul>
+</div>
+</div>
+
+</div>
+</div>
+</div>
+<!-- End Links Footer-->
+
+<!-- footer Down-->
+<div class="footer-down">
+<div class="container">
+<div class="row">
+<div class="col-md-12">
+<p>&copy; 2026 ILeague. All Rights Reserved</p>
+</div>
+</div>
+</div>
+</div>
+<!-- footer Down-->
+
+</footer>
+<!-- End footer-->
+<!-- End layout-->
+
+<!-- ======================= JQuery libs =========================== -->
+<!-- jQuery local-->
+<script type="text/javascript" src="https://www.ileague.id/assets/js/jquery.js"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.min.js"></script>
+
+<script>
+$(document).ready(function() {
+var clubCarouselOptions = {
+infinite: true,
+slidesToShow: 15,
+arrows: false,
+dots: false,
+centerMode: true,
+autoplay: true,
+autoplaySpeed: 3500,
+swipeToSlide: true,
+responsive: [
+{
+breakpoint: 1101,
+settings: {
+slidesToShow: 8,
+centerMode: false,
+autoplay: true
+}
+},
+{
+breakpoint: 769,
+settings: {
+slidesToShow: 6,
+centerMode: false,
+autoplay: true
+}
+},
+{
+breakpoint: 481,
+settings: {
+slidesToShow: 5,
+centerMode: false,
+autoplay: true
+}
+}
+]
+};
+function visibleClubSlots() {
+if (window.innerWidth < 481) return 5;
+if (window.innerWidth < 769) return 6;
+if (window.innerWidth < 1101) return 8;
+return 15;
+}
+function updateClubCarousels() {
+$('.club-carousel').each(function() {
+var $carousel = $(this);
+var clubCount = $carousel.find('.logo-club-carousel').not('.slick-cloned').length;
+var shouldCenterStatically = clubCount > 0 && clubCount <= visibleClubSlots();
+if (shouldCenterStatically) {
+if ($carousel.hasClass('slick-initialized')) {
+$carousel.slick('unslick');
+}
+$carousel.addClass('club-carousel--static');
+return;
+}
+$carousel.removeClass('club-carousel--static');
+if (!$carousel.hasClass('slick-initialized')) {
+$carousel.slick(clubCarouselOptions);
+}
+});
+}
+updateClubCarousels();
+var clubCarouselResizeTimer;
+$(window).on('resize.clubCarousel', function() {
+window.clearTimeout(clubCarouselResizeTimer);
+clubCarouselResizeTimer = window.setTimeout(updateClubCarousels, 150);
+});
+$('select').not('.select2-hidden-accessible').each(function() {
+var $select = $(this);
+var disableSearch = $select.data('select2-search') === false;
+var optionCount = $select.find('option').length;
+$select.select2({
+width: $select.hasClass('gw-filter') ? '84px' : '100%',
+minimumResultsForSearch: disableSearch || optionCount <= 10 ? Infinity : 0
+});
+});
+});
+</script>
+
+<!-- popper.js-->
+<script type="text/javascript" src="https://www.ileague.id/assets/js/popper.min.js"></script>
+<!-- bootstrap.min.js-->
+<script type="text/javascript" src="https://www.ileague.id/assets/js/bootstrap.min.js"></script>
+<!-- required-scripts.js-->
+<script type="text/javascript" src="https://www.ileague.id/assets/js/theme-scripts.js"></script>
+<!-- theme-main.js-->
+<script type="text/javascript" src="https://www.ileague.id/assets/js/theme-main.js"></script>
+<!-- ======================= End JQuery libs =========================== -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+$(".pop").popover({
+rigger: "manual",
+html: true,
+animation: false
+})
+.on("mouseenter", function() {
+var _this = this;
+$(this).popover("show");
+$(".popover").on("mouseleave", function() {
+$(_this).popover('hide');
+});
+}).on("mouseleave", function() {
+var _this = this;
+setTimeout(function() {
+if (!$(".popover:hover").length) {
+$(_this).popover("hide");
+}
+}, 300);
+});
+</script>
+
+<script>
+(function() {
+const params = new URLSearchParams(window.location.search);
+const lang = params.get('lang');
+
+if (!lang) return;
+
+// Cek apakah cookie sudah sama atau belum
+const currentCookie = document.cookie
+.split('; ')
+.find(row => row.startsWith('site_lang='));
+
+const currentLang = currentCookie
+? currentCookie.split('=')[1]
+: null;
+
+if (currentLang !== lang) {
+// Set cookie 1 hari
+document.cookie = "site_lang=" + lang +
+"; path=/; max-age=86400; SameSite=Lax";
+
+// Reload sekali supaya request kedua sudah bawa cookie
+location.reload();
+}
+})();
+</script>
+
+<!-- <script>
+$(document).ready(function() {
+
+function load_page_data(page) {
+$.ajax({
+url: "https:\/\/www.ileague.id\/" + "/pagination/" + page,
+method: "GET",
+dataType: "json",
+success: function(data) {
+$('#').html(data[null]);
+$('#pagination_link').html(data.pagination_link);
+}
+});
+}
+
+load_page_data(1);
+
+$(document).on("click", ".pagination li a", function(event) {
+event.preventDefault();
+var page = $(this).data("ci-pagination-page");
+load_page_data(page);
+});
+
+});
+</script> -->
+
+<script>
+function showMobileMenu(event) {
+if (event) {
+event.preventDefault();
+}
+// Mmenu yang mengatur state open/close. Jangan toggle class sendiri karena
+// class tersebut membuat panel tetap tampil setelah mmenu ditutup.
+const menu = window.jQuery ? window.jQuery('#mobile-nav') : null;
+const api = menu && menu.data('mmenu');
+if (api && typeof api.open === 'function') {
+api.open();
+}
+return false;
+}
+
+function openAuthModal() {
+document.getElementById('authModal').style.display = 'block';
+showTab('login');
+}
+
+function closeAuthModal() {
+document.getElementById('authModal').style.display = 'none';
+}
+
+function showTab(tab) {
+const loginForm = document.getElementById('loginForm');
+const registerForm = document.getElementById('registerForm');
+const loginTab = document.getElementById('loginTab');
+const registerTab = document.getElementById('registerTab');
+
+if (tab === 'login') {
+loginForm.style.display = 'block';
+registerForm.style.display = 'none';
+loginTab.classList.add('active');
+registerTab.classList.remove('active');
+} else {
+loginForm.style.display = 'none';
+registerForm.style.display = 'block';
+loginTab.classList.remove('active');
+registerTab.classList.add('active');
+}
+}
+
+// Tutup modal jika klik di luar kontennya
+window.onclick = function(event) {
+const modal = document.getElementById('authModal');
+if (event.target === modal) {
+closeAuthModal();
+}
+}
+</script>
+
+<script>
+$('#registerForm').on('submit', function(e) {
+e.preventDefault();
+
+$.ajax({
+ype: 'POST',
+url: 'https://www.ileague.id/register',
+data: $(this).serialize(),
+success: function(res) {
+let response = JSON.parse(res);
+
+if (response.status === 'success') {
+Swal.fire({
+icon: 'success',
+itle: "Berhasil!",
+ext: response.message,
+confirmButtonColor: '#28a745'
+});
+// Optionally reset form
+$('#registerForm')[0].reset();
+} else {
+// Tutup modal dulu biar swal muncul di atas
+var modalInstance = bootstrap.Modal.getInstance(document.getElementById('signup'));
+if (modalInstance) {
+modalInstance.hide();
+}
+
+Swal.fire({
+icon: 'error',
+itle: "Gagal!",
+ext: response.message,
+confirmButtonColor: '#dc3545'
+}).then(() => {
+// Paksa tutup modal & bersihin semua class/modal sisa
+const $modal = $('#signup');
+$modal.modal('hide');
+
+// Tunggu transisi selesai dulu baru bersihin backdrop
+setTimeout(() => {
+$('.modal-backdrop').remove();
+$('body').removeClass('modal-open');
+$('body').css('padding-right',
+''); // kadang nempel padding scroll
+}, 500); // delay biar modal sempet nutup
+});
+
+}
+
+},
+error: function(err) {
+Swal.fire({
+icon: 'error',
+itle: 'Error',
+ext: 'Terjadi kesalahan saat menghubungi server',
+confirmButtonColor: '#dc3545'
+}).then(() => {
+var modal = new bootstrap.Modal(document.getElementById('signup'));
+modal.show();
+});
+}
+});
+});
+</script>
+
+</body>
+
+</html>
