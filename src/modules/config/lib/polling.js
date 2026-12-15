@@ -2,7 +2,7 @@
  * Global polling settings (/config/global, tab Polling). Each is a whole number within its range; empty means the
  * default. Score and stats have no single default: empty keeps each source's own interval.
  * @typedef {{scheduledSeconds: number, scoreSeconds: number | null, statsSeconds: number | null, lineupSeconds: number,
- *   afterFtMinutes: number}} Polling
+ *   afterFtSeconds: number}} Polling
  */
 export const pollingFields = [
   {
@@ -22,8 +22,8 @@ export const pollingFields = [
     hint: 'Lineup rilis sekitar satu jam sebelum kickoff dan jarang berubah.',
   },
   {
-    key: 'afterFtMinutes', label: 'Lama dicek setelah FT', unit: 'menit', min: 0, max: 180, fallback: 60,
-    hint: 'Lalu skor berhenti dicek, statistik dan lineup disimpan. 0: berhenti saat FT.',
+    key: 'afterFtSeconds', label: 'Lama dicek setelah FT', unit: 'detik', min: 0, max: 10_800, fallback: 3600,
+    hint: 'Lalu skor berhenti dicek, statistik dan lineup disimpan. 3600 = 1 jam; 0: berhenti saat FT.',
   },
 ];
 
@@ -59,4 +59,4 @@ export function parsePolling(input) {
 }
 
 /** Milliseconds a finished match is still read: score, stats and line-ups. */
-export const settleMsOf = (polling) => (polling?.afterFtMinutes ?? defaultPolling.afterFtMinutes) * 60_000;
+export const settleMsOf = (polling) => (polling?.afterFtSeconds ?? defaultPolling.afterFtSeconds) * 1000;

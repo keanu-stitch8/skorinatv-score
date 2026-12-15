@@ -43,11 +43,11 @@ for (const [name, create] of Object.entries(stores)) {
   test(`${name}: keeps a global setting such as polling`, async () => {
     const store = await create();
     assert.equal(await store.setting('polling'), null);
-    const polling = { scheduledSeconds: 45, scoreSeconds: null, statsSeconds: 15, lineupSeconds: 60, afterFtMinutes: 30 };
+    const polling = { scheduledSeconds: 45, scoreSeconds: null, statsSeconds: 15, lineupSeconds: 60, afterFtSeconds: 30 };
     assert.deepEqual(await store.saveSetting('polling', polling), polling);
     assert.deepEqual(await store.setting('polling'), polling);
-    await store.saveSetting('polling', { ...polling, afterFtMinutes: 0 });
-    assert.equal((await store.setting('polling')).afterFtMinutes, 0);
+    await store.saveSetting('polling', { ...polling, afterFtSeconds: 0 });
+    assert.equal((await store.setting('polling')).afterFtSeconds, 0);
   });
 
   test(`${name}: starts with Persib active`, async () => {
