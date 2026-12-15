@@ -1,8 +1,14 @@
 'use client';
 
-import { ImageIcon, UploadIcon } from 'lucide-react';
+import { cn } from 'cn';
+import {
+  CircleCheckIcon, CircleDashedIcon, EllipsisIcon, EyeIcon, ImagesIcon, Maximize2Icon, ScanIcon, Trash2Icon, UploadIcon,
+} from 'lucide-react';
+import { useState } from 'react';
 import { eventName } from '@/components/output/event-name';
 import { Button } from '@/components/shadcn/button';
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/shadcn/dialog';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/shadcn/popover';
 import { CardHeading, GlassCard } from '@/components/shell/glass-card';
 import { panel as lineupPanel } from '@/modules/lineup/lib/lineup-layout';
 import { logo as scoreLogo, names, panel as scorePanel, status, teamX } from '@/modules/score/lib/score-layout';
@@ -95,64 +101,169 @@ const kinds = {
   },
 };
 
-/** Upload, preview and removal of one artwork of the match: `stats` for /stats, `score` for /score, `lineup` for /lineup. */
-export function ArtworkCard({ match, kind = 'stats' }) {
-  const spec = kinds[kind];
+/** Uploads (PUT) or removes (DELETE) one file of the match at `path`. */
+export function useUpload(path) {
   const upload = useConfigAction(async (file) => {
-    const response = await fetch(`/api/config/matches/${match.id}/${spec.path}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': file.type || 'application/octet-stream' },
-      body: file,
-    });
+    const response = await fetch(path, { method: 'PUT', headers: { 'Content-Type': file.type || 'application/octet-stream' }, body: file });
     const body = await response.json().catch(() => null);
     if (!response.ok) throw new Error(body?.error || 'Upload gagal.');
     return body;
   });
-  const remove = useConfigAction(() => sendJson(`/api/config/matches/${match.id}/${spec.path}`, 'DELETE'));
-  const url = spec.url(match);
-  const error = upload.error || remove.error;
+  const remove = useConfigAction(() => sendJson(path, 'DELETE'));
+  return { upload, remove, error: upload.error || remove.error };
+}
 
+/** "Ganti" (or "Upload") button with a hidden file input for PNG or JPEG. */
+export function UploadButton({ upload, has, label }) {
   return (
-    <GlassCard>
-      <CardHeading icon={ImageIcon} title={spec.title} />
-      <div className="relative overflow-hidden rounded-2xl border border-border bg-black/40" style={{ aspectRatio: `${artwork.width} / ${artwork.height}` }}>
-        {url
-          ? <img src={url} alt={`${spec.title} ${match.homeName} vs ${match.awayName}`} className="absolute inset-0 size-full" />
-          : <p className="absolute inset-0 m-0 grid place-items-center p-4 text-center text-sm text-muted-foreground">{spec.empty}</p>}
-        <div aria-hidden="true">
-          <Guide
-            left={eventName.left}
-            top={eventName.centerY - eventGuideHeight / 2}
-            width={eventName.width}
-            height={eventGuideHeight}
-          />
-          <spec.Guides />
-        </div>
-      </div>
-      <p className="m-0 mt-3 text-xs text-muted-foreground">
-        PNG atau JPEG dengan rasio {artwork.width}×{artwork.height} (misalnya {artwork.width}×{artwork.height} atau {artwork.width * 2}×{artwork.height * 2}), maksimal 4 MB, tanpa logo tim.
-        {' '}{spec.guides}
-      </p>
-      <div className="mt-3 flex flex-wrap gap-2">
-        <Button asChild variant="outline" size="sm" className="rounded-full">
-          <label className={upload.isPending ? 'pointer-events-none opacity-50' : 'cursor-pointer'}>
-            <UploadIcon aria-hidden="true" />{url ? 'Ganti artwork' : 'Upload artwork'}
-            <input
-              type="file"
-              accept="image/png,image/jpeg"
-              className="sr-only"
-              onChange={(event) => {
-                const file = event.target.files?.[0];
-                event.target.value = '';
-                if (file) upload.mutate(file);
-              }}
-            />
-          </label>
+    <Button asChild variant="outline" size="sm">
+      <label className={upload.isPending ? 'pointer-events-none opacity-50' : 'cursor-pointer'}>
+        <UploadIcon aria-hidden="true" />{upload.isPending ? 'Mengunggah…' : has ? 'Ganti' : 'Upload'}
+        <input
+          type="file"
+          accept="image/png,image/jpeg"
+          className="sr-only"
+          aria-label={label}
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.target.value = '';
+            if (file) upload.mutate(file);
+          }}
+        />
+      </label>
+    </Button>
+  );
+}
+
+/** ⋯ menu with one destructive action. */
+export function MoreMenu({ label, action, onAction, disabled }) {
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button type="button" variant="ghost" size="icon-sm" aria-label={label} className="text-muted-foreground"><EllipsisIcon aria-hidden="true" /></Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-48 p-1.5">
+        <Button type="button" variant="ghost" className="w-full justify-start text-destructive" disabled={disabled} onClick={onAction}>
+          <Trash2Icon aria-hidden="true" />{action}
         </Button>
-        {url && <Button type="button" variant="ghost" size="sm" className="rounded-full" disabled={remove.isPending} onClick={() => remove.mutate()}>Hapus artwork</Button>}
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+const outputs = { score: '/score', stats: '/stats', lineup: '/lineup · cadangan' };
+const short = { score: 'Skor', stats: 'Statistik', lineup: 'Lineup' };
+
+/** What the preview frames show: the output itself (`pratinjau`) or the bare artwork with what the output draws. */
+function Frame({ match, kind, mode, version, large = false }) {
+  const spec = kinds[kind];
+  const url = spec.url(match);
+  if (mode === 'pratinjau') {
+    return (
+      <iframe
+        key={version}
+        src={`/pratinjau/${match.id}/${kind}?v=${version}`}
+        title={`Pratinjau ${spec.title.toLowerCase()}`}
+        loading="lazy"
+        tabIndex={large ? 0 : -1}
+        className="absolute inset-0 size-full border-0 bg-black"
+        style={large ? undefined : { pointerEvents: 'none' }}
+      />
+    );
+  }
+  return (
+    <>
+      {url
+        ? <img src={url} alt={`${spec.title} ${match.homeName} vs ${match.awayName}`} className="absolute inset-0 size-full" />
+        : <p className="absolute inset-0 m-0 grid place-items-center p-4 text-center text-xs text-muted-foreground">{spec.empty}</p>}
+      <div aria-hidden="true">
+        <Guide left={eventName.left} top={eventName.centerY - eventGuideHeight / 2} width={eventName.width} height={eventGuideHeight} />
+        <spec.Guides />
       </div>
-      {upload.isPending && <p className="m-0 mt-2 text-sm text-muted-foreground" role="status">Mengunggah…</p>}
-      {error && <p className="m-0 mt-2 text-sm text-destructive" role="alert">{error.message}</p>}
+    </>
+  );
+}
+
+function ArtworkSlot({ match, kind, mode, version }) {
+  const spec = kinds[kind];
+  const url = spec.url(match);
+  const { upload, remove, error } = useUpload(`/api/config/matches/${match.id}/${spec.path}`);
+  return (
+    <div className="grid min-w-0 content-start gap-2.5">
+      <div className="flex items-center gap-2">
+        <p className="m-0 text-base font-bold">{short[kind]}</p>
+        {url
+          ? <CircleCheckIcon className="size-4 text-ok" aria-label="Sudah ada" />
+          : <CircleDashedIcon className="size-4 text-muted-foreground" aria-label="Belum ada" />}
+        <span className="ml-auto text-[13px] text-muted-foreground tabular-nums">{artwork.width} × {artwork.height}</span>
+      </div>
+      <div className="relative overflow-hidden rounded-xl border border-border bg-black/40" style={{ aspectRatio: `${artwork.width} / ${artwork.height}` }}>
+        <Frame match={match} kind={kind} mode={mode} version={version} />
+        <Dialog>
+          <DialogTrigger asChild>
+            <button type="button" aria-label={`Perbesar ${spec.title.toLowerCase()}`} className="absolute right-2 bottom-2 grid size-8 place-items-center rounded-lg bg-black/60 text-white hover:bg-black/80">
+              <Maximize2Icon className="size-4" aria-hidden="true" />
+            </button>
+          </DialogTrigger>
+          <DialogContent className="max-w-[min(90vw,1280px)] gap-3">
+            <DialogTitle>{spec.title}</DialogTitle>
+            <DialogDescription>{mode === 'pratinjau' ? 'Tampilan output dengan data laga ini sebelum kickoff.' : spec.guides}</DialogDescription>
+            <div className="relative overflow-hidden rounded-xl border border-border bg-black" style={{ aspectRatio: `${artwork.width} / ${artwork.height}` }}>
+              <Frame match={match} kind={kind} mode={mode} version={version} large />
+            </div>
+          </DialogContent>
+        </Dialog>
+      </div>
+      <div className="flex items-center gap-2">
+        <code className="mr-auto truncate text-[13px] text-muted-foreground">{outputs[kind]}</code>
+        <UploadButton upload={upload} has={Boolean(url)} label={`Upload ${spec.title.toLowerCase()}`} />
+        {url && <MoreMenu label={`Menu ${spec.title.toLowerCase()}`} action="Hapus artwork" disabled={remove.isPending} onAction={() => remove.mutate()} />}
+      </div>
+      {error && <p className="m-0 text-xs text-destructive" role="alert">{error.message}</p>}
+    </div>
+  );
+}
+
+/** Settings that change how an output looks, hashed: a new value gives the preview frames a new URL. */
+function versionOf(match) {
+  const text = [
+    match.homeName, match.awayName, match.competition, match.kickoffAt, match.homeColor, match.awayColor, match.hosts?.length,
+    match.homeLogoUpdatedAt, match.awayLogoUpdatedAt, match.artworkUpdatedAt, match.scoreArtworkUpdatedAt, match.lineupArtworkUpdatedAt,
+  ].join('|');
+  let hash = 0;
+  for (let i = 0; i < text.length; i += 1) hash = (hash * 31 + text.charCodeAt(i)) | 0;
+  return (hash >>> 0).toString(36);
+}
+
+/**
+ * The three artworks of the match side by side. Pratinjau shows each output drawn with this match (score and stats
+ * before kickoff); Garis panduan shows the bare artwork with dashed outlines of what the output draws on it.
+ */
+export function ArtworkGallery({ match }) {
+  const [mode, setMode] = useState('pratinjau');
+  const version = versionOf(match);
+  return (
+    <GlassCard className="px-[23px]">
+      <CardHeading icon={ImagesIcon} title="Artwork">
+        <span className="hidden text-[13px] text-muted-foreground xl:inline">16:9 · PNG atau JPEG tanpa logo tim · Maks. 4 MB</span>
+        <div className="flex rounded-full border border-border bg-secondary p-[3px]" role="group" aria-label="Mode pratinjau">
+          {[['pratinjau', 'Pratinjau', EyeIcon], ['guides', 'Garis panduan', ScanIcon]].map(([value, label, Icon]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={mode === value}
+              onClick={() => setMode(value)}
+              className={cn('flex h-[31px] items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold', mode === value ? 'bg-foreground/15 text-foreground' : 'text-muted-foreground hover:text-foreground')}
+            >
+              <Icon className="size-3.5" aria-hidden="true" />{label}
+            </button>
+          ))}
+        </div>
+      </CardHeading>
+      <div className="grid gap-4 md:grid-cols-3">
+        {['score', 'stats', 'lineup'].map((kind) => <ArtworkSlot key={kind} match={match} kind={kind} mode={mode} version={version} />)}
+      </div>
+      {mode === 'guides' && <p className="m-0 mt-3 text-xs text-muted-foreground">Garis merah menandai yang digambar output di atas artwork. Tanpa artwork lineup, /lineup memakai artwork skor.</p>}
     </GlassCard>
   );
 }

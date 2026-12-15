@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { maxLogoBytes } from '../src/modules/config/lib/artwork.js';
 import { seedMatch } from '../src/modules/config/lib/match.js';
 import {
-  createMatch, duplicateMatch, getSaweria, removeSaweria, saveArtwork, saveHosts, saveLogo, saveSaweria, saweriaInfo, updateMatch,
+  createMatch, duplicateMatch, duplicateWith, getSaweria, removeSaweria, saveArtwork, saveHosts, saveLogo, saveSaweria, saweriaInfo, updateMatch,
 } from '../src/modules/config/services/config-service.js';
 import { createFileConfigStore } from '../src/modules/config/stores/file-store.js';
 
@@ -103,4 +103,30 @@ test('validates the global Saweria image and versions its public URL', async () 
   assert.deepEqual(await removeSaweria(s), empty);
   assert.deepEqual(await saweriaInfo(s), empty);
   assert.equal(await getSaweria(s), null);
+});
+
+test('duplicateWith takes the new schedule and only what the operator picks from the old match', async () => {
+  const s = store();
+  const hosts = [{ name: 'NAP', ig: 'nanatakgentar' }, { name: 'Saldy', ig: 'saldy' }, { name: 'Edkur', ig: 'edi.kurnia' }];
+  await s.saveHosts(seedMatch.id, hosts);
+  await s.saveLogo(seedMatch.id, 'home', { content: png(124, 124), contentType: 'image/png' });
+  await s.saveArtwork(seedMatch.id, { content: png(1920, 1080), contentType: 'image/png', width: 1920, height: 1080 }, 'score');
+  const input = { homeName: seedMatch.awayName, awayName: 'Laos', date: '2026-12-20', time: '15:30' };
+
+  assert.ok((await duplicateWith(s, seedMatch.id, { ...input, date: '' }, {})).errors.kickoff);
+  assert.equal(await duplicateWith(s, '00000000-0000-4000-8000-000000000000', input, {}), null);
+
+  // The old home team plays away now: its logo moves to the away side.
+  const { match } = await duplicateWith(s, seedMatch.id, input, { logos: { away: 'home' }, hosts: true, artwork: true });
+  assert.equal(match.kickoffAt, '2026-12-20T08:30:00.000Z');
+  assert.deepEqual(match.hosts, hosts);
+  assert.equal(match.homeLogoUpdatedAt, null);
+  assert.ok(match.awayLogoUpdatedAt);
+  assert.ok(match.scoreArtworkUpdatedAt);
+  assert.equal(match.artworkUpdatedAt, null);
+
+  const bare = (await duplicateWith(s, seedMatch.id, input, {})).match;
+  assert.deepEqual(bare.hosts, []);
+  assert.equal(bare.awayLogoUpdatedAt, null);
+  assert.equal(bare.scoreArtworkUpdatedAt, null);
 });

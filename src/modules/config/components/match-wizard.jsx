@@ -1,38 +1,21 @@
 'use client';
 
-import { BarChart3Icon, RadioIcon } from 'lucide-react';
+import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, ChevronLeftIcon, ClockIcon, CopyPlusIcon, PlusIcon, ShieldCheckIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/shadcn/button';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/components/shadcn/dialog';
 import { cn } from 'cn';
-import { defaultColors, idField, kickoffParts, matchTitle, providerLabel, statsSources } from '../lib/match';
-import { ScheduleStep } from './schedule-step';
-import { SourceStep } from './source-step';
-import { LineupSource, lineupFor } from './lineup-source';
-import { StatsLayers } from './stats-layers';
+import { GlassCard } from '@/components/shell/glass-card';
+import { defaultColors, idField, kickoffLabel, kickoffParts, matchTitle, providerLabel } from '../lib/match';
+import { lineupFor } from './lineup-source';
+import { defaultReuse, logoSources, ReuseCard } from './reuse-card';
+import { Nudge, ScheduleStep, suggestionFor } from './schedule-step';
+import { SourceOverview } from './source-overview';
+import { SourcesStep } from './sources-step';
 import { sendJson, useConfigAction } from './use-matches';
 
-const steps = ['Jadwal', 'Skor', 'Statistik', 'Lineup'];
-
-const scoreOptions = [
-  { value: 'sportapi', label: 'SportAPI', note: 'Ada menit. Memakai kuota harian.' },
-  { value: 'espn', label: 'ESPN', note: 'Tanpa kuota. Menit kadang kosong.' },
-  { value: 'milklife', label: 'MilkLife', note: 'Tanpa kuota. Menit dihitung dari jam mulai babak. HT bisa perlu ditekan manual.' },
-  { value: 'asean', label: 'ASEAN United FC', note: 'Tanpa kuota, cek tiap 5 detik. Tanpa menit; HT/FT bisa telat hingga 5 menit.' },
-  { value: 'betsapi', label: 'BetsAPI', note: 'Menit dan detik saat jam berjalan. Memakai kuota per jam.' },
-  { value: 'manual', label: 'Manual', note: 'Operator mengisi skor sendiri.' },
-];
-
-const statsOptions = [
-  { value: 'espn', label: 'ESPN', note: 'Hingga 23 statistik.' },
-  { value: 'milklife', label: 'MilkLife', note: '17 statistik, mulai kickoff.' },
-  { value: 'asean', label: 'ASEAN United FC', note: '12 statistik (Opta), tiap 15 detik.' },
-  { value: 'betsapi', label: 'BetsAPI', note: 'Hingga 11 statistik. Berbagi kuota per jam dengan skor.' },
-  { value: 'ileague', label: 'I.League', note: '14 statistik dari ileague.id (Super League), termasuk pelanggaran dan offside. Tiap 30 detik.' },
-  { value: '', label: 'Tanpa statistik', note: 'Grafik hanya nama tim dan skor.' },
-];
-
-function initialForm(match) {
+/** Form values of a stored match (a new one when null), the shape the match API takes. */
+export function initialForm(match) {
   const kickoff = match ? kickoffParts(match.kickoffAt) : { date: '', time: '19:00' };
   return {
     homeName: match?.homeName ?? '',
@@ -61,56 +44,71 @@ function initialForm(match) {
   };
 }
 
-/** Step that holds a server error field, so a failed save opens it. A provider ID belongs to the source using it. */
-function stepOf(fields, form) {
+/** The form of a copy: teams, colours, competition and kickoff time of the old match; a new date and sources to pick. */
+function duplicateForm(source) {
+  const form = initialForm(null);
+  return {
+    ...form,
+    homeName: source.homeName, awayName: source.awayName, homeColor: source.homeColor, awayColor: source.awayColor,
+    competition: source.competition ?? '', time: kickoffParts(source.kickoffAt).time, scoreSource: 'manual',
+  };
+}
+
+/** Part of the form that holds a server error field, so a failed save opens it. */
+function partOf(fields, form) {
   const keys = Object.keys(fields ?? {});
-  if (keys.some((key) => ['homeName', 'awayName', 'homeColor', 'awayColor', 'competition', 'kickoff'].includes(key))) return 0;
-  if (keys.includes('scoreSource') || keys.includes(idField[form.scoreSource])) return 1;
-  if (keys.includes('lineupSource')) return 3;
-  if (keys.length) return 2;
+  if (keys.some((key) => ['homeName', 'awayName', 'homeColor', 'awayColor', 'competition', 'kickoff'].includes(key))) return { view: 'schedule' };
+  if (keys.includes('scoreSource') || keys.includes(idField[form.scoreSource])) return { view: 'sources', focus: 'score' };
+  if (keys.includes('lineupSource')) return { view: 'sources', focus: 'lineup' };
+  if (keys.length) return { view: 'sources', focus: 'stats' };
   return null;
 }
 
-/** Errors the browser can tell before saving, so a new match does not move on with a gap. */
-function stepError(step, form) {
-  if (step === 0) {
-    if (!form.homeName.trim() || !form.awayName.trim()) return 'Isi nama kedua tim dulu.';
-    if (!form.date || !form.time) return 'Isi tanggal dan jam kickoff dulu.';
+/** Errors the browser can tell before saving: the schedule, then each source row. */
+function formError(form) {
+  if (!form.homeName.trim() || !form.awayName.trim()) return { view: 'schedule', message: 'Isi nama kedua tim dulu.' };
+  if (!form.date || !form.time) return { view: 'schedule', message: 'Isi tanggal dan jam kickoff dulu.' };
+  if (form.scoreSource !== 'manual' && !form[idField[form.scoreSource]]) {
+    return { view: 'sources', focus: 'score', message: `Pilih laga ${providerLabel[form.scoreSource]} untuk sumber skor.` };
   }
-  if (step === 1 && form.scoreSource !== 'manual' && !form[idField[form.scoreSource]]) {
-    return `Pilih laga ${providerLabel[form.scoreSource]} untuk sumber skor.`;
-  }
-  if (step === 2 && form.statsSource && !form[idField[form.statsSource]]) {
-    return `Pilih laga ${providerLabel[form.statsSource]} untuk sumber statistik.`;
+  if (form.statsSource && !form[idField[form.statsSource]]) {
+    return { view: 'sources', focus: 'stats', message: `Pilih laga ${providerLabel[form.statsSource]} untuk sumber statistik.` };
   }
   const lineup = lineupFor(form);
-  if (step === 3 && lineup && !form[idField[lineup]]) {
-    return `Pilih laga ${providerLabel[lineup]} dulu di sumber skor atau statistik untuk lineup.`;
+  if (lineup && !form[idField[lineup]]) {
+    return { view: 'sources', focus: 'lineup', message: `Pilih laga ${providerLabel[lineup]} dulu di sumber skor atau statistik untuk lineup.` };
   }
   return null;
 }
 
-function Stepper({ step, reachable, onStep }) {
+function Stepper({ view }) {
+  const done = view === 'sources';
   return (
-    <ol className="m-0 grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-4" aria-label="Langkah">
-      {steps.map((label, index) => (
-        <li key={label}>
-          <button
-            type="button"
-            disabled={!reachable(index)}
-            aria-current={step === index ? 'step' : undefined}
-            onClick={() => onStep(index)}
-            className={cn(
-              'flex w-full items-center gap-2 rounded-2xl border px-3 py-2 text-left text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50',
-              step === index ? 'border-primary bg-primary/10' : 'border-border hover:bg-secondary',
-            )}
-          >
-            <span className={cn('grid size-6 shrink-0 place-items-center rounded-full text-xs font-semibold', step >= index ? 'bg-primary text-primary-foreground' : 'bg-secondary')}>{index + 1}</span>
-            {label}
-          </button>
-        </li>
-      ))}
+    <ol className="m-0 flex list-none items-center gap-3 p-0" aria-label="Langkah">
+      <li className="flex items-center gap-2.5 text-base font-bold" aria-current={done ? undefined : 'step'}>
+        <span className={cn('grid size-8 place-items-center rounded-full text-sm', done ? 'border border-emerald-300/30 bg-emerald-400/10 text-ok' : 'bg-primary text-white')}>
+          {done ? <CheckIcon className="size-4" aria-hidden="true" /> : 1}
+        </span>Pilih laga
+      </li>
+      <li aria-hidden="true" className="h-px w-16 bg-border" />
+      <li className={cn('flex items-center gap-2.5 text-base font-bold', !done && 'text-muted-foreground')} aria-current={done ? 'step' : undefined}>
+        <span className={cn('grid size-8 place-items-center rounded-full text-sm', done ? 'bg-primary text-white' : 'border border-border')}>2</span>Hubungkan sumber
+      </li>
     </ol>
+  );
+}
+
+/** Bottom bar of the form: the way back, a note on what happens, the main action. */
+function FooterBar({ back, note, children }) {
+  return (
+    <GlassCard className="flex flex-wrap items-center gap-4 px-[26px] py-4">
+      {back}
+      <span className="hidden h-6 w-px bg-border sm:block" aria-hidden="true" />
+      <p className="m-0 flex min-w-0 flex-1 items-center gap-2.5 text-[15px] text-foreground/80">
+        <ShieldCheckIcon className="size-[18px] shrink-0 text-muted-foreground" aria-hidden="true" />{note}
+      </p>
+      {children}
+    </GlassCard>
   );
 }
 
@@ -137,49 +135,66 @@ function RenameDialog({ match, data, onClose, onCreate, onOverwrite, pending }) 
 }
 
 /**
- * Create or edit a match in four steps: schedule, score source, stats source, line-up source. `match` is null for a new one.
- * `onDirtyChange` hears whether the form differs from what is saved.
+ * A new match in two steps (Pilih laga, Hubungkan sumber), or the Data tab of a saved one: an overview of its
+ * sources where Edit jadwal and Ganti open the same two forms. `match` is null for a new one. `onDirtyChange` hears
+ * whether the form differs from what is saved; `current` is the match on air, named before a new one is created.
  */
-export function MatchWizard({ match, onSaved, onDirtyChange }) {
+export function MatchWizard({ match, active = false, current = null, duplicateOf = null, onSaved, onCancel, onDirtyChange }) {
   const editing = Boolean(match);
-  const [form, setForm] = useState(() => initialForm(match));
+  const [form, setForm] = useState(() => (duplicateOf ? duplicateForm(duplicateOf) : initialForm(match)));
+  const [reuse, setReuse] = useState(() => (duplicateOf ? defaultReuse(duplicateOf) : null));
   const [baseline, setBaseline] = useState(form);
   const [renaming, setRenaming] = useState(null);
   const dirty = JSON.stringify(form) !== JSON.stringify(baseline);
   useEffect(() => onDirtyChange?.(dirty), [dirty, onDirtyChange]);
-  const [step, setStep] = useState(0);
-  const [visited, setVisited] = useState(editing ? 3 : 0);
+  // A saved match starts on the overview (null); a new one on the schedule.
+  const [view, setView] = useState(editing ? null : 'schedule');
+  const [focus, setFocus] = useState('stats');
   const [picked, setPicked] = useState(null);
   const [localError, setLocalError] = useState(null);
-  const set = (patch) => setForm((current) => ({ ...current, ...patch }));
+  const set = (patch) => setForm((value) => ({ ...value, ...patch }));
+  const suggested = suggestionFor(form.competition)?.stats;
 
-  const save = useConfigAction((data) => (match
-    ? sendJson(`/api/config/matches/${match.id}`, 'PATCH', data)
-    : sendJson('/api/config/matches', 'POST', data)));
+  const save = useConfigAction((data) => {
+    if (match) return sendJson(`/api/config/matches/${match.id}`, 'PATCH', data);
+    if (duplicateOf) {
+      const from = logoSources(duplicateOf, data);
+      const logos = Object.fromEntries(['home', 'away'].filter((side) => reuse[side] && from[side]).map((side) => [side, from[side]]));
+      // A borrowed logo brings its team's colour.
+      const colors = Object.fromEntries(Object.entries(logos).map(([side, old]) => [`${side}Color`, duplicateOf[`${old}Color`]]));
+      return sendJson(`/api/config/matches/${duplicateOf.id}/duplicate`, 'POST', {
+        match: { ...data, ...colors }, copy: { logos, hosts: reuse.hosts, artwork: reuse.artwork },
+      });
+    }
+    return sendJson('/api/config/matches', 'POST', data);
+  });
   const create = useConfigAction((data) => sendJson('/api/config/matches', 'POST', data));
   const errors = save.error?.fields ?? create.error?.fields ?? {};
 
-  function go(index) {
+  function open(part) {
     setLocalError(null);
-    setStep(index);
-    setVisited((current) => Math.max(current, index));
+    setView(part.view);
+    if (part.focus) setFocus(part.focus);
   }
 
-  function next() {
-    const error = stepError(step, form);
-    if (error) return setLocalError(error);
-    go(step + 1);
+  /** New match: from the schedule to the sources, with the official stats site of the competition ready. */
+  function toSources() {
+    const error = formError(form);
+    if (error?.view === 'schedule') return setLocalError(error.message);
+    if (suggested && (!form.statsSource || form.statsSource === form.scoreSource) && !form[idField[suggested]]) {
+      set({ statsSource: suggested });
+      setFocus('stats');
+    } else setFocus(error?.focus ?? 'stats');
+    open({ view: 'sources', focus: undefined });
   }
 
   function submit(input = form) {
-    const data = { ...input, lineupSource: lineupFor(input) };
-    // A new match is checked step by step; an edit can jump anywhere, so check every step.
-    for (const index of [0, 1, 2, 3]) {
-      const error = stepError(index, data);
-      if (error) {
-        go(index);
-        return setLocalError(error);
-      }
+    // Colours are edited in Tampilan, so the stored ones win over this form's copy.
+    const data = { ...input, lineupSource: lineupFor(input), ...(match && { homeColor: match.homeColor, awayColor: match.awayColor }) };
+    const error = formError(data);
+    if (error) {
+      open(error);
+      return setLocalError(error.message);
     }
     setLocalError(null);
     if (editing && (!sameName(data.homeName, match.homeName) || !sameName(data.awayName, match.awayName))) {
@@ -194,99 +209,103 @@ export function MatchWizard({ match, onSaved, onDirtyChange }) {
       onSuccess: (body) => {
         setRenaming(null);
         setBaseline(input);
+        if (editing) setView(null);
         onSaved(body.match);
       },
       onError: (error) => {
         setRenaming(null);
-        const target = stepOf(error.fields, data);
-        if (target !== null) go(target);
+        const part = partOf(error.fields, data);
+        if (part) open(part);
       },
     });
   }
 
-  function selectScore(value) {
-    set({ scoreSource: value });
-    // Stats follow the score provider until the operator picks them, like the schedule step does.
-    if (!editing && visited < 2 && statsSources.includes(value)) set({ statsSource: value });
+  /** Leaves a part of a saved match without saving: the form goes back to what is stored. */
+  function cancel() {
+    setForm(baseline);
     setLocalError(null);
+    save.reset();
+    setView(null);
   }
 
-  const last = step === 3;
-  const sourceError = (key) => errors[key] ?? errors[idField[form[key]]] ?? (step === (key === 'scoreSource' ? 1 : 2) ? localError : null);
+  if (editing && view === null) {
+    return <SourceOverview match={match} form={form} active={active} onEdit={(part) => open(part === 0 ? { view: 'schedule' } : { view: 'sources', focus: ['score', 'stats', 'lineup'][part - 1] })} />;
+  }
+
+  const messages = [localError, ...[save.error, create.error].filter((error) => error && !error.fields).map((error) => error.message)].filter(Boolean);
 
   return (
-    <div className="grid gap-4">
-      <form onSubmit={(event) => { event.preventDefault(); submit(); }} className="grid gap-4" aria-label={match ? `Edit ${matchTitle(match)}` : 'Pertandingan baru'}>
-        {match ? <h2 className="sr-only">Data {matchTitle(match)}</h2> : <h1 className="m-0 text-2xl font-semibold tracking-tight">Pertandingan baru</h1>}
-        <Stepper step={step} reachable={(index) => editing || index <= visited} onStep={go} />
-
-        {step === 0 && (
-          <ScheduleStep
-            form={form}
-            errors={errors}
-            set={set}
-            picked={picked}
-            onPicked={setPicked}
-            initialTab={editing ? match.scoreSource : 'espn'}
-          />
-        )}
-        {step === 1 && (
-          <SourceStep
-            title="Sumber skor"
-            icon={RadioIcon}
-            options={scoreOptions}
-            value={form.scoreSource}
-            onSelect={selectScore}
-            form={form}
-            set={set}
-            error={sourceError('scoreSource')}
-          />
-        )}
-        {step === 2 && (
-          <SourceStep
-            title="Sumber statistik"
-            icon={BarChart3Icon}
-            options={statsOptions}
-            value={form.statsSource}
-            onSelect={(value) => { set({ statsSource: value }); setLocalError(null); }}
-            form={form}
-            set={set}
-            error={sourceError('statsSource')}
-          >
-            <StatsLayers source={form.statsSource || null} />
-          </SourceStep>
-        )}
-        {step === 3 && (
-          <LineupSource
-            form={form}
-            value={lineupFor(form)}
-            onSelect={(value) => { set({ lineupSource: value }); setLocalError(null); }}
-            error={errors.lineupSource ?? localError}
-          />
-        )}
-
-        {step === 0 && localError && <p className="m-0 text-sm text-destructive" role="alert">{localError}</p>}
-        {[save.error, create.error].map((error) => error && !error.fields && <p key={error.message} className="m-0 text-sm text-destructive" role="alert">{error.message}</p>)}
-
-        <div className="flex flex-wrap items-center gap-2">
-          {step > 0 && <Button type="button" variant="outline" className="rounded-full" onClick={() => go(step - 1)}>Kembali</Button>}
-          {!editing && !last && <Button type="button" className="rounded-full" onClick={next}>Lanjut</Button>}
-          {editing && !last && <Button type="button" variant="outline" className="rounded-full" onClick={() => go(step + 1)}>Langkah berikutnya</Button>}
-          {!editing && step === 2 && (
-            <Button type="button" variant="outline" className="rounded-full" onClick={() => { set({ statsSource: '' }); setLocalError(null); go(3); }}>
-              Lewati statistik
-            </Button>
-          )}
-          {!editing && last && (
-            <Button type="submit" className="ml-auto rounded-full" disabled={save.isPending}>Buat pertandingan</Button>
-          )}
-          {editing && (
-            <div className="ml-auto flex items-center gap-3">
-              {dirty && <span className="text-sm text-muted-foreground" role="status">Belum disimpan</span>}
-              <Button type="submit" className="rounded-full" disabled={save.isPending || !dirty}>Simpan</Button>
+    <div className="grid gap-5">
+      <form onSubmit={(event) => { event.preventDefault(); submit(); }} className="grid gap-5" aria-label={match ? `Edit ${matchTitle(match)}` : 'Pertandingan baru'}>
+        {editing ? (
+          <div className="flex items-center gap-3">
+            <Button type="button" variant="outline" size="icon" aria-label="Kembali ke sumber data" onClick={cancel}><ArrowLeftIcon aria-hidden="true" /></Button>
+            <h3 className="m-0 text-lg font-bold">{view === 'schedule' ? 'Edit jadwal' : 'Ganti sumber'}</h3>
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center gap-4">
+            <Button type="button" variant="outline" size="icon" aria-label="Kembali ke daftar pertandingan" onClick={onCancel}><ArrowLeftIcon aria-hidden="true" /></Button>
+            <h1 className="m-0 text-[28px] font-bold tracking-[-0.025em]">{duplicateOf ? 'Duplikat pertandingan' : 'Pertandingan baru'}</h1>
+            <div className="ml-auto">
+              {duplicateOf && view === 'schedule'
+                ? <p className="m-0 flex items-center gap-2 text-[15px] text-foreground/80"><CopyPlusIcon className="size-4" aria-hidden="true" />Dari {matchTitle(duplicateOf)} · {kickoffLabel(duplicateOf.kickoffAt).replace(/ · .*$/, '')}</p>
+                : <Stepper view={view} />}
             </div>
-          )}
-        </div>
+          </div>
+        )}
+
+        {view === 'schedule' && (
+          <ScheduleStep
+            form={form} errors={errors} set={set} picked={picked} onPicked={setPicked} initialTab={editing ? match.scoreSource : 'betsapi'}
+            {...(duplicateOf && {
+              title: 'Pilih jadwal baru',
+              aside: <ReuseCard source={duplicateOf} form={form} reuse={reuse} onChange={(patch) => setReuse((value) => ({ ...value, ...patch }))} />,
+              note: (
+                <Nudge icon={ShieldCheckIcon} title="Laga asal tetap utuh.">
+                  Skor, jam berjalan, ID sumber dan status aktif dari laga asal tidak ikut disalin.
+                </Nudge>
+              ),
+            })}
+          />
+        )}
+        {view === 'sources' && (
+          <SourcesStep form={form} set={(patch) => { set(patch); setLocalError(null); }} focus={focus} onFocus={setFocus} errors={errors} suggestedStats={suggested} match={match}>
+            <div className="mt-2 flex items-start gap-3 rounded-2xl bg-foreground/[0.04] px-4 py-3.5 text-sm text-foreground/80">
+              <ClockIcon className="mt-0.5 size-4 shrink-0 text-warn" aria-hidden="true" />
+              <p className="m-0"><b className="block text-foreground">Lineup tidak menghambat persiapan.</b>Setelah laga aktif, dashboard mengecek lineup tiap menit sampai kedua tim lengkap.</p>
+            </div>
+          </SourcesStep>
+        )}
+
+        {messages.map((message) => <p key={message} className="m-0 text-sm text-destructive" role="alert">{message}</p>)}
+
+        {!editing && view === 'schedule' && (
+          <FooterBar
+            back={<Button type="button" variant="ghost" className="text-muted-foreground" onClick={onCancel}>Batal</Button>}
+            note={duplicateOf
+              ? (suggestionFor(form.competition) ? `Sumber resmi akan disarankan ulang untuk ${form.competition}.` : 'ID sumber laga asal tidak ikut; pilih ulang di langkah berikutnya.')
+              : 'Memilih jadwal akan mengisi detail laga dan sumber skor.'}
+          >
+            <Button type="button" onClick={toSources}>Lanjut ke sumber<ArrowRightIcon aria-hidden="true" /></Button>
+          </FooterBar>
+        )}
+        {!editing && view === 'sources' && (
+          <FooterBar
+            back={<Button type="button" variant="ghost" className="text-muted-foreground" onClick={() => open({ view: 'schedule' })}><ChevronLeftIcon aria-hidden="true" />Kembali</Button>}
+            note={current ? `Laga baru tidak langsung aktif. Output vMix tetap menampilkan ${matchTitle(current)}.` : 'Laga baru tidak langsung aktif. Aktifkan dari halaman laga.'}
+          >
+            <Button type="submit" disabled={save.isPending}><PlusIcon aria-hidden="true" />Buat pertandingan</Button>
+          </FooterBar>
+        )}
+        {editing && (
+          <FooterBar
+            back={<Button type="button" variant="ghost" className="text-muted-foreground" onClick={cancel}>Batal</Button>}
+            note={active ? 'Setelah disimpan, output siaran langsung memakai sumber baru.' : 'Laga ini tidak aktif; output siaran tidak berubah.'}
+          >
+            {dirty && <span className="text-sm text-warn" role="status">Belum disimpan</span>}
+            <Button type="submit" disabled={save.isPending || !dirty}><CheckIcon aria-hidden="true" />Simpan</Button>
+          </FooterBar>
+        )}
       </form>
       {match && (
         <RenameDialog

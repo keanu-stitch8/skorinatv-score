@@ -25,3 +25,20 @@ export function rankByTeams(results, home, away) {
   scored.sort((a, b) => b.score - a.score || a.index - b.index);
   return scored.map(({ result, score }, position) => (position === 0 && score > 0 ? { ...result, best: true } : result));
 }
+
+const shares = (a, b) => {
+  const words = new Set(teamTokens(a));
+  return teamTokens(b).some((word) => words.has(word));
+};
+
+/**
+ * How a provider's match lines up with the form's teams, side by side: `match` (both sides share a word), `swapped`
+ * (home and away the other way round), `partial` (one side only) or `none`.
+ * @returns {'match' | 'swapped' | 'partial' | 'none'}
+ */
+export function compareTeams(home, away, result) {
+  const straight = [shares(home, result.home), shares(away, result.away)];
+  if (straight.every(Boolean)) return 'match';
+  if (shares(home, result.away) && shares(away, result.home)) return 'swapped';
+  return straight.some(Boolean) ? 'partial' : 'none';
+}

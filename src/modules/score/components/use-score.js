@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useRef, useSyncExternalStore } from 'react';
+import { usePreview } from '@/components/output/preview-context';
 
 const endpoint = '/api/score';
 const scoreboardKey = ['scoreboard'];
@@ -46,13 +47,14 @@ function keepLatestSnapshot(current, incoming) {
 }
 
 export function useScore(initial, { pauseWhenHidden = false } = {}) {
+  const preview = usePreview();
   const isVisible = useSyncExternalStore(subscribeToVisibility, isTabVisible, isTabVisibleOnServer);
   const { data: snapshot, isError } = useQuery({
     queryKey: scoreboardKey,
     queryFn: fetchScoreboard,
     initialData: initial,
     structuralSharing: keepLatestSnapshot,
-    enabled: !pauseWhenHidden || isVisible,
+    enabled: !preview && (!pauseWhenHidden || isVisible),
     refetchInterval: refreshInterval,
     refetchIntervalInBackground: !pauseWhenHidden,
     refetchOnWindowFocus: false,

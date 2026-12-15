@@ -13,9 +13,10 @@ import { getJson } from './use-matches';
 /**
  * ileague.id is read for stats only. The operator picks the match from the day's fixtures, or pastes the match page
  * URL and checks it; the found match is shown with a Pilih button.
- * @param {{initialId?: string, date?: string, home?: string, away?: string, onPick: (result: object) => void}} props
+ * @param {{initialId?: string, date?: string, home?: string, away?: string, mode?: 'both' | 'auto' | 'url',
+ *   onPick: (result: object) => void}} props `mode` shows only the date search (`auto`) or only the URL field (`url`).
  */
-export function IleagueLookup({ initialId = '', date = '', home = '', away = '', onPick }) {
+export function IleagueLookup({ initialId = '', date = '', home = '', away = '', mode = 'both', onPick }) {
   const [choosing, setChoosing] = useState(false);
   const [chooseError, setChooseError] = useState(null);
 
@@ -54,11 +55,17 @@ export function IleagueLookup({ initialId = '', date = '', home = '', away = '',
 
   return (
     <div className="grid gap-2">
-      <p className="m-0 text-sm font-medium">Cari per tanggal</p>
+      {mode !== 'url' && (
+        <>
+      {mode === 'both' && <p className="m-0 text-sm font-medium">Cari per tanggal</p>}
       <DaySearch kind="ileague" site="ileague.id" date={date} home={home} away={away} busy={choosing} onChoose={choose} />
       {choosing && <p className="m-0 text-sm text-muted-foreground">Memeriksa halaman laga…</p>}
       {chooseError && <p className="m-0 text-sm text-destructive" role="alert">{chooseError}</p>}
-      <p className="m-0 mt-2 text-sm font-medium">Atau tempel URL</p>
+        </>
+      )}
+      {mode !== 'auto' && (
+        <>
+          {mode === 'both' && <p className="m-0 mt-2 text-sm font-medium">Atau tempel URL</p>}
       <div className="flex flex-wrap gap-2">
         <Input
           value={input}
@@ -92,6 +99,8 @@ export function IleagueLookup({ initialId = '', date = '', home = '', away = '',
           </div>
         )}
       </div>
+        </>
+      )}
     </div>
   );
 }

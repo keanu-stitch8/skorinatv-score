@@ -9,13 +9,15 @@ export function GlobalSettings({ initialMatches, initialSaweria }) {
   const { data } = useMatches(initialMatches);
   const active = data.matches.find((match) => match.id === data.activeId);
   return (
-    <div className="mx-auto grid max-w-4xl gap-4">
-      <div>
-        <h1 className="m-0 text-2xl font-semibold tracking-tight">Pengaturan global</h1>
-        <p className="m-0 mt-1 text-sm text-muted-foreground">Berlaku untuk semua laga. Pengaturan per laga ada di halaman Pertandingan.</p>
+    <div className="grid gap-5">
+      <div className="px-0.5">
+        <h1 className="m-0 text-[28px] font-bold tracking-[-0.025em]">Pengaturan global</h1>
+        <p className="m-0 mt-1.5 text-[15px] text-foreground/80">QR Saweria dan URL vMix berlaku untuk semua pertandingan.</p>
       </div>
-      <SaweriaCard initial={initialSaweria} />
-      <VmixCard statsSource={active?.statsSource ?? null} />
+      <div className="grid items-start gap-5 xl:grid-cols-[331px_minmax(0,1fr)]">
+        <SaweriaCard initial={initialSaweria} />
+        <VmixCard statsSource={active?.statsSource ?? null} />
+      </div>
     </div>
   );
 }

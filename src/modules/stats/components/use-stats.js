@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { usePreview } from '@/components/output/preview-context';
 import { statsForMatch } from '../lib/stats';
 
 async function fetchStats({ signal }) {
@@ -17,11 +18,12 @@ async function fetchStats({ signal }) {
  * the operator tab is in the background.
  */
 export function useStats(initial, { matchId, pauseWhenHidden = false }) {
+  const preview = usePreview();
   const { data, isError } = useQuery({
     queryKey: ['stats', matchId ?? null],
     queryFn: fetchStats,
     initialData: initial?.matchId === matchId ? initial : undefined,
-    enabled: Boolean(matchId),
+    enabled: !preview && Boolean(matchId),
     refetchInterval: (query) => (query.state.data?.matchId === matchId ? 15_000 : 2_000),
     refetchIntervalInBackground: !pauseWhenHidden,
     refetchOnWindowFocus: false,

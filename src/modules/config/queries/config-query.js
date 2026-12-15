@@ -40,6 +40,11 @@ export async function getActiveMatch() {
   return match;
 }
 
+/** One stored match by ID, or null. */
+export async function getMatch(id) {
+  return getConfigStore().get(id);
+}
+
 export async function listMatches() {
   const store = getConfigStore();
   const [matches, activeId] = await Promise.all([store.list(), store.activeId()]);
@@ -57,6 +62,7 @@ async function changing(work) {
 export const createMatch = (input) => changing(service.createMatch(getConfigStore(), input));
 export const updateMatch = (id, input) => changing(service.updateMatch(getConfigStore(), id, input));
 export const duplicateMatch = (id) => changing(service.duplicateMatch(getConfigStore(), id));
+export const duplicateWith = (id, input, copy) => changing(service.duplicateWith(getConfigStore(), id, input, copy));
 export const deleteMatch = (id) => changing(getConfigStore().remove(id));
 export const setActiveMatch = (id) => changing(getConfigStore().setActive(id));
 /** `kind` is stats (/stats), score (/score) or lineup (/lineup). */

@@ -17,9 +17,10 @@ const pageUrl = (id) => (id ? `https://aseanutdfc.com/${id.replace('/', '/match/
 /**
  * The operator picks the match from the day's list of the Shopee Cup (ASEAN Club Championship) on aseanutdfc.com,
  * or pastes the match page URL of any tournament there and checks it; the found match is shown with a Pilih button.
- * @param {{initialId?: string, date?: string, home?: string, away?: string, onPick: (result: object) => void}} props
+ * @param {{initialId?: string, date?: string, home?: string, away?: string, mode?: 'both' | 'auto' | 'url',
+ *   onPick: (result: object) => void}} props `mode` shows only the date search (`auto`) or only the URL field (`url`).
  */
-export function AseanLookup({ initialId = '', date = '', home = '', away = '', onPick }) {
+export function AseanLookup({ initialId = '', date = '', home = '', away = '', mode = 'both', onPick }) {
   const [choosing, setChoosing] = useState(false);
   const [chooseError, setChooseError] = useState(null);
 
@@ -58,11 +59,17 @@ export function AseanLookup({ initialId = '', date = '', home = '', away = '', o
 
   return (
     <div className="grid gap-2">
-      <p className="m-0 text-sm font-medium">Cari per tanggal</p>
+      {mode !== 'url' && (
+        <>
+      {mode === 'both' && <p className="m-0 text-sm font-medium">Cari per tanggal</p>}
       <DaySearch kind="asean" site="aseanutdfc.com" date={date} home={home} away={away} busy={choosing} onChoose={choose} />
       {choosing && <p className="m-0 text-sm text-muted-foreground">Memeriksa halaman laga…</p>}
       {chooseError && <p className="m-0 text-sm text-destructive" role="alert">{chooseError}</p>}
-      <p className="m-0 mt-2 text-sm font-medium">Atau tempel URL</p>
+        </>
+      )}
+      {mode !== 'auto' && (
+        <>
+          {mode === 'both' && <p className="m-0 mt-2 text-sm font-medium">Atau tempel URL</p>}
       <div className="flex flex-wrap gap-2">
         <Input
           value={input}
@@ -94,6 +101,8 @@ export function AseanLookup({ initialId = '', date = '', home = '', away = '', o
           </div>
         )}
       </div>
+        </>
+      )}
     </div>
   );
 }

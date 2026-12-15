@@ -49,6 +49,36 @@ export async function duplicateMatch(store, id) {
   return { match };
 }
 
+const artworkKinds = ['score', 'stats', 'lineup'];
+
+/**
+ * A new match made from an old one, with the form's own schedule and sources. `copy` says what the old match lends:
+ * `logos` maps a new side to the old side whose logo it takes (`{home: 'away'}` when the teams swap sides), `hosts`
+ * and `artwork` (all three) are on or off. Nothing is saved when the form is invalid; the old match stays untouched.
+ * @param {{logos?: {home?: 'home' | 'away', away?: 'home' | 'away'}, hosts?: boolean, artwork?: boolean}} copy
+ * @returns {Promise<{match: object} | {errors: object} | null>} null when the old match does not exist
+ */
+export async function duplicateWith(store, id, input, copy = {}) {
+  const source = await store.get(id);
+  if (!source) return null;
+  const { value, errors } = parseMatchInput(input);
+  if (errors) return { errors };
+  let match = await store.create({ ...value, hosts: copy.hosts ? source.hosts ?? [] : [] });
+  for (const side of logoSides) {
+    const from = copy.logos?.[side];
+    const logo = logoSides.includes(from) ? await store.logo(id, from) : null;
+    if (logo) match = await store.saveLogo(match.id, side, { content: logo.content, contentType: logo.contentType }) ?? match;
+  }
+  if (copy.artwork) {
+    for (const kind of artworkKinds) {
+      const art = await store.artwork(id, kind);
+      const image = art && inspectArtwork(art.content);
+      if (image && !image.error) match = await store.saveArtwork(match.id, { content: art.content, ...image }, kind) ?? match;
+    }
+  }
+  return { match };
+}
+
 /** @returns {Promise<{match: object} | {error: string} | null>} */
 export async function saveArtwork(store, id, bytes, kind = 'stats') {
   const image = inspectArtwork(bytes);

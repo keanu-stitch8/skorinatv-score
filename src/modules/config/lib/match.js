@@ -83,6 +83,24 @@ export function matchTitle(match) {
   return `${match.homeName} vs ${match.awayName}`;
 }
 
+const clubWords = new Set(['FC', 'AFC', 'SC', 'CF', 'AC', 'FK', 'SK', 'CD', 'CLUB', 'UNITED']);
+
+/**
+ * A team name short enough for the top bar: initials for three words or more ("Johor Darul Ta'zim" → "JDT"),
+ * else the first word ("Persib Bandung" → "Persib"). Club words like FC are skipped.
+ */
+export function shortTeam(name) {
+  const words = String(name ?? '').trim().split(/\s+/).filter((word) => word && !clubWords.has(word.toUpperCase()));
+  if (!words.length) return String(name ?? '').trim();
+  if (words.length >= 3) return words.map((word) => word[0].toUpperCase()).join('');
+  return words[0];
+}
+
+/** "Persib vs JDT". */
+export function shortTitle(match) {
+  return `${shortTeam(match.homeName)} vs ${shortTeam(match.awayName)}`;
+}
+
 /**
  * Validates the match form. Kickoff arrives as a WIB date (YYYY-MM-DD) and time (HH:MM).
  * @returns {{value: object} | {errors: Record<string, string>}}

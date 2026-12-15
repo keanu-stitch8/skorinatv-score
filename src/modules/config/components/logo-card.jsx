@@ -1,73 +1,79 @@
 'use client';
 
-import { ShieldIcon, UploadIcon } from 'lucide-react';
-import { Button } from '@/components/shadcn/button';
+import { PencilIcon, ShieldIcon } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { CardHeading, GlassCard } from '@/components/shell/glass-card';
 import { publicMatch } from '../lib/match';
+import { MoreMenu, UploadButton, useUpload } from './artwork-card';
+import { initialForm } from './match-wizard';
 import { sendJson, useConfigAction } from './use-matches';
 
-function LogoSlot({ match, side }) {
-  const url = publicMatch(match)[`${side}LogoUrl`];
-  const team = side === 'home' ? match.homeName : match.awayName;
-  const upload = useConfigAction(async (file) => {
-    const response = await fetch(`/api/config/matches/${match.id}/logo/${side}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': file.type || 'application/octet-stream' },
-      body: file,
-    });
-    const body = await response.json().catch(() => null);
-    if (!response.ok) throw new Error(body?.error || 'Upload gagal.');
-    return body;
-  });
-  const remove = useConfigAction(() => sendJson(`/api/config/matches/${match.id}/logo/${side}`, 'DELETE'));
-  const error = upload.error || remove.error;
+const checker = 'repeating-conic-gradient(rgb(255 255 255 / 0.07) 0 25%, transparent 0 50%) 0 0 / 14px 14px';
+
+/** Team colour with a picker; a change is saved after the picker settles. */
+function TeamColor({ match, side }) {
+  const field = `${side}Color`;
+  const [value, setValue] = useState(match[field]);
+  const save = useConfigAction((color) => sendJson(`/api/config/matches/${match.id}`, 'PATCH', { ...initialForm(match), [field]: color }));
+  const [seen, setSeen] = useState(match[field]);
+  if (seen !== match[field]) {
+    setSeen(match[field]);
+    setValue(match[field]);
+  }
+
+  useEffect(() => {
+    if (value === match[field]) return undefined;
+    const timer = setTimeout(() => save.mutate(value), 600);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value]);
 
   return (
-    <div className="grid min-w-0 gap-2">
-      <span className="truncate text-sm font-medium">{side === 'home' ? 'Home' : 'Away'} · {team}</span>
-      <div className="flex h-44 items-center justify-center overflow-hidden rounded-2xl border border-border bg-black/40 p-3">
-        {url
-          ? <img src={url} alt={`Logo ${team}`} className="max-h-full max-w-full object-contain" />
-          : <span className="text-center text-xs text-muted-foreground">Belum ada logo</span>}
+    <label className="flex w-fit cursor-pointer items-center gap-2 rounded-md text-sm font-semibold tabular-nums hover:text-foreground">
+      <span className="size-3.5 rounded-[4px] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.2)]" style={{ background: value }} aria-hidden="true" />
+      {value.toUpperCase()}
+      <PencilIcon className="size-3.5 text-muted-foreground" aria-hidden="true" />
+      <input type="color" value={value} onChange={(event) => setValue(event.target.value.toUpperCase())} className="sr-only" aria-label={`Warna ${match[`${side}Name`]}`} />
+      {save.isPending && <span className="text-xs font-normal text-muted-foreground">Menyimpan…</span>}
+      {save.error && <span className="text-xs font-normal text-destructive" role="alert">{save.error.message}</span>}
+    </label>
+  );
+}
+
+function TeamRow({ match, side }) {
+  const url = publicMatch(match)[`${side}LogoUrl`];
+  const team = match[`${side}Name`];
+  const { upload, remove, error } = useUpload(`/api/config/matches/${match.id}/logo/${side}`);
+  return (
+    <div className="grid gap-2 rounded-2xl border border-border p-3">
+      <div className="flex items-center gap-4">
+        <div className="grid size-[74px] shrink-0 place-items-center overflow-hidden rounded-xl p-1.5" style={{ background: checker }}>
+          {url ? <img src={url} alt={`Logo ${team}`} className="max-h-full max-w-full object-contain" /> : <span className="text-center text-[11px] text-muted-foreground">Belum ada logo</span>}
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="m-0 text-[13px] text-muted-foreground">{side === 'home' ? 'Kandang · Kiri' : 'Tamu · Kanan'}</p>
+          <p className="m-0 mt-0.5 truncate text-base font-bold">{team}</p>
+          <div className="mt-1"><TeamColor match={match} side={side} /></div>
+        </div>
+        <UploadButton upload={upload} has={Boolean(url)} label={`Upload logo ${team}`} />
+        {url && <MoreMenu label={`Menu logo ${team}`} action="Hapus logo" disabled={remove.isPending} onAction={() => remove.mutate()} />}
       </div>
-      <div className="flex flex-wrap gap-2">
-        <Button asChild variant="outline" size="sm" className="rounded-full">
-          <label className={upload.isPending ? 'pointer-events-none opacity-50' : 'cursor-pointer'}>
-            <UploadIcon aria-hidden="true" />{url ? 'Ganti' : 'Upload'}
-            <input
-              type="file"
-              accept="image/png,image/jpeg"
-              className="sr-only"
-              aria-label={`Upload logo ${team}`}
-              onChange={(event) => {
-                const file = event.target.files?.[0];
-                event.target.value = '';
-                if (file) upload.mutate(file);
-              }}
-            />
-          </label>
-        </Button>
-        {url && <Button type="button" variant="ghost" size="sm" className="rounded-full" disabled={remove.isPending} onClick={() => remove.mutate()}>Hapus</Button>}
-      </div>
-      {upload.isPending && <p className="m-0 text-xs text-muted-foreground" role="status">Mengunggah…</p>}
       {error && <p className="m-0 text-xs text-destructive" role="alert">{error.message}</p>}
     </div>
   );
 }
 
-/** Team logos of the match, uploaded once and used by /score, /stats, /reaction and /lineup. */
+/** Team logos and colours, used by /score, /stats, /reaction and /lineup. Artwork carries no club logos. */
 export function LogoCard({ match }) {
   return (
-    <GlassCard>
-      <CardHeading icon={ShieldIcon} title="Logo tim" />
-      <p className="m-0 mb-4 text-sm text-muted-foreground">
-        Dipakai di grafik skor, statistik, live reaction, dan lineup. Artwork tidak perlu berisi logo tim.
-      </p>
-      <div className="grid grid-cols-2 gap-4">
-        <LogoSlot match={match} side="home" />
-        <LogoSlot match={match} side="away" />
+    <GlassCard className="px-[23px]">
+      <CardHeading icon={ShieldIcon} title="Logo & warna tim">
+        <span className="hidden text-[13px] text-muted-foreground lg:inline">PNG transparan disarankan · Maks. 4 MB per logo</span>
+      </CardHeading>
+      <div className="grid gap-4 md:grid-cols-2">
+        <TeamRow match={match} side="home" />
+        <TeamRow match={match} side="away" />
       </div>
-      <p className="m-0 mt-3 text-xs text-muted-foreground">PNG atau JPEG, maksimal 4 MB. Paling rapi PNG berlatar transparan, sisi panjang minimal 500 px, tanpa ruang kosong di tepi.</p>
     </GlassCard>
   );
 }

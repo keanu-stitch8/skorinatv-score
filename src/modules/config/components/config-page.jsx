@@ -6,9 +6,9 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from '@/components/shadcn/button';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/components/shadcn/dialog';
-import { GlassCard } from '@/components/shell/glass-card';
+import { useLineup } from '@/modules/lineup/components/use-lineup';
 import { matchPath } from '../lib/match';
-import { ArtworkCard } from './artwork-card';
+import { ArtworkGallery } from './artwork-card';
 import { LogoCard } from './logo-card';
 import { MatchHeader } from './match-header';
 import { MatchList } from './match-list';
@@ -29,7 +29,7 @@ export function tabOf(value) {
 
 function MatchTabs({ tab, onTab }) {
   return (
-    <div role="tablist" aria-label="Bagian pengaturan laga" className="flex gap-1 overflow-x-auto overflow-y-hidden border-b border-border">
+    <div role="tablist" aria-label="Bagian pengaturan laga" className="flex h-16 gap-7 overflow-x-auto overflow-y-hidden border-b border-border px-1">
       {tabs.map(({ key, label, icon: Icon }) => (
         <button
           key={key}
@@ -40,11 +40,12 @@ function MatchTabs({ tab, onTab }) {
           aria-selected={tab === key}
           onClick={() => onTab(key)}
           className={cn(
-            '-mb-px flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-medium whitespace-nowrap transition-colors',
-            tab === key ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground',
+            'relative flex items-center gap-2.5 px-2 pt-1 text-base font-bold whitespace-nowrap transition-colors',
+            "after:absolute after:inset-x-0 after:-bottom-px after:h-[3px] after:rounded after:content-['']",
+            tab === key ? 'text-foreground after:bg-primary [&_svg]:text-[#ff6173]' : 'text-muted-foreground hover:text-foreground',
           )}
         >
-          <Icon className="size-4" aria-hidden="true" />{label}
+          <Icon className="size-[18px]" aria-hidden="true" />{label}
         </button>
       ))}
     </div>
@@ -97,8 +98,13 @@ export function ConfigPage({ initialMatches, selection, initialTab }) {
   }
 
   const creating = current === 'new';
+  const lineup = useLineup(undefined, { pauseWhenHidden: true });
   const selected = creating ? null : data.matches.find((match) => match.id === current)
     ?? data.matches.find((match) => match.id === data.activeId) ?? data.matches[0] ?? null;
+
+  // The checklist of the active match follows its feeds: a line-up source with no line-up yet is "Belum rilis".
+  const lineupWaiting = selected && selected.id === data.activeId && lineup?.match?.id === selected.id && lineup.source && !lineup.available;
+  const live = lineupWaiting ? { lineup: { state: 'wait', detail: 'Belum rilis' } } : undefined;
 
   // Closing or reloading the tab with an unsaved form asks first.
   useEffect(() => {
@@ -138,57 +144,60 @@ export function ConfigPage({ initialMatches, selection, initialTab }) {
     window.history.replaceState(null, '', url);
   }
 
+  const onAir = data.matches.find((match) => match.id === data.activeId) ?? null;
+  const discard = (
+    <DiscardDialog
+      open={leaving !== undefined}
+      onCancel={() => setLeaving(undefined)}
+      onDiscard={() => {
+        const target = leaving;
+        setLeaving(undefined);
+        open(target);
+      }}
+    />
+  );
+
+  // A new match takes the whole width, like the mockup: no list beside the two steps.
+  if (!selected) {
+    return (
+      <>
+        <MatchWizard key="new" match={null} current={onAir} onSaved={open} onDirtyChange={onDirtyChange} onCancel={() => select(onAir?.id ?? data.matches[0]?.id ?? null)} />
+        {discard}
+      </>
+    );
+  }
+
   return (
-    <div className="grid gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]">
-      <MatchList matches={data.matches} activeId={data.activeId} selectedId={selected?.id ?? null} onSelect={select} />
-      <div className="grid min-w-0 content-start gap-4">
-        {selected ? (
-          <>
-            <MatchHeader
-              key={selected.id}
-              match={selected}
-              active={selected.id === data.activeId}
-              onActivate={(id) => activate.mutateAsync(id)}
-              onDuplicated={open}
-              onDeleted={() => {
-                setDirty(false);
-                setCurrent(data.activeId ?? 'new');
-                router.replace('/config', { scroll: false });
-              }}
-              onOpenTab={showTab}
-            />
-            <MatchTabs tab={tab} onTab={showTab} />
-            <TabPanel name="data" tab={tab}>
-              <MatchWizard key={selected.id} match={selected} onSaved={open} onDirtyChange={onDirtyChange} />
-            </TabPanel>
-            <TabPanel name="tampilan" tab={tab}>
-              <LogoCard match={selected} />
-              <ArtworkCard match={selected} kind="score" />
-              <ArtworkCard match={selected} />
-              <ArtworkCard match={selected} kind="lineup" />
-            </TabPanel>
-            <TabPanel name="reaction" tab={tab}>
-              <ReactionCard key={selected.id} match={selected} />
-            </TabPanel>
-          </>
-        ) : (
-          <>
-            <MatchWizard key="new" match={null} onSaved={open} onDirtyChange={onDirtyChange} />
-            <GlassCard>
-              <p className="m-0 text-sm text-muted-foreground">Logo tim, artwork, dan host live reaction diisi setelah pertandingan disimpan, di tab Tampilan dan Live reaction.</p>
-            </GlassCard>
-          </>
-        )}
+    <div className="grid gap-5 lg:grid-cols-[302px_minmax(0,1fr)]">
+      <MatchList matches={data.matches} activeId={data.activeId} selectedId={selected.id} onSelect={select} />
+      <div className="grid min-w-0 content-start gap-[18px]">
+        <MatchHeader
+          key={selected.id}
+          match={selected}
+          active={selected.id === data.activeId}
+          current={onAir}
+          live={live}
+          onActivate={(id) => activate.mutateAsync(id)}
+          onDeleted={() => {
+            setDirty(false);
+            setCurrent(data.activeId ?? 'new');
+            router.replace('/config', { scroll: false });
+          }}
+          onOpenTab={showTab}
+        />
+        <MatchTabs tab={tab} onTab={showTab} />
+        <TabPanel name="data" tab={tab}>
+          <MatchWizard key={selected.id} match={selected} active={selected.id === data.activeId} onSaved={open} onDirtyChange={onDirtyChange} />
+        </TabPanel>
+        <TabPanel name="tampilan" tab={tab}>
+          <LogoCard match={selected} />
+          <ArtworkGallery match={selected} />
+        </TabPanel>
+        <TabPanel name="reaction" tab={tab}>
+          <ReactionCard key={selected.id} match={selected} active={selected.id === data.activeId} />
+        </TabPanel>
       </div>
-      <DiscardDialog
-        open={leaving !== undefined}
-        onCancel={() => setLeaving(undefined)}
-        onDiscard={() => {
-          const target = leaving;
-          setLeaving(undefined);
-          open(target);
-        }}
-      />
+      {discard}
     </div>
   );
 }
