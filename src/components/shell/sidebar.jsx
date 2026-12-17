@@ -1,5 +1,5 @@
 import { cn } from 'cn';
-import { ChartColumnIcon, ListIcon, MonitorIcon, PanelBottomIcon, SettingsIcon, TrophyIcon, UsersIcon, VideoIcon } from 'lucide-react';
+import { ChartColumnIcon, ListIcon, ListOrderedIcon, MonitorIcon, PanelBottomIcon, SettingsIcon, TrophyIcon, UsersIcon, VideoIcon } from 'lucide-react';
 import Link from 'next/link';
 import { Fragment } from 'react';
 
@@ -12,6 +12,7 @@ const items = [
   { key: 'score-graphic', href: '/score', label: 'Grafik skor (tab baru)', icon: MonitorIcon, external: true },
   { key: 'stats', href: '/stats', label: 'Grafik statistik (tab baru)', icon: ChartColumnIcon, external: true },
   { key: 'lineup', href: '/lineup', label: 'Lineup (tab baru)', icon: UsersIcon, external: true },
+  { key: 'standings', href: '/standings', label: 'Klasemen (tab baru)', icon: ListOrderedIcon, external: true },
 ];
 
 /** Operator pages, then the on-air graphics (each opens in a new tab). */

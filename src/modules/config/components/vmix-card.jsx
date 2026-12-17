@@ -1,7 +1,7 @@
 'use client';
 
 import {
-  BracesIcon, ChartNoAxesColumnIcon, CheckIcon, CopyIcon, GlobeIcon, LinkIcon, MonitorIcon, Table2Icon, UsersIcon, VideoIcon,
+  BracesIcon, ChartNoAxesColumnIcon, CheckIcon, CopyIcon, GlobeIcon, LinkIcon, ListOrderedIcon, MonitorIcon, Table2Icon, UsersIcon, VideoIcon,
 } from 'lucide-react';
 import { useState, useSyncExternalStore } from 'react';
 import { Button } from '@/components/shadcn/button';
@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } 
 import { providerLabel } from '@/modules/config/lib/match';
 import { lineupColumns } from '@/modules/lineup/mappers/vmix-lineup';
 import { reactionColumns } from '@/modules/reaction/mappers/vmix-reaction';
+import { standingsColumns } from '@/modules/standings/mappers/vmix-standings';
 import { gtBaseColumns, gtColumn, layersFor, vmixField } from '@/modules/stats/lib/catalog';
 import { SettingsCard } from './settings-card';
 import { SettingsTable } from './settings-table';
@@ -50,11 +51,19 @@ export function VmixCard({ statsSource }) {
         { label: 'Lineup GT', path: '/api/lineup?format=vmix', json: true },
       ],
     },
+    {
+      title: 'Klasemen', icon: ListOrderedIcon,
+      outputs: [
+        { label: 'Grafik klasemen', path: '/standings' },
+        { label: 'Klasemen GT', path: '/api/standings?format=vmix', json: true },
+      ],
+    },
   ];
   const columns = [
     { title: `Live reaction GT (${reactionColumns.length})`, columns: reactionColumns },
     { title: `Statistik GT (${statsColumns.length}${statsSource ? `, ${providerLabel[statsSource]}` : ', tanpa statistik'})`, columns: statsColumns },
     { title: `Lineup GT (${lineupColumns.length})`, columns: lineupColumns },
+    { title: `Klasemen GT (${standingsColumns.length})`, columns: standingsColumns },
   ];
 
   async function copy(url) {
