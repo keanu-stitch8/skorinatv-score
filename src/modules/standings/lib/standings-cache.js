@@ -1,14 +1,13 @@
 const cacheKey = Symbol.for('skorina-tv.standings');
 export const standingsTtlMs = 10 * 60_000;
-const retryMs = 60_000;
 
 /**
- * One read per key (a BetsAPI event) per 10 minutes and server instance, shared by concurrent callers: a table only
- * changes after full-time. A failed read keeps the last standings that worked, with the error, and is retried after a minute.
+ * One read per key (a source and its ID) per `ttlMs` and server instance, shared by concurrent callers. A failed read
+ * keeps the last standings that worked, with the error, and is retried after `retryMs` (a minute).
  * @param {string} key
  * @param {() => Promise<{standings: any, error: string | null}>} load
  */
-export function readStandings(key, load, { ttlMs = standingsTtlMs, now = Date.now() } = {}) {
+export function readStandings(key, load, { ttlMs = standingsTtlMs, retryMs = 60_000, now = Date.now() } = {}) {
   const cache = (globalThis[cacheKey] ??= new Map());
   const previous = cache.get(key);
   if (previous && now - previous.at < ttlMs) return previous.result;

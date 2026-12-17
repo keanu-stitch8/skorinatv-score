@@ -104,6 +104,23 @@ test('standings are read once per 10 minutes; a failure keeps the last table and
   assert.deepEqual(thrown, { standings: null, error: 'BetsAPI belum bisa dihubungi.' });
 });
 
+test('each source keeps its own interval; a failure is retried after retryMs', async () => {
+  delete globalThis[Symbol.for('skorina-tv.standings')];
+  let calls = 0;
+  let next = { standings: { rows: [1] }, error: null };
+  const load = async () => { calls += 1; return next; };
+  const options = (now) => ({ ttlMs: 60_000, retryMs: 30_000, now });
+  await readStandings('asean:x', load, options(0));
+  await readStandings('asean:x', load, options(59_999));
+  assert.equal(calls, 1);
+  next = { standings: null, error: 'down' };
+  assert.deepEqual(await readStandings('asean:x', load, options(60_000)), { standings: { rows: [1] }, error: 'down' });
+  await readStandings('asean:x', load, options(89_999));
+  assert.equal(calls, 2);
+  await readStandings('asean:x', load, options(90_000));
+  assert.equal(calls, 3);
+});
+
 test('rows fill the panel up to 100 px, and text grows with them', () => {
   // 770 panel area under the title − 4 border − 2×10 padding − 44 column header = 702.
   assert.deepEqual([18, 7, 20, 0].map(standingsRowHeight), [39, 100, 35, 100]);

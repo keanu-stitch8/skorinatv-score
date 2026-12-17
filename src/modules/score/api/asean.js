@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { aseanUrl } from '../mappers/asean-page.js';
+import { aseanBase, aseanUrl } from '../mappers/asean-page.js';
 
 const cacheKey = Symbol.for('skorina-tv.asean.pages');
 /**
@@ -37,4 +37,13 @@ export function fetchAseanPage(id, tab) {
   const forget = () => { if (cache.get(key)?.page === page) cache.delete(key); };
   page.then((value) => { if (!value.ok) forget(); }, forget);
   return page;
+}
+
+/**
+ * The standings page of one aseanutdfc.com tournament (`asean-club-championship`) as `{ok, status, html}`, past the
+ * site's Cloudflare cache like the match tabs. The standings query reuses a read for a minute.
+ */
+export async function fetchAseanStandings(tournament) {
+  return load(`${aseanBase}/${encodeURIComponent(tournament)}/standings?_=${Date.now()}`, 'text/html')
+    .catch(() => ({ ok: false, status: 0, html: '' }));
 }
