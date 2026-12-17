@@ -133,3 +133,10 @@ export async function fetchBetsLineup(id) {
   const result = await request('/v1/event/lineup', { event_id: id }, (results) => Boolean(results) && typeof results === 'object');
   return result.ok ? { ok: true, quota: result.quota, lineup: result.payload.results } : result;
 }
+
+/** League table of a BetsAPI league: `results.overall.tables`, one table per group. */
+export async function fetchBetsTable(leagueId) {
+  const valid = (results) => Boolean(results) && !Array.isArray(results) && typeof results === 'object';
+  const result = await request('/v2/league/table', { league_id: leagueId }, valid);
+  return result.ok ? { ok: true, quota: result.quota, results: result.payload.results } : result;
+}
