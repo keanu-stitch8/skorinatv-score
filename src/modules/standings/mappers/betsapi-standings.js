@@ -56,7 +56,7 @@ export function mapBetsapiStandings(results, { homeId, awayId } = {}) {
  */
 export function standingsSubtitle(standings) {
   if (!standings) return '';
-  const season = /(\d{2,4}\/\d{2,4}|\d{4})$/.exec(standings.title)?.[1];
+  const season = /(\d{2,4}\/\d{2,4}|\d{4}-\d{2}|\d{4})$/.exec(standings.title)?.[1];
   return [season && `Musim ${season}`, standings.group && `Grup ${standings.group}`, standings.round && `Pekan ${standings.round.current}`]
     .filter(Boolean).join(' · ');
 }
