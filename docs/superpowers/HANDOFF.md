@@ -2,7 +2,7 @@
 
 Dokumen ini untuk melanjutkan pekerjaan di chat baru. **Perbarui setiap kali satu task selesai**: Log, "Langkah berikutnya", dan "Kondisi repo".
 
-Terakhir diperbarui: 17 Des 2026 (spec `/bottom` + artwork reaction). Ringkasan untuk chat baru:
+Terakhir diperbarui: 17 Des 2026 (`/bottom` + artwork reaction selesai di branch, belum deploy). Ringkasan untuk chat baru:
 
 - **Deploy terakhir** `skorina-q0lhbdltb` (15 Des malam) = branch sampai `2f97b71`: halaman laga pindah ke **`/matches`** (URL `/config/...` lama dialihkan), `/config` = Pengaturan global (tab Umum, Polling, **Host**), daftar host di tabel `hosts` (**migrasi 0015**, jalan di Neon produksi), rapikan tombol dan spacing dari Codex. `main` belum di-fast-forward ke commit ini.
 
@@ -13,13 +13,14 @@ Terakhir diperbarui: 17 Des 2026 (spec `/bottom` + artwork reaction). Ringkasan 
 ## Cara melanjutkan di chat baru
 
 1. Baca ringkasan di atas, "Langkah berikutnya" di bawah, dan entri Log 15 Des paling bawah.
-2. Pastikan di branch `feat/configurable-matches`; `git status` seharusnya bersih. Migrasi terakhir **0015**; migrasi berikutnya 0016.
+2. Pastikan di branch `feat/configurable-matches`; `git status` seharusnya bersih. Migrasi terakhir **0016** (belum jalan di produksi); migrasi berikutnya 0017.
 3. Peta kode:
    - Shell: `src/components/shell/` (`operator-shell.jsx`, `top-bar.jsx`, `sidebar.jsx`, `status-badge.jsx`, `glass-card.jsx`); palet di `src/app/globals.css` (`--ok`, `--warn`, `--cool`).
    - `/config`: `src/modules/config/components/` — `config-page.jsx` (daftar + header + tab), `match-list.jsx`, `match-header.jsx` + `activate-dialog.jsx`, `match-wizard.jsx` (laga baru/edit/duplikat), `schedule-step.jsx`, `sources-step.jsx`, `source-overview.jsx`, `logo-card.jsx`, `artwork-card.jsx`, `reaction-card.jsx`, `reuse-card.jsx` + `duplicate-page.jsx`, `global-settings.jsx` (tab Umum/Polling, `settings-tabs.jsx`), `saweria-card.jsx`, `vmix-card.jsx`, `team-crest.jsx`.
    - Route: `src/app/pratinjau/[id]/[kind]/page.js` (output asli tanpa polling, `PreviewProvider` di `src/components/output/preview-context.js`), `src/app/(operator)/config/duplikat/[id]/page.js`.
    - Dashboard: `score/components/score-controller.jsx`, `stats/components/stats-preview.jsx` (teks saja, sama dengan `/stats`), `components/dashboard/source-status.jsx`, `score/components/quota-card.jsx`.
    - Grafik: `score/components/score-graphic.js` + `score/lib/score-layout.js`; `stats/components/stats-graphic.js` + `generic-background.js` + `stats/lib/stats-layout.js`; `components/output/team-names.js` + `score/lib/team-names.js` (nama tim kotak dua baris, `/score` dan `/stats`); `reaction/components/reaction-graphic.js` + `reaction/lib/reaction-layout.js` (`teamNameBox`); `lineup/components/lineup-graphic.js`; `components/output/crest.js` (perisai inisial), `components/output/event-name.js`, `components/output/fit-line.js` (status saja).
+   - Live reaction (17 Des): `/bottom` = `reaction/components/bottom-graphic.js` + `reaction/lib/bottom-layout.js` + `public/bottom/strip.png` (dari `~/Downloads/Bottom Scoring Template_VMix.psd`); `/reaction` = `reaction-graphic.js` (artwork + `hostSlots`), data dari `reaction/queries/reaction-query.js`; artwork: `config/lib/reaction-artwork.js` (deteksi kotak), `config-service.js` (`pickReactionArtwork` dll.), `reaction-artwork-card.jsx`, route `reaction-artwork-route.js`.
    - Sumber ASEAN: `score/api/asean.js` (tab `details`/`stats`/`lineups`, lewat cache situs, reuse 14 dtk), `score/mappers/asean-page.js`, `score/mappers/asean-match.js`, `stats/mappers/asean-stats.js` (`withBetsapiStats`).
 4. Sebelum menulis route atau page Next.js, cek `node_modules/next/dist/docs/` (aturan `AGENTS.md`). Next 16: `params` dan `searchParams` berupa Promise.
 5. Cara uji: dev server user di 3030 (`.scoreboard/` lokal; laga aktif lokal Persib vs JDT dengan artwork v2). Untuk build terpisah: `npm run build`, lalu dari `<scratchpad>/run3033` jalankan `node_modules/.bin/next start --port 3033 /Users/riski/Repo/skorina-tv` (`.scoreboard` terpisah). Hentikan server sendiri setelahnya. `npm test` ±2 menit.
@@ -60,7 +61,12 @@ Aset:
 
 ### Langkah berikutnya (per 17 Des 2026)
 
-**0. Overlay `/bottom` + artwork reaction 3/4 host**: spec ditulis 17 Des, menunggu review user → plan → kerjakan (Codex). Setelah itu sub-proyek B: versi LED 2408×1036 untuk `/score`, `/stats`, `/lineup`.
+**0. Overlay `/bottom` + artwork reaction 3/4 host: selesai di branch (`2298ccd`), belum di-push/deploy.** Sebelum deploy:
+- Produksi butuh artwork 4 host (dan 3 host) diupload di `/config` tab Umum, karena tanpa artwork `/reaction` kosong. Pengganti sementara: `background.png` lama (dari git `c83d2d5:public/reaction/background.png`) bisa diupload sebagai artwork 4 host; deteksinya lolos (4 kotak).
+- vMix: tumpuk Browser input `/bottom` di atas `/reaction`, dan hapus input `/reaction/saweria`.
+- Migrasi 0016 jalan saat build.
+
+Setelah itu sub-proyek B: versi LED 2408×1036 untuk `/score`, `/stats`, `/lineup` + grup LED di daftar URL.
 
 **Pembagian sumber yang disepakati user:** BetsAPI untuk skor, jam, babak, dan jadwal; situs resmi untuk statistik (BRI Super League → **I.League** ileague.id, Shopee Cup → **ASEAN United FC** aseanutdfc.com tab `stats`, baris yang belum ada diisi BetsAPI); lineup dari I.League (Super League) atau ASEAN United FC (Shopee Cup).
 
@@ -75,7 +81,7 @@ Aset:
 ## Kondisi repo
 
 - Branch `feat/configurable-matches`, di-push ke GitHub; `main` di-fast-forward ke branch ini (15 Des malam). Vercel tidak terhubung ke git: deploy lewat `vercel --prod --yes` (terakhir `skorina-q0lhbdltb`).
-- Test lolos semua (262 per `2f97b71`), build OK.
+- Test lolos semua (279 per `2298ccd`), build OK.
 - Tidak ada file untracked yang sengaja dibiarkan (review UX Codex sudah dihapus ke Trash atas permintaan user).
 - Dev server user (3030) memakai `.scoreboard/` lokal; restart bila store berubah.
 
@@ -219,3 +225,16 @@ Aset:
   - `/reaction/saweria` dihapus.
 
   User juga mengoreksi ukuran output: streaming HD 1920×1080; LED dinding **2408×1036** (rekomendasi Resolume), hanya untuk `/score`, `/stats`, `/lineup`. Itu sub-proyek B, belum di-brainstorm. Spec menunggu review user, lalu plan.
+- **17 Des 2026**: plan `docs/superpowers/plans/2026-12-17-bottom-bar-reaction-artwork.md` dikerjakan Codex (Task 1–9), lalu Claude review dan verifikasi (Task 10). Commit `1175c1a`..`2298ccd`:
+  - **Strip:** diekspor ulang oleh Claude langsung dari layer PSD resolusi penuh, karena Codex memperbesarnya nearest-neighbor.
+  - **Deteksi kotak kamera** (`findCameraBoxes`): Claude memperbaiki sudut transparan sempit di samping plat nama yang ikut memperpanjang kotak. Kini atas/bawah kotak = baris yang lebarnya ≥ separuh baris terlebar. Uji ke `background.png` lama: bawah kotak 1536 (asli 1537).
+  - **Kalibrasi `/bottom` terhadap PSD (≤1 px):**
+    - nama tim kini **di tengah** separuh bar (x 1427 / 2418, `align: center`), mengikuti PSD baru, bukan rata ke kotak skor seperti `/reaction` lama;
+    - skor Bebas 145 di y 1814 dengan **titik dua** terpisah (x 1850 / 1921 / 1993), karena ":" ada di layer teks PSD, bukan di strip;
+    - Prompt `capTop` 0.106.
+  - **Dicek di `next start` 3034** (3033 dipakai proses lain) dengan `.scoreboard` salinan:
+    - PUT 2 kotak → 400; slot 5 → 404; global 3/4 dan per laga → 200;
+    - `/api/reaction` berpindah ke artwork laga lalu kembali ke global setelah DELETE; GET gambar ber-`?v` → immutable;
+    - render `/bottom`, tumpukan `/reaction` + `/bottom`, dan UI `/config` + tab Live reaction laga.
+
+  279 test, build OK. Belum di-push dan belum di-deploy.
