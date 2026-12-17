@@ -38,6 +38,18 @@ export function aseanUrl(id, tab, fresh) {
 
 const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 
+/**
+ * Site IDs of both teams on the details page: the first two `/team/{id}/details` links in its header (`mid-part`), home
+ * first. The standings page names teams by the same IDs.
+ * @returns {{homeId: string | null, awayId: string | null}}
+ */
+export function aseanTeamIds(html) {
+  const page = String(html ?? '');
+  const start = page.indexOf('class="mid-part"');
+  const ids = start < 0 ? [] : [...page.slice(start).matchAll(/\/team\/([a-z0-9]+)\/details/g)].map((found) => found[1]);
+  return { homeId: ids[0] ?? null, awayId: ids[1] ?? null };
+}
+
 /** Tag-free, entity-decoded, whitespace-collapsed text. Shared with the ileague.id parser. */
 export function text(html) {
   return String(html ?? '')
