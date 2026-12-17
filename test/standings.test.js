@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fetchBetsTable } from '../src/modules/score/api/betsapi.js';
+import { standingsColumns, toVmixStandingsRow } from '../src/modules/standings/mappers/vmix-standings.js';
 import { formatGoalDiff, mapBetsapiStandings, standingsSubtitle } from '../src/modules/standings/mappers/betsapi-standings.js';
 
 const acc = JSON.parse(readFileSync('test/fixtures/betsapi-table-acc-26-27.json', 'utf8')).results;
@@ -60,4 +61,22 @@ test('odd rows are dropped; nothing to show is null', () => {
   assert.deepEqual([one.title, one.group, one.round, one.rows.length, one.rows[0].logoUrl], ['Cup', null, null, 1, null]);
   assert.equal(mapBetsapiStandings(undefined, {}), null);
   assert.equal(mapBetsapiStandings({ overall: { tables: [{ name: 'Cup', rows: [] }] } }, {}), null);
+});
+
+test('the vMix row always has 222 columns', () => {
+  const standings = mapBetsapiStandings(acc, { homeId: '12629' });
+  const row = toVmixStandingsRow({ standings });
+  assert.deepEqual(Object.keys(row), standingsColumns);
+  assert.equal(standingsColumns.length, 2 + 20 * 11);
+  assert.deepEqual([row['title.Text'], row['subtitle.Text']], ['KLASEMEN', 'ASEAN Club Championship 26/27 · Grup B · Pekan 4']);
+  assert.deepEqual(
+    ['pos', 'team', 'played', 'win', 'draw', 'loss', 'gf', 'ga', 'gd', 'points'].map((name) => row[`row1-${name}.Text`]),
+    ['1', 'Johor Darul Takzim', '3', '3', '0', '0', '14', '1', '+13', '9'],
+  );
+  assert.equal(row['row1-logo.Source'], 'https://assets.b365api.com/images/team/b/3327.png');
+  assert.deepEqual([row['row7-points.Text'], row['row7-gd.Text'], row['row8-team.Text']], ['0', '-13', '']);
+
+  const empty = toVmixStandingsRow({ standings: null });
+  assert.deepEqual(Object.keys(empty), standingsColumns);
+  assert.deepEqual(Object.entries(empty).filter(([, value]) => value !== ''), [['title.Text', 'KLASEMEN']]);
 });
