@@ -2,7 +2,7 @@
 
 Dokumen ini untuk melanjutkan pekerjaan di chat baru. **Perbarui setiap kali satu task selesai**: Log, "Langkah berikutnya", dan "Kondisi repo".
 
-Terakhir diperbarui: 17 Des 2026 (`/bottom` + artwork reaction selesai di branch, belum deploy). Ringkasan untuk chat baru:
+Terakhir diperbarui: 17 Des 2026 (`/bottom` + artwork reaction di-deploy `skorina-i2jntq8p9`). Ringkasan untuk chat baru:
 
 - **Deploy terakhir** `skorina-q0lhbdltb` (15 Des malam) = branch sampai `2f97b71`: halaman laga pindah ke **`/matches`** (URL `/config/...` lama dialihkan), `/config` = Pengaturan global (tab Umum, Polling, **Host**), daftar host di tabel `hosts` (**migrasi 0015**, jalan di Neon produksi), rapikan tombol dan spacing dari Codex. `main` belum di-fast-forward ke commit ini.
 
@@ -13,7 +13,7 @@ Terakhir diperbarui: 17 Des 2026 (`/bottom` + artwork reaction selesai di branch
 ## Cara melanjutkan di chat baru
 
 1. Baca ringkasan di atas, "Langkah berikutnya" di bawah, dan entri Log 15 Des paling bawah.
-2. Pastikan di branch `feat/configurable-matches`; `git status` seharusnya bersih. Migrasi terakhir **0016** (belum jalan di produksi); migrasi berikutnya 0017.
+2. Pastikan di branch `feat/configurable-matches`; `git status` seharusnya bersih. Migrasi terakhir **0016** (sudah jalan di produksi); migrasi berikutnya 0017.
 3. Peta kode:
    - Shell: `src/components/shell/` (`operator-shell.jsx`, `top-bar.jsx`, `sidebar.jsx`, `status-badge.jsx`, `glass-card.jsx`); palet di `src/app/globals.css` (`--ok`, `--warn`, `--cool`).
    - `/config`: `src/modules/config/components/` — `config-page.jsx` (daftar + header + tab), `match-list.jsx`, `match-header.jsx` + `activate-dialog.jsx`, `match-wizard.jsx` (laga baru/edit/duplikat), `schedule-step.jsx`, `sources-step.jsx`, `source-overview.jsx`, `logo-card.jsx`, `artwork-card.jsx`, `reaction-card.jsx`, `reuse-card.jsx` + `duplicate-page.jsx`, `global-settings.jsx` (tab Umum/Polling, `settings-tabs.jsx`), `saweria-card.jsx`, `vmix-card.jsx`, `team-crest.jsx`.
@@ -61,10 +61,11 @@ Aset:
 
 ### Langkah berikutnya (per 17 Des 2026)
 
-**0. Overlay `/bottom` + artwork reaction 3/4 host: selesai di branch (`2298ccd`), belum di-push/deploy.** Sebelum deploy:
-- Produksi butuh artwork 4 host (dan 3 host) diupload di `/config` tab Umum, karena tanpa artwork `/reaction` kosong. Pengganti sementara: `background.png` lama (dari git `c83d2d5:public/reaction/background.png`) bisa diupload sebagai artwork 4 host; deteksinya lolos (4 kotak).
-- vMix: tumpuk Browser input `/bottom` di atas `/reaction`, dan hapus input `/reaction/saweria`.
-- Migrasi 0016 jalan saat build.
+**0. Overlay `/bottom` + artwork reaction 3/4 host: sudah di-deploy 17 Des (`skorina-i2jntq8p9`).** Yang tersisa dilakukan user:
+- upload artwork 3 host dan 4 host di `/config` produksi (per 17 Des 15.35 belum ada, jadi `/reaction` produksi kosong);
+- di vMix, tumpuk `/bottom` di atas `/reaction` dan hapus input `/reaction/saweria`.
+
+Di lokal, user sudah mengupload artwork 3 dan 4 host (deteksi lolos, render dicek).
 
 Setelah itu sub-proyek B: versi LED 2408×1036 untuk `/score`, `/stats`, `/lineup` + grup LED di daftar URL.
 
@@ -238,3 +239,8 @@ Setelah itu sub-proyek B: versi LED 2408×1036 untuk `/score`, `/stats`, `/lineu
     - render `/bottom`, tumpukan `/reaction` + `/bottom`, dan UI `/config` + tab Live reaction laga.
 
   279 test, build OK. Belum di-push dan belum di-deploy.
+- **17 Des 2026**: user mengupload artwork 3 dan 4 host di lokal. Deteksi: 3 kotak dan 4 kotak. Render tumpukan `/reaction` + `/bottom` di 3030 (Persib vs JDT, 4 host) rapi; nama di tengah plat. Atas izin user ("push dan deploy"), branch di-push sampai `037ac70` dan di-deploy `vercel --prod --yes` (`skorina-i2jntq8p9`). Log build: "Migrasi selesai." (0016). Produksi:
+  - `/login`, `/score`, `/stats`, `/lineup`, `/reaction`, `/bottom`, `/api/score`, `/api/stats`, `/api/lineup`, `/api/reaction` → 200;
+  - `/api/config/reaction-artwork` → 401 tanpa sesi; `/reaction/saweria` → 404 (dihapus).
+
+  Laga aktif produksi Persib vs JDT (4 host), `artwork: null` sampai user mengupload di `/config` produksi. `main` belum di-fast-forward.
