@@ -24,7 +24,7 @@ Fixture: `test/fixtures/betsapi-table-acc-26-27.json` (Shopee Cup, Grup A dan B,
   2. Hasil di-cache **10 menit per `betsapiEventId`**, termasuk lookup event. Dengan begitu, laga yang skornya bukan dari BetsAPI hanya memakai sekitar 12 request per jam (6 event + 6 tabel), bukan satu per poll browser.
   3. `fetchBetsEvent(id)` (cache 4 detik bersama polling skor) → `league.id`, `home.id`, `away.id`.
   4. `fetchBetsTable(league.id)` → `mapBetsapiStandings`.
-  5. Gagal (jaringan, kuota, format): tabel terakhir yang berhasil untuk event itu tetap dipakai, beserta `error`. Belum pernah berhasil: `standings: null` + `error`.
+  5. Gagal (jaringan, kuota, format): tabel terakhir yang berhasil untuk event itu tetap dipakai, beserta `error`, dan dicoba lagi setelah 1 menit (bukan 10). Belum pernah berhasil: `standings: null` + `error`.
 - Snapshot: `{ match, available, standings, error }`, dengan `match = publicMatch(...)` seperti lineup.
 - Browser mengecek `/api/standings` tiap 60 detik (React Query, pola `use-lineup.js`).
 
@@ -48,7 +48,7 @@ Fixture: `test/fixtures/betsapi-table-acc-26-27.json` (Shopee Cup, Grup A dan B,
 ## Tampilan `/standings` (1920×1080, membesar ke 16:9 lain)
 
 - Geometri `standings/lib/standings-layout.js`: judul "KLASEMEN" di posisi judul lineup (top 72, 56 px) + subjudul. Satu panel selebar layar (side 80, top 168, bottom 48, radius dan border seperti panel lineup).
-- Kolom: `#` · logo · Tim · M (main) · M · S · K · SG · Poin. Header kolom satu baris di atas.
+- Kolom: `#` · logo · Tim · Main · M · S · K · SG · Poin. Header kolom satu baris di atas.
 - Tinggi baris: `min(56, floor(area / jumlah baris))`, sekitar 42 px untuk 18 tim dan 56 px untuk 7 tim. Nama tim panjang dipadatkan dengan `scaleX` seperti `Line` di lineup (komponen dipindah ke `components/output/squeeze-line.js` agar dipakai bersama; `fit-line.js` yang ada khusus status skor dan tidak dipakai).
 - Dua tim laga aktif: latar baris lebih terang dan teks tebal. Zona: garis 6 px di kiri baris, hijau (`up`) atau merah (`down`).
 - Kosong: "Klasemen belum tersedia" di tengah panel.
@@ -69,7 +69,7 @@ Sama dengan `/lineup`: halaman publik untuk Browser input vMix, API lewat `requi
 
 ## Test
 
-- `test/standings.test.js`: pilih Grup B untuk Persib (12629), Grup A untuk Borneo FC (185095), Super League tunggal; highlight; zona up/down/null; `played`; selisih gol; subjudul; logo URL; tabel tanpa tim cocok dan lebih dari satu tabel → null.
+- `test/standings.test.js`: pilih Grup B untuk Persib (12629), Grup A untuk Borneo FC (384693), Super League tunggal; highlight; zona up/down/null; `played`; selisih gol; subjudul; logo URL; tabel tanpa tim cocok dan lebih dari satu tabel → null.
 - `vmix-standings`: 222 kolom tetap, slot 8–20 kosong untuk grup 7 tim, `gd` bertanda.
 - Query: cache 10 menit, fallback ke data terakhir saat gagal (pola test lineup).
 - Verifikasi render di `next start` port 3033 dengan kedua fixture.
