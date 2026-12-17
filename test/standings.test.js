@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fetchBetsTable } from '../src/modules/score/api/betsapi.js';
+import { formatGoalDiff, mapBetsapiStandings, standingsSubtitle } from '../src/modules/standings/mappers/betsapi-standings.js';
 
 const acc = JSON.parse(readFileSync('test/fixtures/betsapi-table-acc-26-27.json', 'utf8')).results;
 const league = JSON.parse(readFileSync('test/fixtures/betsapi-table-super-league-26-27.json', 'utf8')).results;
@@ -20,4 +21,43 @@ test('fetchBetsTable asks v2 league/table and returns its results', async (t) =>
   assert.equal(ok.results.overall.tables.length, 2);
   reply = () => Response.json({ success: 1, results: [] });
   assert.equal((await fetchBetsTable('38026')).ok, false);
+});
+
+test('the group holding a team of the active match is picked, both teams highlighted', () => {
+  const b = mapBetsapiStandings(acc, { homeId: '12629', awayId: '9613' });
+  assert.deepEqual([b.title, b.group, b.round], ['ASEAN Club Championship 26/27', 'B', { current: 4, max: 6 }]);
+  assert.equal(b.rows.length, 7);
+  assert.deepEqual(b.rows.filter((row) => row.highlight).map((row) => row.team), ['Johor Darul Takzim', 'Persib Bandung']);
+  assert.deepEqual(b.rows.map((row) => row.zone), ['up', 'up', 'up', 'up', null, null, null]);
+  const a = mapBetsapiStandings(acc, { homeId: 384693 });
+  assert.equal(a.group, 'A');
+  assert.deepEqual(a.rows.filter((row) => row.highlight).map((row) => row.team), ['Borneo FC']);
+  assert.equal(mapBetsapiStandings(acc, { homeId: '1', awayId: '2' }), null);
+});
+
+test('a league with one table: every column, zones and the CDN logo', () => {
+  const table = mapBetsapiStandings(league, { homeId: '12629' });
+  assert.deepEqual(table.rows[0], {
+    pos: 1, teamId: '395388', team: 'Dewa United FC', logoUrl: 'https://assets.b365api.com/images/team/b/800032.png',
+    played: 15, win: 10, draw: 3, loss: 2, goalsFor: 31, goalsAgainst: 15, goalDiff: 16, points: 33, zone: 'up', highlight: false,
+  });
+  assert.deepEqual([table.rows[3].team, table.rows[3].highlight, table.rows[3].played], ['Persib Bandung', true, 13]);
+  assert.deepEqual(table.rows.slice(14).map((row) => row.zone), [null, 'down', 'down', 'down']);
+  assert.deepEqual([table.title, table.group, table.round], ['Super League 26/27', null, { current: 15, max: 34 }]);
+  assert.equal(mapBetsapiStandings(league, {}).rows.length, 18);
+});
+
+test('subtitle and signed goal difference', () => {
+  assert.equal(standingsSubtitle(mapBetsapiStandings(league, {})), 'Super League 26/27 · Pekan 15');
+  assert.equal(standingsSubtitle(mapBetsapiStandings(acc, { homeId: '12629' })), 'ASEAN Club Championship 26/27 · Grup B · Pekan 4');
+  assert.equal(standingsSubtitle(null), '');
+  assert.deepEqual([formatGoalDiff(13), formatGoalDiff(0), formatGoalDiff(-3)], ['+13', '0', '-3']);
+});
+
+test('odd rows are dropped; nothing to show is null', () => {
+  const row = { pos: '1', team: { id: '7', name: 'Solo FC', image_id: '' }, win: '1', draw: '0', loss: '0', goalsfor: '2', goalsagainst: '0', points: '3' };
+  const one = mapBetsapiStandings({ overall: { tables: [{ name: 'Cup', rows: [row, { pos: 'x' }, null] }] } }, {});
+  assert.deepEqual([one.title, one.group, one.round, one.rows.length, one.rows[0].logoUrl], ['Cup', null, null, 1, null]);
+  assert.equal(mapBetsapiStandings(undefined, {}), null);
+  assert.equal(mapBetsapiStandings({ overall: { tables: [{ name: 'Cup', rows: [] }] } }, {}), null);
 });
