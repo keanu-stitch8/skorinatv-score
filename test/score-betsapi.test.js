@@ -42,7 +42,7 @@ beforeEach((t) => {
 test('FT comes from ss and time_status, with both team names', () => {
   assert.deepEqual(map(ft), {
     id: '13575567', home: 3, away: 0, homeTeam: 'Lion City Sailors FC', awayTeam: 'Persib Bandung',
-    status: 'FT', minute: null, clockStart: null, lineup: false,
+    status: 'FT', minute: null, clockStart: null, clockSeconds: null, lineup: false,
   });
   assert.equal(mapBetsapiMatch(ft, first.id), null);
   for (const ss of [null, '', '3:0', '3-0 (1-0)']) {
@@ -72,7 +72,8 @@ test('the timer switches halves at HT, before the clock starts running again', (
   assert.equal(timer(67, 30).minute, '67');
   const stopped = timer(90, 0, '0');
   assert.deepEqual([stopped.status, stopped.minute, stopped.clockStart], ['LIVE', '90', null]);
-  assert.equal(liveClock(stopped, now + 5000).time, "90'");
+  // A stopped clock keeps its minutes and seconds, like a running one.
+  assert.equal(liveClock(stopped, now + 5000).time, '90:00');
   const late = timer(93, 10);
   assert.equal(late.minute, '90+3');
   assert.deepEqual(liveClock(late, now), { half: '2ND', time: '90:00', added: '+3:10' });
@@ -198,4 +199,26 @@ test('has_lineup tells whether the line-ups are out', () => {
   assert.equal(map(ft).lineup, false);
   assert.equal(map(first).lineup, true);
   assert.equal(map({ ...first, has_lineup: undefined }).lineup, null);
+});
+
+const liveEvent = (timer, ss = null) => ({ id: '12169692', time_status: '1', ss, timer, home: { name: 'Persib' }, away: { name: 'JDT' } });
+
+test('in play at the scheduled time with the timer not started is still before kickoff', () => {
+  const fixture = mapBetsapiMatch(liveEvent({ tm: 0, ts: 0, tt: '0', ta: 0, md: 0 }), '12169692', null, 0);
+  assert.equal(fixture.status, 'Scheduled');
+  assert.equal(fixture.minute, null);
+  assert.deepEqual(reactionClock(fixture, 0), { period: '', clock: '', additionalTime: '' });
+});
+
+test('a stopped timer shows its minutes and seconds, not only the minute', () => {
+  const fixture = mapBetsapiMatch(liveEvent({ tm: 67, ts: 12, tt: '0', ta: 0, md: 1 }, '1-0'), '12169692', null, 0);
+  assert.equal(fixture.status, 'LIVE');
+  assert.equal(fixture.clockStart, null);
+  assert.deepEqual(reactionClock(fixture, 5000), { period: 'second half', clock: '67 : 12', additionalTime: '' });
+});
+
+test('a running timer from 00:00 counts seconds once BetsAPI starts it', () => {
+  const fixture = mapBetsapiMatch(liveEvent({ tm: 0, ts: 5, tt: '1', ta: 0, md: 0 }, '0-0'), '12169692', null, 100_000);
+  assert.equal(fixture.status, 'LIVE');
+  assert.equal(reactionClock(fixture, 160_000).clock, '01 : 05');
 });

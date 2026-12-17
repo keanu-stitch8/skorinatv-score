@@ -2,18 +2,25 @@ const statuses = {
   0: 'Scheduled', 3: 'FT', 4: 'Postponed', 5: 'Cancelled', 7: 'Suspended', 8: 'Cancelled', 10: 'Suspended', 99: 'Cancelled',
 };
 
-/** BetsAPI already switches to md=1 at half-time. A stopped clock near FT is still live. */
+/**
+ * BetsAPI already switches to md=1 at half-time. A stopped clock near FT is still live. At the scheduled kickoff it
+ * marks the event in play before its timer starts (00:00, not running): that is still before kickoff.
+ */
 function period({ time_status, timer }, last) {
   if (time_status === '1') {
+    if (timer?.tt === '0' && timer.md === 0 && timer.tm === 0 && !timer.ts) return 'Scheduled';
     return timer?.tt === '0' && timer.md === 1 && Number.isInteger(timer.tm) && timer.tm <= 45 ? 'HT' : 'LIVE';
   }
   return Object.hasOwn(statuses, time_status) ? statuses[time_status] : last?.status ?? 'Scheduled';
 }
 
 const boundaries = [0, 45, 90, 105, 120];
-const noClock = { minute: null, clockStart: null };
+const noClock = { minute: null, clockStart: null, clockSeconds: null };
 
-/** liveClock selects the half from the base minute, but counts seconds from the actual elapsed time. */
+/**
+ * liveClock selects the half from the base minute, but counts seconds from the actual elapsed time. A running timer
+ * gives `clockStart`; a stopped one gives the time it stopped at (`clockSeconds`), so it still reads "67 : 12".
+ */
 function clock(timer, now) {
   const { md, tm, ts, tt } = timer ?? {};
   if (!Number.isInteger(md) || md < 0 || md > 3 || !Number.isInteger(tm) || tm < 0) return noClock;
@@ -22,6 +29,7 @@ function clock(timer, now) {
   return {
     minute: tm > end ? `${end}+${tm - end}` : String(Math.max(start + 1, tm)),
     clockStart: tt === '1' && Number.isInteger(ts) ? new Date(now - (tm * 60 + ts) * 1000).toISOString() : null,
+    clockSeconds: tt !== '1' && Number.isInteger(ts) ? tm * 60 + ts : null,
   };
 }
 

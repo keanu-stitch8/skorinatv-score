@@ -25,17 +25,19 @@ function clockTime(seconds, pad = 2) {
 
 /**
  * Half, time and added time of a live score, shown next to the "Live" status and never inside it. Null without a
- * minute. With a clock start and `now` there are seconds ("87:23", then "90:00" and "+3:05"), else only minutes
+ * minute. With a clock start and `now`, or a stopped clock's `clockSeconds`, there are seconds ("87:23", then "90:00" and "+3:05"), else only minutes
  * ("88'", then "90'" and "+4").
  * @returns {{half: string, time: string, added: string | null} | null}
  */
-export function liveClock({ status, minute, clockStart }, now = null) {
+export function liveClock({ status, minute, clockStart, clockSeconds }, now = null) {
   const [, base, extra] = (status === 'LIVE' && /^(\d+)(?:\+(\d+))?/.exec(minute ?? '')) || [];
   if (!base) return null;
   const half = halves.find(({ end }) => Number(base) <= end) ?? halves.at(-1);
-  if (!clockStart || now === null) return { half: half.label, time: `${base}'`, added: extra ? `+${extra}` : null };
+  // A running clock counts from its start; a stopped one (BetsAPI) holds the time it stopped at.
+  const seconds = clockStart && now !== null ? Math.max(0, Math.floor((now - Date.parse(clockStart)) / 1000))
+    : Number.isInteger(clockSeconds) ? clockSeconds : null;
+  if (seconds === null) return { half: half.label, time: `${base}'`, added: extra ? `+${extra}` : null };
 
-  const seconds = Math.max(0, Math.floor((now - Date.parse(clockStart)) / 1000));
   const over = seconds - half.end * 60;
   return {
     half: half.label,

@@ -1,6 +1,7 @@
 /**
- * @typedef {{home: number | null, away: number | null, status: string, minute: string | null, clockStart?: string | null}} Score
+ * @typedef {{home: number | null, away: number | null, status: string, minute: string | null, clockStart?: string | null, clockSeconds?: number | null}} Score
  *   `clockStart`: ISO time the match clock read 00:00 (break taken out), from MilkLife or BetsAPI.
+ *   `clockSeconds`: where a stopped BetsAPI clock stands, in seconds.
  * @typedef {Score & {id: number | string, homeTeam: string | null, awayTeam: string | null, lineup?: boolean | null}} LiveFixture
  *   `lineup`: BetsAPI only, whether the line-ups are out (`has_lineup`).
  * @typedef {object} Quota
