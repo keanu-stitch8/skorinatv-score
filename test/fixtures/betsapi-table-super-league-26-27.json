@@ -1,0 +1,1136 @@
+{
+ "success": 1,
+ "results": {
+  "season": {
+   "sport_id": "1",
+   "start_time": "1788480000",
+   "end_time": "1812239999",
+   "has_topgoals": "0",
+   "has_leaguetable": "1",
+   "has_lineups": "0",
+   "name": "Super League 26/27"
+  },
+  "overall": {
+   "tables": [
+    {
+     "name": "Super League 26/27",
+     "groupname": null,
+     "currentround": "15",
+     "maxrounds": "34",
+     "rows": [
+      {
+       "pos": "1",
+       "sort_pos": "1",
+       "change": "0",
+       "win": "10",
+       "draw": "3",
+       "loss": "2",
+       "goalsfor": "31",
+       "goalsagainst": "15",
+       "points": "33",
+       "pct": null,
+       "goalDiffTotal": 16,
+       "promotion": {
+        "name": "Champions League 2",
+        "shortname": "CL2"
+       },
+       "team": {
+        "id": "395388",
+        "name": "Dewa United FC",
+        "image_id": "800032",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "2",
+       "sort_pos": "2",
+       "change": "0",
+       "win": "10",
+       "draw": "2",
+       "loss": "3",
+       "goalsfor": "29",
+       "goalsagainst": "11",
+       "points": "32",
+       "pct": null,
+       "goalDiffTotal": 18,
+       "promotion": {
+        "name": "Champions League 2",
+        "shortname": "CL2"
+       },
+       "team": {
+        "id": "46204",
+        "name": "Persija Jakarta",
+        "image_id": "64295",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "3",
+       "sort_pos": "3",
+       "change": "0",
+       "win": "8",
+       "draw": "4",
+       "loss": "2",
+       "goalsfor": "29",
+       "goalsagainst": "18",
+       "points": "28",
+       "pct": null,
+       "goalDiffTotal": 11,
+       "team": {
+        "id": "5539",
+        "name": "Persita Tangerang",
+        "image_id": "86576",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "4",
+       "sort_pos": "4",
+       "change": "0",
+       "win": "8",
+       "draw": "1",
+       "loss": "4",
+       "goalsfor": "26",
+       "goalsagainst": "16",
+       "points": "25",
+       "pct": null,
+       "goalDiffTotal": 10,
+       "team": {
+        "id": "12629",
+        "name": "Persib Bandung",
+        "image_id": "64289",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "5",
+       "sort_pos": "5",
+       "change": "0",
+       "win": "7",
+       "draw": "3",
+       "loss": "5",
+       "goalsfor": "21",
+       "goalsagainst": "16",
+       "points": "24",
+       "pct": null,
+       "goalDiffTotal": 5,
+       "team": {
+        "id": "4838",
+        "name": "Madura United",
+        "image_id": "86578",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "6",
+       "sort_pos": "6",
+       "change": "0",
+       "win": "7",
+       "draw": "2",
+       "loss": "5",
+       "goalsfor": "32",
+       "goalsagainst": "17",
+       "points": "23",
+       "pct": null,
+       "goalDiffTotal": 15,
+       "team": {
+        "id": "195381",
+        "name": "Bali United",
+        "image_id": "64299",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "7",
+       "sort_pos": "7",
+       "change": "0",
+       "win": "6",
+       "draw": "5",
+       "loss": "3",
+       "goalsfor": "21",
+       "goalsagainst": "15",
+       "points": "21",
+       "pct": null,
+       "goalDiffTotal": 6,
+       "team": {
+        "id": "1326250",
+        "name": "Java United FC",
+        "image_id": "1055373",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "8",
+       "sort_pos": "8",
+       "change": "0",
+       "win": "6",
+       "draw": "2",
+       "loss": "5",
+       "goalsfor": "16",
+       "goalsagainst": "15",
+       "points": "20",
+       "pct": null,
+       "goalDiffTotal": 1,
+       "team": {
+        "id": "384693",
+        "name": "Borneo FC",
+        "image_id": "185095",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "9",
+       "sort_pos": "9",
+       "change": "0",
+       "win": "4",
+       "draw": "8",
+       "loss": "2",
+       "goalsfor": "16",
+       "goalsagainst": "16",
+       "points": "20",
+       "pct": null,
+       "goalDiffTotal": 0,
+       "team": {
+        "id": "164362",
+        "name": "Bhayangkara FC",
+        "image_id": "255307",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "10",
+       "sort_pos": "10",
+       "change": "0",
+       "win": "5",
+       "draw": "3",
+       "loss": "6",
+       "goalsfor": "25",
+       "goalsagainst": "27",
+       "points": "18",
+       "pct": null,
+       "goalDiffTotal": -2,
+       "team": {
+        "id": "81871",
+        "name": "Arema FC",
+        "image_id": "47465",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "11",
+       "sort_pos": "11",
+       "change": "0",
+       "win": "4",
+       "draw": "6",
+       "loss": "5",
+       "goalsfor": "17",
+       "goalsagainst": "23",
+       "points": "18",
+       "pct": null,
+       "goalDiffTotal": -6,
+       "team": {
+        "id": "325",
+        "name": "PSM Makassar",
+        "image_id": "135864",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "12",
+       "sort_pos": "12",
+       "change": "0",
+       "win": "5",
+       "draw": "2",
+       "loss": "7",
+       "goalsfor": "22",
+       "goalsagainst": "24",
+       "points": "17",
+       "pct": null,
+       "goalDiffTotal": -2,
+       "team": {
+        "id": "52098",
+        "name": "Persik Kediri",
+        "image_id": "135866",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "13",
+       "sort_pos": "13",
+       "change": "3",
+       "win": "5",
+       "draw": "2",
+       "loss": "8",
+       "goalsfor": "17",
+       "goalsagainst": "33",
+       "points": "17",
+       "pct": null,
+       "goalDiffTotal": -16,
+       "team": {
+        "id": "1188734",
+        "name": "Garudayaksa",
+        "image_id": "857165",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "14",
+       "sort_pos": "14",
+       "change": "-1",
+       "win": "5",
+       "draw": "3",
+       "loss": "7",
+       "goalsfor": "13",
+       "goalsagainst": "24",
+       "points": "16",
+       "pct": null,
+       "goalDiffTotal": -11,
+       "team": {
+        "id": "1326613",
+        "name": "Isenmulang Kalteng FC",
+        "image_id": "881555",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "15",
+       "sort_pos": "15",
+       "change": "-1",
+       "win": "4",
+       "draw": "3",
+       "loss": "7",
+       "goalsfor": "14",
+       "goalsagainst": "19",
+       "points": "15",
+       "pct": null,
+       "goalDiffTotal": -5,
+       "team": {
+        "id": "53968",
+        "name": "PSIM Yogyakarta",
+        "image_id": "75653",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "16",
+       "sort_pos": "16",
+       "change": "-1",
+       "win": "3",
+       "draw": "5",
+       "loss": "6",
+       "goalsfor": "12",
+       "goalsagainst": "17",
+       "points": "14",
+       "pct": null,
+       "goalDiffTotal": -5,
+       "promotion": {
+        "name": "Relegation",
+        "shortname": "rel"
+       },
+       "team": {
+        "id": "163563",
+        "name": "Persebaya Surabaya",
+        "image_id": "76319",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "17",
+       "sort_pos": "17",
+       "change": "0",
+       "win": "2",
+       "draw": "2",
+       "loss": "10",
+       "goalsfor": "20",
+       "goalsagainst": "32",
+       "points": "8",
+       "pct": null,
+       "goalDiffTotal": -12,
+       "promotion": {
+        "name": "Relegation",
+        "shortname": "rel"
+       },
+       "team": {
+        "id": "52095",
+        "name": "PSS Sleman",
+        "image_id": "181638",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "18",
+       "sort_pos": "18",
+       "change": "0",
+       "win": "0",
+       "draw": "2",
+       "loss": "12",
+       "goalsfor": "9",
+       "goalsagainst": "32",
+       "points": "2",
+       "pct": null,
+       "goalDiffTotal": -23,
+       "promotion": {
+        "name": "Relegation",
+        "shortname": "rel"
+       },
+       "team": {
+        "id": "5566",
+        "name": "Persijap Jepara",
+        "image_id": "135868",
+        "cc": "id"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "home": {
+   "tables": [
+    {
+     "name": "Super League 26/27",
+     "groupname": null,
+     "currentround": "15",
+     "maxrounds": "34",
+     "rows": [
+      {
+       "pos": "1",
+       "sort_pos": "1",
+       "change": "0",
+       "win": "8",
+       "draw": "0",
+       "loss": "0",
+       "goalsfor": "20",
+       "goalsagainst": "4",
+       "points": "24",
+       "pct": null,
+       "extra": null,
+       "promotion": {
+        "name": "Champions League 2",
+        "shortname": "CL2"
+       },
+       "team": {
+        "id": "46204",
+        "name": "Persija Jakarta",
+        "image_id": "64295",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "2",
+       "sort_pos": "2",
+       "change": "0",
+       "win": "6",
+       "draw": "1",
+       "loss": "0",
+       "goalsfor": "25",
+       "goalsagainst": "4",
+       "points": "19",
+       "pct": null,
+       "extra": null,
+       "team": {
+        "id": "195381",
+        "name": "Bali United",
+        "image_id": "64299",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "3",
+       "sort_pos": "3",
+       "change": "0",
+       "win": "5",
+       "draw": "2",
+       "loss": "1",
+       "goalsfor": "15",
+       "goalsagainst": "7",
+       "points": "17",
+       "pct": null,
+       "extra": null,
+       "team": {
+        "id": "4838",
+        "name": "Madura United",
+        "image_id": "86578",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "4",
+       "sort_pos": "4",
+       "change": "0",
+       "win": "5",
+       "draw": "1",
+       "loss": "1",
+       "goalsfor": "11",
+       "goalsagainst": "6",
+       "points": "16",
+       "pct": null,
+       "extra": null,
+       "team": {
+        "id": "1326250",
+        "name": "Java United FC",
+        "image_id": "1055373",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "5",
+       "sort_pos": "5",
+       "change": "0",
+       "win": "5",
+       "draw": "1",
+       "loss": "0",
+       "goalsfor": "16",
+       "goalsagainst": "6",
+       "points": "16",
+       "pct": null,
+       "extra": null,
+       "team": {
+        "id": "12629",
+        "name": "Persib Bandung",
+        "image_id": "64289",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "6",
+       "sort_pos": "6",
+       "change": "0",
+       "win": "4",
+       "draw": "3",
+       "loss": "0",
+       "goalsfor": "7",
+       "goalsagainst": "1",
+       "points": "15",
+       "pct": null,
+       "extra": null,
+       "team": {
+        "id": "164362",
+        "name": "Bhayangkara FC",
+        "image_id": "255307",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "7",
+       "sort_pos": "7",
+       "change": "0",
+       "win": "4",
+       "draw": "2",
+       "loss": "1",
+       "goalsfor": "12",
+       "goalsagainst": "9",
+       "points": "14",
+       "pct": null,
+       "extra": null,
+       "team": {
+        "id": "5539",
+        "name": "Persita Tangerang",
+        "image_id": "86576",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "8",
+       "sort_pos": "8",
+       "change": "3",
+       "win": "4",
+       "draw": "2",
+       "loss": "1",
+       "goalsfor": "11",
+       "goalsagainst": "7",
+       "points": "14",
+       "pct": null,
+       "extra": null,
+       "promotion": {
+        "name": "Champions League 2",
+        "shortname": "CL2"
+       },
+       "team": {
+        "id": "395388",
+        "name": "Dewa United FC",
+        "image_id": "800032",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "9",
+       "sort_pos": "9",
+       "change": "-1",
+       "win": "4",
+       "draw": "1",
+       "loss": "2",
+       "goalsfor": "15",
+       "goalsagainst": "12",
+       "points": "13",
+       "pct": null,
+       "extra": null,
+       "team": {
+        "id": "52098",
+        "name": "Persik Kediri",
+        "image_id": "135866",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "10",
+       "sort_pos": "10",
+       "change": "-1",
+       "win": "4",
+       "draw": "1",
+       "loss": "3",
+       "goalsfor": "11",
+       "goalsagainst": "12",
+       "points": "13",
+       "pct": null,
+       "extra": null,
+       "team": {
+        "id": "53968",
+        "name": "PSIM Yogyakarta",
+        "image_id": "75653",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "11",
+       "sort_pos": "11",
+       "change": "-1",
+       "win": "3",
+       "draw": "2",
+       "loss": "2",
+       "goalsfor": "13",
+       "goalsagainst": "9",
+       "points": "11",
+       "pct": null,
+       "extra": null,
+       "team": {
+        "id": "81871",
+        "name": "Arema FC",
+        "image_id": "47465",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "12",
+       "sort_pos": "12",
+       "change": "0",
+       "win": "3",
+       "draw": "1",
+       "loss": "3",
+       "goalsfor": "9",
+       "goalsagainst": "10",
+       "points": "10",
+       "pct": null,
+       "extra": null,
+       "team": {
+        "id": "384693",
+        "name": "Borneo FC",
+        "image_id": "185095",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "13",
+       "sort_pos": "13",
+       "change": "0",
+       "win": "2",
+       "draw": "4",
+       "loss": "2",
+       "goalsfor": "10",
+       "goalsagainst": "12",
+       "points": "10",
+       "pct": null,
+       "extra": null,
+       "promotion": {
+        "name": "Relegation",
+        "shortname": "rel"
+       },
+       "team": {
+        "id": "163563",
+        "name": "Persebaya Surabaya",
+        "image_id": "76319",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "14",
+       "sort_pos": "14",
+       "change": "0",
+       "win": "2",
+       "draw": "3",
+       "loss": "1",
+       "goalsfor": "6",
+       "goalsagainst": "4",
+       "points": "9",
+       "pct": null,
+       "extra": null,
+       "team": {
+        "id": "1326613",
+        "name": "Isenmulang Kalteng FC",
+        "image_id": "881555",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "15",
+       "sort_pos": "15",
+       "change": "1",
+       "win": "3",
+       "draw": "0",
+       "loss": "4",
+       "goalsfor": "8",
+       "goalsagainst": "14",
+       "points": "9",
+       "pct": null,
+       "extra": null,
+       "team": {
+        "id": "1188734",
+        "name": "Garudayaksa",
+        "image_id": "857165",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "16",
+       "sort_pos": "16",
+       "change": "-1",
+       "win": "2",
+       "draw": "3",
+       "loss": "3",
+       "goalsfor": "11",
+       "goalsagainst": "14",
+       "points": "9",
+       "pct": null,
+       "extra": null,
+       "team": {
+        "id": "325",
+        "name": "PSM Makassar",
+        "image_id": "135864",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "17",
+       "sort_pos": "17",
+       "change": "0",
+       "win": "2",
+       "draw": "1",
+       "loss": "3",
+       "goalsfor": "9",
+       "goalsagainst": "11",
+       "points": "7",
+       "pct": null,
+       "extra": null,
+       "promotion": {
+        "name": "Relegation",
+        "shortname": "rel"
+       },
+       "team": {
+        "id": "52095",
+        "name": "PSS Sleman",
+        "image_id": "181638",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "18",
+       "sort_pos": "18",
+       "change": "0",
+       "win": "0",
+       "draw": "1",
+       "loss": "6",
+       "goalsfor": "5",
+       "goalsagainst": "14",
+       "points": "1",
+       "pct": null,
+       "extra": null,
+       "promotion": {
+        "name": "Relegation",
+        "shortname": "rel"
+       },
+       "team": {
+        "id": "5566",
+        "name": "Persijap Jepara",
+        "image_id": "135868",
+        "cc": "id"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "away": {
+   "tables": [
+    {
+     "name": "Super League 26/27",
+     "groupname": null,
+     "currentround": "15",
+     "maxrounds": "34",
+     "rows": [
+      {
+       "pos": "1",
+       "sort_pos": "1",
+       "change": "0",
+       "win": "6",
+       "draw": "1",
+       "loss": "1",
+       "goalsfor": "20",
+       "goalsagainst": "8",
+       "points": "19",
+       "pct": null,
+       "extra": null,
+       "promotion": {
+        "name": "Champions League 2",
+        "shortname": "CL2"
+       },
+       "team": {
+        "id": "395388",
+        "name": "Dewa United FC",
+        "image_id": "800032",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "2",
+       "sort_pos": "2",
+       "change": "0",
+       "win": "4",
+       "draw": "2",
+       "loss": "1",
+       "goalsfor": "17",
+       "goalsagainst": "9",
+       "points": "14",
+       "pct": null,
+       "extra": null,
+       "team": {
+        "id": "5539",
+        "name": "Persita Tangerang",
+        "image_id": "86576",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "3",
+       "sort_pos": "3",
+       "change": "0",
+       "win": "3",
+       "draw": "1",
+       "loss": "2",
+       "goalsfor": "7",
+       "goalsagainst": "5",
+       "points": "10",
+       "pct": null,
+       "extra": null,
+       "team": {
+        "id": "384693",
+        "name": "Borneo FC",
+        "image_id": "185095",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "4",
+       "sort_pos": "4",
+       "change": "0",
+       "win": "3",
+       "draw": "0",
+       "loss": "4",
+       "goalsfor": "10",
+       "goalsagainst": "10",
+       "points": "9",
+       "pct": null,
+       "extra": null,
+       "team": {
+        "id": "12629",
+        "name": "Persib Bandung",
+        "image_id": "64289",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "5",
+       "sort_pos": "5",
+       "change": "0",
+       "win": "2",
+       "draw": "3",
+       "loss": "2",
+       "goalsfor": "6",
+       "goalsagainst": "9",
+       "points": "9",
+       "pct": null,
+       "extra": null,
+       "team": {
+        "id": "325",
+        "name": "PSM Makassar",
+        "image_id": "135864",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "6",
+       "sort_pos": "6",
+       "change": "0",
+       "win": "3",
+       "draw": "0",
+       "loss": "6",
+       "goalsfor": "7",
+       "goalsagainst": "20",
+       "points": "9",
+       "pct": null,
+       "extra": null,
+       "team": {
+        "id": "1326613",
+        "name": "Isenmulang Kalteng FC",
+        "image_id": "881555",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "7",
+       "sort_pos": "7",
+       "change": "0",
+       "win": "2",
+       "draw": "2",
+       "loss": "3",
+       "goalsfor": "9",
+       "goalsagainst": "7",
+       "points": "8",
+       "pct": null,
+       "extra": null,
+       "promotion": {
+        "name": "Champions League 2",
+        "shortname": "CL2"
+       },
+       "team": {
+        "id": "46204",
+        "name": "Persija Jakarta",
+        "image_id": "64295",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "8",
+       "sort_pos": "8",
+       "change": "4",
+       "win": "2",
+       "draw": "2",
+       "loss": "4",
+       "goalsfor": "9",
+       "goalsagainst": "19",
+       "points": "8",
+       "pct": null,
+       "extra": null,
+       "team": {
+        "id": "1188734",
+        "name": "Garudayaksa",
+        "image_id": "857165",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "9",
+       "sort_pos": "9",
+       "change": "-1",
+       "win": "1",
+       "draw": "4",
+       "loss": "2",
+       "goalsfor": "10",
+       "goalsagainst": "9",
+       "points": "7",
+       "pct": null,
+       "extra": null,
+       "team": {
+        "id": "1326250",
+        "name": "Java United FC",
+        "image_id": "1055373",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "10",
+       "sort_pos": "10",
+       "change": "-1",
+       "win": "2",
+       "draw": "1",
+       "loss": "4",
+       "goalsfor": "6",
+       "goalsagainst": "9",
+       "points": "7",
+       "pct": null,
+       "extra": null,
+       "team": {
+        "id": "4838",
+        "name": "Madura United",
+        "image_id": "86578",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "11",
+       "sort_pos": "11",
+       "change": "-1",
+       "win": "2",
+       "draw": "1",
+       "loss": "4",
+       "goalsfor": "12",
+       "goalsagainst": "18",
+       "points": "7",
+       "pct": null,
+       "extra": null,
+       "team": {
+        "id": "81871",
+        "name": "Arema FC",
+        "image_id": "47465",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "12",
+       "sort_pos": "12",
+       "change": "-1",
+       "win": "0",
+       "draw": "5",
+       "loss": "2",
+       "goalsfor": "9",
+       "goalsagainst": "15",
+       "points": "5",
+       "pct": null,
+       "extra": null,
+       "team": {
+        "id": "164362",
+        "name": "Bhayangkara FC",
+        "image_id": "255307",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "13",
+       "sort_pos": "13",
+       "change": "0",
+       "win": "1",
+       "draw": "1",
+       "loss": "4",
+       "goalsfor": "2",
+       "goalsagainst": "5",
+       "points": "4",
+       "pct": null,
+       "extra": null,
+       "promotion": {
+        "name": "Relegation",
+        "shortname": "rel"
+       },
+       "team": {
+        "id": "163563",
+        "name": "Persebaya Surabaya",
+        "image_id": "76319",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "14",
+       "sort_pos": "14",
+       "change": "0",
+       "win": "1",
+       "draw": "1",
+       "loss": "5",
+       "goalsfor": "7",
+       "goalsagainst": "13",
+       "points": "4",
+       "pct": null,
+       "extra": null,
+       "team": {
+        "id": "195381",
+        "name": "Bali United",
+        "image_id": "64299",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "15",
+       "sort_pos": "15",
+       "change": "0",
+       "win": "1",
+       "draw": "1",
+       "loss": "5",
+       "goalsfor": "7",
+       "goalsagainst": "12",
+       "points": "4",
+       "pct": null,
+       "extra": null,
+       "team": {
+        "id": "52098",
+        "name": "Persik Kediri",
+        "image_id": "135866",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "16",
+       "sort_pos": "16",
+       "change": "0",
+       "win": "0",
+       "draw": "2",
+       "loss": "4",
+       "goalsfor": "3",
+       "goalsagainst": "7",
+       "points": "2",
+       "pct": null,
+       "extra": null,
+       "team": {
+        "id": "53968",
+        "name": "PSIM Yogyakarta",
+        "image_id": "75653",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "17",
+       "sort_pos": "17",
+       "change": "0",
+       "win": "0",
+       "draw": "1",
+       "loss": "7",
+       "goalsfor": "11",
+       "goalsagainst": "21",
+       "points": "1",
+       "pct": null,
+       "extra": null,
+       "promotion": {
+        "name": "Relegation",
+        "shortname": "rel"
+       },
+       "team": {
+        "id": "52095",
+        "name": "PSS Sleman",
+        "image_id": "181638",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "18",
+       "sort_pos": "18",
+       "change": "0",
+       "win": "0",
+       "draw": "1",
+       "loss": "6",
+       "goalsfor": "4",
+       "goalsagainst": "18",
+       "points": "1",
+       "pct": null,
+       "extra": null,
+       "promotion": {
+        "name": "Relegation",
+        "shortname": "rel"
+       },
+       "team": {
+        "id": "5566",
+        "name": "Persijap Jepara",
+        "image_id": "135868",
+        "cc": "id"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

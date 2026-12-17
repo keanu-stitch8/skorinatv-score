@@ -1,0 +1,338 @@
+{
+ "success": 1,
+ "results": {
+  "season": {
+   "sport_id": "1",
+   "start_time": "1788220800",
+   "end_time": "1814399999",
+   "has_topgoals": "0",
+   "has_leaguetable": "0",
+   "has_lineups": "0",
+   "name": "ASEAN Club Championship 26/27"
+  },
+  "overall": {
+   "tables": [
+    {
+     "name": "ASEAN Club Championship 26/27, Group B",
+     "groupname": "B",
+     "currentround": "4",
+     "maxrounds": "6",
+     "rows": [
+      {
+       "pos": "1",
+       "sort_pos": "1",
+       "change": "0",
+       "win": "3",
+       "draw": "0",
+       "loss": "0",
+       "goalsfor": "14",
+       "goalsagainst": "1",
+       "points": "9",
+       "pct": null,
+       "goalDiffTotal": 13,
+       "promotion": {
+        "name": "Playoffs",
+        "shortname": "playoff"
+       },
+       "team": {
+        "id": "9613",
+        "name": "Johor Darul Takzim",
+        "image_id": "3327",
+        "cc": "my"
+       }
+      },
+      {
+       "pos": "2",
+       "sort_pos": "2",
+       "change": "0",
+       "win": "2",
+       "draw": "0",
+       "loss": "1",
+       "goalsfor": "9",
+       "goalsagainst": "4",
+       "points": "6",
+       "pct": null,
+       "goalDiffTotal": 5,
+       "promotion": {
+        "name": "Playoffs",
+        "shortname": "playoff"
+       },
+       "team": {
+        "id": "12629",
+        "name": "Persib Bandung",
+        "image_id": "64289",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "3",
+       "sort_pos": "3",
+       "change": "0",
+       "win": "1",
+       "draw": "1",
+       "loss": "1",
+       "goalsfor": "3",
+       "goalsagainst": "4",
+       "points": "4",
+       "pct": null,
+       "goalDiffTotal": -1,
+       "promotion": {
+        "name": "Playoffs",
+        "shortname": "playoff"
+       },
+       "team": {
+        "id": "844217",
+        "name": "Cong An Ha Noi",
+        "image_id": "196371",
+        "cc": "vn"
+       }
+      },
+      {
+       "pos": "4",
+       "sort_pos": "4",
+       "change": "0",
+       "win": "1",
+       "draw": "1",
+       "loss": "1",
+       "goalsfor": "5",
+       "goalsagainst": "8",
+       "points": "4",
+       "pct": null,
+       "goalDiffTotal": -3,
+       "promotion": {
+        "name": "Playoffs",
+        "shortname": "playoff"
+       },
+       "team": {
+        "id": "165828",
+        "name": "Svay Rieng FC",
+        "image_id": "153474",
+        "cc": "kh"
+       }
+      },
+      {
+       "pos": "5",
+       "sort_pos": "5",
+       "change": "0",
+       "win": "1",
+       "draw": "0",
+       "loss": "1",
+       "goalsfor": "3",
+       "goalsagainst": "1",
+       "points": "3",
+       "pct": null,
+       "goalDiffTotal": 2,
+       "team": {
+        "id": "327423",
+        "name": "Lion City Sailors FC",
+        "image_id": "3041",
+        "cc": "sg"
+       }
+      },
+      {
+       "pos": "6",
+       "sort_pos": "6",
+       "change": "0",
+       "win": "1",
+       "draw": "0",
+       "loss": "2",
+       "goalsfor": "5",
+       "goalsagainst": "8",
+       "points": "3",
+       "pct": null,
+       "goalDiffTotal": -3,
+       "team": {
+        "id": "43795",
+        "name": "Port FC",
+        "image_id": "40661",
+        "cc": "th"
+       }
+      },
+      {
+       "pos": "7",
+       "sort_pos": "7",
+       "change": "0",
+       "win": "0",
+       "draw": "0",
+       "loss": "3",
+       "goalsfor": "1",
+       "goalsagainst": "14",
+       "points": "0",
+       "pct": null,
+       "goalDiffTotal": -13,
+       "team": {
+        "id": "78682",
+        "name": "Shan Utd",
+        "image_id": "69658",
+        "cc": "mm"
+       }
+      }
+     ]
+    },
+    {
+     "name": "ASEAN Club Championship 26/27, Group A",
+     "groupname": "A",
+     "currentround": "4",
+     "maxrounds": "6",
+     "rows": [
+      {
+       "pos": "1",
+       "sort_pos": "1",
+       "change": "3",
+       "win": "2",
+       "draw": "1",
+       "loss": "1",
+       "goalsfor": "7",
+       "goalsagainst": "5",
+       "points": "7",
+       "pct": null,
+       "goalDiffTotal": 2,
+       "promotion": {
+        "name": "Playoffs",
+        "shortname": "playoff"
+       },
+       "team": {
+        "id": "12642",
+        "name": "Ratchaburi FC",
+        "image_id": "85743",
+        "cc": "th"
+       }
+      },
+      {
+       "pos": "2",
+       "sort_pos": "2",
+       "change": "0",
+       "win": "1",
+       "draw": "3",
+       "loss": "0",
+       "goalsfor": "4",
+       "goalsagainst": "3",
+       "points": "6",
+       "pct": null,
+       "goalDiffTotal": 1,
+       "promotion": {
+        "name": "Playoffs",
+        "shortname": "playoff"
+       },
+       "team": {
+        "id": "1178146",
+        "name": "Cong An HCMC",
+        "image_id": "33120",
+        "cc": "vn"
+       }
+      },
+      {
+       "pos": "3",
+       "sort_pos": "3",
+       "change": "0",
+       "win": "1",
+       "draw": "2",
+       "loss": "0",
+       "goalsfor": "7",
+       "goalsagainst": "3",
+       "points": "5",
+       "pct": null,
+       "goalDiffTotal": 4,
+       "promotion": {
+        "name": "Playoffs",
+        "shortname": "playoff"
+       },
+       "team": {
+        "id": "709284",
+        "name": "Kuching City FC",
+        "image_id": "413705",
+        "cc": "my"
+       }
+      },
+      {
+       "pos": "4",
+       "sort_pos": "4",
+       "change": "-3",
+       "win": "1",
+       "draw": "2",
+       "loss": "0",
+       "goalsfor": "6",
+       "goalsagainst": "5",
+       "points": "5",
+       "pct": null,
+       "goalDiffTotal": 1,
+       "promotion": {
+        "name": "Playoffs",
+        "shortname": "playoff"
+       },
+       "team": {
+        "id": "11082",
+        "name": "Tampines Rovers FC",
+        "image_id": "3043",
+        "cc": "sg"
+       }
+      },
+      {
+       "pos": "5",
+       "sort_pos": "5",
+       "change": "1",
+       "win": "1",
+       "draw": "1",
+       "loss": "1",
+       "goalsfor": "1",
+       "goalsagainst": "1",
+       "points": "4",
+       "pct": null,
+       "goalDiffTotal": 0,
+       "team": {
+        "id": "12545",
+        "name": "Buriram United",
+        "image_id": "34218",
+        "cc": "th"
+       }
+      },
+      {
+       "pos": "6",
+       "sort_pos": "6",
+       "change": "-1",
+       "win": "1",
+       "draw": "1",
+       "loss": "2",
+       "goalsfor": "2",
+       "goalsagainst": "6",
+       "points": "4",
+       "pct": null,
+       "goalDiffTotal": -4,
+       "team": {
+        "id": "384693",
+        "name": "Borneo FC",
+        "image_id": "185095",
+        "cc": "id"
+       }
+      },
+      {
+       "pos": "7",
+       "sort_pos": "7",
+       "change": "0",
+       "win": "0",
+       "draw": "0",
+       "loss": "3",
+       "goalsfor": "0",
+       "goalsagainst": "4",
+       "points": "0",
+       "pct": null,
+       "goalDiffTotal": -4,
+       "team": {
+        "id": "888326",
+        "name": "Manila Digger FC",
+        "image_id": "1026991",
+        "cc": "ph"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "home": {
+   "tables": []
+  },
+  "away": {
+   "tables": []
+  }
+ }
+}
