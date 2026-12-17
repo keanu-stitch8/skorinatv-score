@@ -105,11 +105,11 @@ test('standings are read once per 10 minutes; a failure keeps the last table and
 });
 
 test('rows fill the panel up to 100 px, and text grows with them', () => {
-  // 864 panel − 4 border − 2×10 padding − 44 column header = 796.
-  assert.deepEqual([18, 7, 20, 0].map(standingsRowHeight), [44, 100, 39, 100]);
-  assert.deepEqual(rowType(44), { number: 34, team: 26, points: 38, logo: 36 });
+  // 770 panel area under the title − 4 border − 2×10 padding − 44 column header = 702.
+  assert.deepEqual([18, 7, 20, 0].map(standingsRowHeight), [39, 100, 35, 100]);
+  assert.deepEqual(rowType(39), { number: 31, team: 24, points: 34, logo: 32 });
   assert.deepEqual(rowType(100), { number: 56, team: 42, points: 62, logo: 80 });
-  assert.deepEqual(rowType(39), rowType(44));
-  assert.equal(panelHeight(18, 44), 860);
+  assert.deepEqual(rowType(35), rowType(39));
+  assert.equal(panelHeight(18, 39), 770);
   assert.equal(panelHeight(7, 100), 768);
 });
