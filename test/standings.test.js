@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fetchBetsTable } from '../src/modules/score/api/betsapi.js';
+import { readStandings } from '../src/modules/standings/lib/standings-cache.js';
 import { standingsColumns, toVmixStandingsRow } from '../src/modules/standings/mappers/vmix-standings.js';
 import { formatGoalDiff, mapBetsapiStandings, standingsSubtitle } from '../src/modules/standings/mappers/betsapi-standings.js';
 
@@ -79,4 +80,23 @@ test('the vMix row always has 222 columns', () => {
   const empty = toVmixStandingsRow({ standings: null });
   assert.deepEqual(Object.keys(empty), standingsColumns);
   assert.deepEqual(Object.entries(empty).filter(([, value]) => value !== ''), [['title.Text', 'KLASEMEN']]);
+});
+
+test('standings are read once per 10 minutes; a failure keeps the last table and retries after a minute', async () => {
+  delete globalThis[Symbol.for('skorina-tv.standings')];
+  let calls = 0;
+  let next = { standings: { rows: [1] }, error: null };
+  const load = async () => { calls += 1; return next; };
+  assert.deepEqual(await readStandings('e1', load, { now: 0 }), next);
+  await readStandings('e1', load, { now: 599_999 });
+  assert.equal(calls, 1);
+  next = { standings: null, error: 'down' };
+  assert.deepEqual(await readStandings('e1', load, { now: 600_000 }), { standings: { rows: [1] }, error: 'down' });
+  await readStandings('e1', load, { now: 659_999 });
+  assert.equal(calls, 2);
+  next = { standings: { rows: [2] }, error: null };
+  assert.deepEqual(await readStandings('e1', load, { now: 660_000 }), next);
+  assert.equal(calls, 3);
+  const thrown = await readStandings('e2', async () => { throw new Error('x'); }, { now: 0 });
+  assert.deepEqual(thrown, { standings: null, error: 'BetsAPI belum bisa dihubungi.' });
 });
