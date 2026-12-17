@@ -70,7 +70,7 @@ Memilih laga mengisi nama tim, kompetisi, serta tanggal dan jam kickoff (WIB), l
 Sumber yang laganya belum dipilih menampilkan pencarian yang diurutkan menurut kemiripan nama tim. Tiap baris menulis **Laga cocok**, **Tim terbalik**, atau **Periksa tim** dengan membandingkan nama tim laga sumber dengan form. Hanya ID dan label laga yang disimpan.
 
 - **Logo & warna tim**: logo home dan away laga ini, di-upload sekali dan dipakai di `/score`, `/stats`, `/bottom`, dan `/lineup`. PNG atau JPEG maksimal 4 MB, rasio bebas. Paling rapi PNG berlatar transparan tanpa ruang kosong di tepi. Tanpa logo, `/score` dan `/stats` menggambar perisai berwarna tim dengan inisialnya. Warna tim tersimpan sendiri sesaat setelah dipilih.
-- **Pratinjau artwork**: tombol **Pratinjau** di kartu Artwork menampilkan output sebenarnya (`/pratinjau/{id}/{score|stats|lineup|cadangan|reaction}`, hanya untuk operator, tanpa polling, skor kosong); **Garis panduan** menampilkan artwork dengan garis putus-putus posisi elemen.
+- **Pratinjau artwork**: tombol **Pratinjau** di kartu Artwork menampilkan output sebenarnya (`/pratinjau/{id}/{score|stats|lineup|cadangan|standings|reaction}`, hanya untuk operator, tanpa polling, skor kosong); **Garis panduan** menampilkan artwork dengan garis putus-putus posisi elemen.
 - **Artwork skor**: PNG atau JPEG 16:9 (1920×1080 atau 3840×2160), maksimal 4 MB, cukup berupa latar dan logo acara di kanan atas. Jangan sertakan logo tim, nama tim, nama event, kotak skor, atau titik dua karena semuanya digambar `/score`. Pratinjau menandai posisinya dengan garis putus-putus. Tanpa artwork, halaman memakai latar generik.
 - **Artwork statistik**: PNG atau JPEG dengan rasio 16:9 (1920×1080 atau 3840×2160), maksimal 4 MB, berisi judul, dua kotak skor, dan panel statistik. Jangan sertakan logo tim dan nama event karena keduanya digambar `/stats` (nama event dari kolom **Kompetisi**, di kiri atas, maksimal dua baris). Pratinjau menandai posisinya dengan garis putus-putus. Tanpa artwork, `/stats` menggambar latar generik berisi nama tim, kompetisi, dan tanggal.
 - **Artwork lineup**: latar kedua halaman lineup, 16:9 (1920×1080 atau 3840×2160), maksimal 4 MB, tanpa logo tim. Opsional: tanpa ini `/lineup` memakai artwork skor.
@@ -158,6 +158,33 @@ http://127.0.0.1:3030/api/lineup?format=vmix
 | `home-sub-1-number.Text`, `home-sub-1-name.Text`, `home-sub-1-position.Text` … `home-sub-15-…` | Nomor, nama, dan posisi cadangan |
 
 Jumlah kolom selalu sama (162). Slot yang tidak terisi berisi teks kosong.
+
+## Klasemen
+
+`/standings` menampilkan klasemen liga laga aktif di atas artwork lineup (artwork skor bila tidak ada): posisi, logo, tim, Main, M, S, K, SG, dan Poin. Kedua tim laga aktif disorot. Garis hijau di kiri baris menandai zona promosi atau playoff, garis merah zona degradasi. Pasang sebagai Web Browser input 1920×1080, atau 3840×2160 untuk LED:
+
+```text
+http://127.0.0.1:3030/standings
+```
+
+Datanya dari BetsAPI `league/table`, memakai event BetsAPI laga aktif (liga dan kedua timnya). Untuk turnamen bergrup seperti Shopee Cup, yang tampil grup tempat tim laga aktif berada. Server membaca BetsAPI paling sering sekali per 10 menit per laga, karena klasemen hanya berubah setelah laga selesai. Bila gagal, tabel terakhir tetap tampil dan server mencoba lagi semenit kemudian. Logo diambil otomatis dari CDN BetsAPI, tanpa upload. Tim yang tidak punya logo di sana tampil dengan perisai inisial. Laga tanpa event BetsAPI menampilkan "Klasemen belum tersedia".
+
+Untuk title GT, tambahkan Data Source JSON:
+
+```text
+http://127.0.0.1:3030/api/standings?format=vmix
+```
+
+| Kolom | Isi |
+| --- | --- |
+| `title.Text` | "KLASEMEN" |
+| `subtitle.Text` | Liga, grup, dan pekan, misalnya "Super League 26/27 · Pekan 15" |
+| `row1-pos.Text`, `row1-team.Text` … `row20-…` | Posisi dan nama tim |
+| `row1-logo.Source` | URL logo di CDN BetsAPI (tim tanpa logo: gambar transparan 1×1) |
+| `row1-played.Text`, `row1-win.Text`, `row1-draw.Text`, `row1-loss.Text` | Main, menang, seri, kalah |
+| `row1-gf.Text`, `row1-ga.Text`, `row1-gd.Text`, `row1-points.Text` | Gol memasukkan, kemasukan, selisih ("+13", "0", "-3"), poin |
+
+Jumlah kolom selalu sama (222). Slot yang tidak terisi berisi teks kosong.
 
 ## Overlay live reaction
 

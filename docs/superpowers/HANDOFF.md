@@ -2,7 +2,7 @@
 
 Dokumen ini untuk melanjutkan pekerjaan di chat baru. **Perbarui setiap kali satu task selesai**: Log, "Langkah berikutnya", dan "Kondisi repo".
 
-Terakhir diperbarui: 17 Des 2026 (`/bottom` + artwork reaction di-deploy `skorina-i2jntq8p9`). Ringkasan untuk chat baru:
+Terakhir diperbarui: 17 Des 2026 malam (halaman **`/standings`** klasemen selesai di branch, **belum di-deploy**). Ringkasan untuk chat baru:
 
 - **Deploy terakhir** `skorina-q0lhbdltb` (15 Des malam) = branch sampai `2f97b71`: halaman laga pindah ke **`/matches`** (URL `/config/...` lama dialihkan), `/config` = Pengaturan global (tab Umum, Polling, **Host**), daftar host di tabel `hosts` (**migrasi 0015**, jalan di Neon produksi), rapikan tombol dan spacing dari Codex. `main` belum di-fast-forward ke commit ini.
 
@@ -21,6 +21,7 @@ Terakhir diperbarui: 17 Des 2026 (`/bottom` + artwork reaction di-deploy `skorin
    - Dashboard: `score/components/score-controller.jsx`, `stats/components/stats-preview.jsx` (teks saja, sama dengan `/stats`), `components/dashboard/source-status.jsx`, `score/components/quota-card.jsx`.
    - Grafik: `score/components/score-graphic.js` + `score/lib/score-layout.js`; `stats/components/stats-graphic.js` + `generic-background.js` + `stats/lib/stats-layout.js`; `components/output/team-names.js` + `score/lib/team-names.js` (nama tim kotak dua baris, `/score` dan `/stats`); `reaction/components/reaction-graphic.js` + `reaction/lib/reaction-layout.js` (`teamNameBox`); `lineup/components/lineup-graphic.js`; `components/output/crest.js` (perisai inisial), `components/output/event-name.js`, `components/output/fit-line.js` (status saja).
    - Live reaction (17 Des): `/bottom` = `reaction/components/bottom-graphic.js` + `reaction/lib/bottom-layout.js` + `public/bottom/strip.png` (dari `~/Downloads/Bottom Scoring Template_VMix.psd`); `/reaction` = `reaction-graphic.js` (artwork + `hostSlots`), data dari `reaction/queries/reaction-query.js`; artwork: `config/lib/reaction-artwork.js` (deteksi kotak), `config-service.js` (`pickReactionArtwork` dll.), `reaction-artwork-card.jsx`, route `reaction-artwork-route.js`.
+   - Klasemen (17 Des): `standings/` — `mappers/betsapi-standings.js` (pilih grup tim laga aktif, zona, logo CDN), `mappers/vmix-standings.js` (222 kolom), `lib/standings-cache.js` (10 menit, retry 1 menit), `queries/standings-query.js`, `components/standings-graphic.js`; `fetchBetsTable` di `score/api/betsapi.js`; `components/output/squeeze-line.js` (dipakai lineup juga).
    - Sumber ASEAN: `score/api/asean.js` (tab `details`/`stats`/`lineups`, lewat cache situs, reuse 14 dtk), `score/mappers/asean-page.js`, `score/mappers/asean-match.js`, `stats/mappers/asean-stats.js` (`withBetsapiStats`).
 4. Sebelum menulis route atau page Next.js, cek `node_modules/next/dist/docs/` (aturan `AGENTS.md`). Next 16: `params` dan `searchParams` berupa Promise.
 5. Cara uji: dev server user di 3030 (`.scoreboard/` lokal; laga aktif lokal Persib vs JDT dengan artwork v2). Untuk build terpisah: `npm run build`, lalu dari `<scratchpad>/run3033` jalankan `node_modules/.bin/next start --port 3033 /Users/riski/Repo/skorina-tv` (`.scoreboard` terpisah). Hentikan server sendiri setelahnya. `npm test` ±2 menit.
@@ -61,6 +62,8 @@ Aset:
 
 ### Langkah berikutnya (per 17 Des 2026)
 
+**00. Klasemen `/standings` (spec `2026-12-17-standings-design.md`, plan `plans/2026-12-17-standings.md`): selesai di branch, belum di-deploy.** Deploy hanya bila user setuju. Setelah deploy, cek `/standings` dan `/api/standings?format=vmix` 200 di produksi.
+
 **0. Overlay `/bottom` + artwork reaction 3/4 host: sudah di-deploy 17 Des (`skorina-i2jntq8p9`).** Yang tersisa dilakukan user:
 - upload artwork 3 host dan 4 host di `/config` produksi (per 17 Des 15.35 belum ada, jadi `/reaction` produksi kosong);
 - di vMix, tumpuk `/bottom` di atas `/reaction` dan hapus input `/reaction/saweria`.
@@ -82,7 +85,7 @@ Setelah itu sub-proyek B: versi LED 2408×1036 untuk `/score`, `/stats`, `/lineu
 ## Kondisi repo
 
 - Branch `feat/configurable-matches`, di-push ke GitHub; `main` di-fast-forward ke branch ini (15 Des malam). Vercel tidak terhubung ke git: deploy lewat `vercel --prod --yes` (terakhir `skorina-q0lhbdltb`).
-- Test lolos semua (279 per `2298ccd`), build OK.
+- Test lolos semua (290 setelah klasemen), build OK.
 - Tidak ada file untracked yang sengaja dibiarkan (review UX Codex sudah dihapus ke Trash atas permintaan user).
 - Dev server user (3030) memakai `.scoreboard/` lokal; restart bila store berubah.
 
@@ -252,3 +255,12 @@ Setelah itu sub-proyek B: versi LED 2408×1036 untuk `/score`, `/stats`, `/lineu
   282 test. Atas izin user ("ya"), di-push dan di-deploy `vercel --prod --yes` (`skorina-2my9k0xxq`). Produksi 200. `/api/reaction` status Scheduled (timer BetsAPI belum jalan); artwork reaction sudah diupload user di produksi.
 
   Pelatih: situs ASEAN tidak mencantumkan pelatih dan event BetsAPI 12169692 belum punya `home_manager`/`away_manager`, jadi `/lineup` tanpa pelatih. User memilih skip isian manual.
+
+### 17 Des malam: klasemen `/standings`
+
+User minta view + API klasemen dengan artwork lineup. Keputusan: logo otomatis dari CDN BetsAPI (bukan upload), liga otomatis dari event BetsAPI laga aktif, route `/standings`, plus `?format=vmix`. Commit `73c2124` (spec + fixture) sampai `5691382`, lalu README/HANDOFF.
+
+- `/v2/league/table` dicek dengan token: Shopee Cup (league 38026) 2 grup × 7 tim, Super League (41729) 18 tim dengan zona "Champions League 2" dan "Relegation". Fixture di `test/fixtures/betsapi-table-*.json`.
+- CDN logo `assets.b365api.com/images/team/b/{image_id}.png` 100×100. Tim tanpa logo mendapat **GIF 1×1 transparan dengan HTTP 200**, jadi grafik menganggap gambar ≤1 px sebagai tidak ada dan menggambar perisai inisial. GT vMix tetap mendapat URL itu (tampil kosong).
+- Panel setinggi isinya: grup 7 tim memakai baris 56 px dan lapangan di bawahnya kelihatan; 18 tim memakai baris 44 px dan memenuhi panel.
+- Diverifikasi: Grup B live di dev server 3030 (Persib vs JDT, JDT dan Persib tersorot), 18 tim lewat `next start` 3033 dengan `.scoreboard` salinan di scratchpad yang event-nya diganti ke 12391806 (PSIM vs Arema). 290 test lolos.
