@@ -2,7 +2,7 @@
 
 Dokumen ini untuk melanjutkan pekerjaan di chat baru. **Perbarui setiap kali satu task selesai**: Log, "Langkah berikutnya", dan "Kondisi repo".
 
-Terakhir diperbarui: 17 Des 2026 malam (halaman **`/standings`** klasemen selesai di branch, **belum di-deploy**). Ringkasan untuk chat baru:
+Terakhir diperbarui: 17 Des 2026 malam (halaman **`/standings`** klasemen di-deploy `skorina-brk0ymhck`, branch sampai `f66ba69`). Ringkasan untuk chat baru:
 
 - **Deploy terakhir** `skorina-q0lhbdltb` (15 Des malam) = branch sampai `2f97b71`: halaman laga pindah ke **`/matches`** (URL `/config/...` lama dialihkan), `/config` = Pengaturan global (tab Umum, Polling, **Host**), daftar host di tabel `hosts` (**migrasi 0015**, jalan di Neon produksi), rapikan tombol dan spacing dari Codex. `main` belum di-fast-forward ke commit ini.
 
@@ -62,7 +62,7 @@ Aset:
 
 ### Langkah berikutnya (per 17 Des 2026)
 
-**00. Klasemen `/standings` (spec `2026-12-17-standings-design.md`, plan `plans/2026-12-17-standings.md`): selesai di branch, belum di-deploy.** Deploy hanya bila user setuju. Setelah deploy, cek `/standings` dan `/api/standings?format=vmix` 200 di produksi.
+**00. Klasemen `/standings` (spec `2026-12-17-standings-design.md`, plan `plans/2026-12-17-standings.md`): di-deploy 17 Des malam (`skorina-brk0ymhck`).** Yang tersisa dilakukan user: pasang `/standings` sebagai Browser input dan, bila perlu, `/api/standings?format=vmix` sebagai Data Source GT.
 
 **0. Overlay `/bottom` + artwork reaction 3/4 host: sudah di-deploy 17 Des (`skorina-i2jntq8p9`).** Yang tersisa dilakukan user:
 - upload artwork 3 host dan 4 host di `/config` produksi (per 17 Des 15.35 belum ada, jadi `/reaction` produksi kosong);
@@ -266,3 +266,4 @@ User minta view + API klasemen dengan artwork lineup. Keputusan: logo otomatis d
 - Diverifikasi: Grup B live di dev server 3030 (Persib vs JDT, JDT dan Persib tersorot), 18 tim lewat `next start` 3033 dengan `.scoreboard` salinan di scratchpad yang event-nya diganti ke 12391806 (PSIM vs Arema). 290 test lolos.
 - Revisi user: nama kompetisi dobel (kiri atas dan subjudul). Subjudul kini hanya "Musim 26/27 · Grup B · Pekan 4"; nama liga BetsAPI pindah ke kolom GT `league.Text` (223 kolom).
 - Revisi user: judul KLASEMEN harus mulai di bawah logo Live Reaction (logo di artwork y 71–126, diukur dengan sharp). Judul y 150, subjudul y 216, area tabel y 262–1032 (770 px).
+- Atas izin user ("ok push dan deploy"): push `f66ba69`, `vercel --prod --yes` → `skorina-brk0ymhck`. Semua halaman dan API 200. `/standings` sempat 404 sesaat tepat setelah alias pindah, lalu 200. Render produksi dicek: Grup B, laga aktif produksi Persib vs JDT, 223 kolom GT. `main` belum di-fast-forward.
