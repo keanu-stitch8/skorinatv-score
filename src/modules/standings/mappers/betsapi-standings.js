@@ -50,10 +50,14 @@ export function mapBetsapiStandings(results, { homeId, awayId } = {}) {
   };
 }
 
-/** "Super League 26/27 · Pekan 15", "ASEAN Club Championship 26/27 · Grup B · Pekan 4". */
+/**
+ * "Musim 26/27 · Pekan 15", "Musim 26/27 · Grup B · Pekan 4": the competition already stands at the top left of every
+ * output, so only the season at the end of the table name ("Super League 26/27") is kept.
+ */
 export function standingsSubtitle(standings) {
   if (!standings) return '';
-  return [standings.title, standings.group && `Grup ${standings.group}`, standings.round && `Pekan ${standings.round.current}`]
+  const season = /(\d{2,4}\/\d{2,4}|\d{4})$/.exec(standings.title)?.[1];
+  return [season && `Musim ${season}`, standings.group && `Grup ${standings.group}`, standings.round && `Pekan ${standings.round.current}`]
     .filter(Boolean).join(' · ');
 }
 

@@ -51,8 +51,10 @@ test('a league with one table: every column, zones and the CDN logo', () => {
 });
 
 test('subtitle and signed goal difference', () => {
-  assert.equal(standingsSubtitle(mapBetsapiStandings(league, {})), 'Super League 26/27 · Pekan 15');
-  assert.equal(standingsSubtitle(mapBetsapiStandings(acc, { homeId: '12629' })), 'ASEAN Club Championship 26/27 · Grup B · Pekan 4');
+  // The competition already stands at the top left: the subtitle only adds season, group and round.
+  assert.equal(standingsSubtitle(mapBetsapiStandings(league, {})), 'Musim 26/27 · Pekan 15');
+  assert.equal(standingsSubtitle(mapBetsapiStandings(acc, { homeId: '12629' })), 'Musim 26/27 · Grup B · Pekan 4');
+  assert.equal(standingsSubtitle({ title: 'Cup', group: null, round: null }), '');
   assert.equal(standingsSubtitle(null), '');
   assert.deepEqual([formatGoalDiff(13), formatGoalDiff(0), formatGoalDiff(-3)], ['+13', '0', '-3']);
 });
@@ -65,12 +67,12 @@ test('odd rows are dropped; nothing to show is null', () => {
   assert.equal(mapBetsapiStandings({ overall: { tables: [{ name: 'Cup', rows: [] }] } }, {}), null);
 });
 
-test('the vMix row always has 222 columns', () => {
+test('the vMix row always has 223 columns', () => {
   const standings = mapBetsapiStandings(acc, { homeId: '12629' });
   const row = toVmixStandingsRow({ standings });
   assert.deepEqual(Object.keys(row), standingsColumns);
-  assert.equal(standingsColumns.length, 2 + 20 * 11);
-  assert.deepEqual([row['title.Text'], row['subtitle.Text']], ['KLASEMEN', 'ASEAN Club Championship 26/27 · Grup B · Pekan 4']);
+  assert.equal(standingsColumns.length, 3 + 20 * 11);
+  assert.deepEqual([row['title.Text'], row['league.Text'], row['subtitle.Text']], ['KLASEMEN', 'ASEAN Club Championship 26/27', 'Musim 26/27 · Grup B · Pekan 4']);
   assert.deepEqual(
     ['pos', 'team', 'played', 'win', 'draw', 'loss', 'gf', 'ga', 'gd', 'points'].map((name) => row[`row1-${name}.Text`]),
     ['1', 'Johor Darul Takzim', '3', '3', '0', '0', '14', '1', '+13', '9'],

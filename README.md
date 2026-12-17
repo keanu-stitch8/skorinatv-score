@@ -178,13 +178,14 @@ http://127.0.0.1:3030/api/standings?format=vmix
 | Kolom | Isi |
 | --- | --- |
 | `title.Text` | "KLASEMEN" |
-| `subtitle.Text` | Liga, grup, dan pekan, misalnya "Super League 26/27 · Pekan 15" |
+| `league.Text` | Nama liga dari BetsAPI, misalnya "Super League 26/27" |
+| `subtitle.Text` | Musim, grup, dan pekan, misalnya "Musim 26/27 · Grup B · Pekan 4" |
 | `row1-pos.Text`, `row1-team.Text` … `row20-…` | Posisi dan nama tim |
 | `row1-logo.Source` | URL logo di CDN BetsAPI (tim tanpa logo: gambar transparan 1×1) |
 | `row1-played.Text`, `row1-win.Text`, `row1-draw.Text`, `row1-loss.Text` | Main, menang, seri, kalah |
 | `row1-gf.Text`, `row1-ga.Text`, `row1-gd.Text`, `row1-points.Text` | Gol memasukkan, kemasukan, selisih ("+13", "0", "-3"), poin |
 
-Jumlah kolom selalu sama (222). Slot yang tidak terisi berisi teks kosong.
+Jumlah kolom selalu sama (223). Slot yang tidak terisi berisi teks kosong.
 
 ## Overlay live reaction
 

@@ -43,7 +43,7 @@ Fixture: `test/fixtures/betsapi-table-acc-26-27.json` (Shopee Cup, Grup A dan B,
   ```
 - `played = win + draw + loss`. `zone`: `promotion.name` yang mengandung "relegation" → `down`, `promotion` lain (Champions League, Playoffs, …) → `up`, null → null. `highlight`: `teamId` sama dengan `homeId` atau `awayId`.
 - Baris dengan angka tidak valid dibuang; tabel tanpa baris → null.
-- Subjudul tampilan: `title`, ditambah "Grup B" bila ada grup, ditambah "Pekan 15" bila ada `round`. Contoh: "Super League 26/27 · Pekan 15", "ASEAN Club Championship 26/27 · Grup B · Pekan 4".
+- Subjudul tampilan (revisi user: nama kompetisi sudah ada di kiri atas): musim dari akhir `title`, ditambah "Grup B" bila ada grup, ditambah "Pekan 15" bila ada `round`. Contoh: "Musim 26/27 · Pekan 15", "Musim 26/27 · Grup B · Pekan 4".
 
 ## Tampilan `/standings` (1920×1080, membesar ke 16:9 lain)
 
@@ -58,10 +58,10 @@ Fixture: `test/fixtures/betsapi-table-acc-26-27.json` (Shopee Cup, Grup A dan B,
 
 Satu baris, nama kolom mengikuti pola GT yang ada. Jumlah kolom tetap; slot kosong berisi "".
 
-- `title.Text` ("KLASEMEN"), `subtitle.Text`
+- `title.Text` ("KLASEMEN"), `league.Text` (nama tabel, misalnya "Super League 26/27"), `subtitle.Text`
 - Untuk `n` = 1…20: `row{n}-pos.Text`, `row{n}-logo.Source` (URL CDN absolut), `row{n}-team.Text`, `row{n}-played.Text`, `row{n}-win.Text`, `row{n}-draw.Text`, `row{n}-loss.Text`, `row{n}-gf.Text`, `row{n}-ga.Text`, `row{n}-gd.Text` ("+13" / "0" / "-3"), `row{n}-points.Text`
 
-Total 2 + 20 × 11 = 222 kolom. Kartu URL vMix di `/config` mendapat grup "Klasemen" (`/standings`, `/api/standings?format=vmix`) dan daftar kolom GT.
+Total 3 + 20 × 11 = 223 kolom. Kartu URL vMix di `/config` mendapat grup "Klasemen" (`/standings`, `/api/standings?format=vmix`) dan daftar kolom GT.
 
 ## Akses
 
@@ -70,7 +70,7 @@ Sama dengan `/lineup`: halaman publik untuk Browser input vMix, API lewat `requi
 ## Test
 
 - `test/standings.test.js`: pilih Grup B untuk Persib (12629), Grup A untuk Borneo FC (384693), Super League tunggal; highlight; zona up/down/null; `played`; selisih gol; subjudul; logo URL; tabel tanpa tim cocok dan lebih dari satu tabel → null.
-- `vmix-standings`: 222 kolom tetap, slot 8–20 kosong untuk grup 7 tim, `gd` bertanda.
+- `vmix-standings`: 223 kolom tetap, slot 8–20 kosong untuk grup 7 tim, `gd` bertanda.
 - Query: cache 10 menit, fallback ke data terakhir saat gagal (pola test lineup).
 - Verifikasi render di `next start` port 3033 dengan kedua fixture.
 

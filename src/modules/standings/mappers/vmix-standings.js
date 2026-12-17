@@ -16,7 +16,7 @@ const fields = [
   ['points', 'Text', (row) => row.points],
 ];
 
-export const standingsColumns = ['title.Text', 'subtitle.Text', ...slots.flatMap((n) => fields.map(([name, kind]) => `row${n}-${name}.${kind}`))];
+export const standingsColumns = ['title.Text', 'league.Text', 'subtitle.Text', ...slots.flatMap((n) => fields.map(([name, kind]) => `row${n}-${name}.${kind}`))];
 
 /**
  * One row for the standings GT title. Columns are GT field names (layer + ".Text", or ".Source" for images) so vMix
@@ -24,7 +24,8 @@ export const standingsColumns = ['title.Text', 'subtitle.Text', ...slots.flatMap
  * @param {{standings: import('./betsapi-standings.js').Standings | null}} snapshot
  */
 export function toVmixStandingsRow({ standings }) {
-  const values = { 'title.Text': 'KLASEMEN', 'subtitle.Text': standingsSubtitle(standings) };
+  // The GT has no competition line of its own, so the table name ("Super League 26/27") comes along.
+  const values = { 'title.Text': 'KLASEMEN', 'league.Text': standings?.title ?? '', 'subtitle.Text': standingsSubtitle(standings) };
   for (const n of slots) {
     const row = standings?.rows[n - 1];
     for (const [name, kind, read] of fields) values[`row${n}-${name}.${kind}`] = row ? String(read(row) ?? '') : '';
