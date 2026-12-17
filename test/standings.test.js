@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fetchBetsTable } from '../src/modules/score/api/betsapi.js';
-import { rowHeight as standingsRowHeight } from '../src/modules/standings/lib/standings-layout.js';
+import { panelHeight, rowType, rowHeight as standingsRowHeight } from '../src/modules/standings/lib/standings-layout.js';
 import { readStandings } from '../src/modules/standings/lib/standings-cache.js';
 import { standingsColumns, toVmixStandingsRow } from '../src/modules/standings/mappers/vmix-standings.js';
 import { formatGoalDiff, mapBetsapiStandings, standingsSubtitle } from '../src/modules/standings/mappers/betsapi-standings.js';
@@ -102,7 +102,12 @@ test('standings are read once per 10 minutes; a failure keeps the last table and
   assert.deepEqual(thrown, { standings: null, error: 'BetsAPI belum bisa dihubungi.' });
 });
 
-test('rows share the panel, at most 56 px', () => {
+test('rows fill the panel up to 100 px, and text grows with them', () => {
   // 864 panel − 4 border − 2×10 padding − 44 column header = 796.
-  assert.deepEqual([18, 7, 20, 0].map(standingsRowHeight), [44, 56, 39, 56]);
+  assert.deepEqual([18, 7, 20, 0].map(standingsRowHeight), [44, 100, 39, 100]);
+  assert.deepEqual(rowType(44), { number: 34, team: 26, points: 38, logo: 36 });
+  assert.deepEqual(rowType(100), { number: 56, team: 42, points: 62, logo: 80 });
+  assert.deepEqual(rowType(39), rowType(44));
+  assert.equal(panelHeight(18, 44), 860);
+  assert.equal(panelHeight(7, 100), 768);
 });

@@ -262,5 +262,5 @@ User minta view + API klasemen dengan artwork lineup. Keputusan: logo otomatis d
 
 - `/v2/league/table` dicek dengan token: Shopee Cup (league 38026) 2 grup × 7 tim, Super League (41729) 18 tim dengan zona "Champions League 2" dan "Relegation". Fixture di `test/fixtures/betsapi-table-*.json`.
 - CDN logo `assets.b365api.com/images/team/b/{image_id}.png` 100×100. Tim tanpa logo mendapat **GIF 1×1 transparan dengan HTTP 200**, jadi grafik menganggap gambar ≤1 px sebagai tidak ada dan menggambar perisai inisial. GT vMix tetap mendapat URL itu (tampil kosong).
-- Panel setinggi isinya: grup 7 tim memakai baris 56 px dan lapangan di bawahnya kelihatan; 18 tim memakai baris 44 px dan memenuhi panel.
+- Revisi user (screenshot 21.29): panel setinggi isi menyisakan ruang kosong dan tabel terlalu rapat. Sekarang baris mengisi area 864 px (maks 100 px), huruf dan logo ikut membesar (`rowType`), panel di tengah area: 7 tim 100 px, 8 tim 99, 10 tim 79, 12 tim 66, 18 tim 44, 20 tim 39. Grafik tidak membatasi jumlah tim; GT vMix 20 slot.
 - Diverifikasi: Grup B live di dev server 3030 (Persib vs JDT, JDT dan Persib tersorot), 18 tim lewat `next start` 3033 dengan `.scoreboard` salinan di scratchpad yang event-nya diganti ke 12391806 (PSIM vs Arema). 290 test lolos.
