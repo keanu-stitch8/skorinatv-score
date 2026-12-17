@@ -2,7 +2,7 @@
 
 Dokumen ini untuk melanjutkan pekerjaan di chat baru. **Perbarui setiap kali satu task selesai**: Log, "Langkah berikutnya", dan "Kondisi repo".
 
-Terakhir diperbarui: 15 Des 2026 malam. Ringkasan untuk chat baru:
+Terakhir diperbarui: 17 Des 2026 (spec `/bottom` + artwork reaction). Ringkasan untuk chat baru:
 
 - **Deploy terakhir** `skorina-q0lhbdltb` (15 Des malam) = branch sampai `2f97b71`: halaman laga pindah ke **`/matches`** (URL `/config/...` lama dialihkan), `/config` = Pengaturan global (tab Umum, Polling, **Host**), daftar host di tabel `hosts` (**migrasi 0015**, jalan di Neon produksi), rapikan tombol dan spacing dari Codex. `main` belum di-fast-forward ke commit ini.
 
@@ -58,7 +58,9 @@ Aset:
 | 14 | Kartu QR Saweria terpisah | ✅ | lihat log | Tab merah berlabel SAWERIA tetap menyatu dengan pita merah bawah di `background.png`. Kartu QR putih tampil di posisi aslinya pada overlay transparan `/reaction/saweria`, yang dipasang di vMix di atas running text. QR diunggah dari kartu Saweria di `/config` dan berlaku untuk semua laga (tabel `site_images`, migrasi 0008, penyimpanan `.scoreboard/images/`, dan `/api/config/saweria`). Overlay mengecek `/api/reaction/saweria` tiap 15 detik dan kosong jika belum ada QR. 151 test. |
 | 15 | Running text donasi Saweria | ✅ | perubahan ini | `/reaction` menampilkan hingga 20 donasi terbaru di pita bawah, termasuk tanpa laga aktif. Teks tambahan dari widget Running Text di dashboard Saweria (`text1`, dipisahkan dengan `\|`) tampil setelah donasi. Opsi `no_amount` menyembunyikan nominal. Perubahan di Saweria tampil dalam sekitar 30 detik. `/api/reaction/donations` mempertahankan data terakhir dari masing-masing endpoint saat endpoint tersebut gagal. Atur `SAWERIA_STREAM_KEY` di lingkungan server. |
 
-### Langkah berikutnya (per 15 Des 2026 malam)
+### Langkah berikutnya (per 17 Des 2026)
+
+**0. Overlay `/bottom` + artwork reaction 3/4 host**: spec ditulis 17 Des, menunggu review user → plan → kerjakan (Codex). Setelah itu sub-proyek B: versi LED 2408×1036 untuk `/score`, `/stats`, `/lineup`.
 
 **Pembagian sumber yang disepakati user:** BetsAPI untuk skor, jam, babak, dan jadwal; situs resmi untuk statistik (BRI Super League → **I.League** ileague.id, Shopee Cup → **ASEAN United FC** aseanutdfc.com tab `stats`, baris yang belum ada diisi BetsAPI); lineup dari I.League (Super League) atau ASEAN United FC (Shopee Cup).
 
@@ -209,3 +211,11 @@ Aset:
 - **15 Des 2026**: atas permintaan user, **logo tim `/reaction` diperbesar 15% dan dirapatkan ke bar merah** (`reaction-layout.js` `logo`): kotak 187×230 → 215×265 (y tetap 1842). Posisi **global, tidak disetel per logo**: bar simetris di sumbu x 1920 dan di tengah tingginya (y 1866) ujung miringnya 842 px dari sumbu (`barHalfSpan`, x 1078 dan 2762, diukur dari `background.png`); kotak logo dicerminkan terhadap sumbu itu dengan tepi dalam 12 px di luar ujung bar (`logoGap`, permintaan user; pusat x 958.5 / 2881.5). Jarak yang terlihat jadi bergantung pada padding transparan PNG tiap logo (Persib berjarak, FC Seoul hampir menempel) — itu disengaja atas arahan user. Percobaan awal yang menyetel posisi per logo dibuang. Dicek dengan screenshot 3030 (Persib vs FC Seoul). Commit `27c3e4b`.
 - **15 Des 2026**: atas izin user ("push dan deplo"), branch di-push sampai `843315e` dan di-deploy `vercel --prod --yes` (`skorina-of3vz7srw`, tanpa migrasi). Produksi `/login`, `/score`, `/stats`, `/lineup`, `/reaction`, `/api/score`, `/api/stats`, `/api/lineup` 200; HTML `/reaction` memuat kotak logo baru (215×265, left 851 / 2774). `main` belum di-fast-forward.
 - **15 Des 2026**: atas izin user ("commit push dan deploy"), perubahan Codex yang belum di-commit dijadikan `2f97b71`: halaman laga di `/matches` (redirect `/config/:path+` → `/matches/:path+`, `/config/global` → `/config`, `/config?tab=…`/`?new=1`/`?match=` → `/matches` di `next.config.mjs`), `/config` = Pengaturan global dengan tab Host (`host-directory.jsx`, `/api/config/hosts`), tabel `hosts` (migrasi 0015, diisi dari host laga yang ada), serta tombol dan spacing. 262 test, build OK. Di-push dan di-deploy `vercel --prod --yes` (`skorina-q0lhbdltb`, migrasi 0015 jalan di build). Produksi `/login`, `/score`, `/stats`, `/lineup`, `/reaction`, `/api/score`, `/api/stats`, `/api/lineup` 200; `/config` dan `/matches` 307 ke login; `/config/global` 308 ke `/config`. UI baru belum dicek Claude di browser.
+- **17 Des 2026**: atas permintaan user (PSD `~/Downloads/Bottom Scoring Template_VMix.psd`), **spec overlay bawah `/bottom` + artwork live reaction 3/4 host** (`docs/superpowers/specs/2026-12-17-bottom-bar-reaction-artwork-design.md`, `b17561e`). Keputusan:
+  - `/bottom` berisi bar skor, QR Saweria di tab, running text, dan logo tim.
+  - `/reaction` hanya artwork + host, tanpa bar; keduanya digabung dengan ditumpuk di vMix.
+  - Artwork = latar tanpa strip, global + timpa per laga.
+  - Posisi host dideteksi dari kotak kamera transparan.
+  - `/reaction/saweria` dihapus.
+
+  User juga mengoreksi ukuran output: streaming HD 1920×1080; LED dinding **2408×1036** (rekomendasi Resolume), hanya untuk `/score`, `/stats`, `/lineup`. Itu sub-proyek B, belum di-brainstorm. Spec menunggu review user, lalu plan.
