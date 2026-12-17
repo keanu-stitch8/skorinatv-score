@@ -176,6 +176,27 @@ for (const [name, create] of Object.entries(stores)) {
     assert.deepEqual([...(await store.artwork(seedMatch.id)).content], [1, 2, 3, 4]);
   });
 
+  test(`${name}: reaction artwork keeps its boxes`, async () => {
+    const store = await create();
+    const match = await store.create(indonesia);
+    const boxes = [{ x: 240, y: 340, width: 760, height: 1200 }];
+    await store.saveArtwork(match.id, { content: new Uint8Array([1, 2]), contentType: 'image/png', width: 1920, height: 1080, meta: { boxes } }, 'reaction-3');
+    assert.deepEqual((await store.artworkInfo(match.id, 'reaction-3')).meta, { boxes });
+    assert.deepEqual((await store.artwork(match.id, 'reaction-3')).meta, { boxes });
+    assert.equal(await store.artworkInfo(match.id, 'reaction-4'), null);
+    assert.equal((await store.get(match.id)).reaction3ArtworkUpdatedAt, undefined);
+    await store.removeArtwork(match.id, 'reaction-3');
+    assert.equal(await store.artworkInfo(match.id, 'reaction-3'), null);
+  });
+
+  test(`${name}: site images keep meta`, async () => {
+    const store = await create();
+    await store.saveSiteImage('reaction-4', { content: new Uint8Array([1]), contentType: 'image/png', meta: { boxes: [] } });
+    assert.deepEqual((await store.siteImageInfo('reaction-4')).meta, { boxes: [] });
+    await store.saveSiteImage('saweria', { content: new Uint8Array([1]), contentType: 'image/png' });
+    assert.equal((await store.siteImageInfo('saweria')).meta, null);
+  });
+
   test(`${name}: keeps hosts apart from the match form`, async () => {
     const store = await create();
     const fresh = await store.create(indonesia);

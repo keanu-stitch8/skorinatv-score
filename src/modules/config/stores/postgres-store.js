@@ -56,6 +56,10 @@ function toRow(value) {
   return { ...value, kickoffAt: new Date(value.kickoffAt) };
 }
 
+function imageInfo(row) {
+  return row ? { updatedAt: row.updatedAt.toISOString(), meta: row.meta } : null;
+}
+
 /** Matches, the active match, artwork and team logos in Postgres. `db` is a Drizzle handle (node-postgres or PGlite). */
 export function createPostgresConfigStore(db) {
   const select = () => db.select(columns).from(matches)
@@ -113,11 +117,18 @@ export function createPostgresConfigStore(db) {
       return { ok: true };
     },
 
+    async artworkInfo(id, kind = 'stats') {
+      if (!isUuid(id)) return null;
+      const [row] = await db.select({ updatedAt: matchArtwork.updatedAt, meta: matchArtwork.meta })
+        .from(matchArtwork).where(and(eq(matchArtwork.matchId, id), eq(matchArtwork.kind, kind)));
+      return imageInfo(row);
+    },
+
     async artwork(id, kind = 'stats') {
       if (!isUuid(id)) return null;
       const [row] = await db.select().from(matchArtwork).where(and(eq(matchArtwork.matchId, id), eq(matchArtwork.kind, kind)));
       return row
-        ? { content: new Uint8Array(row.content), contentType: row.contentType, updatedAt: row.updatedAt.toISOString() }
+        ? { content: new Uint8Array(row.content), contentType: row.contentType, ...imageInfo(row) }
         : null;
     },
 
@@ -125,7 +136,7 @@ export function createPostgresConfigStore(db) {
       if (!(await get(id))) return null;
       const values = {
         matchId: id, kind, content: Buffer.from(art.content), contentType: art.contentType,
-        width: art.width, height: art.height, updatedAt: new Date(),
+        width: art.width, height: art.height, meta: art.meta ?? null, updatedAt: new Date(),
       };
       await db.insert(matchArtwork).values(values)
         .onConflictDoUpdate({ target: [matchArtwork.matchId, matchArtwork.kind], set: values });
@@ -197,32 +208,33 @@ export function createPostgresConfigStore(db) {
     },
 
     async siteImageInfo(key) {
-      const [row] = await db.select({ updatedAt: siteImages.updatedAt }).from(siteImages).where(eq(siteImages.key, key));
-      return row ? { updatedAt: row.updatedAt.toISOString() } : null;
+      const [row] = await db.select({ updatedAt: siteImages.updatedAt, meta: siteImages.meta }).from(siteImages).where(eq(siteImages.key, key));
+      return imageInfo(row);
     },
 
     async siteImage(key) {
       const [row] = await db.select().from(siteImages).where(eq(siteImages.key, key));
       return row
-        ? { content: new Uint8Array(row.content), contentType: row.contentType, updatedAt: row.updatedAt.toISOString() }
+        ? { content: new Uint8Array(row.content), contentType: row.contentType, ...imageInfo(row) }
         : null;
     },
 
     async saveSiteImage(key, image) {
       const content = Buffer.from(image.content);
-      const { contentType } = image;
-      const [row] = await db.insert(siteImages).values({ key, content, contentType })
+      const { contentType, meta = null } = image;
+      const [row] = await db.insert(siteImages).values({ key, content, contentType, meta })
         .onConflictDoUpdate({
           target: siteImages.key,
           set: {
             content,
             contentType,
+            meta,
             // Replacing an image twice in the same millisecond must still change its cache URL.
             updatedAt: sql`greatest(excluded.updated_at, ${siteImages.updatedAt} + interval '1 millisecond')`,
           },
         })
-        .returning({ updatedAt: siteImages.updatedAt });
-      return { updatedAt: row.updatedAt.toISOString() };
+        .returning({ updatedAt: siteImages.updatedAt, meta: siteImages.meta });
+      return imageInfo(row);
     },
 
     async removeSiteImage(key) {

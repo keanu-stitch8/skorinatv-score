@@ -17,7 +17,14 @@ const artworkFields = {
   stats: { type: 'artworkType', updatedAt: 'artworkUpdatedAt', suffix: '' },
   score: { type: 'scoreArtworkType', updatedAt: 'scoreArtworkUpdatedAt', suffix: '-score' },
   lineup: { type: 'lineupArtworkType', updatedAt: 'lineupArtworkUpdatedAt', suffix: '-lineup' },
+  'reaction-3': { type: 'reaction3ArtworkType', updatedAt: 'reaction3ArtworkUpdatedAt', meta: 'reaction3ArtworkMeta', suffix: '-reaction-3' },
+  'reaction-4': { type: 'reaction4ArtworkType', updatedAt: 'reaction4ArtworkUpdatedAt', meta: 'reaction4ArtworkMeta', suffix: '-reaction-4' },
 };
+
+function artworkMetadata(record, field) {
+  if (!record?.[field.updatedAt]) return null;
+  return { updatedAt: record[field.updatedAt], meta: field.meta ? record[field.meta] ?? null : null };
+}
 
 /** Configs written before sources (or hosts) existed get them the way migrations 0005, 0007 and 0012 backfill Postgres. */
 function withSources(record) {
@@ -149,12 +156,17 @@ export function createFileConfigStore(directory = join(process.cwd(), '.scoreboa
       return { ok: true };
     },
 
+    async artworkInfo(id, kind = 'stats') {
+      return artworkMetadata(find(id), artworkFields[kind]);
+    },
+
     async artwork(id, kind = 'stats') {
       const field = artworkFields[kind];
       const record = find(id);
-      if (!record?.[field.updatedAt]) return null;
+      const info = artworkMetadata(record, field);
+      if (!info) return null;
       try {
-        return { content: new Uint8Array(readFileSync(artworkPath(id, kind))), contentType: record[field.type], updatedAt: record[field.updatedAt] };
+        return { content: new Uint8Array(readFileSync(artworkPath(id, kind))), contentType: record[field.type], ...info };
       } catch {
         return null;
       }
@@ -167,6 +179,7 @@ export function createFileConfigStore(directory = join(process.cwd(), '.scoreboa
       mkdirSync(artworkDir, { recursive: true });
       writeImage(artworkPath(id, kind), art.content);
       record[field.type] = art.contentType;
+      if (field.meta) record[field.meta] = art.meta ?? null;
       record[field.updatedAt] = new Date().toISOString();
       persist();
       return view(record);
@@ -178,6 +191,7 @@ export function createFileConfigStore(directory = join(process.cwd(), '.scoreboa
       if (!record) return null;
       rmSync(artworkPath(id, kind), { force: true });
       record[field.type] = null;
+      if (field.meta) record[field.meta] = null;
       record[field.updatedAt] = null;
       persist();
       return view(record);
@@ -265,20 +279,20 @@ export function createFileConfigStore(directory = join(process.cwd(), '.scoreboa
 
     async siteImageInfo(key) {
       const metadata = imageMetadata(key);
-      return metadata ? { updatedAt: metadata.updatedAt } : null;
+      return metadata ? { updatedAt: metadata.updatedAt, meta: metadata.meta ?? null } : null;
     },
 
     async siteImage(key) {
       const metadata = imageMetadata(key);
       if (!metadata) return null;
       try {
-        return { content: new Uint8Array(readFileSync(imagePath(key))), ...metadata };
+        return { content: new Uint8Array(readFileSync(imagePath(key))), ...metadata, meta: metadata.meta ?? null };
       } catch {
         return null;
       }
     },
 
-    async saveSiteImage(key, { content, contentType }) {
+    async saveSiteImage(key, { content, contentType, meta = null }) {
       const file = imagePath(key);
       const previous = imageMetadata(key);
       const previousContent = previous && existsSync(file) ? readFileSync(file) : null;
@@ -286,13 +300,13 @@ export function createFileConfigStore(directory = join(process.cwd(), '.scoreboa
       mkdirSync(imageDir, { recursive: true });
       writeImage(file, content);
       try {
-        persist({ ...data, images: { ...data.images, [key]: { contentType, updatedAt } } });
+        persist({ ...data, images: { ...data.images, [key]: { contentType, updatedAt, meta } } });
       } catch (error) {
         if (previousContent) writeImage(file, previousContent);
         else rmSync(file, { force: true });
         throw error;
       }
-      return { updatedAt };
+      return { updatedAt, meta };
     },
 
     async removeSiteImage(key) {

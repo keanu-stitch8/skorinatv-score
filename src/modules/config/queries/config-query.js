@@ -6,8 +6,8 @@ import * as service from '../services/config-service';
 import { createFileConfigStore } from '../stores/file-store';
 import { createPostgresConfigStore } from '../stores/postgres-store';
 
-// The running dev server may still hold a store from before the host directory existed.
-const storeKey = Symbol.for('skorina-tv.config-store.v4');
+// The running dev server may still hold a store from before reaction artwork existed.
+const storeKey = Symbol.for('skorina-tv.config-store.v5');
 const activeKey = Symbol.for('skorina-tv.active-match');
 /** Every score poll reads the active match. Other instances see a switch within this time. */
 const activeCacheMs = 2000;
@@ -77,3 +77,8 @@ export const saveSaweria = (bytes) => service.saveSaweria(getConfigStore(), byte
 export const removeSaweria = () => service.removeSaweria(getConfigStore());
 export const getSaweria = () => service.getSaweria(getConfigStore());
 export const saweriaInfo = () => service.saweriaInfo(getConfigStore());
+export const saveReactionArtwork = (matchId, slot, bytes) => changing(service.saveReactionArtwork(getConfigStore(), matchId, slot, bytes));
+export const removeReactionArtwork = (matchId, slot) => changing(service.removeReactionArtwork(getConfigStore(), matchId, slot));
+export const reactionArtworkInfo = (matchId) => service.reactionArtworkInfo(getConfigStore(), matchId);
+export const pickReactionArtwork = (match) => service.pickReactionArtwork(getConfigStore(), match);
+export const reactionArtworkImage = (matchId, slot) => service.reactionArtworkImage(getConfigStore(), matchId, slot);

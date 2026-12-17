@@ -48,12 +48,14 @@ export const matches = pgTable('matches', {
 /** Kept apart from `matches` so listing matches never loads image bytes. One per match and graphic. */
 export const matchArtwork = pgTable('match_artwork', {
   matchId: uuid().notNull().references(() => matches.id, { onDelete: 'cascade' }),
-  /** stats (/stats) | score (/score) | lineup (/lineup) */
+  /** stats | score | lineup | reaction-3 | reaction-4 */
   kind: text().notNull().default('stats'),
   content: bytea().notNull(),
   contentType: text().notNull(),
   width: integer().notNull(),
   height: integer().notNull(),
+  /** Reaction artwork: { boxes: [{x, y, width, height}] } in 3840×2160 pixels. */
+  meta: jsonb(),
   updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 }, (table) => [primaryKey({ columns: [table.matchId, table.kind] })]);
 
@@ -72,6 +74,8 @@ export const siteImages = pgTable('site_images', {
   key: text().primaryKey(),
   content: bytea().notNull(),
   contentType: text().notNull(),
+  /** Reaction artwork: { boxes: [{x, y, width, height}] } in 3840×2160 pixels. */
+  meta: jsonb(),
   updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });
 

@@ -6,9 +6,11 @@ import { test } from 'node:test';
 import { maxLogoBytes } from '../src/modules/config/lib/artwork.js';
 import { seedMatch } from '../src/modules/config/lib/match.js';
 import {
-  createMatch, duplicateMatch, duplicateWith, getSaweria, removeSaweria, saveArtwork, saveHosts, saveLogo, saveSaweria, saweriaInfo, updateMatch,
+  createMatch, duplicateMatch, duplicateWith, getSaweria, pickReactionArtwork, reactionArtworkImage, reactionArtworkInfo,
+  removeReactionArtwork, removeSaweria, saveArtwork, saveHosts, saveLogo, saveReactionArtwork, saveSaweria, saweriaInfo, updateMatch,
 } from '../src/modules/config/services/config-service.js';
 import { createFileConfigStore } from '../src/modules/config/stores/file-store.js';
+import { artwork, row } from './helpers/reaction-png.js';
 
 const store = () => createFileConfigStore(mkdtempSync(join(tmpdir(), 'skorina-service-')));
 const form = { homeName: 'Indonesia Putri', awayName: 'Bhutan Putri', date: '2026-11-29', time: '19:00' };
@@ -82,6 +84,61 @@ test('saves only valid artwork', async () => {
   assert.equal((await s.artwork(seedMatch.id)).contentType, 'image/png');
 });
 
+test('saves global reaction artwork with its boxes and a versioned URL', async () => {
+  const s = store();
+  const bytes = await artwork(row(3));
+  const saved = await saveReactionArtwork(s, null, '3', bytes);
+  const info = await reactionArtworkInfo(s);
+  assert.deepEqual(info, saved);
+  assert.equal(info.global['3'].boxes.length, 3);
+  assert.equal(info.global['3'].url, `/api/config/reaction-artwork/3?v=${Date.parse(info.global['3'].updatedAt)}`);
+  assert.equal(info.global['4'], null);
+  assert.deepEqual((await reactionArtworkImage(s, null, '3')).content, bytes);
+  assert.equal((await removeReactionArtwork(s, null, '3')).global['3'], null);
+});
+
+test('picks match artwork before global artwork for the same host count', async () => {
+  const s = store();
+  const match = { id: seedMatch.id, hosts: [{}, {}, {}] };
+  const bytes = await artwork(row(3));
+  const { global } = await saveReactionArtwork(s, null, '3', bytes);
+  assert.deepEqual(await pickReactionArtwork(s, match), global['3']);
+  const saved = await saveReactionArtwork(s, match.id, '3', bytes);
+  const picked = await pickReactionArtwork(s, match);
+  assert.deepEqual(picked, saved.match['3']);
+  assert.equal(picked.url, `/api/config/matches/${match.id}/reaction-artwork/3?v=${Date.parse(picked.updatedAt)}`);
+  assert.equal(await pickReactionArtwork(s, { ...match, hosts: [{}, {}, {}, {}] }), null);
+  assert.equal(await pickReactionArtwork(s, { ...match, hosts: [] }), null);
+  assert.equal(await pickReactionArtwork(s, null), null);
+  assert.equal((await removeReactionArtwork(s, match.id, '3')).match['3'], null);
+  assert.deepEqual(await pickReactionArtwork(s, match), global['3']);
+});
+
+test('rejects the wrong camera count, unknown slots and unknown matches', async () => {
+  const s = store();
+  assert.deepEqual(await saveReactionArtwork(s, null, '3', await artwork(row(2))), {
+    error: 'Ditemukan 2 kotak kamera transparan, artwork 3 host butuh 3.',
+  });
+  const bytes = await artwork(row(3));
+  assert.equal(await saveReactionArtwork(s, null, '5', bytes), null);
+  assert.equal(await saveReactionArtwork(s, '00000000-0000-4000-8000-000000000000', '3', bytes), null);
+});
+
+test('duplicateWith copies both reaction slots and their boxes only when artwork is selected', async () => {
+  const s = store();
+  const slots = ['3', '4'];
+  for (const slot of slots) await saveReactionArtwork(s, seedMatch.id, slot, await artwork(row(Number(slot))));
+  const copied = await duplicateWith(s, seedMatch.id, form, { artwork: true });
+  const bare = await duplicateWith(s, seedMatch.id, form, { artwork: false });
+  for (const slot of slots) {
+    const source = await reactionArtworkImage(s, seedMatch.id, slot);
+    const image = await reactionArtworkImage(s, copied.match.id, slot);
+    assert.deepEqual(image.content, source.content);
+    assert.deepEqual(image.meta.boxes, source.meta.boxes);
+    assert.equal(await reactionArtworkImage(s, bare.match.id, slot), null);
+  }
+});
+
 test('validates the global Saweria image and versions its public URL', async () => {
   const s = store();
   const empty = { url: null, updatedAt: null };
@@ -92,7 +149,7 @@ test('validates the global Saweria image and versions its public URL', async () 
   const saved = await saveSaweria(s, bytes);
   assert.equal(saved.url, `/api/config/saweria?v=${Date.parse(saved.updatedAt)}`);
   assert.deepEqual(await saweriaInfo(s), saved);
-  assert.deepEqual(await getSaweria(s), { content: bytes, contentType: 'image/png', updatedAt: saved.updatedAt });
+  assert.deepEqual(await getSaweria(s), { content: bytes, contentType: 'image/png', updatedAt: saved.updatedAt, meta: null });
 
   assert.match((await saveSaweria(s, new Uint8Array())).error, /kosong/);
   assert.match((await saveSaweria(s, new TextEncoder().encode('<svg/>'))).error, /PNG atau JPEG/);
