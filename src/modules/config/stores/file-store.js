@@ -1,14 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { seedMatch } from '../lib/match.js';
+import { defaultStandingsSource, seedMatch } from '../lib/match.js';
 import { addedHosts, hostRoster } from '../lib/hosts.js';
 
 const publicFields = [
   'id', 'homeName', 'awayName', 'homeColor', 'awayColor', 'competition', 'kickoffAt',
   'sportapiFixtureId', 'sportapiLabel', 'espnEventId', 'espnLabel', 'milklifeMatchId', 'milklifeLabel',
   'aseanMatchId', 'aseanLabel', 'betsapiEventId', 'betsapiLabel', 'ileagueMatchId', 'ileagueLabel',
-  'scoreSource', 'statsSource', 'lineupSource', 'hosts', 'artworkUpdatedAt', 'scoreArtworkUpdatedAt', 'lineupArtworkUpdatedAt',
+  'scoreSource', 'statsSource', 'lineupSource', 'standingsSource', 'hosts', 'artworkUpdatedAt', 'scoreArtworkUpdatedAt', 'lineupArtworkUpdatedAt',
   'homeLogoUpdatedAt', 'awayLogoUpdatedAt',
 ];
 const logoFields = { homeLogoType: null, homeLogoUpdatedAt: null, awayLogoType: null, awayLogoUpdatedAt: null };
@@ -26,14 +26,16 @@ function artworkMetadata(record, field) {
   return { updatedAt: record[field.updatedAt], meta: field.meta ? record[field.meta] ?? null : null };
 }
 
-/** Configs written before sources (or hosts) existed get them the way migrations 0005, 0007 and 0012 backfill Postgres. */
+/** Configs written before sources (or hosts) existed get them the way migrations 0005, 0007, 0012 and 0017 backfill Postgres. */
 function withSources(record) {
+  const statsSource = record.statsSource !== undefined ? record.statsSource : (record.espnEventId ? 'espn' : null);
   return {
     ...record,
     hosts: record.hosts ?? [],
     scoreSource: record.scoreSource ?? (record.sportapiFixtureId ? 'sportapi' : 'manual'),
-    statsSource: record.statsSource !== undefined ? record.statsSource : (record.espnEventId ? 'espn' : null),
+    statsSource,
     lineupSource: record.lineupSource !== undefined ? record.lineupSource : (record.betsapiEventId ? 'betsapi' : null),
+    standingsSource: record.standingsSource !== undefined ? record.standingsSource : defaultStandingsSource({ ...record, statsSource }),
   };
 }
 

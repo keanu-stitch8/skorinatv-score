@@ -39,6 +39,8 @@ export const matches = pgTable('matches', {
   statsSource: text(),
   /** betsapi | asean | ileague, or null for no line-up. Reuses the ID picked for score or stats. */
   lineupSource: text(),
+  /** asean | ileague | betsapi, or null for no standings. Reuses the ID picked for score or stats. */
+  standingsSource: text(),
   /** Live reaction hosts in order, `[{name, ig}]`, at most 4. IG without "@". */
   hosts: jsonb().notNull().default([]),
   createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),

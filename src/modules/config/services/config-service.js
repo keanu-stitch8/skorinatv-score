@@ -45,6 +45,7 @@ export async function duplicateMatch(store, id) {
     scoreSource: 'manual',
     statsSource: null,
     lineupSource: null,
+    standingsSource: null,
     hosts: source.hosts ?? [],
   });
   return { match };

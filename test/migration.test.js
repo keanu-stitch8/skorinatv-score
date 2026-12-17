@@ -119,3 +119,18 @@ test('backfills the line-up source from the BetsAPI event ID', async () => {
   const rows = (await db.execute(sql`select home_name, lineup_source from matches order by home_name`)).rows;
   assert.deepEqual(rows, [{ home_name: 'Persib', lineup_source: 'betsapi' }, { home_name: 'Persib Bandung', lineup_source: null }]);
 });
+
+test('backfills the standings source from the stats site, else the BetsAPI event', async () => {
+  const db = drizzle({ client: new PGlite(), casing: 'snake_case' });
+  await migrateUpTo(db, 17);
+  await db.execute(sql`insert into matches (home_name, away_name, kickoff_at, stats_source, asean_match_id, betsapi_event_id, ileague_match_id) values
+    ('A', 'x', now(), 'asean', 'asean-club-championship/m1', '1', null),
+    ('B', 'x', now(), 'ileague', null, '2', 'BRI_SUPER_LEAGUE_2026-27/2026-12-14/A/B'),
+    ('C', 'x', now(), 'betsapi', null, '3', null),
+    ('D', 'x', now(), null, null, null, null)`);
+
+  await migrate(db, { migrationsFolder: folder });
+
+  const rows = (await db.execute(sql`select standings_source from matches where away_name = 'x' order by home_name`)).rows;
+  assert.deepEqual(rows.map((row) => row.standings_source), ['asean', 'ileague', 'betsapi', null]);
+});

@@ -43,6 +43,7 @@ function toMatch(row) {
     scoreSource: row.scoreSource,
     statsSource: row.statsSource,
     lineupSource: row.lineupSource,
+    standingsSource: row.standingsSource,
     hosts: row.hosts,
     artworkUpdatedAt: row.artworkUpdatedAt?.toISOString() ?? null,
     scoreArtworkUpdatedAt: row.scoreArtworkUpdatedAt?.toISOString() ?? null,

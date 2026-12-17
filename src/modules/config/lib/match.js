@@ -28,6 +28,7 @@ export const seedMatch = {
   scoreSource: 'sportapi',
   statsSource: 'espn',
   lineupSource: null,
+  standingsSource: null,
 };
 
 const hexColor = /^#[0-9a-f]{6}$/i;
@@ -39,6 +40,18 @@ export const scoreSources = ['manual', 'sportapi', 'espn', 'milklife', 'asean', 
 export const statsSources = ['espn', 'milklife', 'asean', 'betsapi', 'ileague'];
 /** Line-ups reuse the match picked for score or stats, so they have no search of their own. */
 export const lineupSources = ['betsapi', 'asean', 'ileague', 'milklife'];
+/** Standings reuse the match picked for score or stats too: the official site's table, or BetsAPI's league table. */
+export const standingsSources = ['asean', 'ileague', 'betsapi'];
+
+/**
+ * The standings source of a match that has not picked one: the official site its stats come from (aseanutdfc.com or
+ * ileague.id), else BetsAPI when it has a BetsAPI event, else none. Migration 0017 backfills stored matches the same way.
+ */
+export function defaultStandingsSource({ statsSource, aseanMatchId, ileagueMatchId, betsapiEventId }) {
+  if (statsSource === 'asean' && aseanMatchId) return 'asean';
+  if (statsSource === 'ileague' && ileagueMatchId) return 'ileague';
+  return betsapiEventId ? 'betsapi' : null;
+}
 export const providerLabel = { sportapi: 'SportAPI', espn: 'ESPN', milklife: 'MilkLife', asean: 'ASEAN United FC', betsapi: 'BetsAPI', ileague: 'I.League' };
 export const idField = { sportapi: 'sportapiFixtureId', espn: 'espnEventId', milklife: 'milklifeMatchId', asean: 'aseanMatchId', betsapi: 'betsapiEventId', ileague: 'ileagueMatchId' };
 export const labelField = { sportapi: 'sportapiLabel', espn: 'espnLabel', milklife: 'milklifeLabel', asean: 'aseanLabel', betsapi: 'betsapiLabel', ileague: 'ileagueLabel' };
@@ -167,8 +180,20 @@ export function parseMatchInput(input) {
     errors.lineupSource = `Pilih laga ${providerLabel[lineupSource]} dulu di sumber skor atau statistik.`;
   }
 
-  // An ID that neither source uses is dropped, together with its label.
-  const used = (kind) => kind === scoreSource || kind === statsSource || kind === lineupSource;
+  // Forms from before the standings source get the default (`defaultStandingsSource`), from the IDs another source keeps.
+  const betsapiUsed = [scoreSource, statsSource, lineupSource].includes('betsapi');
+  const standingsSource = source.standingsSource === undefined
+    ? defaultStandingsSource({
+      statsSource, aseanMatchId: rawId('asean'), ileagueMatchId: rawId('ileague'), betsapiEventId: betsapiUsed ? rawId('betsapi') : null,
+    })
+    : clean(source.standingsSource) || null;
+  if (standingsSource && !standingsSources.includes(standingsSource)) errors.standingsSource = 'Pilih sumber klasemen.';
+  else if (standingsSource && !rawId(standingsSource)) {
+    errors.standingsSource = `Pilih laga ${providerLabel[standingsSource]} dulu di sumber skor atau statistik.`;
+  }
+
+  // An ID that no source uses is dropped, together with its label.
+  const used = (kind) => kind === scoreSource || kind === statsSource || kind === lineupSource || kind === standingsSource;
   const ids = {};
   for (const kind of Object.keys(idField)) {
     const id = used(kind) ? rawId(kind) : null;
@@ -187,7 +212,7 @@ export function parseMatchInput(input) {
       aseanMatchId: ids.asean, aseanLabel: label('asean'),
       betsapiEventId: ids.betsapi, betsapiLabel: label('betsapi'),
       ileagueMatchId: ids.ileague, ileagueLabel: label('ileague'),
-      scoreSource, statsSource, lineupSource,
+      scoreSource, statsSource, lineupSource, standingsSource,
     },
   };
 }
@@ -241,6 +266,7 @@ export function publicMatch(match) {
     scoreSource: match.scoreSource,
     statsSource: match.statsSource,
     lineupSource: match.lineupSource ?? null,
+    standingsSource: match.standingsSource ?? null,
     sportapi: match.scoreSource === 'sportapi',
     espn: match.statsSource === 'espn',
     milklife: match.scoreSource === 'milklife' || match.statsSource === 'milklife',

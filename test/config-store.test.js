@@ -108,7 +108,7 @@ for (const [name, create] of Object.entries(stores)) {
     const fields = {
       betsapiEventId: '12391490', betsapiLabel: 'Persib vs PSS', scoreSource: 'betsapi', statsSource: 'ileague',
       ileagueMatchId: 'BRI_SUPER_LEAGUE_2026-27/2026-12-14/PERSIB_BANDUNG/PSS_SLEMAN_', ileagueLabel: 'PERSIB BANDUNG vs PSS SLEMAN',
-      lineupSource: 'betsapi',
+      lineupSource: 'betsapi', standingsSource: 'ileague',
     };
     const created = await store.create({ ...indonesia, ...fields });
     const stored = await store.get(created.id);
@@ -334,6 +334,17 @@ test('file: an old config without sources reads them from the provider IDs', asy
   const manual = await store.get(plain.id);
   assert.equal(manual.scoreSource, 'manual');
   assert.equal(manual.statsSource, null);
+  assert.equal(manual.standingsSource, null);
+});
+
+test('file: a match saved before the standings source reads the default from its sources', async () => {
+  const directory = mkdtempSync(join(tmpdir(), 'skorina-config-'));
+  const id = randomUUID();
+  writeFileSync(join(directory, 'config.json'), JSON.stringify({
+    matches: [{ ...indonesia, id, createdAt: '2026-11-26T00:00:00.000Z', statsSource: 'asean', aseanMatchId: 'asean-club-championship/x1' }],
+    activeId: id,
+  }));
+  assert.equal((await createFileConfigStore(directory).get(id)).standingsSource, 'asean');
 });
 
 test('file: an old config without hosts reads none, and deleting a match deletes its logo files', async () => {

@@ -120,6 +120,13 @@
       "when": 1797491914461,
       "tag": "0016_majestic_callisto",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797518823292,
+      "tag": "0017_standings_source",
+      "breakpoints": true
     }
   ]
 }
