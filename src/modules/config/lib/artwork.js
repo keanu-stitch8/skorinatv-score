@@ -47,7 +47,7 @@ function jpegSize(bytes) {
  * Format and size of an uploaded image, read from its bytes and never from the declared type.
  * @returns {{contentType: string, width: number, height: number} | {error: string}}
  */
-function readImage(bytes, { kind, maxBytes }) {
+export function readImage(bytes, { kind, maxBytes }) {
   if (!bytes?.length) return { error: `File ${kind} kosong.` };
   if (bytes.length > maxBytes) {
     return { error: `File ${(bytes.length / 1024 / 1024).toFixed(1)} MB. Maksimal ${maxBytes / 1024 / 1024} MB.` };
