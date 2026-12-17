@@ -68,6 +68,7 @@ API (operator, pola `artworkRoute`):
   - Ubah deskripsi `/reaction` ("Kamera host; tumpuk `/bottom` di atasnya").
   - Hapus `/reaction/saweria`.
 - README diperbarui.
+- Permintaan user "bikin group … streaming dan led": daftar grafik (sidebar, menu Pratinjau dashboard, tabel URL vMix) dikelompokkan jadi **Streaming** (1920×1080, vMix: Live reaction, Bar bawah, Skor, Statistik, Lineup) dan **LED** (2408×1036, Resolume: Skor, Statistik, Lineup). Di sub-proyek ini grup Streaming dibuat dan `/bottom` dimasukkan ke dalamnya. Grup LED ditambahkan di sub-proyek B, bersamaan dengan grafik LED-nya, supaya tidak ada grup berisi tautan yang belum jadi.
 
 ## 5. Pengujian
 
