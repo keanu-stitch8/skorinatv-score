@@ -12,13 +12,20 @@ import { useStandings } from './use-standings';
 const stats = [['Main', 'played'], ['M', 'win'], ['S', 'draw'], ['K', 'loss'], ['SG', 'goalDiff']];
 const bebas = { fontFamily: 'var(--font-bebas)', lineHeight: 1 };
 
-/** BetsAPI CDN logo in a fixed-width cell; when it fails to load, the initials shield. */
+/**
+ * BetsAPI CDN logo in a fixed-width cell; without one, the initials shield. The CDN answers a team it has no logo for
+ * with a 1×1 transparent GIF (HTTP 200), so a loaded image that small counts as missing. The ref also catches an image
+ * that finished loading before hydration, whose load event React never sees.
+ */
 function TeamLogo({ url, name, size }) {
   const [failed, setFailed] = useState(false);
+  const check = (img) => {
+    if (img?.complete && img.naturalWidth <= 1) setFailed(true);
+  };
   return (
     <span className="relative shrink-0" style={{ width: columns.logo, height: size }}>
       {url && !failed
-        ? <img src={url} alt="" className="absolute inset-0 size-full object-contain" onError={() => setFailed(true)} />
+        ? <img ref={check} src={url} alt="" className="absolute inset-0 size-full object-contain" onLoad={(event) => check(event.currentTarget)} onError={() => setFailed(true)} />
         : <Crest url={null} name={name} x={columns.logo / 2} y={size / 2} width={size} height={size} />}
     </span>
   );
