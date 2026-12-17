@@ -9,6 +9,7 @@ import LineupGraphic from '../../../../modules/lineup/components/lineup-graphic'
 import ReactionGraphic from '../../../../modules/reaction/components/reaction-graphic';
 import ScoreGraphic from '../../../../modules/score/components/score-graphic';
 import { emptyState, toSnapshot } from '../../../../modules/score/services/score-service';
+import StandingsGraphic from '../../../../modules/standings/components/standings-graphic';
 import StatsGraphic from '../../../../modules/stats/components/stats-graphic';
 import { layersFor } from '../../../../modules/stats/lib/catalog';
 
@@ -34,7 +35,7 @@ export const metadata = { title: 'Pratinjau | Skorina TV', robots: { index: fals
 
 /**
  * One output drawn from a stored match before kickoff (score –, stats –, line-up not out yet), for the thumbnails of
- * /matches. Nothing polls, so it never turns into the active match. Kinds: score, stats, lineup, cadangan, reaction.
+ * /matches. Nothing polls, so it never turns into the active match. Kinds: score, stats, lineup, cadangan, standings, reaction.
  */
 export default async function PreviewPage({ params, searchParams }) {
   await requireOperatorPage();
@@ -60,6 +61,7 @@ export default async function PreviewPage({ params, searchParams }) {
     stats: <StatsGraphic initial={snapshot} initialStats={stats} />,
     lineup: <LineupGraphic initial={lineup} page="starters" />,
     cadangan: <LineupGraphic initial={lineup} page="substitutes" />,
+    standings: <StandingsGraphic initial={{ match, available: false, standings: null, error: null }} />,
     reaction: kind === 'reaction' && <ReactionGraphic initial={{ match, hosts: match.hosts, artwork: await pickReactionArtwork(match) }} />,
   };
   if (!graphics[kind]) notFound();

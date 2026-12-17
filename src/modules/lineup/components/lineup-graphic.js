@@ -1,7 +1,7 @@
 'use client';
 
-import { useLayoutEffect, useRef, useState } from 'react';
 import EventName from '@/components/output/event-name';
+import SqueezeLine from '@/components/output/squeeze-line';
 import { useCanvasScale } from '@/components/output/use-canvas-scale';
 import { artwork as canvas, columns, header, panel, rowHeight, rows, title, type } from '../lib/lineup-layout';
 import { groupByPosition } from '../lib/positions';
@@ -12,35 +12,6 @@ const pages = {
   starters: { group: 'starters', title: 'Starting XI', empty: 'Lineup belum tersedia' },
   substitutes: { group: 'substitutes', title: 'Cadangan', empty: 'Cadangan belum tersedia' },
 };
-
-/**
- * One line that fills its column, for player names and the coach, whose rows have no room for a second line: wider
- * text is squeezed with scaleX (`offsetWidth` ignores transforms).
- */
-function Line({ size, className = '', children }) {
-  const ref = useRef(null);
-  const [scale, setScale] = useState(1);
-
-  useLayoutEffect(() => {
-    const fit = () => {
-      const text = ref.current;
-      if (!text) return;
-      const room = text.parentElement.clientWidth;
-      setScale(text.offsetWidth > room ? room / text.offsetWidth : 1);
-    };
-    fit();
-    // Web fonts change the width once they load.
-    document.fonts?.ready.then(fit);
-  }, [children, size]);
-
-  return (
-    <span className="block min-w-0 flex-1">
-      <span ref={ref} className={`inline-block origin-left whitespace-nowrap uppercase ${className}`} style={{ fontSize: size, lineHeight: 1.15, transform: `scaleX(${scale})` }}>
-        {children}
-      </span>
-    </span>
-  );
-}
 
 /** Players of one position under its label, with a divider above every group but the first. A bench has no label. */
 function PositionGroup({ group, row, first }) {
@@ -57,7 +28,7 @@ function PositionGroup({ group, row, first }) {
             <span className="shrink-0 text-right leading-none tabular-nums" style={{ width: columns.number, fontSize: type.number, fontFamily: 'var(--font-bebas)' }}>
               {player.number || '–'}
             </span>
-            <Line size={type.name} className="font-extrabold">{player.name}</Line>
+            <SqueezeLine size={type.name} className="font-extrabold">{player.name}</SqueezeLine>
           </li>
         ))}
       </ul>
@@ -77,7 +48,7 @@ function TeamPanel({ name, logoUrl, coach, groups, row, empty }) {
         <div className="flex min-w-0 flex-1 flex-col">
           {/* A long team name breaks over two lines (two lines and the coach still fit the 120 px header). */}
           <span className="block font-black uppercase" style={{ fontSize: header.name, lineHeight: 1.15, textWrap: 'balance' }}>{name}</span>
-          {coach && <Line size={header.coach} className="font-semibold text-[#e5dcdc]">{`Pelatih: ${coach}`}</Line>}
+          {coach && <SqueezeLine size={header.coach} className="font-semibold text-[#e5dcdc]">{`Pelatih: ${coach}`}</SqueezeLine>}
         </div>
       </header>
       {groups.length
