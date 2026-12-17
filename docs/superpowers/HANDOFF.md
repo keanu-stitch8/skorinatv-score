@@ -244,3 +244,11 @@ Setelah itu sub-proyek B: versi LED 2408×1036 untuk `/score`, `/stats`, `/lineu
   - `/api/config/reaction-artwork` → 401 tanpa sesi; `/reaction/saweria` → 404 (dihapus).
 
   Laga aktif produksi Persib vs JDT (4 host), `artwork: null` sampai user mengupload di `/config` produksi. `main` belum di-fast-forward.
+- **17 Des 2026 (19.00, laga Persib vs JDT)**: atas laporan user ("status udah first half padahal blm kickoff", "kok ga ada detik", "samain dong"), **jam BetsAPI diperbaiki** (`807f262`):
+  - BetsAPI menandai event in play (`time_status 1`) tepat di jam jadwal, padahal timer masih `tm 0, ts 0, tt '0', md 0` dan `ss` kosong. Kondisi itu kini `Scheduled`, sehingga babak dan jam kosong.
+  - Timer yang berhenti di tengah laga kini menyimpan `clockSeconds` (tm×60+ts). `liveClock` menampilkannya "MM:SS" (misalnya "67 : 12", "90:00"), bukan hanya "67'".
+  - Timer yang berjalan tetap memakai `clockStart`.
+
+  282 test. Atas izin user ("ya"), di-push dan di-deploy `vercel --prod --yes` (`skorina-2my9k0xxq`). Produksi 200. `/api/reaction` status Scheduled (timer BetsAPI belum jalan); artwork reaction sudah diupload user di produksi.
+
+  Pelatih: situs ASEAN tidak mencantumkan pelatih dan event BetsAPI 12169692 belum punya `home_manager`/`away_manager`, jadi `/lineup` tanpa pelatih. User memilih skip isian manual.
