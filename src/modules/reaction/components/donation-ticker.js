@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { formatDonation } from '../lib/donations';
-import { donations as layout, fonts } from '../lib/reaction-layout';
+import { donations as layout, fonts } from '../lib/bottom-layout';
 
 const scroll = '@keyframes reaction-donations-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}';
 

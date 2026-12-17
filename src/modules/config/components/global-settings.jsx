@@ -4,6 +4,7 @@ import { LayoutGridIcon, TimerIcon, UsersIcon } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { HostDirectory } from './host-directory';
 import { PollingCard } from './polling-card';
+import { ReactionArtworkCard } from './reaction-artwork-card';
 import { SaweriaCard } from './saweria-card';
 import { rememberTab, SettingsTabs, TabPanel } from './settings-tabs';
 import { useMatches } from './use-matches';
@@ -16,7 +17,7 @@ const tabs = [
 ];
 
 /**
- * /config: settings shared by every match. Umum holds the Saweria QR and the vMix URLs (whose GT columns follow
+ * /config: settings shared by every match. Umum holds the Saweria QR, reaction artwork and vMix URLs (whose GT columns follow
  * the active match), Polling how often the sources are read, Host the reusable live reaction profiles.
  */
 export function GlobalSettings({ initialMatches, initialSaweria, initialPolling, initialTab }) {
@@ -46,8 +47,9 @@ export function GlobalSettings({ initialMatches, initialSaweria, initialPolling,
         <TabPanel name="umum" tab={tab}>
           <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[331px_minmax(0,1fr)]">
             <SaweriaCard initial={initialSaweria} />
-            <VmixCard statsSource={active?.statsSource ?? null} />
+            <ReactionArtworkCard />
           </div>
+          <VmixCard statsSource={active?.statsSource ?? null} />
         </TabPanel>
         <TabPanel name="polling" tab={tab}>
           <PollingCard initial={initialPolling} />

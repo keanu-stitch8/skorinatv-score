@@ -5,7 +5,7 @@ import { getSaweria, removeSaweria, saveSaweria } from '../../../../modules/conf
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-/** Public image for /reaction/saweria. Its versioned URL can be cached. */
+/** Public image for /bottom. Its versioned URL can be cached. */
 export async function GET(request) {
   const denied = requireReader(request);
   if (denied) return denied;

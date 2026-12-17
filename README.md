@@ -33,9 +33,9 @@ Halaman `/matches` berisi daftar pertandingan di kiri (dikelompokkan **Hari ini*
 
 - **Header laga**: logo, tim, kompetisi, kickoff, lalu badge **AKTIF** atau tombol **Aktifkan**, **Duplikat**, dan menu ⋯ berisi **Hapus** (hanya laga nonaktif). **Aktifkan** membuka konfirmasi yang menunjukkan output sekarang dan sesudahnya, plus item siap siaran yang belum lengkap.
 - **Siap siaran n/m**: Skor, Statistik, Lineup, Logo (dua tim), Artwork (skor dan statistik), Host. Statistik atau lineup yang sengaja tidak dipakai tampil "Tanpa" dan tidak dihitung. Klik item untuk membuka tab yang memperbaikinya.
-- Tab **Data** (sumber data, lihat di bawah), **Tampilan** (logo dan warna tim, tiga artwork), dan **Live reaction** (host). Tab tersimpan di URL (`?tab=tampilan`, `?tab=reaction`). Isian Data yang belum disimpan tetap ada saat pindah tab; pindah ke laga lain atau menutup halaman meminta konfirmasi dulu.
+- Tab **Data** (sumber data, lihat di bawah), **Tampilan** (logo dan warna tim, tiga artwork), dan **Live reaction** (host dan artwork khusus laga). Tab tersimpan di URL (`?tab=tampilan`, `?tab=reaction`). Isian Data yang belum disimpan tetap ada saat pindah tab; pindah ke laga lain atau menutup halaman meminta konfirmasi dulu.
 - Menyimpan laga dengan nama tim yang diubah menawarkan **Simpan sebagai laga baru**, supaya laga lama beserta logo, artwork, dan host-nya tidak tertimpa.
-- **Pengaturan global** (`/config`, ikon roda gigi) berisi tab **Umum** untuk QR Saweria dan URL vMix, **Polling** untuk interval pembaruan, dan **Host** untuk nama serta Instagram.
+- **Pengaturan global** (`/config`, ikon roda gigi) berisi tab **Umum** untuk QR Saweria, artwork live reaction, dan URL vMix, **Polling** untuk interval pembaruan, dan **Host** untuk nama serta Instagram.
 
 **Laga baru** (`/matches/baru`) dibuat dalam dua langkah: **1 Pilih laga** (kartu **Cari jadwal** dan **Detail laga**) lalu **2 Hubungkan sumber** (skor, statistik, lineup), baru **Buat pertandingan**. Di tab **Data** laga yang sudah disimpan, kartu **Sumber data** menampilkan kebutuhan, laga sumber yang dipilih, dan statusnya (untuk laga aktif: terhubung dan umur data); **Edit jadwal** dan **Ganti** membuka form yang sama.
 
@@ -69,14 +69,14 @@ Memilih laga mengisi nama tim, kompetisi, serta tanggal dan jam kickoff (WIB), l
 
 Sumber yang laganya belum dipilih menampilkan pencarian yang diurutkan menurut kemiripan nama tim. Tiap baris menulis **Laga cocok**, **Tim terbalik**, atau **Periksa tim** dengan membandingkan nama tim laga sumber dengan form. Hanya ID dan label laga yang disimpan.
 
-- **Logo & warna tim**: logo home dan away laga ini, di-upload sekali dan dipakai di `/score`, `/stats`, `/reaction`, dan `/lineup`. PNG atau JPEG maksimal 4 MB, rasio bebas. Paling rapi PNG berlatar transparan tanpa ruang kosong di tepi. Tanpa logo, `/score` dan `/stats` menggambar perisai berwarna tim dengan inisialnya. Warna tim tersimpan sendiri sesaat setelah dipilih.
+- **Logo & warna tim**: logo home dan away laga ini, di-upload sekali dan dipakai di `/score`, `/stats`, `/bottom`, dan `/lineup`. PNG atau JPEG maksimal 4 MB, rasio bebas. Paling rapi PNG berlatar transparan tanpa ruang kosong di tepi. Tanpa logo, `/score` dan `/stats` menggambar perisai berwarna tim dengan inisialnya. Warna tim tersimpan sendiri sesaat setelah dipilih.
 - **Pratinjau artwork**: tombol **Pratinjau** di kartu Artwork menampilkan output sebenarnya (`/pratinjau/{id}/{score|stats|lineup|cadangan|reaction}`, hanya untuk operator, tanpa polling, skor kosong); **Garis panduan** menampilkan artwork dengan garis putus-putus posisi elemen.
 - **Artwork skor**: PNG atau JPEG 16:9 (1920×1080 atau 3840×2160), maksimal 4 MB, cukup berupa latar dan logo acara di kanan atas. Jangan sertakan logo tim, nama tim, nama event, kotak skor, atau titik dua karena semuanya digambar `/score`. Pratinjau menandai posisinya dengan garis putus-putus. Tanpa artwork, halaman memakai latar generik.
 - **Artwork statistik**: PNG atau JPEG dengan rasio 16:9 (1920×1080 atau 3840×2160), maksimal 4 MB, berisi judul, dua kotak skor, dan panel statistik. Jangan sertakan logo tim dan nama event karena keduanya digambar `/stats` (nama event dari kolom **Kompetisi**, di kiri atas, maksimal dua baris). Pratinjau menandai posisinya dengan garis putus-putus. Tanpa artwork, `/stats` menggambar latar generik berisi nama tim, kompetisi, dan tanggal.
 - **Artwork lineup**: latar kedua halaman lineup, 16:9 (1920×1080 atau 3840×2160), maksimal 4 MB, tanpa logo tim. Opsional: tanpa ini `/lineup` memakai artwork skor.
 - **Live reaction**: pilih **Tanpa host**, **3 host**, atau **4 host**, lalu isi nama dan IG per kamera dari kiri ke kanan (nama host lama muncul sebagai saran dan mengisi IG-nya). Menu ⋯ menggeser atau mengosongkan kamera. Pratinjau overlay di kanan mengikuti draf; perubahan baru tersimpan lewat **Tinjau perubahan**. Nama maksimal 24 karakter. IG boleh ditulis dengan `@` atau ditempel sebagai link instagram.com; yang disimpan hanya username-nya.
 - **Duplikat** (`/matches/duplikat/{id}`) membuat laga baru dari laga ini: cari jadwal baru (tim, kompetisi, dan jam terisi dari laga asal), lalu pilih yang dipakai ulang: logo dan warna per tim (ikut pindah sisi bila kandang dan tamu bertukar, dikosongkan bila lawan berganti), host, dan artwork. Setelah itu **Hubungkan sumber** dan **Buat pertandingan**. Skor, jam, ID sumber, dan status aktif laga asal tidak disalin.
-- Tombol **Aktifkan** di header laga memindahkan output ke laga itu setelah konfirmasi. Laga aktif ditandai badge **AKTIF** di header dan di daftar laga. Grafik dan overlay pindah ke laga itu dalam siklus refresh 2 detik, tanpa reload input vMix.
+- Tombol **Aktifkan** di header laga memindahkan output ke laga itu setelah konfirmasi. Laga aktif ditandai badge **AKTIF** di header dan di daftar laga. Grafik dan overlay mengikuti laga aktif tanpa reload input vMix. Bar bawah memeriksa skor setiap 2 detik dan overlay kamera host memeriksa perubahan setiap 5 detik.
 - Laga aktif tidak bisa dihapus. Aktifkan laga lain dulu.
 
 ### URL pengaturan laga
@@ -87,14 +87,14 @@ Setiap laga punya alamat yang bisa dibaca dan dibagikan ke operator lain. Tautan
 | --- | --- |
 | `/matches` | Laga aktif (atau laga pertama bila belum ada yang aktif) |
 | `/matches/baru` | Form laga baru |
-| `/config` | QR Saweria, URL vMix, polling, dan database host |
+| `/config` | QR Saweria, artwork live reaction, URL vMix, polling, dan database host |
 | `/config?tab=hosts` | Nama dan akun Instagram host |
 | `/matches/duplikat/{id}` | Duplikat laga |
 | `/matches/{ddmmyyyy}/{kompetisi}/{kandang}-vs-{tamu}` | Laga itu, misalnya `/matches/25112026/afc-champions-league-two/persib-bandung-vs-fc-seoul` |
 
 Alamat dihitung dari tanggal kickoff WIB, kompetisi, dan nama tim: huruf kecil, aksen dibuang, karakter lain jadi `-`, dan kompetisi kosong jadi `tanpa-kompetisi`. Alamat tidak disimpan, jadi ikut berubah setelah laga diedit. Laga kembar mendapat akhiran `-2`, `-3` menurut urutan dibuat. Alamat yang tidak dikenal dialihkan ke `/matches`, begitu juga tautan lama `?match=<id>` (ke alamat laganya) dan `?new=1` (ke `/matches/baru`).
 
-Kartu **URL vMix** di `/config` berisi tabel semua URL output (Grup, Output, jenis input Browser atau JSON, URL, salin) dengan filter Semua/Browser/JSON. Tombol **Kolom GT laga aktif** membuka daftar kolom GT.
+Kartu **Streaming** di `/config` berisi tabel semua URL output (Grup, Output, jenis input Browser atau JSON, URL, salin) dengan filter Semua/Browser/JSON. Tombol **Kolom GT laga aktif** membuka daftar kolom GT.
 
 ### Database host
 
@@ -127,7 +127,7 @@ Kolomnya `home-score.Text` dan `away-score.Text`, persis nama field GT title (na
 
 ## Grafik skor
 
-`/score` menggambar semua isi grafik di atas artwork skor laga aktif (1920×1080, bisa diperbesar ke ukuran input berapa pun): kompetisi dan tanggal kickoff di kiri atas, nama tim di atas logonya di kiri dan kanan, dan kotak skor bergaris tepi tanpa warna latar di tengah. Kedua angka putih, tanpa sorotan untuk tim yang unggul. Logo digambar di kotak persegi 530×530 (logo berupa artboard persegi 1024×1024), sama dengan `/stats`. Nama tim ada di kotak selebar 600 px yang muat dua baris (44 px; di `/stats` 400 px, 38 px): nama yang tidak muat satu baris dipecah jadi dua oleh browser (`text-wrap: balance`), tidak dipadatkan, dan ukurannya selalu sama di kedua sisi. Aturan yang sama berlaku untuk nama tim di `/reaction` (pita merah, dua baris Bebas) dan header `/lineup`; nama host dan nama pemain tetap satu baris (tidak ada ruang untuk baris kedua) dan hanya dipadatkan bila tidak muat. Status di bawah kotak, sebelum kickoff kosong, berisi babak dan jam ("SECOND HALF · 67 : 12 +2:15"), "HALF-TIME", atau "FULL-TIME", dengan istilah yang sama seperti overlay live reaction. Angka memakai Bebas Neue, nama dan status Montserrat ExtraBold. Geometrinya ada di `src/modules/score/lib/score-layout.js`. Sebelum kickoff skor tampil "–". Pasang di vMix sebagai Web Browser input:
+`/score` menggambar semua isi grafik di atas artwork skor laga aktif (1920×1080, bisa diperbesar ke ukuran input berapa pun): kompetisi dan tanggal kickoff di kiri atas, nama tim di atas logonya di kiri dan kanan, dan kotak skor bergaris tepi tanpa warna latar di tengah. Kedua angka putih, tanpa sorotan untuk tim yang unggul. Logo digambar di kotak persegi 530×530 (logo berupa artboard persegi 1024×1024), sama dengan `/stats`. Nama tim ada di kotak selebar 600 px yang muat dua baris (44 px; di `/stats` 400 px, 38 px): nama yang tidak muat satu baris dipecah jadi dua oleh browser (`text-wrap: balance`), tidak dipadatkan, dan ukurannya selalu sama di kedua sisi. Aturan yang sama berlaku untuk nama tim di `/bottom` (pita merah, dua baris Bebas) dan header `/lineup`; nama host dan nama pemain tetap satu baris (tidak ada ruang untuk baris kedua) dan hanya dipadatkan bila tidak muat. Status di bawah kotak, sebelum kickoff kosong, berisi babak dan jam ("SECOND HALF · 67 : 12 +2:15"), "HALF-TIME", atau "FULL-TIME", dengan istilah yang sama seperti bar bawah. Angka memakai Bebas Neue, nama dan status Montserrat ExtraBold. Geometrinya ada di `src/modules/score/lib/score-layout.js`. Sebelum kickoff skor tampil "–". Pasang di vMix sebagai Web Browser input:
 
 ```text
 http://127.0.0.1:3030/score
@@ -161,17 +161,30 @@ Jumlah kolom selalu sama (162). Slot yang tidak terisi berisi teks kosong.
 
 ## Overlay live reaction
 
-Overlay "SKORINA TV LIVE REACTION" untuk episode dengan empat kamera host. Tambahkan **Add Input → Web Browser** di vMix dengan URL berikut, ukuran 3840×2160 (atau 1920×1080, overlay menyesuaikan), lalu letakkan input ini di atas empat input kamera. Kotak kamera di template transparan, jadi kamera terlihat di bawahnya.
+Di vMix, buat dua input **Add Input → Web Browser** berukuran **1920×1080**. Susun dari bawah ke atas dengan kamera host di lapisan paling bawah, lalu `/reaction`, lalu `/bottom`. Kedua overlay bisa dipakai sendiri-sendiri.
 
-```text
-http://127.0.0.1:3030/reaction
-```
+| Input | URL lokal | Isi |
+| --- | --- | --- |
+| Kamera host | `http://127.0.0.1:3030/reaction` | Artwork dengan kotak kamera transparan, nama dan Instagram host |
+| Bar bawah | `http://127.0.0.1:3030/bottom` | Logo dan nama tim, skor, jam, babak, QR Saweria, dan teks berjalan |
 
-Overlay menampilkan nama dan IG host laga aktif di bawah tiap kotak kamera, logo dan nama kedua tim, skor, jam pertandingan, dan babak. Jam berbentuk `67 : 12` untuk sumber yang mengirim detik (MilkLife dan BetsAPI) atau `67'` untuk sumber yang hanya mengirim menit (ESPN, SportAPI), dengan tambahan waktu di sebelahnya (`+2:15` atau `+4`). Babak memakai istilah FIFA dan tampil kapital: FIRST HALF, HALF-TIME, SECOND HALF, FULL-TIME, EXTRA TIME FIRST HALF, AFTER EXTRA TIME, PENALTIES, atau LIVE untuk laga manual. Nama yang terlalu panjang dirapatkan agar muat. Host 4 yang kosong membuat tab keempat tanpa teks. Pindah laga aktif mengganti isi overlay dalam siklus refresh 2 detik tanpa reload. Latarnya `public/reaction/background.png`, dengan font Nunito Sans (pengganti Avenir di PSD desainer), Bebas Neue, dan Arial Bold.
+### Artwork kamera host
+
+1. Di **Pengaturan global → Umum → Artwork live reaction**, unggah satu PNG untuk **3 host** dan satu untuk **4 host**. Gunakan gambar penuh tanpa bar bawah, rasio 16:9, minimal 1920×1080, maksimal 4 MB. Ukuran 3840×2160 juga bisa dipakai.
+2. Buat 3 atau 4 kotak kamera transparan yang terpisah dan tidak menyentuh tepi gambar. Luas tiap kotak minimal 1% dari gambar. Sisakan ruang di bawah kotak untuk nama dan Instagram. Periksa nomor kotak yang terdeteksi pada pratinjau.
+3. Di **Pertandingan → Live reaction**, isi host dari kiri ke kanan sesuai nomor kamera, lalu simpan. Untuk mengganti artwork hanya pada laga itu, unggah PNG di **Artwork khusus laga ini**. Hapus gambar khusus untuk kembali memakai artwork global.
+
+`/reaction` memilih artwork sesuai jumlah host yang tersimpan, lalu menempatkan nama dan Instagram di tengah bawah setiap kotak. Jika tidak ada laga aktif, host, atau artwork untuk jumlah host tersebut, overlay transparan kosong. Perubahan diperiksa setiap 5 detik.
+
+### Bar bawah dan Saweria
+
+`/bottom` memeriksa skor setiap 2 detik. Jam tampil sebagai `67 : 12` untuk sumber yang mengirim detik atau `67'` untuk sumber yang hanya mengirim menit, dengan tambahan waktu di sebelahnya (`+2:15` atau `+4`). Babak tampil dalam huruf kapital. Tanpa laga aktif, bar bawah, QR, dan teks berjalan tetap tersedia.
+
+Unggah gambar di **Pengaturan global → Umum → QR Saweria**. Bar bawah memeriksa perubahan setiap 15 detik. Kartu QR di tab SAWERIA hanya tampil jika ada gambar.
 
 Running text di pita merah bawah menampilkan nama dan nominal hingga 20 donasi Saweria terbaru, termasuk saat belum ada laga aktif. Teks tambahan dari pengaturan widget Running Text di dashboard Saweria (`text1`, pisahkan antaritem dengan `|`) tampil setelah donasi. Opsi `no_amount` menyembunyikan nominal donasi. Perubahan di dashboard Saweria tampil dalam sekitar 30 detik. Salin nilai parameter `streamKey=` dari URL widget di dashboard Saweria, lalu simpan sebagai `SAWERIA_STREAM_KEY` di `.env.local` dan di Environment Variables Vercel untuk deployment. Pita kosong jika belum ada donasi maupun teks tambahan, atau jika key belum diatur.
 
-Urutan layer vMix dari bawah ke atas adalah empat kamera, `/reaction` (dengan running text), lalu `/reaction/saweria` sebagai Web Browser input transparan untuk kartu QR. Unggah gambar QR dari kartu Saweria di `/config`.
+### Data vMix GT
 
 Data laga dan host juga tersedia untuk title GT lewat data source JSON. Nama kolomnya nama layer ditambah `.Text` untuk teks dan `.Source` untuk gambar, sehingga **Column: Auto** memasang tiap field berdasarkan nama:
 
@@ -190,7 +203,7 @@ http://127.0.0.1:3030/api/reaction?format=vmix
 | `match-additional-time.Text` | Tambahan waktu |
 | `match-period.Text` | Babak, kapital |
 
-Tanpa `?format=vmix`, `/api/reaction` mengembalikan `{match, score, hosts, period, clock, additionalTime}`. Belum ada PSD GT otomatis untuk template ini. Untuk membuatnya, ganti nama layer PSD desainer dengan nama kolom di atas (tanpa `.Text`/`.Source`).
+Tanpa `?format=vmix`, `/api/reaction` mengembalikan `{match, score, hosts, artwork, period, clock, additionalTime}`. Nilai `artwork` berisi `url`, `updatedAt`, dan `boxes` dalam koordinat 3840×2160, atau `null` bila tidak ada artwork terpilih. Belum ada PSD GT otomatis untuk template ini. Untuk membuatnya, ganti nama layer PSD desainer dengan nama kolom di atas (tanpa `.Text`/`.Source`).
 
 ## Deploy (Vercel + Neon)
 
@@ -229,7 +242,7 @@ Versi online membuat vMix cukup membaca URL HTTPS. PC vMix tidak perlu Node.js a
 
 | Akses | Lokal tanpa `OPERATOR_PASSWORD` | Vercel dengan `OPERATOR_PASSWORD` |
 | --- | --- | --- |
-| `GET /api/score`, `/api/stats`, `/api/lineup`, `/api/reaction`, artwork, logo, `/score`, `/stats`, `/lineup`, `/reaction` | Hanya `127.0.0.1` | Publik, hanya baca |
+| `GET /api/score`, `/api/stats`, `/api/lineup`, `/api/reaction`, artwork, logo, `/score`, `/stats`, `/lineup`, `/reaction`, `/bottom` | Hanya `127.0.0.1` | Publik, hanya baca |
 | Panel operator `/`, `/matches`, `/config`, `POST /api/score`, `/api/config/*` | Hanya `127.0.0.1` | Wajib login, sesi 12 jam |
 
 Polling skor, dari sumber mana pun, dikoordinasikan lewat kolom `next_check_at`. Request yang jatuh tempo mengambil lease 30 detik secara atomik di Postgres, lalu memanggil sumber skor setelah respons terkirim. Request lain di instance mana pun hanya membaca skor, sehingga vMix dan beberapa tab operator tidak memanggil API untuk pengecekan yang sama. Mengganti sumber atau ID laga langsung memicu pengecekan baru, walaupun laga lama sudah selesai.

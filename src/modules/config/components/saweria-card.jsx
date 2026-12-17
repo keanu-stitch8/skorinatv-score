@@ -40,7 +40,7 @@ export function SaweriaCard({ initial }) {
 
   return (
     <SettingsCard icon={QrCodeIcon} title="QR Saweria"
-      description="Kartu donasi untuk overlay live reaction. Pasang di atas pita teks berjalan.">
+      description="Kartu donasi di tab SAWERIA pada bar bawah.">
       <div className="grid justify-items-center gap-3 rounded-2xl border border-border bg-black/10 p-5">
         <div className="grid aspect-square w-full max-w-[204px] place-items-center overflow-hidden rounded-xl bg-white p-2">
           {url
@@ -74,7 +74,7 @@ export function SaweriaCard({ initial }) {
           </Button>
         )}
         <Button asChild variant="outline" className="ml-auto">
-          <a href="/reaction/saweria" target="_blank" rel="noreferrer"><ArrowUpRightIcon aria-hidden="true" />Buka kartu</a>
+          <a href="/bottom" target="_blank" rel="noreferrer"><ArrowUpRightIcon aria-hidden="true" />Bar bawah</a>
         </Button>
       </div>
       <p className="m-0 -mt-1 text-[13px] text-muted-foreground">PNG atau JPEG · Maks. 4 MB</p>
@@ -82,7 +82,7 @@ export function SaweriaCard({ initial }) {
       {change.error && <p className="m-0 text-xs text-destructive" role="alert">{change.error.message}</p>}
       <div className="flex gap-3 rounded-2xl bg-foreground/[0.04] p-4 text-sm text-foreground/80">
         <InfoIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-        <p className="m-0">QR baru langsung menggantikan gambar di <b className="text-foreground">/reaction/saweria</b>, termasuk saat siaran aktif.</p>
+        <p className="m-0">QR baru langsung tampil di tab SAWERIA pada <b className="text-foreground">/bottom</b>.</p>
       </div>
     </SettingsCard>
   );

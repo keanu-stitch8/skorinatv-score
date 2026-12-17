@@ -244,7 +244,7 @@ function FeedCard({ snapshot, connectionError, busy, send }) {
 }
 
 const outputs = [
-  ['Live reaction', '/reaction'], ['Grafik skor', '/score'], ['Statistik', '/stats'], ['Starting XI', '/lineup'],
+  ['Live reaction', '/reaction'], ['Bar bawah', '/bottom'], ['Grafik skor', '/score'], ['Statistik', '/stats'], ['Starting XI', '/lineup'],
   ['Cadangan', '/lineup/cadangan'],
 ];
 

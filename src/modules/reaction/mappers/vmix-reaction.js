@@ -25,7 +25,8 @@ export const reactionColumns = [
 
 /**
  * One row for the live reaction GT title. Columns are GT field names: layer + ".Text", or + ".Source" for
- * images, so vMix Auto mapping binds by name. Logos become absolute URLs on `origin`.
+ * images, so vMix Auto mapping binds by name. Logos become absolute URLs on `origin`. The uploaded artwork
+ * belongs to the browser overlay only.
  * @param {{match: ReturnType<typeof import('../../config/lib/match.js').publicMatch>, score: object}} snapshot
  */
 export function toVmixReactionRow({ match, score }, origin, now) {

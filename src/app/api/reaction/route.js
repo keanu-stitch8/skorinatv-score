@@ -1,7 +1,7 @@
 import { requestOrigin } from '../../../modules/auth/operator-auth';
 import { json, requireReader } from '../../../modules/auth/route-guard';
 import { toVmixReactionRow } from '../../../modules/reaction/mappers/vmix-reaction';
-import { reactionClock } from '../../../modules/score/lib/periods';
+import { getReaction } from '../../../modules/reaction/queries/reaction-query';
 import { getScore } from '../../../modules/score/queries/score-query';
 
 export const dynamic = 'force-dynamic';
@@ -12,15 +12,9 @@ export async function GET(request) {
   const denied = requireReader(request);
   if (denied) return denied;
 
-  const snapshot = await getScore();
-  const now = Date.now();
   if (new URL(request.url).searchParams.get('format') === 'vmix') {
-    return json([toVmixReactionRow(snapshot, requestOrigin(request), now)]);
+    const snapshot = await getScore();
+    return json([toVmixReactionRow(snapshot, requestOrigin(request), Date.now())]);
   }
-  return json({
-    match: snapshot.match,
-    score: snapshot.score,
-    hosts: snapshot.match?.hosts ?? [],
-    ...reactionClock(snapshot.score, now),
-  });
+  return json(await getReaction());
 }

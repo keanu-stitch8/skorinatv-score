@@ -39,14 +39,16 @@ test('on /score the last line stands on the baseline and a second goes above', (
   near(second - first, names.lineHeight * names.fontSize);
 });
 
-test('on /reaction one team name line keeps the PSD cap top, and two lines share its middle', async () => {
-  const { bebasCap, capTop, teamNameBox, text } = await import('../src/modules/reaction/lib/reaction-layout.js');
+test('on /bottom one team name line keeps the PSD cap top, and two lines share its middle', async () => {
+  const { bebasCap, capTop, teamNameBox, text } = await import('../src/modules/reaction/lib/bottom-layout.js');
   const spec = text.teamName;
   const line = spec.lineHeight * spec.size;
   const capTopIn = (top) => top + ((spec.lineHeight - 1) / 2) * spec.size + capTop.bebas * spec.size;
   const home = teamNameBox('home');
-  assert.equal(home.left + home.width, spec.x.home);
-  assert.equal(teamNameBox('away').left, spec.x.away);
+  // Both names are centred on their anchors, as in the bottom PSD.
+  assert.equal(home.left + home.width / 2, spec.x.home);
+  const away = teamNameBox('away');
+  assert.equal(away.left + away.width / 2, spec.x.away);
   near(capTopIn(home.top + line / 2), spec.y);
   const middle = (capTopIn(home.top) + capTopIn(home.top + line)) / 2 + (bebasCap * spec.size) / 2;
   near(middle, spec.y + (bebasCap * spec.size) / 2);

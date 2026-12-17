@@ -13,6 +13,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/shadcn/pop
 import { CardHeading, GlassCard } from '@/components/shell/glass-card';
 import { filterHosts, maxHosts } from '../lib/hosts';
 import { PreviewFrame } from './preview-frame';
+import { ReactionArtworkCard, useReactionArtwork } from './reaction-artwork-card';
 import { hostsKey, useHosts } from './use-hosts';
 import { sendJson, useConfigAction } from './use-matches';
 
@@ -116,13 +117,16 @@ function HostRow({ index, row, count, errors, directory, onChange, onMove }) {
 /** The /reaction overlay drawn with the hosts as typed (saved or not). Camera boxes stay transparent. */
 function OverlayPreview({ match, rows }) {
   const [hosts, setHosts] = useState(rows);
+  const { data } = useReactionArtwork(match.id, false);
   // Let typing settle before the frame reloads.
   useEffect(() => {
     const timer = setTimeout(() => setHosts(rows), 500);
     return () => clearTimeout(timer);
   }, [rows]);
-  const draft = encodeURIComponent(JSON.stringify(hosts.filter(filled).map((row) => ({ name: row.name.trim(), ig: row.ig.replace(/^@/, '').trim() }))));
-  const src = `/pratinjau/${match.id}/reaction?hosts=${draft}`;
+  const draft = hosts.filter(filled).map((row) => ({ name: row.name.trim(), ig: row.ig.replace(/^@/, '').trim() }));
+  const artwork = data?.match[draft.length] ?? data?.global[draft.length];
+  const params = new URLSearchParams({ hosts: JSON.stringify(draft), v: artwork?.updatedAt ?? '' });
+  const src = `/pratinjau/${match.id}/reaction?${params}`;
   return <PreviewFrame key={src} src={src} title="Pratinjau overlay live reaction" transparent />;
 }
 
@@ -228,7 +232,9 @@ export function ReactionCard({ match, active = false, visible }) {
         </div>
       </GlassCard>
 
-      <GlassCard className="grid gap-4 p-[22px]">
+      <ReactionArtworkCard matchId={match.id} hostCount={match.hosts?.length ?? 0} />
+
+      <GlassCard className="grid gap-4 p-[22px] xl:col-start-2 xl:row-start-1 xl:row-span-2">
         <CardHeading icon={MonitorPlayIcon} title="Pratinjau" className="mb-0">
           <Dialog>
             <DialogTrigger asChild>

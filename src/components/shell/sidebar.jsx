@@ -1,5 +1,5 @@
 import { cn } from 'cn';
-import { ChartColumnIcon, ListIcon, MonitorIcon, SettingsIcon, TrophyIcon, UsersIcon, VideoIcon } from 'lucide-react';
+import { ChartColumnIcon, ListIcon, MonitorIcon, PanelBottomIcon, SettingsIcon, TrophyIcon, UsersIcon, VideoIcon } from 'lucide-react';
 import Link from 'next/link';
 import { Fragment } from 'react';
 
@@ -7,7 +7,8 @@ const items = [
   { key: 'score', href: '/', label: 'Kontrol siaran', icon: TrophyIcon },
   { key: 'matches', href: '/matches', label: 'Pertandingan', icon: ListIcon },
   { key: 'config', href: '/config', label: 'Pengaturan global (Saweria, URL vMix, polling, host)', icon: SettingsIcon },
-  { key: 'reaction', href: '/reaction', label: 'Live reaction (tab baru)', icon: VideoIcon, external: true, divider: true },
+  { key: 'reaction', href: '/reaction', label: 'Kamera host live reaction (tab baru)', icon: VideoIcon, external: true, divider: true },
+  { key: 'bottom', href: '/bottom', label: 'Bar bawah (tab baru)', icon: PanelBottomIcon, external: true },
   { key: 'score-graphic', href: '/score', label: 'Grafik skor (tab baru)', icon: MonitorIcon, external: true },
   { key: 'stats', href: '/stats', label: 'Grafik statistik (tab baru)', icon: ChartColumnIcon, external: true },
   { key: 'lineup', href: '/lineup', label: 'Lineup (tab baru)', icon: UsersIcon, external: true },

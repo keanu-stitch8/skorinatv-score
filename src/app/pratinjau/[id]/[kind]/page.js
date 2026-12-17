@@ -4,10 +4,9 @@ import { connection } from 'next/server';
 import { PreviewProvider } from '@/components/output/preview-context';
 import { requireOperatorPage } from '../../../../modules/auth/page-guard';
 import { publicMatch } from '../../../../modules/config/lib/match';
-import { getMatch } from '../../../../modules/config/queries/config-query';
+import { getMatch, pickReactionArtwork } from '../../../../modules/config/queries/config-query';
 import LineupGraphic from '../../../../modules/lineup/components/lineup-graphic';
 import ReactionGraphic from '../../../../modules/reaction/components/reaction-graphic';
-import { getDonations } from '../../../../modules/reaction/queries/donations-query';
 import ScoreGraphic from '../../../../modules/score/components/score-graphic';
 import { emptyState, toSnapshot } from '../../../../modules/score/services/score-service';
 import StatsGraphic from '../../../../modules/stats/components/stats-graphic';
@@ -61,7 +60,7 @@ export default async function PreviewPage({ params, searchParams }) {
     stats: <StatsGraphic initial={snapshot} initialStats={stats} />,
     lineup: <LineupGraphic initial={lineup} page="starters" />,
     cadangan: <LineupGraphic initial={lineup} page="substitutes" />,
-    reaction: <ReactionGraphic initial={snapshot} initialDonationFeed={kind === 'reaction' ? await getDonations() : null} />,
+    reaction: kind === 'reaction' && <ReactionGraphic initial={{ match, hosts: match.hosts, artwork: await pickReactionArtwork(match) }} />,
   };
   if (!graphics[kind]) notFound();
 

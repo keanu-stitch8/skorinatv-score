@@ -23,8 +23,8 @@ export function VmixCard({ statsSource }) {
     {
       title: 'Live reaction', icon: VideoIcon,
       outputs: [
-        { label: 'Overlay host', path: '/reaction' },
-        { label: 'QR Saweria', path: '/reaction/saweria' },
+        { label: 'Kamera host', path: '/reaction' },
+        { label: 'Bar bawah', path: '/bottom' },
         { label: 'Live reaction GT', path: '/api/reaction?format=vmix', json: true },
       ],
     },
@@ -66,7 +66,7 @@ export function VmixCard({ statsSource }) {
   const shown = (output) => filter === 'all' || (filter === 'json') === Boolean(output.json);
 
   return (
-    <SettingsCard id="vmix" icon={LinkIcon} title="URL vMix"
+    <SettingsCard id="vmix" icon={LinkIcon} title="Streaming" description="1920×1080 · vMix"
       actions={(
         <div className="flex gap-1.5" role="group" aria-label="Jenis input">
           {[['all', 'Semua'], ['browser', 'Browser'], ['json', 'JSON']].map(([value, label]) => (
@@ -109,7 +109,10 @@ export function VmixCard({ statsSource }) {
         })}
       </SettingsTable>
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-        <p className="m-0 text-sm text-muted-foreground">URL tetap sama saat laga aktif berganti.</p>
+        <div className="grid gap-1 text-sm">
+          <p className="m-0">Tumpuk /bottom di atas /reaction untuk tampilan gabungan.</p>
+          <p className="m-0 text-muted-foreground">URL tetap sama saat laga aktif berganti.</p>
+        </div>
         <Dialog>
           <DialogTrigger asChild>
             <Button type="button" variant="outline"><Table2Icon aria-hidden="true" />Kolom GT laga aktif</Button>
