@@ -2,7 +2,7 @@
 
 Dokumen ini untuk melanjutkan pekerjaan di chat baru. **Perbarui setiap kali satu task selesai**: Log, "Langkah berikutnya", dan "Kondisi repo".
 
-Terakhir diperbarui: 18 Des 2026 (**sumber klasemen per laga** selesai di branch, belum di-deploy; produksi masih `skorina-brk0ymhck` = branch sampai `f66ba69`, klasemen dari BetsAPI). Ringkasan untuk chat baru:
+Terakhir diperbarui: 18 Des 2026 sore (**sumber klasemen per laga** + **klasemen disimpan sesudah laga** selesai di branch, belum di-deploy; produksi masih `skorina-brk0ymhck` = branch sampai `f66ba69`, klasemen dari BetsAPI). Ringkasan untuk chat baru:
 
 - **Deploy terakhir** `skorina-q0lhbdltb` (15 Des malam) = branch sampai `2f97b71`: halaman laga pindah ke **`/matches`** (URL `/config/...` lama dialihkan), `/config` = Pengaturan global (tab Umum, Polling, **Host**), daftar host di tabel `hosts` (**migrasi 0015**, jalan di Neon produksi), rapikan tombol dan spacing dari Codex. `main` belum di-fast-forward ke commit ini.
 
@@ -279,3 +279,13 @@ User melaporkan klasemen produksi belum memuat hasil Persib vs JDT: event BetsAP
 - `match.standingsSource` (`asean` | `ileague` | `betsapi` | null), migrasi 0017 + default file store/form lama: situs resmi statistik, lalu BetsAPI bila event dipakai. Validasi seperti lineup (butuh ID laga dari sumber itu). UI: baris Klasemen di langkah sumber, tab Data (status dari `/api/standings`, "7 tim · Grup B"), dan Siap siaran (7 item).
 - Interval: situs 60 dtk, BetsAPI 120 dtk; cache per `${sumber}:${id}`, gagal → tabel terakhir + retry 60 dtk.
 - Diverifikasi: `npm test` 298 lolos. Build terpisah `next start` 3034 dengan salinan `.scoreboard` asli: `/api/standings` `source: asean`, JDT 10 / Persib 7, zona 1–4; `/standings` dirender; tab Data dan picker Klasemen dicek dengan Chrome headless. I.League live: 18 tim, Persib ke-4 dan PSS ke-17 (degradasi) tersorot.
+
+### 18 Des sore: klasemen disimpan sesudah laga
+
+Logika user: semua data terikat ke satu laga (sebelum, saat, sesudah laga) dan berhenti setelah laga itu usai. Klasemen yang disimpan adalah tabel yang sudah memuat hasil laga itu. Commit `0ddb8c9`.
+
+- Sebelum FT, setiap pembacaan baru mencatat Main kedua tim (baris `highlight`) di `match_finals` kind `standings-before` (nilai terendah dipertahankan). Setelah FT (`matchFinish`), `includesMatch` mengecek Main kedua tim sudah bertambah: `finalStep({ready})` langsung menyimpan kind `standings`, lalu sumber tidak dibaca lagi (`knownFinal`/`loadFinal`). Tanpa catatan: disimpan setelah batas setelah FT (tab Polling). Tidak perlu migrasi (kind = teks bebas).
+- API `/api/standings` menambah `final`, `savedAt`, `pending`; `standingsHealth` menampilkan "Tersimpan" atau "Menunggu update".
+- File store lokal: `finished` skor hanya di memori dan terisi setelah satu poll melihat FT (perilaku lama). Pembacaan klasemen sebelum itu dianggap sebelum FT.
+- Diverifikasi di `next start` 3034 (salinan `.scoreboard`): dengan catatan Persib 12 / PSS 13 dan tabel 13 / 14, klasemen langsung tersimpan dan tab Data menampilkan "Tersimpan · Disimpan 15.22". Dev server user (3030) sudah memuat kode ini dan menandai Persib vs PSS tanpa catatan, jadi klasemennya tersimpan sejam setelah pembacaan pertama (±15.56 WIB). 301 test lolos.
+- Ide user berikutnya (belum diputuskan): jadikan repo `~/Repo/srikandi-merdeka-cup` (TypeScript, sumber MilkLife lewat migration API) referensi pola data-flow, dan pertimbangkan TypeScript di repo ini. Sumber klasemen MilkLife di-skip (laga MilkLife yang ada hanya persahabatan); endpoint publiknya `api/migration/event/competition/milklifesoccer/groupteam/standings?group_uid[]=` (UID grup ada di `vpertandingan.group`).
