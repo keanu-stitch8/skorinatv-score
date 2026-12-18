@@ -2,7 +2,7 @@
 
 Dokumen ini untuk melanjutkan pekerjaan di chat baru. **Perbarui setiap kali satu task selesai**: Log, "Langkah berikutnya", dan "Kondisi repo".
 
-Terakhir diperbarui: 18 Des 2026 sore (**sumber klasemen per laga** + **klasemen disimpan sesudah laga** selesai di branch, belum di-deploy; produksi masih `skorina-brk0ymhck` = branch sampai `f66ba69`, klasemen dari BetsAPI). Ringkasan untuk chat baru:
+Terakhir diperbarui: 18 Des 2026 sore (**sumber klasemen per laga** + **klasemen disimpan sesudah laga** di-deploy `skorina-iqrsvy6lo` = branch sampai `0e778a4`, migrasi 0017 jalan di Neon). Ringkasan untuk chat baru:
 
 - **Deploy terakhir** `skorina-q0lhbdltb` (15 Des malam) = branch sampai `2f97b71`: halaman laga pindah ke **`/matches`** (URL `/config/...` lama dialihkan), `/config` = Pengaturan global (tab Umum, Polling, **Host**), daftar host di tabel `hosts` (**migrasi 0015**, jalan di Neon produksi), rapikan tombol dan spacing dari Codex. `main` belum di-fast-forward ke commit ini.
 
@@ -13,7 +13,7 @@ Terakhir diperbarui: 18 Des 2026 sore (**sumber klasemen per laga** + **klasemen
 ## Cara melanjutkan di chat baru
 
 1. Baca ringkasan di atas, "Langkah berikutnya" di bawah, dan entri Log 15 Des paling bawah.
-2. Pastikan di branch `feat/configurable-matches`; `git status` seharusnya bersih. Migrasi terakhir **0017** `standings_source` (belum jalan di produksi; jalan otomatis saat deploy lewat `vercel-build`); migrasi berikutnya 0018.
+2. Pastikan di branch `feat/configurable-matches`; `git status` seharusnya bersih. Migrasi terakhir **0017** `standings_source` (sudah jalan di produksi); migrasi berikutnya 0018.
 3. Peta kode:
    - Shell: `src/components/shell/` (`operator-shell.jsx`, `top-bar.jsx`, `sidebar.jsx`, `status-badge.jsx`, `glass-card.jsx`); palet di `src/app/globals.css` (`--ok`, `--warn`, `--cool`).
    - `/config`: `src/modules/config/components/` — `config-page.jsx` (daftar + header + tab), `match-list.jsx`, `match-header.jsx` + `activate-dialog.jsx`, `match-wizard.jsx` (laga baru/edit/duplikat), `schedule-step.jsx`, `sources-step.jsx`, `source-overview.jsx`, `logo-card.jsx`, `artwork-card.jsx`, `reaction-card.jsx`, `reuse-card.jsx` + `duplicate-page.jsx`, `global-settings.jsx` (tab Umum/Polling, `settings-tabs.jsx`), `saweria-card.jsx`, `vmix-card.jsx`, `team-crest.jsx`.
@@ -62,7 +62,7 @@ Aset:
 
 ### Langkah berikutnya (per 17 Des 2026)
 
-**000. Sumber klasemen per laga (spec `2026-12-17-standings-source-design.md`, plan `plans/2026-12-17-standings-source.md`): selesai di branch, menunggu izin deploy.** Deploy menjalankan migrasi 0017 (backfill: Persib vs JDT produksi → `asean`). Setelah deploy cek `/api/standings` produksi: `source: "asean"`, JDT 10 / Persib 7. Dev server user di 3030 perlu di-restart sekali (store config tersimpan di `globalThis`, jadi masih kode lama: baris Klasemen tampil "Tanpa").
+**000. Sumber klasemen per laga + klasemen disimpan sesudah laga: di-deploy 18 Des sore (`skorina-iqrsvy6lo`).** Produksi: Persib vs JDT `standingsSource: asean`, klasemen langsung tersimpan (JDT 10, Persib 7), 223 kolom GT. Tidak ada sisa tindakan.
 
 **00. Klasemen `/standings` (spec `2026-12-17-standings-design.md`, plan `plans/2026-12-17-standings.md`): di-deploy 17 Des malam (`skorina-brk0ymhck`).** Yang tersisa dilakukan user: pasang `/standings` sebagai Browser input dan, bila perlu, `/api/standings?format=vmix` sebagai Data Source GT.
 
@@ -289,3 +289,4 @@ Logika user: semua data terikat ke satu laga (sebelum, saat, sesudah laga) dan b
 - File store lokal: `finished` skor hanya di memori dan terisi setelah satu poll melihat FT (perilaku lama). Pembacaan klasemen sebelum itu dianggap sebelum FT.
 - Diverifikasi di `next start` 3034 (salinan `.scoreboard`): dengan catatan Persib 12 / PSS 13 dan tabel 13 / 14, klasemen langsung tersimpan dan tab Data menampilkan "Tersimpan · Disimpan 15.22". Dev server user (3030) sudah memuat kode ini dan menandai Persib vs PSS tanpa catatan, jadi klasemennya tersimpan sejam setelah pembacaan pertama (±15.56 WIB). 301 test lolos.
 - Ide user berikutnya (belum diputuskan): jadikan repo `~/Repo/srikandi-merdeka-cup` (TypeScript, sumber MilkLife lewat migration API) referensi pola data-flow, dan pertimbangkan TypeScript di repo ini. Sumber klasemen MilkLife di-skip (laga MilkLife yang ada hanya persahabatan); endpoint publiknya `api/migration/event/competition/milklifesoccer/groupteam/standings?group_uid[]=` (UID grup ada di `vpertandingan.group`).
+- Atas izin user ("ya"): push `0e778a4`, `vercel --prod --yes` → `skorina-iqrsvy6lo`. Halaman dan API 200 (`/matches` 307 ke login). `/api/standings` produksi: `source: asean`, `final: true`, JDT 10 / Persib 7; `/standings` dirender. `main` belum di-fast-forward.
