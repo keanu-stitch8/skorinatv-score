@@ -2,7 +2,7 @@
 
 Dokumen ini untuk melanjutkan pekerjaan di chat baru. **Perbarui setiap kali satu task selesai**: Log, "Langkah berikutnya", dan "Kondisi repo".
 
-Terakhir diperbarui: 17 Des 2026 malam (halaman **`/standings`** klasemen di-deploy `skorina-brk0ymhck`, branch sampai `f66ba69`). Ringkasan untuk chat baru:
+Terakhir diperbarui: 18 Des 2026 (**sumber klasemen per laga** selesai di branch, belum di-deploy; produksi masih `skorina-brk0ymhck` = branch sampai `f66ba69`, klasemen dari BetsAPI). Ringkasan untuk chat baru:
 
 - **Deploy terakhir** `skorina-q0lhbdltb` (15 Des malam) = branch sampai `2f97b71`: halaman laga pindah ke **`/matches`** (URL `/config/...` lama dialihkan), `/config` = Pengaturan global (tab Umum, Polling, **Host**), daftar host di tabel `hosts` (**migrasi 0015**, jalan di Neon produksi), rapikan tombol dan spacing dari Codex. `main` belum di-fast-forward ke commit ini.
 
@@ -13,7 +13,7 @@ Terakhir diperbarui: 17 Des 2026 malam (halaman **`/standings`** klasemen di-dep
 ## Cara melanjutkan di chat baru
 
 1. Baca ringkasan di atas, "Langkah berikutnya" di bawah, dan entri Log 15 Des paling bawah.
-2. Pastikan di branch `feat/configurable-matches`; `git status` seharusnya bersih. Migrasi terakhir **0016** (sudah jalan di produksi); migrasi berikutnya 0017.
+2. Pastikan di branch `feat/configurable-matches`; `git status` seharusnya bersih. Migrasi terakhir **0017** `standings_source` (belum jalan di produksi; jalan otomatis saat deploy lewat `vercel-build`); migrasi berikutnya 0018.
 3. Peta kode:
    - Shell: `src/components/shell/` (`operator-shell.jsx`, `top-bar.jsx`, `sidebar.jsx`, `status-badge.jsx`, `glass-card.jsx`); palet di `src/app/globals.css` (`--ok`, `--warn`, `--cool`).
    - `/config`: `src/modules/config/components/` — `config-page.jsx` (daftar + header + tab), `match-list.jsx`, `match-header.jsx` + `activate-dialog.jsx`, `match-wizard.jsx` (laga baru/edit/duplikat), `schedule-step.jsx`, `sources-step.jsx`, `source-overview.jsx`, `logo-card.jsx`, `artwork-card.jsx`, `reaction-card.jsx`, `reuse-card.jsx` + `duplicate-page.jsx`, `global-settings.jsx` (tab Umum/Polling, `settings-tabs.jsx`), `saweria-card.jsx`, `vmix-card.jsx`, `team-crest.jsx`.
@@ -21,7 +21,7 @@ Terakhir diperbarui: 17 Des 2026 malam (halaman **`/standings`** klasemen di-dep
    - Dashboard: `score/components/score-controller.jsx`, `stats/components/stats-preview.jsx` (teks saja, sama dengan `/stats`), `components/dashboard/source-status.jsx`, `score/components/quota-card.jsx`.
    - Grafik: `score/components/score-graphic.js` + `score/lib/score-layout.js`; `stats/components/stats-graphic.js` + `generic-background.js` + `stats/lib/stats-layout.js`; `components/output/team-names.js` + `score/lib/team-names.js` (nama tim kotak dua baris, `/score` dan `/stats`); `reaction/components/reaction-graphic.js` + `reaction/lib/reaction-layout.js` (`teamNameBox`); `lineup/components/lineup-graphic.js`; `components/output/crest.js` (perisai inisial), `components/output/event-name.js`, `components/output/fit-line.js` (status saja).
    - Live reaction (17 Des): `/bottom` = `reaction/components/bottom-graphic.js` + `reaction/lib/bottom-layout.js` + `public/bottom/strip.png` (dari `~/Downloads/Bottom Scoring Template_VMix.psd`); `/reaction` = `reaction-graphic.js` (artwork + `hostSlots`), data dari `reaction/queries/reaction-query.js`; artwork: `config/lib/reaction-artwork.js` (deteksi kotak), `config-service.js` (`pickReactionArtwork` dll.), `reaction-artwork-card.jsx`, route `reaction-artwork-route.js`.
-   - Klasemen (17 Des): `standings/` — `mappers/betsapi-standings.js` (pilih grup tim laga aktif, zona, logo CDN), `mappers/vmix-standings.js` (223 kolom), `lib/standings-cache.js` (10 menit, retry 1 menit), `queries/standings-query.js`, `components/standings-graphic.js`; `fetchBetsTable` di `score/api/betsapi.js`; `components/output/squeeze-line.js` (dipakai lineup juga).
+   - Klasemen (17–18 Des): `standings/` — mapper per sumber `mappers/{betsapi,asean,ileague}-standings.js` (bentuk `Standings` sama), `mappers/vmix-standings.js` (223 kolom), `lib/standings-cache.js` (`ttlMs`/`retryMs` per sumber), `queries/standings-query.js` (tabel `sources` per `match.standingsSource`), `components/standings-graphic.js`; fetch: `fetchBetsTable` (`score/api/betsapi.js`), `fetchAseanStandings` (`score/api/asean.js`), `fetchIleagueTable` (`stats/api/ileague.js`); `aseanTeamIds` di `score/mappers/asean-page.js`; config: `standingsSources` + `defaultStandingsSource` di `config/lib/match.js`, `config/components/standings-source.jsx` (`standingsFor`), `standingsHealth` di `score/lib/source-health.js`; `components/output/squeeze-line.js` (dipakai lineup juga).
    - Sumber ASEAN: `score/api/asean.js` (tab `details`/`stats`/`lineups`, lewat cache situs, reuse 14 dtk), `score/mappers/asean-page.js`, `score/mappers/asean-match.js`, `stats/mappers/asean-stats.js` (`withBetsapiStats`).
 4. Sebelum menulis route atau page Next.js, cek `node_modules/next/dist/docs/` (aturan `AGENTS.md`). Next 16: `params` dan `searchParams` berupa Promise.
 5. Cara uji: dev server user di 3030 (`.scoreboard/` lokal; laga aktif lokal Persib vs JDT dengan artwork v2). Untuk build terpisah: `npm run build`, lalu dari `<scratchpad>/run3033` jalankan `node_modules/.bin/next start --port 3033 /Users/riski/Repo/skorina-tv` (`.scoreboard` terpisah). Hentikan server sendiri setelahnya. `npm test` ±2 menit.
@@ -61,6 +61,8 @@ Aset:
 | 15 | Running text donasi Saweria | ✅ | perubahan ini | `/reaction` menampilkan hingga 20 donasi terbaru di pita bawah, termasuk tanpa laga aktif. Teks tambahan dari widget Running Text di dashboard Saweria (`text1`, dipisahkan dengan `\|`) tampil setelah donasi. Opsi `no_amount` menyembunyikan nominal. Perubahan di Saweria tampil dalam sekitar 30 detik. `/api/reaction/donations` mempertahankan data terakhir dari masing-masing endpoint saat endpoint tersebut gagal. Atur `SAWERIA_STREAM_KEY` di lingkungan server. |
 
 ### Langkah berikutnya (per 17 Des 2026)
+
+**000. Sumber klasemen per laga (spec `2026-12-17-standings-source-design.md`, plan `plans/2026-12-17-standings-source.md`): selesai di branch, menunggu izin deploy.** Deploy menjalankan migrasi 0017 (backfill: Persib vs JDT produksi → `asean`). Setelah deploy cek `/api/standings` produksi: `source: "asean"`, JDT 10 / Persib 7. Dev server user di 3030 perlu di-restart sekali (store config tersimpan di `globalThis`, jadi masih kode lama: baris Klasemen tampil "Tanpa").
 
 **00. Klasemen `/standings` (spec `2026-12-17-standings-design.md`, plan `plans/2026-12-17-standings.md`): di-deploy 17 Des malam (`skorina-brk0ymhck`).** Yang tersisa dilakukan user: pasang `/standings` sebagai Browser input dan, bila perlu, `/api/standings?format=vmix` sebagai Data Source GT.
 
@@ -267,3 +269,13 @@ User minta view + API klasemen dengan artwork lineup. Keputusan: logo otomatis d
 - Revisi user: nama kompetisi dobel (kiri atas dan subjudul). Subjudul kini hanya "Musim 26/27 · Grup B · Pekan 4"; nama liga BetsAPI pindah ke kolom GT `league.Text` (223 kolom).
 - Revisi user: judul KLASEMEN harus mulai di bawah logo Live Reaction (logo di artwork y 71–126, diukur dengan sharp). Judul y 150, subjudul y 216, area tabel y 262–1032 (770 px).
 - Atas izin user ("ok push dan deploy"): push `f66ba69`, `vercel --prod --yes` → `skorina-brk0ymhck`. Semua halaman dan API 200. `/standings` sempat 404 sesaat tepat setelah alias pindah, lalu 200. Render produksi dicek: Grup B, laga aktif produksi Persib vs JDT, 223 kolom GT. `main` belum di-fast-forward.
+
+### 18 Des: sumber klasemen per laga
+
+User melaporkan klasemen produksi belum memuat hasil Persib vs JDT: event BetsAPI masih `time_status 1` (timer berhenti di 90'), jadi `league/table` belum dihitung ulang, sementara aseanutdfc.com sudah (JDT 10, Persib 7). User minta klasemen punya sumber sendiri seperti skor/statistik/lineup ("gas"). Commit `e3e51e4` (spec + plan + fixture) sampai `2afcf2c`, lalu README/HANDOFF.
+
+- aseanutdfc.com `/{turnamen}/standings`: data di JSON-LD (`ItemList` per grup berisi `SportsTeam` dengan `/team/{id}/details`, logo, `additionalProperty`). Grup dipilih dari ID tim di halaman details laga (`aseanTeamIds`, dua link tim pertama setelah `mid-part`). Zona lolos dari teks bagan "4th Group B". Judul "SHOPEE CUP™".
+- ileague.id `/table/index/{kompetisi}`: tabel HTML, tim laga disorot lewat nama di ID laga (`ileagueTeamKey`). Situs tidak menandai zona; tiga terbawah ditandai degradasi. Judul dari `<h3>` (kata "Klasemen" juga ada di menu).
+- `match.standingsSource` (`asean` | `ileague` | `betsapi` | null), migrasi 0017 + default file store/form lama: situs resmi statistik, lalu BetsAPI bila event dipakai. Validasi seperti lineup (butuh ID laga dari sumber itu). UI: baris Klasemen di langkah sumber, tab Data (status dari `/api/standings`, "7 tim · Grup B"), dan Siap siaran (7 item).
+- Interval: situs 60 dtk, BetsAPI 120 dtk; cache per `${sumber}:${id}`, gagal → tabel terakhir + retry 60 dtk.
+- Diverifikasi: `npm test` 298 lolos. Build terpisah `next start` 3034 dengan salinan `.scoreboard` asli: `/api/standings` `source: asean`, JDT 10 / Persib 7, zona 1–4; `/standings` dirender; tab Data dan picker Klasemen dicek dengan Chrome headless. I.League live: 18 tim, Persib ke-4 dan PSS ke-17 (degradasi) tersorot.
