@@ -12,6 +12,7 @@ import { defaultReuse, logoSources, ReuseCard } from './reuse-card';
 import { Nudge, ScheduleStep, suggestionFor } from './schedule-step';
 import { SourceOverview } from './source-overview';
 import { SourcesStep } from './sources-step';
+import { standingsFor } from './standings-source';
 import { sendJson, useConfigAction } from './use-matches';
 
 /** Form values of a stored match (a new one when null), the shape the match API takes. */
@@ -41,6 +42,8 @@ export function initialForm(match) {
     statsSource: match?.statsSource ?? '',
     // null until the operator picks: a new match then follows its sources (lineupFor).
     lineupSource: match ? match.lineupSource ?? '' : null,
+    // null until the operator picks: a new match then follows its sources (standingsFor).
+    standingsSource: match ? match.standingsSource ?? '' : null,
   };
 }
 
@@ -60,6 +63,7 @@ function partOf(fields, form) {
   if (keys.some((key) => ['homeName', 'awayName', 'homeColor', 'awayColor', 'competition', 'kickoff'].includes(key))) return { view: 'schedule' };
   if (keys.includes('scoreSource') || keys.includes(idField[form.scoreSource])) return { view: 'sources', focus: 'score' };
   if (keys.includes('lineupSource')) return { view: 'sources', focus: 'lineup' };
+  if (keys.includes('standingsSource')) return { view: 'sources', focus: 'standings' };
   if (keys.length) return { view: 'sources', focus: 'stats' };
   return null;
 }
@@ -77,6 +81,10 @@ function formError(form) {
   const lineup = lineupFor(form);
   if (lineup && !form[idField[lineup]]) {
     return { view: 'sources', focus: 'lineup', message: `Pilih laga ${providerLabel[lineup]} dulu di sumber skor atau statistik untuk lineup.` };
+  }
+  const standings = standingsFor(form);
+  if (standings && !form[idField[standings]]) {
+    return { view: 'sources', focus: 'standings', message: `Pilih laga ${providerLabel[standings]} dulu di sumber skor atau statistik untuk klasemen.` };
   }
   return null;
 }
@@ -190,7 +198,7 @@ export function MatchWizard({ match, active = false, current = null, duplicateOf
 
   function submit(input = form) {
     // Colours are edited in Tampilan, so the stored ones win over this form's copy.
-    const data = { ...input, lineupSource: lineupFor(input), ...(match && { homeColor: match.homeColor, awayColor: match.awayColor }) };
+    const data = { ...input, lineupSource: lineupFor(input), standingsSource: standingsFor(input), ...(match && { homeColor: match.homeColor, awayColor: match.awayColor }) };
     const error = formError(data);
     if (error) {
       open(error);
@@ -229,7 +237,7 @@ export function MatchWizard({ match, active = false, current = null, duplicateOf
   }
 
   if (editing && view === null) {
-    return <SourceOverview match={match} form={form} active={active} onEdit={(part) => open(part === 0 ? { view: 'schedule' } : { view: 'sources', focus: ['score', 'stats', 'lineup'][part - 1] })} />;
+    return <SourceOverview match={match} form={form} active={active} onEdit={(part) => open(part === 0 ? { view: 'schedule' } : { view: 'sources', focus: ['score', 'stats', 'lineup', 'standings'][part - 1] })} />;
   }
 
   const messages = [localError, ...[save.error, create.error].filter((error) => error && !error.fields).map((error) => error.message)].filter(Boolean);

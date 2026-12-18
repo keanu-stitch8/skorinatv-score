@@ -3,7 +3,7 @@
 import { Button } from '@/components/shadcn/button';
 import { cn } from 'cn';
 import {
-  ChartNoAxesColumnIcon, CircleAlertIcon, CircleCheckIcon, CircleDashedIcon, ClockIcon, Link2Icon, LinkIcon, SearchIcon,
+  ChartNoAxesColumnIcon, CircleAlertIcon, CircleCheckIcon, CircleDashedIcon, ClockIcon, Link2Icon, LinkIcon, ListOrderedIcon, SearchIcon,
   SparklesIcon, TimerIcon, TriangleAlertIcon, UsersIcon,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -17,6 +17,7 @@ import { IleagueLookup } from './ileague-lookup';
 import { lineupFor } from './lineup-source';
 import { MatchSearch } from './match-search';
 import { MilklifeLookup } from './milklife-lookup';
+import { standingsFor } from './standings-source';
 import { StatsLayers } from './stats-layers';
 import { TeamCrest } from './team-crest';
 
@@ -35,6 +36,20 @@ export const needs = {
     title: 'Lineup', icon: UsersIcon, field: 'lineupSource',
     options: [['ileague', 'ileague.id'], ['asean', 'aseanutdfc.com'], ['betsapi', 'BetsAPI'], ['milklife', 'MilkLife'], ['', 'Tanpa lineup']],
   },
+  standings: {
+    title: 'Klasemen', icon: ListOrderedIcon, field: 'standingsSource',
+    options: [['ileague', 'ileague.id'], ['asean', 'aseanutdfc.com'], ['betsapi', 'BetsAPI'], ['', 'Tanpa klasemen']],
+  },
+};
+
+/** Line-up and standings have no search of their own: they reuse the match picked for score or stats. */
+const derived = (need) => need === 'lineup' || need === 'standings';
+
+/** What /standings reads for each standings source, under the picker on the right. */
+const standingsPages = {
+  asean: 'halaman Standings turnamennya di aseanutdfc.com (grup tim laga ini), dicek tiap 60 detik',
+  ileague: 'halaman Klasemen kompetisinya di ileague.id, dicek tiap 60 detik',
+  betsapi: 'klasemen liga event BetsAPI-nya, dicek tiap 2 menit (memakai kuota per jam)',
 };
 
 /** The one rule for every stats and line-up source (`finals/lib/final-step.js`). */
@@ -63,6 +78,7 @@ const notes = {
 /** The source a form uses for one need, '' for none ("manual" for score). */
 export function sourceOf(need, form) {
   if (need === 'lineup') return lineupFor(form) || '';
+  if (need === 'standings') return standingsFor(form) || '';
   return form[needs[need].field] || '';
 }
 
@@ -74,10 +90,13 @@ const teamsOf = (label) => {
 /** Status of one row: linked (with the provider match), none on purpose, or a match still to pick. */
 function rowState(need, kind, form) {
   if (need === 'score' && kind === 'manual') return { tone: 'off', icon: CircleDashedIcon, label: 'Manual', detail: 'Dari dashboard' };
-  if (!kind) return { tone: 'off', icon: CircleDashedIcon, label: 'Tanpa', detail: need === 'stats' ? 'Grafik hanya skor' : '/lineup kosong' };
+  if (!kind) {
+    const detail = { stats: 'Grafik hanya skor', lineup: '/lineup kosong', standings: '/standings kosong' }[need];
+    return { tone: 'off', icon: CircleDashedIcon, label: 'Tanpa', detail };
+  }
   const id = form[idField[kind]];
   if (!id) {
-    return need === 'lineup'
+    return derived(need)
       ? { tone: 'warn', icon: TriangleAlertIcon, label: 'Butuh laga', detail: `Pilih laga ${providerLabel[kind]} di skor atau statistik` }
       : { tone: 'warn', icon: TriangleAlertIcon, label: 'Pilih laga', detail: 'Belum terhubung' };
   }
@@ -87,7 +106,7 @@ function rowState(need, kind, form) {
   if (fit === 'swapped') return { tone: 'error', icon: CircleAlertIcon, label: 'Tim terbalik', detail: short };
   if (fit !== 'match') return { tone: 'warn', icon: TriangleAlertIcon, label: 'Periksa tim', detail: short };
   if (need === 'stats') return { tone: 'cool', icon: CircleCheckIcon, label: 'Cocok', detail: `${layersFor(kind).length} statistik` };
-  if (need === 'lineup') return { tone: 'ok', icon: ClockIcon, label: 'Terhubung', detail: short || 'Halaman resmi' };
+  if (derived(need)) return { tone: 'ok', icon: ClockIcon, label: 'Terhubung', detail: short || 'Halaman resmi' };
   return { tone: 'ok', icon: CircleCheckIcon, label: 'Terhubung', detail: short };
 }
 
@@ -126,14 +145,15 @@ function Picker({ need, form, set, suggested }) {
   const [searchDate, setSearchDate] = useState(null);
   const official = kind === 'ileague' || kind === 'asean';
   const pick = (result) => set(sourceFromResult(kind, result));
-  const title = need === 'stats' && official ? 'Statistik resmi' : need === 'lineup' ? 'Sumber lineup' : `Laga ${providerLabel[kind] ?? ''}`;
+  const title = need === 'stats' && official ? 'Statistik resmi'
+    : need === 'lineup' ? 'Sumber lineup' : need === 'standings' ? 'Sumber klasemen' : `Laga ${providerLabel[kind] ?? ''}`;
 
   return (
     <GlassCard className="grid content-start gap-4 p-[26px]">
       <CardHeading icon={LinkIcon} title={title} className="mb-0">
         {suggested && <StatusBadge tone="cool" icon={SparklesIcon}>Disarankan</StatusBadge>}
       </CardHeading>
-      {need !== 'lineup' && notes[need]?.[kind] !== undefined && (
+      {!derived(need) && notes[need]?.[kind] !== undefined && (
         <p className="m-0 -mt-1 text-sm text-muted-foreground">{notes[need][kind]}{need === 'stats' && kind ? ` ${settleNote}` : ''}</p>
       )}
 
@@ -145,7 +165,15 @@ function Picker({ need, form, set, suggested }) {
         </p>
       )}
 
-      {need !== 'lineup' && official && (
+      {need === 'standings' && (
+        <p className="m-0 text-sm text-foreground/85">
+          {kind
+            ? `Klasemen memakai laga ${providerLabel[kind]} yang dipilih untuk skor atau statistik${form[idField[kind]] ? '' : ' (belum ada, pilih dulu di baris itu)'}: ${standingsPages[kind]}.`
+            : '/standings menulis "Klasemen belum tersedia".'}
+        </p>
+      )}
+
+      {!derived(need) && official && (
         <>
           <div className="grid grid-cols-2 gap-2" role="group" aria-label="Cara menghubungkan">
             {[['auto', 'Cari otomatis', SearchIcon], ['url', 'Tempel URL', Link2Icon]].map(([value, label, Icon]) => (
@@ -158,11 +186,11 @@ function Picker({ need, form, set, suggested }) {
           {kind === 'asean' && <AseanLookup key={mode} mode={mode} initialId={form.aseanMatchId} date={form.date} home={form.homeName} away={form.awayName} onPick={pick} />}
         </>
       )}
-      {need !== 'lineup' && (kind === 'espn' || kind === 'sportapi' || kind === 'betsapi') && (
+      {!derived(need) && (kind === 'espn' || kind === 'sportapi' || kind === 'betsapi') && (
         <MatchSearch key={kind} kind={kind} initialDate={searchDate ?? form.date} onDateChange={setSearchDate}
           home={form.homeName} away={form.awayName} selectedId={form[idField[kind]] || null} onPick={pick} />
       )}
-      {need !== 'lineup' && kind === 'milklife' && <MilklifeLookup initialId={form.milklifeMatchId} onPick={pick} />}
+      {!derived(need) && kind === 'milklife' && <MilklifeLookup initialId={form.milklifeMatchId} onPick={pick} />}
 
       {kind && kind !== 'manual' && <LinkedMatch kind={kind} form={form} />}
       {need === 'stats' && kind && (
@@ -184,6 +212,7 @@ export function SourcesStep({ form, set, focus, onFocus, errors = {}, suggestedS
 
   function choose(need, value) {
     if (need === 'lineup') set({ lineupSource: value });
+    else if (need === 'standings') set({ standingsSource: value });
     else if (need === 'score') {
       set({ scoreSource: value });
       // Stats follow a new score provider when they had none yet.

@@ -4,7 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import {
   ArrowLeftRightIcon, ArrowUpRightIcon, BellIcon, CalendarClockIcon, ChartNoAxesColumnIcon, CircleAlertIcon, CircleCheckIcon,
-  CircleDashedIcon, CirclePauseIcon, ClockAlertIcon, ClockIcon, FlagIcon, GaugeIcon, HourglassIcon, PencilIcon,
+  CircleDashedIcon, CirclePauseIcon, ClockAlertIcon, ClockIcon, FlagIcon, GaugeIcon, HourglassIcon, ListOrderedIcon, PencilIcon,
   RefreshCwIcon, SplitIcon, TimerIcon, UsersIcon,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -12,14 +12,16 @@ import { Button } from '@/components/shadcn/button';
 import { GlassCard } from '@/components/shell/glass-card';
 import { StatusBadge } from '@/components/shell/status-badge';
 import { useLineup } from '@/modules/lineup/components/use-lineup';
-import { lineupHealth, lineupSeconds, scoreHealth, statsHealth } from '@/modules/score/lib/source-health';
+import { lineupHealth, lineupSeconds, scoreHealth, standingsHealth, statsHealth } from '@/modules/score/lib/source-health';
 import { useScore } from '@/modules/score/components/use-score';
 import { aseanUrl } from '@/modules/score/mappers/asean-page';
 import { layersFor } from '@/modules/stats/lib/catalog';
 import { useStats } from '@/modules/stats/components/use-stats';
+import { useStandings } from '@/modules/standings/components/use-standings';
 import { ileagueUrl } from '@/modules/stats/mappers/ileague-page';
 import { idField, labelField, providerLabel } from '../lib/match';
 import { lineupFor } from './lineup-source';
+import { standingsFor } from './standings-source';
 
 const scoreNote = {
   betsapi: 'Menit dan detik', sportapi: 'Ada menit', espn: 'Menit kadang kosong', milklife: 'Menit dari jam babak',
@@ -119,7 +121,7 @@ function Row({ icon: Icon, title, note, children, status, onChange }) {
 }
 
 /**
- * Data tab of a saved match: one row per need (score, stats, line-up) with its provider, the linked match, and for
+ * Data tab of a saved match: one row per need (score, stats, line-up, standings) with its provider, the linked match, and for
  * the active match how its feed is doing. Ganti and Edit jadwal open the matching step of the form.
  */
 export function SourceOverview({ match, form, active, onEdit }) {
@@ -127,28 +129,33 @@ export function SourceOverview({ match, form, active, onEdit }) {
   const { snapshot = {} } = useScore(undefined, { pauseWhenHidden: true });
   const { stats } = useStats(undefined, { matchId: active ? match.id : null, pauseWhenHidden: true });
   const lineup = useLineup(undefined, { pauseWhenHidden: true });
+  const table = useStandings(undefined, { pauseWhenHidden: true });
   const now = useNow();
   const [checking, setChecking] = useState(false);
 
   const live = active && now !== null && snapshot?.match?.id === match.id;
   const lineupKind = lineupFor(form) || null;
   const lineupLive = live && lineup?.match?.id === match.id;
+  const standingsKind = standingsFor(form) || null;
+  const standingsLive = live && table?.match?.id === match.id;
   const over = !active && now !== null && Boolean(match.kickoffAt) && now - Date.parse(match.kickoffAt) > pastMs;
   const health = live ? {
     score: form.scoreSource === 'manual' ? null : scoreHealth(snapshot, now),
     stats: form.statsSource ? statsHealth(stats, snapshot.live ?? snapshot.score, now) : null,
     lineup: lineupKind && lineupLive ? lineupHealth(lineup, now) : null,
+    standings: standingsKind && standingsLive ? standingsHealth(table) : null,
   } : over ? {
     score: form.scoreSource === 'manual' ? null : past,
     stats: form.statsSource ? past : null,
     lineup: lineupKind ? past : null,
+    standings: standingsKind ? past : null,
   } : {};
   const layers = form.statsSource ? layersFor(form.statsSource).length : 0;
   const waitingLineup = health.lineup && ['waiting', 'warn'].includes(health.lineup.state);
 
   async function checkAll() {
     setChecking(true);
-    await Promise.allSettled(['scoreboard', 'stats', 'lineup'].map((key) => queryClient.refetchQueries({ queryKey: [key] })));
+    await Promise.allSettled(['scoreboard', 'stats', 'lineup', 'standings'].map((key) => queryClient.refetchQueries({ queryKey: [key] })));
     setChecking(false);
   }
 
@@ -185,6 +192,10 @@ export function SourceOverview({ match, form, active, onEdit }) {
           <Row icon={UsersIcon} title="Lineup" note="Starter & cadangan" onChange={() => onEdit(3)}
             status={<Status health={health.lineup} idle={lineupKind ? undefined : 'Tanpa lineup'} />}>
             <ProviderMatch kind={lineupKind} form={form} />
+          </Row>
+          <Row icon={ListOrderedIcon} title="Klasemen" note="/standings" onChange={() => onEdit(4)}
+            status={<Status health={health.standings} idle={standingsKind ? undefined : 'Tanpa klasemen'} />}>
+            <ProviderMatch kind={standingsKind} form={form} />
           </Row>
         </ul>
       </GlassCard>

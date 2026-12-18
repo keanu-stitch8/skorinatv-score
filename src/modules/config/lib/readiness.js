@@ -2,7 +2,7 @@ import { kickoffParts, providerLabel } from './match.js';
 
 /**
  * "Siap siaran" checklist of a match, from its stored settings (not from the health of its feeds). `state` is `ok`,
- * `warn` or `off` (no stats or line-up source on purpose: shown, but left out of `total`). `tab` is the /matches tab
+ * `warn` or `off` (no stats, line-up or standings source on purpose: shown, but left out of `total`). `tab` is the /matches tab
  * that fixes the item.
  * @returns {{ready: number, total: number, items: Array<{key: string, label: string, state: 'ok' | 'warn' | 'off', detail: string, tab: string}>}}
  */
@@ -23,6 +23,7 @@ export function readiness(match) {
     },
     { key: 'stats', label: 'Statistik', tab: 'data', ...source('stats', 'Tanpa statistik') },
     { key: 'lineup', label: 'Lineup', tab: 'data', ...source('lineup', 'Tanpa lineup') },
+    { key: 'standings', label: 'Klasemen', tab: 'data', ...source('standings', 'Tanpa klasemen') },
     {
       key: 'logo', label: 'Logo', tab: 'tampilan', state: logos === 2 ? 'ok' : 'warn',
       detail: logos === 2 ? 'Dua tim' : logos === 1 ? '1 dari 2' : 'Belum ada',

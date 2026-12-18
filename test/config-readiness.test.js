@@ -4,7 +4,7 @@ import { groupMatches, readiness } from '../src/modules/config/lib/readiness.js'
 
 const base = {
   id: 'm1', homeName: 'Persib Bandung', awayName: 'Johor Darul Ta\'zim', kickoffAt: '2026-12-17T12:00:00.000Z',
-  scoreSource: 'betsapi', betsapiEventId: '12169692', statsSource: 'asean', aseanMatchId: 'd34y19', lineupSource: 'asean',
+  scoreSource: 'betsapi', betsapiEventId: '12169692', statsSource: 'asean', aseanMatchId: 'd34y19', lineupSource: 'asean', standingsSource: 'asean',
   homeLogoUpdatedAt: '2026-12-15T00:00:00.000Z', awayLogoUpdatedAt: '2026-12-15T00:00:00.000Z',
   scoreArtworkUpdatedAt: '2026-12-15T00:00:00.000Z', artworkUpdatedAt: '2026-12-15T00:00:00.000Z', lineupArtworkUpdatedAt: null,
   hosts: [{ name: 'A', ig: 'a' }, { name: 'B', ig: 'b' }, { name: 'C', ig: 'c' }],
@@ -14,20 +14,22 @@ const byKey = (result) => Object.fromEntries(result.items.map((item) => [item.ke
 
 test('a match with sources, logos, artwork and hosts is ready', () => {
   const result = readiness(base);
-  assert.deepEqual(result.items.map((item) => item.key), ['score', 'stats', 'lineup', 'logo', 'artwork', 'host']);
-  assert.deepEqual([result.ready, result.total], [6, 6]);
+  assert.deepEqual(result.items.map((item) => item.key), ['score', 'stats', 'lineup', 'standings', 'logo', 'artwork', 'host']);
+  assert.deepEqual([result.ready, result.total], [7, 7]);
   const items = byKey(result);
   assert.equal(items.score.detail, 'BetsAPI');
   assert.equal(items.lineup.detail, 'ASEAN United FC');
+  assert.deepEqual([items.standings.label, items.standings.detail], ['Klasemen', 'ASEAN United FC']);
   assert.deepEqual([items.score.tab, items.logo.tab, items.host.tab], ['data', 'tampilan', 'reaction']);
 });
 
-test('no stats or line-up source is left out of the count', () => {
-  const result = readiness({ ...base, scoreSource: 'manual', statsSource: null, lineupSource: null });
+test('no stats, line-up or standings source is left out of the count', () => {
+  const result = readiness({ ...base, scoreSource: 'manual', statsSource: null, lineupSource: null, standingsSource: null });
   const items = byKey(result);
   assert.equal(items.score.state, 'ok');
   assert.equal(items.score.detail, 'Manual');
-  assert.deepEqual([items.stats.state, items.lineup.state], ['off', 'off']);
+  assert.deepEqual([items.stats.state, items.lineup.state, items.standings.state], ['off', 'off', 'off']);
+  assert.equal(items.standings.detail, 'Tanpa klasemen');
   assert.deepEqual([result.ready, result.total], [4, 4]);
 });
 
@@ -37,7 +39,7 @@ test('missing logos, artwork and hosts are warnings', () => {
   assert.deepEqual([items.logo.state, items.logo.detail], ['warn', '1 dari 2']);
   assert.deepEqual([items.artwork.state, items.artwork.detail], ['warn', 'Statistik belum ada']);
   assert.deepEqual([items.host.state, items.host.detail], ['warn', 'Belum diisi']);
-  assert.deepEqual([result.ready, result.total], [3, 6]);
+  assert.deepEqual([result.ready, result.total], [4, 7]);
 
   const bare = byKey(readiness({ ...base, homeLogoUpdatedAt: null, awayLogoUpdatedAt: null, scoreArtworkUpdatedAt: null, artworkUpdatedAt: null }));
   assert.equal(bare.logo.detail, 'Belum ada');

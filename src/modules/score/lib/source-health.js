@@ -97,3 +97,13 @@ export function lineupHealth(result, now = Date.now()) {
   if (home < 11 || away < 11) return { state: 'warn', label: 'Sebagian', detail, age };
   return { state: 'ok', label: 'Lengkap', detail, age };
 }
+
+/** Health of the standings feed (`/api/standings`): the table read, or why there is none. */
+export function standingsHealth(result) {
+  if (!result?.source) return { state: 'off', label: 'Tanpa', detail: 'Laga ini tanpa sumber klasemen.', age: null };
+  if (result.error && !result.standings) return { state: 'error', label: 'Error', detail: result.error, age: null };
+  if (!result.available || !result.standings) return { state: 'waiting', label: 'Belum ada', detail: 'Klasemen belum tersedia.', age: null };
+  const detail = [`${result.standings.rows.length} tim`, result.standings.group && `Grup ${result.standings.group}`].filter(Boolean).join(' · ');
+  if (result.error) return { state: 'warn', label: 'Data lama', detail: `${detail} · ${result.error}`, age: null };
+  return { state: 'ok', label: 'Terhubung', detail, age: null };
+}

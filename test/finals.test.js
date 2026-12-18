@@ -11,7 +11,7 @@ import { seedMatch } from '../src/modules/config/lib/match.js';
 import { finalStep, savedFinal, settleMs } from '../src/modules/finals/lib/final-step.js';
 import { createFileFinalStore } from '../src/modules/finals/stores/file-store.js';
 import { createPostgresFinalStore } from '../src/modules/finals/stores/postgres-store.js';
-import { lineupHealth, scoreHealth, statsHealth } from '../src/modules/score/lib/source-health.js';
+import { lineupHealth, scoreHealth, standingsHealth, statsHealth } from '../src/modules/score/lib/source-health.js';
 
 const key = 'ileague:BRI_SUPER_LEAGUE_2026-27/2026-12-14/PERSIB_BANDUNG/PSS_SLEMAN_';
 const ft = Date.parse('2026-12-14T13:55:00.000Z');
@@ -107,3 +107,12 @@ for (const [name, create] of [['postgres', postgresStore], ['file', fileStore]])
     assert.ok(await store.get(id, 'lineup'));
   });
 }
+
+test('standings health names the table, keeps a stale one as a warning, and reports errors', () => {
+  const standings = { group: 'B', rows: Array.from({ length: 7 }, () => ({})) };
+  assert.equal(standingsHealth({ source: null }).state, 'off');
+  assert.deepEqual([standingsHealth({ source: 'asean', available: true, standings }).state, standingsHealth({ source: 'asean', available: true, standings }).detail], ['ok', '7 tim · Grup B']);
+  assert.equal(standingsHealth({ source: 'asean', available: true, standings, error: 'down' }).state, 'warn');
+  assert.deepEqual([standingsHealth({ source: 'ileague', standings: null, error: 'I.League mengembalikan HTTP 500.' }).state], ['error']);
+  assert.equal(standingsHealth({ source: 'betsapi', available: false, standings: null, error: null }).state, 'waiting');
+});
