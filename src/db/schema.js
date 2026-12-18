@@ -108,13 +108,13 @@ export const scoreboards = pgTable('scoreboards', {
 });
 
 /**
- * Final stats and line-up of a match. `finished_at` is when a read first saw the match over; an hour later the last
+ * Final stats, line-up and standings of a match (and `standings-before`, both teams' matches played before full-time). `finished_at` is when a read first saw the match over; an hour later the last
  * read is saved (`saved_at`, `data`) and the source is no longer asked. `source_key` is `{source}:{id}`: a record of
  * another source or match ID does not count.
  */
 export const matchFinals = pgTable('match_finals', {
   matchId: uuid().notNull().references(() => matches.id, { onDelete: 'cascade' }),
-  /** stats | lineup */
+  /** stats | lineup | standings | standings-before */
   kind: text().notNull(),
   sourceKey: text().notNull(),
   finishedAt: timestamp({ withTimezone: true }).notNull(),

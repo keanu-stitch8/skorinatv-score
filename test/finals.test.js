@@ -9,6 +9,7 @@ import { migrate } from 'drizzle-orm/pglite/migrator';
 import * as schema from '../src/db/schema.js';
 import { seedMatch } from '../src/modules/config/lib/match.js';
 import { finalStep, savedFinal, settleMs } from '../src/modules/finals/lib/final-step.js';
+import { includesMatch, playedBefore, playedOf } from '../src/modules/standings/lib/standings-final.js';
 import { createFileFinalStore } from '../src/modules/finals/stores/file-store.js';
 import { createPostgresFinalStore } from '../src/modules/finals/stores/postgres-store.js';
 import { lineupHealth, scoreHealth, standingsHealth, statsHealth } from '../src/modules/score/lib/source-health.js';
@@ -115,4 +116,39 @@ test('standings health names the table, keeps a stale one as a warning, and repo
   assert.equal(standingsHealth({ source: 'asean', available: true, standings, error: 'down' }).state, 'warn');
   assert.deepEqual([standingsHealth({ source: 'ileague', standings: null, error: 'I.League mengembalikan HTTP 500.' }).state], ['error']);
   assert.equal(standingsHealth({ source: 'betsapi', available: false, standings: null, error: null }).state, 'waiting');
+});
+
+test('a source that is ready is saved as soon as the match is over', () => {
+  const at = new Date(ft).toISOString();
+  assert.deepEqual(finalStep({ record: null, key, finished: false, ready: true, now: ft }), {});
+  assert.deepEqual(finalStep({ record: null, key, finished: true, ready: true, now: ft }), { mark: true, save: true, at });
+  assert.deepEqual(finalStep({ record: marked, key, finished: true, ready: true, now: ft + 1 }), { save: true, at });
+});
+
+test('the standings include the match once both teams have played one more', () => {
+  const table = (persib, pss) => ({ rows: [
+    { teamId: 'persib', team: 'PERSIB', played: persib, highlight: true },
+    { teamId: 'dewa', team: 'DEWA', played: 15, highlight: false },
+    { teamId: 'pss', team: 'PSS', played: pss, highlight: true },
+  ] });
+  const before = playedOf(table(13, 14));
+  assert.deepEqual(before, { persib: 13, pss: 14 });
+  assert.equal(includesMatch(before, table(13, 14)), false);
+  assert.equal(includesMatch(before, table(14, 14)), false);
+  assert.equal(includesMatch(before, table(14, 15)), true);
+  // No count from before full-time, or not both teams in the table: unknown.
+  assert.equal(includesMatch(null, table(14, 15)), false);
+  assert.equal(playedOf({ rows: [{ teamId: 'persib', played: 13, highlight: true }] }), null);
+  // A count from before full-time only goes down (a table that updates during the match keeps the lower count).
+  assert.deepEqual(playedBefore({ persib: 13, pss: 14 }, { persib: 14, pss: 14 }), { persib: 13, pss: 14 });
+  assert.deepEqual(playedBefore(null, { persib: 14, pss: 14 }), { persib: 14, pss: 14 });
+  assert.deepEqual(playedBefore({ persib: 13, pss: 14 }, null), { persib: 13, pss: 14 });
+});
+
+test('saved standings stop, standings after full-time wait for the result', () => {
+  const standings = { group: null, rows: Array.from({ length: 18 }, () => ({})) };
+  const saved = standingsHealth({ source: 'ileague', available: true, standings, final: true, savedAt: '2026-12-14T15:00:00.000Z' });
+  assert.deepEqual([saved.state, saved.label], ['final', 'Tersimpan']);
+  const pending = standingsHealth({ source: 'ileague', available: true, standings, pending: true });
+  assert.deepEqual([pending.state, pending.label, pending.detail], ['waiting', 'Menunggu update', 'Klasemen belum memuat hasil laga ini.']);
 });

@@ -5,8 +5,10 @@ import { getActiveMatch } from '../../config/queries/config-query';
 import { fetchAseanPage, fetchAseanStandings } from '../../score/api/asean';
 import { fetchBetsEvent, fetchBetsTable, hasBetsToken } from '../../score/api/betsapi';
 import { aseanTeamIds } from '../../score/mappers/asean-page';
+import { isFinished, knownFinal, loadFinal, readNote, settleFinal, writeNote } from '../../finals/queries/final-query';
 import { fetchIleagueTable } from '../../stats/api/ileague';
 import { readStandings } from '../lib/standings-cache';
+import { includesMatch, playedBefore, playedOf } from '../lib/standings-final';
 import { parseAseanStandings } from '../mappers/asean-standings';
 import { mapBetsapiStandings } from '../mappers/betsapi-standings';
 import { parseIleagueStandings } from '../mappers/ileague-standings';
@@ -57,11 +59,37 @@ const sources = {
   },
 };
 
+const fromFinal = (record) => ({ standings: record.data ?? null, error: null, final: true, savedAt: record.savedAt });
+const beforeKind = 'standings-before';
+
+/**
+ * Standings belong to one match, like its stats and line-up: before full-time each read notes how many matches both
+ * teams have played; after full-time the source is read until the table holds the result (both have played one more),
+ * and that table is saved for good. Without a count from before full-time, the table is saved once the time after
+ * full-time (tab Polling) has passed. Resolves to `{pending}`: over, and not saved yet.
+ */
+async function settleStandings(match, key, standings) {
+  if (!standings) return { pending: false };
+  if (!(await isFinished(match))) {
+    const kept = await readNote(beforeKind, match.id, key);
+    const played = playedBefore(kept, playedOf(standings));
+    if (played) await writeNote(beforeKind, match.id, key, played);
+    // A record left by a full-time read by mistake is dropped.
+    await settleFinal('standings', match, key, standings);
+    return { pending: false };
+  }
+  const ready = includesMatch(await readNote(beforeKind, match.id, key), standings);
+  const { finished, saved } = await settleFinal('standings', match, key, standings, { ready });
+  return saved ? { saved } : { pending: finished };
+}
+
 /**
  * Standings of the active match from its standings source (aseanutdfc.com, ileague.id or BetsAPI), the group holding
- * its teams in a cup. Without a source or the match it needs: empty.
+ * its teams in a cup. Without a source or the match it needs: empty. `final` (with `savedAt`) once the table after the
+ * match is saved; `pending` while the match is over and the source does not hold its result yet.
  * @returns {Promise<{match: ReturnType<typeof publicMatch>, source: 'betsapi' | 'asean' | 'ileague' | null, available: boolean,
- *   standings: import('../mappers/betsapi-standings.js').Standings | null, error: string | null}>}
+ *   standings: import('../mappers/betsapi-standings.js').Standings | null, error: string | null, final?: boolean,
+ *   savedAt?: string, pending?: boolean}>}
  */
 export async function getStandings() {
   const active = await getActiveMatch();
@@ -70,7 +98,18 @@ export async function getStandings() {
   const id = source && sources[source].id(active);
   if (!id) return { match, source: null, available: false, standings: null, error: null };
   const { load, ttlMs } = sources[source];
+  const key = `${source}:${id}`;
+  const done = (value) => ({ match, source, available: Boolean(value.standings), ...value });
+  const known = knownFinal('standings', active.id, key);
+  if (known) return done(fromFinal(known));
   const failed = { standings: null, error: `${providerLabel[source]} belum bisa dihubungi.` };
-  const { standings, error } = await readStandings(`${source}:${id}`, () => load(id).catch(() => failed), { ttlMs });
-  return { match, source, available: Boolean(standings), standings, error };
+  const value = await readStandings(`${active.id}:${key}`, async () => {
+    const stored = await loadFinal('standings', active.id, key);
+    if (stored) return fromFinal(stored);
+    const read = await load(id).catch(() => failed);
+    if (read.error) return read;
+    const { saved, pending } = await settleStandings(active, key, read.standings);
+    return saved ? fromFinal(saved) : { ...read, pending };
+  }, { ttlMs });
+  return done(value);
 }
